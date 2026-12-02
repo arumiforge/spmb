@@ -1,14 +1,20 @@
 <?php
 
+use Config\Cache;
 use Config\Database;
 
 /**
- * PHPUnit bootstrap: CodeIgniter's own test bootstrap, then make sure the test database
- * exists. Parallel workers (scripts/test-parallel.php, D-113) each use their own database
- * (`<tests database>_<TEST_TOKEN>`), created here on first use.
+ * PHPUnit bootstrap: CodeIgniter's own test bootstrap, then clear this run's cache files and
+ * make sure the test database exists and is empty. Parallel workers (scripts/test-parallel.php,
+ * D-113) each use their own database (`<tests database>_<TEST_TOKEN>`) and cache prefix.
  */
 
 require dirname(__DIR__, 2) . '/vendor/codeigniter4/framework/system/Test/bootstrap.php';
+
+// Cached values of an earlier run (throttle counters) must not leak into this one.
+foreach (glob(WRITEPATH . 'cache/' . config(Cache::class)->prefix . '*') ?: [] as $file) {
+    @unlink($file);
+}
 
 (static function (): void {
     $config = config(Database::class)->tests;
