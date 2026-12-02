@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Pendaftaran\Libraries\ApplicantForm;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Pendaftaran\Services\ApplicantService;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 use Tests\Support\Referensi\RegionFixtures;
 
@@ -22,7 +22,7 @@ use Tests\Support\Referensi\RegionFixtures;
 final class PendaftaranWilayahTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use PendaftaranFixtures;
     use RegionFixtures;

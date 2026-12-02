@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use App\Libraries\ModuleRegistry;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Panduan\Libraries\GuideBuilder;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestSessionModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 
 /**
@@ -21,7 +21,7 @@ use Tests\Support\Tes\TesFixtures;
  */
 final class TesFoundationTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use TesFixtures;
 
     protected $namespace;

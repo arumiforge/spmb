@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Commands\AsistenPrune;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\StreamFilterTrait;
 use CodeIgniter\Test\TestResponse;
@@ -14,6 +13,7 @@ use Modules\Asisten\Models\QuestionLogModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Tests\Support\Asisten\AsistenFixtures;
 use Tests\Support\Asisten\FakeAiHttp;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -26,7 +26,7 @@ use Tests\Support\Pendaftaran\PendaftaranFixtures;
 final class AsistenWidgetTest extends CIUnitTestCase
 {
     use AsistenFixtures;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use PendaftaranFixtures;
     use StreamFilterTrait;

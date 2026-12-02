@@ -4,6 +4,20 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Changed
+- Tests run in parallel (D-113): `composer test` uses one PHPUnit worker per CPU core with its own test
+  database, and database tests migrate once per process and reset only the tables a test touched (full suite
+  16 min → 72 s in a cloud session). `composer test:affected` runs only the tests for changed files,
+  `composer test:serial` the old one-process run. CI runs the parallel suite with MySQL data in memory and a
+  Composer cache. Every test now starts with fresh auth, settings, language and request services.
+- Parallel agent workflow (D-114): coordinator with waves of up to three sub-agents in their own worktrees
+  (`scripts/agent-worktree.sh`), coordinator-owned shared files, batch-branch merge rule, background CI wait
+  (`scripts/ci-wait.sh`); `docs/coordination.md` holds the procedure and prompt templates; `CLAUDE.md` is
+  shortened to 60 lines. Cloud sessions tune MySQL for tests (`.claude/cloud/setup.sh`).
+
+### Added
+- A unit test rejects new migrations that share a timestamp with another.
+
 ### Added
 - Server flow (D-112): `deploy/server/check.sh` / `spmb check` shows where a server stands (fresh, already in
   use, set up, tunnel, repository, staging, production, live) and the next command, without changing anything;

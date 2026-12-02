@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Referensi;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -16,7 +16,7 @@ use Tests\Support\Referensi\ReferensiFixtures;
  */
 final class ReferensiCariTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use ReferensiFixtures;
 

@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Kartu\Models\CardTokenModel;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Pendaftaran\Models\WaveModel;
 use Modules\Referensi\Models\SchoolModel;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * The shared phase 2 tables and models fit together and are audited.
@@ -18,7 +18,7 @@ use Modules\Referensi\Models\SchoolModel;
  */
 final class Phase2SchemaTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

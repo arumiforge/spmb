@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Services\Scheduler;
 use Modules\Tes\Services\SchedulerException;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Tes\TesFixtures;
  */
 final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use TesFixtures;
 
     protected $namespace;

@@ -6,9 +6,9 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Analitik\Libraries\VisitStats;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Analitik: counting through the global filter, the Pengunjung page and its
@@ -19,7 +19,7 @@ use Modules\Analitik\Libraries\VisitStats;
 final class AnalitikTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     private const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';

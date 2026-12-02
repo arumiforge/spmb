@@ -1,74 +1,92 @@
-# Coordination of parallel sessions
+# Parallel work: coordinator, sub-agents, merges
 
-How several Claude sessions build one phase at the same time without stepping on
-each other. First used for phase 2 (registration), again for phase 3 (placement test); reuse it for later phases.
-The repository is the only shared memory (see `.claude/skills/spmb-session`).
+How one Claude Code session builds several tasks at once with sub-agents (D-114), and how separate
+sessions cooperate. The repository is the only shared memory (`.claude/skills/spmb-session`).
 
 ## Roles
 
 | Role | Who | May touch |
 | --- | --- | --- |
-| Coordinator | One session (`spmb:coordinator`) | The integration branch, shared files, shared docs, merges into the integration branch |
-| Worker | One session per work package (`spmb:worker`) | Only the files its package owns (listed in the phase plan, e.g. `docs/phase-3-plan.md`) |
-| User (Arumi Studios) | Human | Merges the integration branch into `main`; answers open questions |
+| Coordinator | The session the user talks to | The batch branch, shared files (below), merges, pushes, the PR |
+| Sub-agent | Agent-tool worker in its own worktree | Only the files listed in its task; commits locally, never pushes |
+| Arumi Studios | The user | Answers questions, merges the batch PR into `main` |
 
-## Protocol
+**Shared files** (coordinator only): `docs/progress.md`, `CHANGELOG.md`, `docs/decisions.md` (and the
+next D-number), `docs/requirements.md`, `docs/roadmap.md`, `docs/architecture.md`, `docs/README.md`,
+`ai/README.md`, `composer.json`/`composer.lock`, `package.json`/`package-lock.json`,
+`app/Config/AuthGroups.php` (+ `tests/unit/AuthGroupsTest.php`), `resources/icons.json` and
+`app/Helpers/lucide_icons.php`, `.github/`, `.claude/`. The coordinator also hands out migration timestamps
+(each agent gets its own minute, `tests/unit/MigrationTimestampsTest.php` rejects duplicates).
+A sub-agent that needs a change in one of these says so in its report instead.
 
-1. **Integration branch** `phase-N` is created from `origin/main`. Only the
-   coordinator commits to it (merges of reviewed PRs and conflict fixes).
-2. **Foundation first, alone.** Before any worker starts, the coordinator lands
-   everything shared in one PR into `phase-N`: module folders and `Config/Module.php`,
-   all migrations for shared tables (non-overlapping timestamps), shared models,
-   permission keys in `Config\AuthGroups` (+ `AuthGroupsTest`), settings defaults,
-   menu entries, shared language keys, audit labels and the phase plan
-   (work packages, owner session, files each one may touch, interfaces).
-3. **Workers** branch from `phase-N` (`feat/pN-<package>`), commit only their own
-   files and open one PR into `phase-N`. A worker that needs a change in a shared or
-   another package's file does not make it: it asks the coordinator (message to the
-   coordinator session, or a "Needs from coordinator" section in the PR description).
-4. Workers **never edit** `docs/progress.md`, `docs/decisions.md`, `CHANGELOG.md`,
-   `docs/requirements.md`, `docs/roadmap.md` or `docs/architecture.md`. They put
-   proposed decisions, changelog lines, requirement status and progress notes in
-   their PR description; the coordinator merges them into the shared docs.
-   A worker may write its own module page `docs/modules/<module>.md`.
-5. **Review and merge**: the coordinator reads the diff, merges the PR locally onto
-   the current `phase-N`, runs `composer test`, `composer lint` and `npm run build`,
-   checks the screenshots, asks for fixes by message, and merges into `phase-N`
-   when CI is green and the PR fits the plan. Conflicts on `phase-N` are resolved by
-   the coordinator. Workers rebase or merge `phase-N` into their branch when asked.
-6. **Phase PR**: when all packages are in, the coordinator opens one PR
-   `phase-N` → `main` with the summary, updated docs and open questions.
-   **The user merges `main`**; no session merges into `main`.
-7. Finished workers are archived by the coordinator.
+## Procedure
 
-## Notes from the platform round (2026-11-22)
+1. **Plan the batch.** Start with `spmb-session`. The batch branch is the session's own branch (cloud
+   sessions may push only there). Split the work into tasks whose file lists do not overlap; anything
+   every task needs (migrations for shared tables, permissions, menu entries, language keys, settings
+   defaults) is done by the coordinator first and committed before the wave starts.
+2. **Waves of at most 3 sub-agents** (4 vCPU). For each task:
+   `scripts/agent-worktree.sh a1 <batch-branch>-a1` → `../spmb-a1` with dependencies, built assets and its
+   own test database (`spmb_test_a1`, workers `spmb_test_a1_N`). Start the agents in the background with
+   the template below; tasks that touch the same file go to a later wave.
+3. **Sub-agent work.** Only its files; `php scripts/test-parallel.php --affected=<batch-branch> --workers=2`
+   and `composer lint`; `npm run build` only when it changed views/CSS (and then checks pages at 360 and
+   1280 px); commits as Arumi Studios with Conventional Commits; never pushes, never edits shared files.
+   Its final report: branch, commits, test result, files changed, and proposed changelog lines, decisions,
+   progress notes or shared-file changes.
+4. **Merge rule** (no "must be up to date"): when an agent reports, the coordinator reads the diff and
+   `git merge --no-ff <agent-branch>` into the batch branch. It merges when the agent's tests passed and the
+   merge has no conflict; on a conflict the agent (or the coordinator) fixes it on the agent branch first.
+   Then `git worktree remove ../spmb-a1 && git branch -d <agent-branch>` (its `spmb_test_a1*` databases
+   can stay; the next run with that label empties them).
+5. **End of wave.** The coordinator applies the reported shared-file changes in one commit, runs
+   `composer test` (full suite, all cores, ~75 s), `composer lint`, `npm run build`, pushes, and starts
+   `scripts/ci-wait.sh` as one background command. Next wave starts right away; if CI turns red, fix
+   forward with a small commit on the batch branch (never revert other agents' work silently).
+6. **Batch PR.** One PR from the batch branch into `main` (template in `.github/`), opened after the first
+   push and updated per wave. Arumi Studios merges it; no session merges into `main`.
 
-- The integration branch can also be the coordinator session's own branch (it was
-  `pw/zealous-albattani-2rz2z1`, see `docs/platform-plan.md`); workers branch from it and open PRs into it.
-- Workers are started as separate cloud sessions on the same environment. That environment must run the
-  repository's setup script (`docs/cloud-environment.md`); a setup script that fails stops every worker
-  before it starts.
-- After each worker merge: run the full suite, `composer lint`, `npm run build`, look at the changed pages at
-  360 and 1280 px, archive the worker, and tell the remaining workers to merge the integration branch when
-  shared files changed.
-- Tools may add a "Generated by …" footer to PR descriptions; remove it with the GitHub tool (editing through
-  `gh api` may add it back).
+Separate cloud sessions (several accounts) follow the same rules: one coordinator session owns the
+batch branch and the shared files; worker sessions push their own branch and open a PR into the batch
+branch, which the coordinator merges under the same merge rule.
 
-## Rules for every session
+## Coordinator prompt template
 
-- Start with `spmb-session`; git identity `Arumi Studios <arumiforge@gmail.com>`,
-  `git config core.hooksPath .githooks`.
-- Conventional Commits in English; Arumi Studios is the only author and committer;
-  no AI attribution of any kind in commits, PR bodies or comments. If a tool appends
-  a "Generated by …" footer to a PR body or comment, edit it out.
-- Docs in English; UI in friendly Indonesian (`spmb-copy`); Indonesian URL slugs;
-  breadcrumbs on every admin page; responsive 360 → 1920 px; `npm run build` after
-  adding Tailwind classes.
-- Every route has a permission test (allowed role, denied role, guest).
-- Playwright screenshots at 360 and 1280 px of every new page, checked before the PR.
-- New dependencies only MIT/BSD/Apache-2.0/ISC, listed in `THIRD_PARTY_NOTICES.md`,
-  and added by the coordinator (one `composer.lock`); ask the user for anything else.
-- Personal data (UU PDP): minimum fields, uploads outside `public/`, served through
-  authorised controllers, QR carries a random token, every change to applicant data
-  goes through an audited model.
-- Push often: a cloud container can be reclaimed at any time.
+Paste into the coordinator session, filled in:
+
+```text
+You are the coordinator for <batch goal>. Follow docs/coordination.md and CLAUDE.md.
+Batch branch: <session branch>. Waves of at most 3 sub-agents.
+Shared work first (you, before wave 1): <migrations/permissions/menu/language keys/settings>.
+Wave 1:
+  a1 <task> — files: <paths or globs>; migration timestamp: <YYYY-MM-DD-HHMM00>; done when: <criteria>
+  a2 <task> — files: <…>; done when: <…>
+  a3 <task> — files: <…>; done when: <…>
+Wave 2 (after wave 1 is merged): <…>
+For each agent: scripts/agent-worktree.sh <label> <batch>-<label>, then start it in the background
+with the sub-agent template. Merge each agent when its tests pass and the merge is clean; at the end
+of a wave apply shared-file changes, run composer test + lint + npm run build, push, run
+scripts/ci-wait.sh in the background, fix forward if CI is red. Update docs/progress.md last.
+```
+
+## Sub-agent prompt template
+
+```text
+You are sub-agent <label> for SPMB. Work only in <worktree path> on branch <agent branch>
+(cd there in every command). Read CLAUDE.md and the skills it names for this kind of work.
+Task: <task>. You may create or change ONLY: <file list>. Migration timestamp: <…> (if any).
+Do not edit docs/progress.md, CHANGELOG.md, docs/decisions.md or any other shared file; do not
+add dependencies; do not push.
+Check: php scripts/test-parallel.php --affected=<batch branch> --workers=2, composer lint
+(npm run build + screenshots at 360/1280 px only if you changed views or CSS).
+Commit as Arumi Studios, Conventional Commits, no AI attribution.
+Report: commits, test result, files changed, and proposed CHANGELOG lines / decisions / progress
+notes / shared-file changes for the coordinator.
+```
+
+## Checks
+
+- Every route has a permission test (allowed role, denied role, guest); breadcrumbs on admin pages;
+  responsive 360 → 1920 px; UI text per `spmb-copy`; personal data rules per `spmb-module`.
+- Tests must not depend on order: database tests use `FastDatabase`, services and the session are
+  fresh for every test (`docs/development.md`).

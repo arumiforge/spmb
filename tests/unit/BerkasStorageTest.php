@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Berkas\Services\DocumentStorage;
 use Modules\Berkas\Services\UploadRejected;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * File checks, resizing and EXIF stripping (FR-DOC-02, D-036).
@@ -16,7 +16,7 @@ use Tests\Support\Berkas\BerkasTestHelpers;
 final class BerkasStorageTest extends CIUnitTestCase
 {
     use BerkasTestHelpers;
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

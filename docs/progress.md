@@ -54,6 +54,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `nty/admiring-clarke-3c0shp` | session parallel-agents | Fast parallel tests (D-113), sub-agent workflow and shared-file rules (D-114), session MySQL tuning | PR open |
 | `pw/peaceful-tesla-bjooc9` | session server-flow | Server flow (D-112) merged (#59); now: pointer to Fondasi (shared repo `arumiforge/server` → `fondasi`) | PR open |
 | `igi/gifted-davinci-j917i9` | session admin-site | Admin round (D-098…D-109), integration branch; round one merged (#56); round two: F (region list), G (Asisten), H (Statistik) merged | PR open |
 | `nty/intelligent-curie-pb1lv6` | session guides | Home map/contact layout (D-096), staff guides in the dashboard + in-page search on Panduan and Tanya Jawab (D-097) | PR open |
@@ -77,6 +78,12 @@ create your own branch from `main` instead.
 
 ## Next steps
 
+00000000. **Parallel work (D-113, D-114)**: after the PR is merged, new cloud containers get the tuned MySQL
+   from `.claude/cloud/setup.sh` (no environment change needed). Use `composer test` (parallel, ~75 s),
+   `composer test:affected` for sub-agents, and `docs/coordination.md` for any multi-task batch. Owner: in
+   GitHub branch protection for `main`, require the checks Lint, Tests (PHP 8.5, MySQL 8.4), Frontend build and
+   check, and leave "Require branches to be up to date" off. Later: PHPUnit 11 + paratest could replace
+   `scripts/test-parallel.php`; MySQL in cloud sessions is 8.0 (CI and servers run 8.4).
 0000000. **Fondasi** (shared rules/data/skills, `arumiforge/server`, to be renamed `fondasi`; its decisions F-001…F-008):
    server scripts, app contract, settings/storage/Turnstile standards and the region/school data now live there too.
    Later in SPMB: import `wilayah`/`sekolah` via `fondasi-sync`, use Fondasi's `setup.sh`/`check.sh`, copy
@@ -162,6 +169,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-02 · session parallel-agents · `nty/admiring-clarke-3c0shp` — audit + D-113/D-114: FastDatabase (migrate once, reset touched tables), parallel runner with one DB and cache prefix per worker, per-test service reset (fixed order-dependent tests), CI on tmpfs MySQL, session MySQL tuning, agent worktree + CI wait scripts, `docs/coordination.md` rewritten, CLAUDE.md 60 lines. Suite 969 s → 72 s. Next: merge, set required checks.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — PR #59 merged; first `check.sh` on `spmb-prod` (S9); shared repo created (interview F-001…F-008) and SPMB points to it from `CLAUDE.md`. Next: rename to `fondasi`, switch SPMB's data/scripts to Fondasi.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — D-112: read-only `check.sh` (states S0…S9 + next command), `setup.sh` for servers already running Docker/other services (keeps packages, merges daemon.json, no restart while containers run, `ALLOW_PORTS`/`FIREWALL`, marker file), `spmb up` and `spmb check`, `docs/server-playbook.md`, `deploy/templates/app.compose.yaml`. Next: merge, run `spmb check` on `spmb-prod`.
 - 2026-11-25 · session admin-site · `igi/gifted-davinci-j917i9` — PR #56 merged (CI green); round two with workers F (region list + address picker), G (Tanya Asisten), H (Statistik, also fixed switched-off module routes); Codex briefs 073–079. Next: PR for round two, deploy, one-time address matching, AI connection setup.
@@ -171,4 +179,3 @@ when the container idles).
 - 2026-11-24 · session polish · `pw/sleepy-hopper-d0a7h5` — checked production (was on 04b2ccc, then on #47 after the user's deploy); reviewed Codex #49 (019–027 and 035 installed after Codex repainted 019, 020, 027 for D-089); D-090…D-095: step-card art and briefs, map preview, footer/top bar, SPMB name + migration, HTML minifier, dashboard bottom bar Pengaturan and site link, subgrid form alignment; 471 tests green. PR #50 merged. Next: deploy, load branding on production, Codex `langkah` batch.
 - 2026-11-24 · coordinator (session ui-round) · `nty/vigilant-wozniak-lvnhku` — UI round: email-or-username sign-in, mobile bottom bar (raised middle button without text), right drawer, top bar, slogan/map/social settings, hero slideshow with uploads, art buttons and painted-icon slots with three.js, date picker, folds and contents highlight, full-width admin; workers A (Codex briefs 036–071, #42), B (minified SVGs, #44), C (dashboard pass, #45), D (public pages, tests) merged; cloud setup script moved to packages.sury.org; 465 tests green. Next: Codex batches. User merged PR #47; CI additions (Docker build check, dependency audit, server-side staging auto-deploy) offered and declined for now.
 - 2026-11-23 · session go-live 2 · `pw/eager-archimedes-s119yf` — staging and production live on `spmb-prod` (04b2ccc), staging behind Access, Laragon exposure removed; `spmb domain` (#40); off-site backups to Cloudflare R2 with restic (D-079). Next: `spmb offsite setup` on the server, Admin Sekolah account, school data.
-- 2026-11-23 · session go-live 2 · `pw/eager-archimedes-s119yf` — `setup.sh` waits for first-boot updates (#36, #37), per-repo deploy key docs (#38), light theme by default (D-078), Codex `svg-kit` installed; server: setup, tunnel, key-only SSH, clone done. Next: staging check, production, Admin Sekolah.

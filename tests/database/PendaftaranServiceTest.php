@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Pendaftaran\Exceptions\RegistrationClosed;
 use Modules\Pendaftaran\Libraries\ApplicantForm;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Pendaftaran\Models\WaveModel;
 use Modules\Pendaftaran\Services\ApplicantService;
 use Modules\Pendaftaran\Services\DuplicateChecker;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Pendaftaran\PendaftaranFixtures;
  */
 final class PendaftaranServiceTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use PendaftaranFixtures;
 
     protected $namespace;

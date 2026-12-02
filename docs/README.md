@@ -19,7 +19,7 @@ User-facing guides for each role are in Indonesian and live inside the app: `/pa
 | [development.md](development.md) | Local setup, conventions, git rules |
 | [i18n.md](i18n.md) | Public website in Indonesian, English and Arabic: prefixes, fallbacks, translation files, school translations (D-109) |
 | [cloud-environment.md](cloud-environment.md) | Claude Code cloud environment for any Claude account (setup script in `.claude/cloud/`) |
-| [coordination.md](coordination.md) | How parallel sessions work (coordinator, workers, integration branch) |
+| [coordination.md](coordination.md) | Parallel work: coordinator, sub-agents in worktrees, merge rule, prompt templates (D-114) |
 | [platform-plan.md](platform-plan.md) | Platform round: Docker, PHP 8.5/Node 24, visual rules, Tanya Jawab, Codex briefs |
 | [interview/](interview/) | Staged requirements interview, one file per round |
 | [modules/](modules/) | One file per feature module (added as modules are built) |

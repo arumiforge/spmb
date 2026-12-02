@@ -7,8 +7,8 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Friendly Indonesian 404 and 500 pages.
@@ -18,7 +18,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 final class ErrorPagesTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

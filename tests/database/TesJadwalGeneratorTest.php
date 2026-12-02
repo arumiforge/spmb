@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Tes\Libraries\SessionGenerator;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Models\TestSessionModel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 use Tests\Support\Tes\TesJadwalHelpers;
 
@@ -19,7 +19,7 @@ use Tests\Support\Tes\TesJadwalHelpers;
  */
 final class TesJadwalGeneratorTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use TesFixtures;
     use TesJadwalHelpers;
 

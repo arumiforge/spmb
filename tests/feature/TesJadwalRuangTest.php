@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Tes\Models\TestRoomModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 use Tests\Support\Tes\TesJadwalHelpers;
 
@@ -18,7 +18,7 @@ use Tests\Support\Tes\TesJadwalHelpers;
 final class TesJadwalRuangTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use TesFixtures;
     use TesJadwalHelpers;

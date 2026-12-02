@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Referensi\Models\SchoolModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\Referensi\ReferensiFixtures;
 final class ReferensiSekolahTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use ReferensiFixtures;
 

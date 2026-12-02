@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Berkas\Database\Seeds\InstallSeeder as BerkasInstallSeeder;
 use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Pendaftaran\Database\Seeds\DemoSeeder;
 use Modules\Pendaftaran\Libraries\ApplicantForm;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Pendaftaran\Models\WaveModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -19,7 +19,7 @@ use Tests\Support\Pendaftaran\PendaftaranFixtures;
  */
 final class PendaftaranDemoSeederTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use PendaftaranFixtures;
 
     protected $namespace;

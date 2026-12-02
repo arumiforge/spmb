@@ -199,6 +199,13 @@ class Database extends Config
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
+
+            // Parallel test runs (scripts/test-parallel.php) give each worker its own
+            // database: spmb_test → spmb_test_1, spmb_test_2, … (D-113).
+            $token = getenv('TEST_TOKEN');
+            if (is_string($token) && preg_match('/^\d+$/', $token) === 1) {
+                $this->tests['database'] .= '_' . $token;
+            }
         }
     }
 }

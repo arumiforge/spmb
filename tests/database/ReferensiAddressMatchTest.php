@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Referensi\Libraries\AddressBackfill;
 use Modules\Referensi\Libraries\RegionMatcher;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 use Tests\Support\Referensi\RegionFixtures;
 
@@ -18,7 +18,7 @@ use Tests\Support\Referensi\RegionFixtures;
  */
 final class ReferensiAddressMatchTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use ReferensiFixtures;
     use RegionFixtures;
 

@@ -195,4 +195,16 @@ class Cache extends BaseConfig
      * @var list<int>
      */
     public array $cacheStatusCodes = [];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Tests keep their cached values (throttle counters, footer numbers) apart from the app
+        // and from parallel workers, and start each run empty (tests/_support/bootstrap.php, D-113).
+        if (defined('ENVIRONMENT') && ENVIRONMENT === 'testing') {
+            $token        = getenv('TEST_TOKEN');
+            $this->prefix = 'test' . (is_string($token) && preg_match('/^\d+$/', $token) === 1 ? $token : '') . '_';
+        }
+    }
 }

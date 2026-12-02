@@ -45,12 +45,15 @@ whole content of `.claude/cloud/setup.sh` into the field instead of the bootstra
 
 `.claude/cloud/setup.sh` (runs as root from the folder that holds the checkout):
 
-1. Installs MySQL server and `software-properties-common`.
-2. Adds the `ppa:ondrej/php` PPA and installs `php8.5-{cli,intl,mbstring,mysql,gd,zip,xml,curl}`,
+1. Installs MySQL server.
+2. Adds the packages.sury.org PHP repository and installs `php8.5-{cli,intl,mbstring,mysql,gd,zip,xml,curl}`,
    then makes `php` point to PHP 8.5 (D-069).
 3. Installs Node.js 24 from NodeSource and points the image's own `node`/`npm`/`npx` links
    (`/opt/node22/bin`, `/usr/local/bin`) at it.
-4. Starts MySQL, creates the databases and the `spmb` user.
+4. Tunes MySQL for a throwaway test container (`/etc/mysql/mysql.conf.d/zz-spmb-session.cnf`: buffer pool
+   about 27% of RAM, no fsync per commit, no binary log, no doublewrite; D-113), restarts it, creates the
+   databases and the `spmb` user with rights on `spmb` and every `spmb_test%` database (parallel test
+   workers and agent worktrees each get their own).
 5. In `spmb/`: `composer install`, `npm ci`, `npm run build`, writes `.env` if missing (development
    values, local database only), `php spark key:generate`, `php spark spmb:install --demo`.
 
@@ -63,7 +66,7 @@ Package registries (Packagist, npm) are covered by "Allow package managers". Add
 | Host | Why |
 | --- | --- |
 | `github.com`, `api.github.com`, `codeload.github.com`, `objects.githubusercontent.com` | Composer downloads package archives from GitHub |
-| `ppa.launchpadcontent.net`, `api.launchpad.net`, `keyserver.ubuntu.com` | PHP 8.5 from the ondrej PPA and its signing key |
+| `packages.sury.org` | PHP 8.5 packages and their signing key |
 | `deb.nodesource.com` | Node.js 24 |
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | Docker images when testing the deployment image (D-066) |
 | `dapo.kemendikdasmen.go.id`, `sekolah.data.kemendikdasmen.go.id` | School data importer (only when that task needs it) |

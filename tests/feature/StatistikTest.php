@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Database;
 use Modules\Statistik\Libraries\Angka;
 use Modules\Statistik\Libraries\StatistikFilter;
 use Modules\Statistik\Libraries\StatistikQuery;
 use Modules\Statistik\Libraries\StatistikReport;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -23,7 +23,7 @@ use Tests\Support\Pendaftaran\PendaftaranFixtures;
 final class StatistikTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use PendaftaranFixtures;
 
