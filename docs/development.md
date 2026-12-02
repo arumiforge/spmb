@@ -58,7 +58,7 @@ CREATE DATABASE spmb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE spmb_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'spmb'@'localhost' IDENTIFIED BY 'spmb';
 GRANT ALL ON spmb.* TO 'spmb'@'localhost';
-GRANT ALL ON spmb_test.* TO 'spmb'@'localhost';
+GRANT ALL ON `spmb\_test%`.* TO 'spmb'@'localhost';  -- spmb_test and the parallel workers' spmb_test_1, _2, …
 ```
 
 Copy `env` to `.env` and set:
@@ -131,7 +131,7 @@ service mysql start
 mysql -e "CREATE DATABASE IF NOT EXISTS spmb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql -e "CREATE DATABASE IF NOT EXISTS spmb_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql -e "CREATE USER IF NOT EXISTS 'spmb'@'localhost' IDENTIFIED BY 'spmb'"
-mysql -e "GRANT ALL ON spmb.* TO 'spmb'@'localhost'; GRANT ALL ON spmb_test.* TO 'spmb'@'localhost'"
+mysql -e "GRANT ALL ON spmb.* TO 'spmb'@'localhost'; GRANT ALL ON \`spmb\\_test%\`.* TO 'spmb'@'localhost'"
 if [ -d spmb ]; then (cd spmb && composer install --no-interaction --no-progress); fi
 ```
 
@@ -142,7 +142,9 @@ A session then only needs `.env` (see above), `php spark key:generate` and
 
 | Command | Purpose |
 | --- | --- |
-| `composer test` | PHPUnit (`--no-coverage`, as in CI) |
+| `composer test` | All tests in parallel, one worker per CPU core, as in CI (`scripts/test-parallel.php`, D-113) |
+| `composer test:affected` | Only the tests for files changed since `origin/main` (sub-agents; `php scripts/test-parallel.php --affected=<base> --workers=2` for another base) |
+| `composer test:serial` | All tests in one PHPUnit process (`vendor/bin/phpunit --no-coverage`) |
 | `npm run build` | Build CSS/JS into `public/build/` (run after changing views: Tailwind scans them) |
 | `npm run dev` | Rebuild CSS/JS on change |
 | `composer lint` / `composer fix` | Check / apply CodeIgniter coding standard |
@@ -163,6 +165,14 @@ A session then only needs `.env` (see above), `php spark key:generate` and
 - Module structure, permissions, uploads, exports: `.claude/skills/spmb-module/SKILL.md`.
 - Views, layout, breadcrumbs, theming: `.claude/skills/spmb-ui/SKILL.md`.
 - Composer as root (cloud containers): `export COMPOSER_ALLOW_SUPERUSER=1`.
+- Database tests `use Tests\Support\Database\FastDatabase` (D-113): the test database is migrated once
+  per PHPUnit process and only the tables a test touched are reset before the next test (ids start at 1
+  again). Use the plain `DatabaseTestTrait` only for tests that run a migration's `up()`/`down()`
+  themselves. Every test starts with fresh request-level services (auth, settings, language, request,
+  session) and an empty `$_SESSION`; do not rely on state left by another test or on file order.
+- Parallel workers each use `<tests database>_<TEST_TOKEN>` and the cache prefix `test<TEST_TOKEN>_`
+  (both emptied at the start of a run by `tests/_support/bootstrap.php`), so the MySQL user needs rights
+  on `spmb\_test%` (Laragon: use `root`).
 - Feature tests that span requests (sign-in → verification) call `$this->withSession()` before each
   follow-up request to carry `$_SESSION` forward (see `tests/feature/TwoFactorFlowTest.php`).
 - UI wording and glossary: `.claude/skills/spmb-copy/SKILL.md`.
