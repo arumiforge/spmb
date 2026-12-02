@@ -53,11 +53,13 @@ jobs:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: spmb_test
         ports: ['3306:3306']
+        # Test data only: keep it in memory (no fsync), D-113.
         options: >-
+          --tmpfs /var/lib/mysql:rw
           --health-cmd="mysqladmin ping -proot"
-          --health-interval=10s
+          --health-interval=5s
           --health-timeout=5s
-          --health-retries=10
+          --health-retries=20
     steps:
       - uses: actions/checkout@v4
 
@@ -68,8 +70,25 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
+
+      # Last run's per-file times, so the parallel runner spreads files evenly.
+      - uses: actions/cache@v4
+        with:
+          path: build/test-times.json
+          key: test-times-${{ github.run_id }}
+          restore-keys: test-times-
 
       - name: Configure test environment
         run: |
@@ -85,8 +104,9 @@ jobs:
           database.tests.DBCollat = utf8mb4_unicode_ci
           EOF
 
-      - name: PHPUnit
-        run: vendor/bin/phpunit --no-coverage
+      # One PHPUnit worker per CPU core, each with its own database (scripts/test-parallel.php).
+      - name: PHPUnit (parallel)
+        run: php scripts/test-parallel.php
 
   assets:
     name: Frontend build
