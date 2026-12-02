@@ -54,6 +54,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `nty/admiring-clarke-3c0shp` | session parallel-agents | Fast parallel tests, sub-agent workflow, session tuning (D-113, D-114) | in progress |
 | `pw/peaceful-tesla-bjooc9` | session server-flow | Server flow (D-112) merged (#59); now: pointer to Fondasi (shared repo `arumiforge/server` → `fondasi`) | PR open |
 | `igi/gifted-davinci-j917i9` | session admin-site | Admin round (D-098…D-109), integration branch; round one merged (#56); round two: F (region list), G (Asisten), H (Statistik) merged | PR open |
 | `nty/intelligent-curie-pb1lv6` | session guides | Home map/contact layout (D-096), staff guides in the dashboard + in-page search on Panduan and Tanya Jawab (D-097) | PR open |
