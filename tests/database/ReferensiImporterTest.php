@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Referensi\Libraries\SchoolImporter;
 use Modules\Referensi\Models\SchoolModel;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\Referensi\ReferensiFixtures;
  */
 final class ReferensiImporterTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use ReferensiFixtures;
 
     protected $namespace;

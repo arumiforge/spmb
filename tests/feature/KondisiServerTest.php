@@ -7,9 +7,9 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Server condition page (Super Admin only, D-101).
@@ -19,7 +19,7 @@ use Config\Services;
 final class KondisiServerTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

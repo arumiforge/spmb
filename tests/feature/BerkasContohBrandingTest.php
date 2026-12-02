@@ -5,11 +5,11 @@ declare(strict_types=1);
 use App\Commands\Branding;
 use CodeIgniter\CLI\Commands;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\StreamFilterTrait;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Berkas\Services\TemplateStorage;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Example files from a client pack: spmb:branding installs
@@ -24,7 +24,7 @@ use Tests\Support\Berkas\BerkasTestHelpers;
 final class BerkasContohBrandingTest extends CIUnitTestCase
 {
     use BerkasTestHelpers;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use StreamFilterTrait;
 
     private const PACK = SUPPORTPATH . 'Berkas/pack/branding';

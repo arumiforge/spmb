@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Referensi\Database\Seeds\InstallSeeder;
 use Modules\Referensi\Libraries\BundledRegions;
 use Modules\Referensi\Libraries\BundledSchools;
 use Modules\Referensi\Models\RegionModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\RegionFixtures;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\Referensi\RegionFixtures;
  */
 final class ReferensiRegionsTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use RegionFixtures;
 
     protected $namespace;

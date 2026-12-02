@@ -6,9 +6,9 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Settings pages: one column of folding cards with the "Isi halaman" rail (D-100, D-102).
@@ -18,7 +18,7 @@ use Config\Services;
 final class TataIsiTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

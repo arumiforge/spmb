@@ -54,7 +54,15 @@
     "scripts": {
         "test": [
             "Composer\\Config::disableProcessTimeout",
+            "@php scripts/test-parallel.php"
+        ],
+        "test:serial": [
+            "Composer\\Config::disableProcessTimeout",
             "phpunit --no-coverage"
+        ],
+        "test:affected": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/test-parallel.php --affected"
         ],
         "lint": "php-cs-fixer fix --dry-run --diff",
         "fix": "php-cs-fixer fix",
@@ -64,5 +72,10 @@
         "post-install-cmd": [
             "@php -r \"is_dir('.git') && exec('git config core.hooksPath .githooks');\""
         ]
+    },
+    "scripts-descriptions": {
+        "test": "All tests in parallel, one worker per CPU core (scripts/test-parallel.php)",
+        "test:serial": "All tests in one PHPUnit process",
+        "test:affected": "Only tests for files changed since origin/main (pass --affected=<base> to the script for another base)"
     }
 }

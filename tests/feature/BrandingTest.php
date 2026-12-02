@@ -7,11 +7,11 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\School;
 use Config\Services;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * School brand images (D-054): branding pack command, public asset routes,
@@ -22,7 +22,7 @@ use Config\Services;
 final class BrandingTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use StreamFilterTrait;
 

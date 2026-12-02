@@ -6,12 +6,12 @@ use App\Libraries\ApplicantAccess;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Services\Scheduler;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 use Tests\Support\ViewerAccounts;
 
@@ -24,7 +24,7 @@ use Tests\Support\ViewerAccounts;
 final class TesPenjadwalanTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use TesFixtures;
     use ViewerAccounts;

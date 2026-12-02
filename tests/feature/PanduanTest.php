@@ -6,9 +6,9 @@ use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Panduan\Libraries\GuideBuilder;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Guide pages: the public guide for applicants and parents (/panduan) and the staff
@@ -19,7 +19,7 @@ use Modules\Panduan\Libraries\GuideBuilder;
 final class PanduanTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

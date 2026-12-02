@@ -6,15 +6,15 @@ use App\Libraries\TwoFactor;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * @internal
  */
 final class TwoFactorTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

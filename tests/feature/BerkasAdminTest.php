@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Services\DocumentService;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\ViewerAccounts;
 
 /**
@@ -21,7 +21,7 @@ final class BerkasAdminTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
     use BerkasTestHelpers;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use ViewerAccounts;
 

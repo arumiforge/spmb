@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Kartu\Services\CardTokenService;
 use Modules\Tes\Libraries\AttendanceSheetPdf;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestSessionModel;
 use Modules\Tes\Services\Attendance;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Tes\TesFixtures;
  */
 final class TesKehadiranServiceTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use TesFixtures;
 
     protected $namespace;

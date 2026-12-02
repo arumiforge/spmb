@@ -11,12 +11,12 @@ use CodeIgniter\HTTP\SiteURI;
 use CodeIgniter\HTTP\UserAgent;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\TestLogger;
 use Config\Logger as LoggerConfig;
 use Config\Services;
 use Modules\Analitik\Libraries\VisitRecorder;
 use Modules\Analitik\Libraries\VisitStats;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Analitik: recording rules, the daily visitor hash, pruning and the read side.
@@ -25,7 +25,7 @@ use Modules\Analitik\Libraries\VisitStats;
  */
 final class AnalitikRecorderTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     private const BROWSER = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
 

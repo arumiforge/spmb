@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Tes\Database\Seeds\DemoSeeder;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Models\TestRoomModel;
 use Modules\Tes\Models\TestSessionModel;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Package A — demo rooms, holidays and sessions are created once.
@@ -16,7 +16,7 @@ use Modules\Tes\Models\TestSessionModel;
  */
 final class TesJadwalDemoSeederTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

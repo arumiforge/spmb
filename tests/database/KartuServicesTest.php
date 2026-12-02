@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Kartu\Services\CardAvailability;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Kartu\Services\CardTokenService;
 use Modules\Pendaftaran\Models\ApplicantModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Kartu\KartuFixtures;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\Kartu\KartuFixtures;
  */
 final class KartuServicesTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use KartuFixtures;
 
     protected $namespace;

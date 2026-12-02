@@ -5,11 +5,11 @@ declare(strict_types=1);
 use App\Libraries\ModuleRegistry;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Situs\Services\WaveSchedule;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Kartu\KartuFixtures;
 
 /**
@@ -19,7 +19,7 @@ use Tests\Support\Kartu\KartuFixtures;
  */
 final class SitusTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use KartuFixtures;
 

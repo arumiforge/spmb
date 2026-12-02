@@ -5,10 +5,10 @@ declare(strict_types=1);
 use App\Libraries\ApplicantAccess;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Kartu\Controllers\Periksa;
 use Modules\Kartu\Services\CardTokenService;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Kartu\KartuFixtures;
 use Tests\Support\ViewerAccounts;
 
@@ -21,7 +21,7 @@ use Tests\Support\ViewerAccounts;
 final class KartuTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use KartuFixtures;
     use ViewerAccounts;

@@ -6,9 +6,9 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Two-step verification screens: setup on the profile page, the login step,
@@ -19,7 +19,7 @@ use PragmaRX\Google2FA\Google2FA;
 final class TwoFactorFlowTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     private const PASSWORD = 'Rahasia-Kuat-2027';

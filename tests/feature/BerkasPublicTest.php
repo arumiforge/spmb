@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Berkas\Services\DocumentService;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Applicant side of documents (/cek-status/berkas/...), access through the
@@ -20,7 +20,7 @@ use Tests\Support\Berkas\BerkasTestHelpers;
 final class BerkasPublicTest extends CIUnitTestCase
 {
     use BerkasTestHelpers;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

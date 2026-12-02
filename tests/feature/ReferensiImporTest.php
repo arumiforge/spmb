@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -16,7 +16,7 @@ use Tests\Support\Referensi\ReferensiFixtures;
 final class ReferensiImporTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use ReferensiFixtures;
 

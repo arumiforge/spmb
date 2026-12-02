@@ -6,9 +6,9 @@ use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Pengguna\Controllers\Pengguna;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Staff account management (/admin/pengguna).
@@ -18,7 +18,7 @@ use Modules\Pengguna\Controllers\Pengguna;
 final class PenggunaTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Commands\Branding;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\StreamFilterTrait;
 use CodeIgniter\Test\TestResponse;
@@ -16,6 +15,7 @@ use Modules\Asisten\Models\ProviderModel;
 use Modules\Asisten\Models\QuestionLogModel;
 use Tests\Support\Asisten\AsistenFixtures;
 use Tests\Support\Asisten\FakeAiHttp;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -29,7 +29,7 @@ final class AsistenAdminTest extends CIUnitTestCase
 {
     use AsistenFixtures;
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use PendaftaranFixtures;
     use StreamFilterTrait;

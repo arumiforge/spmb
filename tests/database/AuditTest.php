@@ -7,14 +7,14 @@ use App\Models\AuditLogModel;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * @internal
  */
 final class AuditTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

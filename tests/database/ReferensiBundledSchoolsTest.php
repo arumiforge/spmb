@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Referensi\Database\Seeds\InstallSeeder;
 use Modules\Referensi\Libraries\BundledRegions;
 use Modules\Referensi\Libraries\BundledSchools;
 use Modules\Referensi\Models\SchoolModel;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * The national SD/MI list shipped with SPMB (D-058): manifest, province
@@ -17,7 +17,7 @@ use Modules\Referensi\Models\SchoolModel;
  */
 final class ReferensiBundledSchoolsTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

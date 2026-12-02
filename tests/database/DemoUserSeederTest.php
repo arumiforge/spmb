@@ -5,14 +5,14 @@ declare(strict_types=1);
 use App\Database\Seeds\DemoUserSeeder;
 use App\Models\UserModel;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * @internal
  */
 final class DemoUserSeederTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;

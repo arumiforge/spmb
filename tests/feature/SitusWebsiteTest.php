@@ -9,7 +9,6 @@ use CodeIgniter\I18n\Time;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Modules\Situs\Libraries\FooterLinks;
@@ -17,6 +16,7 @@ use Modules\Situs\Libraries\PopupFiles;
 use Modules\Situs\Libraries\SiteLink;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Models\SiteQuestionModel;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Website extras of the Situs module: news ticker (admin/berita-singkat), home page
@@ -28,7 +28,7 @@ use Modules\Situs\Models\SiteQuestionModel;
 final class SitusWebsiteTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     private const SITUS_KEYS = ['newsEnabled', 'newsInterval', 'popupEnabled', 'popupTitle', 'popupText', 'popupImage', 'popupAttachment', 'popupAttachmentName',

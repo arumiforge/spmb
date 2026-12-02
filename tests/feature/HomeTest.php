@@ -6,9 +6,9 @@ use App\Libraries\BrandingAssets;
 use App\Libraries\ModuleRegistry;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Kartu\KartuFixtures;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\Kartu\KartuFixtures;
  */
 final class HomeTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use KartuFixtures;
 

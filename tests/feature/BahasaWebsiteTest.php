@@ -8,7 +8,6 @@ use CodeIgniter\I18n\Time;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\School;
 use Config\Services;
@@ -16,6 +15,7 @@ use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Models\SiteQuestionModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -28,7 +28,7 @@ use Tests\Support\Pendaftaran\PendaftaranFixtures;
 final class BahasaWebsiteTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use PendaftaranFixtures;
 

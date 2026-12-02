@@ -5,11 +5,11 @@ declare(strict_types=1);
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Kartu\Controllers\Periksa;
 use Modules\Kartu\Services\CardTokenService;
 use Modules\Tes\Services\Scheduler;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Tes\TesFixtures;
 use Tests\Support\ViewerAccounts;
 
@@ -24,7 +24,7 @@ use Tests\Support\ViewerAccounts;
 final class TesKehadiranTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use TesFixtures;
     use ViewerAccounts;

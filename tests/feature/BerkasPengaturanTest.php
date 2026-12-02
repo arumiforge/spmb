@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Database\Seeds\InstallSeeder;
 use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Required documents and image settings (/admin/pengaturan/berkas).
@@ -20,7 +20,7 @@ final class BerkasPengaturanTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
     use BerkasTestHelpers;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
 
     protected $namespace;

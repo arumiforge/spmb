@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Referensi\Database\Seeds\DemoSeeder;
 use Modules\Referensi\Models\SchoolModel;
+use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -15,7 +15,7 @@ use Tests\Support\Referensi\ReferensiFixtures;
  */
 final class ReferensiSchoolModelTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
     use ReferensiFixtures;
 
     protected $namespace;

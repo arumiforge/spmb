@@ -9,12 +9,12 @@ use CodeIgniter\CLI\Commands;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\Services;
 use Modules\Situs\Libraries\AnswerRenderer;
 use Modules\Situs\Models\SiteQuestionModel;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Tanya Jawab (D-072): admin screen /admin/tanya-jawab, public /tanya-jawab,
@@ -25,7 +25,7 @@ use Modules\Situs\Models\SiteQuestionModel;
 final class SitusTanyaJawabTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
-    use DatabaseTestTrait;
+    use FastDatabase;
     use FeatureTestTrait;
     use StreamFilterTrait;
 

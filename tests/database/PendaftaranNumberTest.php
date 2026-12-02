@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use CodeIgniter\Test\DatabaseTestTrait;
 use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Pendaftaran\Services\RegistrationNumber;
+use Tests\Support\Database\FastDatabase;
 
 /**
  * Registration numbers (FR-REG-03, D-031).
@@ -14,7 +14,7 @@ use Modules\Pendaftaran\Services\RegistrationNumber;
  */
 final class PendaftaranNumberTest extends CIUnitTestCase
 {
-    use DatabaseTestTrait;
+    use FastDatabase;
 
     protected $namespace;
     protected $refresh = true;
