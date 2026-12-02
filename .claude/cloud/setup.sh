@@ -7,8 +7,8 @@
 #
 # It runs as root after the repository is cloned, from the folder that holds the checkout
 # (so the repository is ./spmb). It installs PHP 8.5.13+ and Node.js 24 (D-069) and MySQL,
-# creates the dev and test databases, installs dependencies, builds the frontend and runs
-# `spmb:install --demo`. Safe to run again. Never put secrets in this file.
+# tunes MySQL for tests, creates the dev and test databases, installs dependencies, builds the
+# frontend and runs `spmb:install --demo`. Safe to run again. Never put secrets in this file.
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -29,11 +29,27 @@ for d in /opt/node22/bin /usr/local/bin; do
     if [ -e "$d/$b" ]; then ln -sf "/usr/bin/$b" "$d/$b"; fi
   done
 done
-service mysql start
+# MySQL for a throwaway container (D-113): buffer pool ~27% of RAM, no fsync per commit, no
+# binary log, no doublewrite. Fast for tests; never use these settings on a server.
+mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+pool_mb=$(( mem_mb * 27 / 100 / 128 * 128 ))
+[ "$pool_mb" -ge 256 ] || pool_mb=256
+cat > /etc/mysql/mysql.conf.d/zz-spmb-session.cnf <<CNF
+[mysqld]
+innodb_buffer_pool_size = ${pool_mb}M
+innodb_flush_log_at_trx_commit = 0
+innodb_doublewrite = 0
+sync_binlog = 0
+disable_log_bin
+performance_schema = OFF
+max_connections = 300
+CNF
+service mysql restart || service mysql start
 mysql -e "CREATE DATABASE IF NOT EXISTS spmb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql -e "CREATE DATABASE IF NOT EXISTS spmb_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql -e "CREATE USER IF NOT EXISTS 'spmb'@'localhost' IDENTIFIED BY 'spmb'"
-mysql -e "GRANT ALL ON spmb.* TO 'spmb'@'localhost'; GRANT ALL ON spmb_test.* TO 'spmb'@'localhost'"
+# spmb_test plus one database per parallel test worker / agent worktree (spmb_test_1, spmb_test_a1_2, …)
+mysql -e "GRANT ALL ON spmb.* TO 'spmb'@'localhost'; GRANT ALL ON \`spmb\\_test%\`.* TO 'spmb'@'localhost'"
 if [ -d spmb ]; then
   cd spmb
   export COMPOSER_ALLOW_SUPERUSER=1
