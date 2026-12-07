@@ -18,8 +18,6 @@ export const kitDefaults = {
     'table.loading': 'Memuat data…',
     'table.previous': 'Sebelumnya',
     'table.next': 'Berikutnya',
-    'table.first': 'Halaman pertama',
-    'table.last': 'Halaman terakhir',
     'table.page': 'Halaman {page}',
     'table.pagination': 'Pindah halaman',
     'table.sortBy': 'Urutkan menurut {column}',
