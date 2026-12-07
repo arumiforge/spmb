@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [148](148-kosong-antrean-berkas.md) (D-135, isometric). Kept for history.
 
 # 053 — kosong-antrean-berkas
 

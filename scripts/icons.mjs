@@ -1,9 +1,13 @@
-// Copies the Lucide icons listed in resources/icons.json from node_modules/lucide-static
-// into app/Helpers/lucide_icons.php, so production needs no Node (D-070).
-// Run: node scripts/icons.mjs   (or npm run icons)
+// Icons listed in resources/icons.json (run: npm run icons, then commit the output):
+// - "hugeicons": compiled from the licensed pro/hugeicons into resources/js/icons/icons.generated.tsx for the
+//   React frontend (D-132, D-136; scripts/lib/hugeicons.mjs).
+// - "icons", "aliases", "brands": Lucide icons and Simple Icons brand marks copied into
+//   app/Helpers/lucide_icons.php for the old PHP views (D-070), until the React switch removes them.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { compile } from './lib/hugeicons.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(join(root, 'resources/icons.json'), 'utf8'));
@@ -88,3 +92,16 @@ ${Object.entries(brands).map(([k, v]) => `        ${php(k).padEnd(brandPad)} => 
 
 writeFileSync(join(root, 'app/Helpers/lucide_icons.php'), out);
 console.log(`Wrote ${Object.keys(icons).length} icons and ${Object.keys(aliases).length} aliases to app/Helpers/lucide_icons.php`);
+
+const proDir = join(root, 'pro/hugeicons');
+if (!existsSync(proDir)) {
+    console.error('pro/hugeicons not found: the Hugeicons map was not rebuilt (the committed one stays).');
+    process.exit(1);
+}
+try {
+    writeFileSync(join(root, 'resources/js/icons/icons.generated.tsx'), compile(manifest.hugeicons ?? [], proDir));
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
+console.log(`Wrote ${(manifest.hugeicons ?? []).length} Hugeicons to resources/js/icons/icons.generated.tsx`);

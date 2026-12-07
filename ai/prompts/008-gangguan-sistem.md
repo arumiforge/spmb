@@ -7,8 +7,10 @@ shape: square
 size: 1024x1024
 background: transparent
 variants: light+dark
-status: done
+status: superseded
 ---
+
+> Status: superseded by [133](133-gangguan-sistem.md) (D-135, isometric). Kept for history.
 
 # 008 — gangguan-sistem
 

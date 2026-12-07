@@ -1,0 +1,12 @@
+*
+!resources/
+!resources/js/
+!resources/js/**/
+!resources/js/**/*.ts
+!resources/js/**/*.tsx
+!app/
+!app/Modules/
+!app/Modules/*/
+!app/Modules/*/Pages/
+!app/Modules/*/Pages/**
+resources/js/icons/icons.generated.tsx

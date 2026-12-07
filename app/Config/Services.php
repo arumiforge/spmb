@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Libraries\ApplicantAccess;
 use App\Libraries\AuditLogger;
+use App\Libraries\Inertia\Factory as InertiaFactory;
 use App\Libraries\Language;
 use App\Libraries\Locales;
 use App\Libraries\Menu;
@@ -169,5 +170,17 @@ class Services extends BaseService
         return new Menu(service('modules'), [
             ['label' => 'Dasbor', 'url' => 'admin', 'icon' => 'chart', 'permission' => 'dasbor.view', 'order' => 0],
         ]);
+    }
+
+    /**
+     * Inertia adapter for the React pages (D-132): App\Libraries\Inertia\Inertia::render() uses it.
+     */
+    public static function inertia(bool $getShared = true): InertiaFactory
+    {
+        if ($getShared) {
+            return static::getSharedInstance('inertia');
+        }
+
+        return new InertiaFactory();
     }
 }

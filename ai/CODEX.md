@@ -15,7 +15,8 @@ the assets into the app. You do not touch application code.
 - Never change `app/`, `public/`, `resources/`, `docs/`, other briefs, or anything outside `ai/`.
 - Never copy school logos or the content of `flowbite/` (licensed source) into an asset.
 - Work on a new branch `art/codex-<YYYYMMDD>-<batch>` (for example `art/codex-20261123-svg-kit`),
-  created from the latest `main`. Open **one pull request into `main`** per batch. **Never merge it.**
+  created from the latest `react` (the overhaul integration branch; `main` after the switch). Open **one pull
+  request into `react`** per batch. **Never merge it.**
 
 ## 2. Git identity and commit rules
 
@@ -34,9 +35,11 @@ git config core.hooksPath .githooks
 
 ## 3. Read first, in this order
 
-1. [`style-guide.md`](style-guide.md) — identity, respect rules for religious elements, palette, cast,
-   painting look, SVG rules, D-070 visual rules. **Mandatory for every asset.**
-2. [`README.md`](README.md) — the queue. Make only rows with status `requested`, batch by batch, in ID order.
+1. [`style-guide.md`](style-guide.md) — identity, respect rules for religious elements, the isometric look
+   (D-135), figures, colour tokens, SVG format and budgets, D-070 visual rules. **Mandatory for every asset.**
+2. [`README.md`](README.md) — the queue. Make only rows with status `open` (isometric briefs 100 onwards) or
+   `requested` (kept SVG kit), batch by batch, in ID order. Briefs with status `superseded` (001–079
+   paintings) are history: never make them.
 3. Each brief `prompts/<ID>-<name>.md` — purpose, where it is used, composition, files, alt text and
    acceptance checks. The brief wins over this page when they differ; the style guide's section 2
    (respect) always wins.
@@ -49,7 +52,8 @@ Everything you deliver lives under `ai/generated/`:
 ai/generated/
 ├── <name>[-variant].webp          painting masters at the generator's native size, WebP quality 92
 ├── install/                       files ready to install, already at their final size
-│   ├── img/<area>/<file>          → copied by Claude to public/assets/img/<area>/<file>
+│   ├── img/iso/<group>/<file>.svg → isometric art, copied by Claude to resources/img/iso/<group>/<file>.svg
+│   ├── img/<area>/<file>          → kept SVG kit and share rasters, copied to public/assets/img/<area>/<file>
 │   └── css/<file>.css             → copied by Claude to resources/css/visual/<file>.css
 ├── demo/index.html                one static preview page for every SVG/CSS asset (see section 6)
 └── README.md                      the delivery table (update it in every pull request)
@@ -61,7 +65,21 @@ ai/generated/
   on list only `light, hijau` (D-083: no dark copies; style guide → Variants).
 - `ai/output/` is a git-ignored scratch folder: put drafts and your check screenshots there.
 
-## 5. Paintings (WebP)
+## 5. Isometric art (SVG, briefs 100 onwards, D-135)
+
+1. Read the brief and style guide §3–§7. Draw the art **as SVG code** on the 2:1 grid of the class viewBox
+   (you may make a private concept sketch with an image model from the brief's prompt; never trace it and
+   never embed a bitmap).
+2. Colours only through the scoped classes and `var(--art-…,#fallback)` tokens of style guide §5–§6; root
+   `class="iso-NNN"`, ids `iso-NNN-…`, no `width`/`height`, no text, filters, animation or external references.
+3. Minify (svgo default preset, `removeViewBox` off) and stay within the class budget. Only when an SVG
+   cannot meet it after simplifying, add the WebP fallback of style guide §6 and explain it in the pull request.
+4. Add every SVG to `ai/generated/demo/iso.html` (section 6) and check it light and dark, blue and green, at
+   the sizes of style guide §7. Look at every screenshot before you accept the art.
+5. The share image (121) also needs `img/share/bagikan-umum-iso.png` and `.webp`, rendered from the SVG at
+   1200 × 630 with the default blue brand.
+
+## 5a. Paintings (legacy, briefs 001–079: superseded, do not make; section numbers below refer to the old style guide in git history)
 
 1. Generate with your image generation tool (or the OpenAI Images API with a `gpt-image` model, if your
    environment provides a key) in the shape the brief names: square 1024×1024, landscape 1536×1024 or
@@ -91,7 +109,7 @@ ai/generated/
 
 ## 6. SVG and CSS assets
 
-1. Write the SVG by hand, following style guide §5 (masks are `#000` on transparency; inline SVGs use
+1. Write the SVG by hand, following style guide §13 and the brief (masks are `#000` on transparency; inline SVGs use
    `currentColor`; no text, scripts, images or external references; within the size budget).
 2. CSS files are plain CSS (no build step needed, no `@apply`), wrapped in `@layer components { … }`,
    using only the app's tokens: `var(--color-primary-50 … 950)` and `var(--brand)`, Tailwind's grey
@@ -99,7 +117,10 @@ ai/generated/
    `-webkit-mask-*` next to `mask-*`. Every animation and transition sits inside
    `@media (prefers-reduced-motion: no-preference)` or is switched off under `reduce`.
    Support Windows high contrast with `@media (forced-colors: active)` where the brief asks.
-3. Build or extend `ai/generated/demo/index.html`: a single static page (no CDN, no external fonts) that
+3. For isometric art, build or extend `ai/generated/demo/iso.html`: inline every SVG (paste the file or
+   fetch it), define the `--art-*` tokens of style guide §5 (light on `:root`, dark under `.dark`, brand
+   `--art-brand-N` derived from the brand switch with `color-mix()`), and show each asset at its 360 px and
+   1280 px sizes. For the kept SVG kit, build or extend `ai/generated/demo/index.html`: a single static page (no CDN, no external fonts) that
    links the CSS from `../install/css/`, defines the primary tokens the same way as
    `resources/css/app.css` (copy the `color-mix()` scale), and has two switches: brand colour
    (blue `#2563EB` / green `#005C2F`) and light/dark (toggle `.dark` on `<html>`). Show every asset of the
@@ -118,15 +139,16 @@ python3 ai/tools/check_assets.py            # every brief with status generated
 python3 ai/tools/check_assets.py 015 016    # only these briefs
 ```
 
-It checks file names, sizes, budgets, alpha, SVG safety rules and the D-070 CSS rules. Fix every `FAIL`.
+It checks file names, sizes, budgets, alpha, SVG safety rules, the D-070 CSS rules and, for isometric
+briefs (`kind: iso`), the class budget, viewBox grid, colour tokens, id prefixes and forbidden elements. Fix every `FAIL`.
 Then do the brief's own **Acceptance checks** by eye and tick them in the pull request body.
 
 ## 8. Deliver
 
-1. Set `status: generated` in each delivered brief and in the queue table of `ai/README.md`.
+1. Set `status: generated` (from `open` or `requested`) in each delivered brief and in the queue table of `ai/README.md`.
 2. Update `ai/generated/README.md`: one row per delivered file — ID, file, size in px and KB,
    background, and review notes (e.g. "regenerated twice: removed letter-like marks on the board").
-3. Commit, push, and open the pull request into `main`:
+3. Commit, push, and open the pull request into `react`:
    - title: `feat(ai): <batch> (<first ID>–<last ID>)`;
    - body: the delivery table, the ticked acceptance checks per brief, the checker output, and
      "Ready for Claude to review and install." No AI attribution.

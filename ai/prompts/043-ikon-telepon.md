@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: ikon-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [129](129-ikon-telepon.md) (D-135, isometric). Kept for history.
 
 # 043 — ikon-telepon
 

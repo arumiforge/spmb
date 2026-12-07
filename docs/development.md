@@ -90,7 +90,7 @@ Then:
 ```bash
 php spark key:generate                 # writes encryption.key into .env
 php spark spmb:install --demo          # migrations + first Super Admin (prompted) + demo accounts
-npm ci && npm run build                # Tailwind/Flowbite assets into public/build/
+npm ci && npm run build                # old Tailwind/Flowbite assets + Vite React build into public/build/
 php spark serve                        # http://localhost:8080/masuk
 ```
 
@@ -145,8 +145,10 @@ A session then only needs `.env` (see above), `php spark key:generate` and
 | `composer test` | All tests in parallel, one worker per CPU core, as in CI (`scripts/test-parallel.php`, D-113) |
 | `composer test:affected` | Only the tests for files changed since `origin/main` (sub-agents; `php scripts/test-parallel.php --affected=<base> --workers=2` for another base) |
 | `composer test:serial` | All tests in one PHPUnit process (`vendor/bin/phpunit --no-coverage`) |
-| `npm run build` | Build CSS/JS into `public/build/` (run after changing views: Tailwind scans them) |
-| `npm run dev` | Rebuild CSS/JS on change |
+| `npm run build` | Both frontend builds into `public/build/`: the old Tailwind CLI + esbuild assets of the PHP views (`build:legacy`) and the Vite build of the React pages (`build:react`, manifest in `public/build/.vite/`) |
+| `npm run dev` | Vite dev server for the React pages (writes `public/build/hot`; the root view then loads from it). `npm run dev:legacy` rebuilds the old CSS/JS on change |
+| `npm run typecheck` / `npm run lint:js` / `npm run test:js` | TypeScript strict check, ESLint + Prettier, Vitest + React Testing Library (D-132) |
+| `npm run icons` | Recompile `resources/icons.json`: Hugeicons Pro from `pro/hugeicons` into `resources/js/icons/icons.generated.tsx`, Lucide into `app/Helpers/lucide_icons.php`; commit both |
 | `composer lint` / `composer fix` | Check / apply CodeIgniter coding standard |
 | `php spark routes` | List routes (check Indonesian slugs) |
 | `php spark spmb:install` | Migrations (all namespaces) + first Super Admin; idempotent |
@@ -177,3 +179,22 @@ A session then only needs `.env` (see above), `php spark key:generate` and
   follow-up request to carry `$_SESSION` forward (see `tests/feature/TwoFactorFlowTest.php`).
 - UI wording and glossary: `.claude/skills/spmb-copy/SKILL.md`.
 - Illustrations: `ai/README.md`.
+
+## React pages through Inertia (overhaul, D-132)
+
+During the overhaul the React pages live next to the PHP views (plan: `docs/overhaul-plan.md`, sections 1.2–1.6).
+
+- Controller: `return Inertia::render('App/Dashboard', ['rows' => fn () => …], lang: ['App']);`
+  (`App\Libraries\Inertia\Inertia`). Closures are evaluated only when sent; `Inertia::optional(fn)` only on a
+  partial reload that names it; `Inertia::always(value)` also on partial reloads; `Inertia::location($url)` for
+  downloads and other sites. `lang:` lists the CI4 language files the page reads with `useT('App.dashboard')`.
+- Page files: `App/<Page>` → `resources/js/pages/<Page>.tsx`; `<Module>/<Page>` → `app/Modules/<Module>/Pages/<Page>.tsx`.
+- Shared props (`SharedProps`): `auth.user`, `can`, `menu`, `school`, `errors`, `locale`, `dir`, `features`, `t`;
+  the page object also carries `flash` (session flashdata). Types in `resources/js/types/index.ts`.
+- Validation: keep CI4 validation and `redirect()->back()->withInput()` / `->with('errors', …)`; the errors come
+  back as the `errors` prop. CSRF: the page gets an `XSRF-TOKEN` cookie and the client sends `X-XSRF-TOKEN`.
+- Tests: `use Tests\Support\InertiaAssertions;` then `$this->assertInertia($result, 'App/Dashboard', fn (array $props) => …)`;
+  `$this->withHeaders($this->inertiaHeaders())` for an Inertia visit. Read bodies with `$result->response()->getBody()`
+  (`TestResponse::getBody()` goes through the DOM parser).
+- UI: shadcn/ui primitives in `resources/js/components/ui` (Radix), logical classes only (`ms-`, `pe-`, `start-`;
+  ESLint rejects `ml-`/`pr-`/`left-`), icons with `<Icon name="tick-02" />` from the list in `resources/icons.json`.

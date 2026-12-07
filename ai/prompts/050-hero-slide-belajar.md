@@ -7,8 +7,10 @@ generate: landscape 1536x1024
 background: transparent
 variants: light, hijau
 batch: slide-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [101](101-beranda-kelas.md) (D-135, isometric). Kept for history.
 
 # 050 — hero-slide-belajar
 

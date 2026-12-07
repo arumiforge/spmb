@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\SetupChecklist;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Pendaftaran\Services\ApplicantStats;
 
 class Dashboard extends BaseController
@@ -30,6 +32,32 @@ class Dashboard extends BaseController
             // "Persiapan sistem" (D-099) for the people who set the system up, with only the steps they can fix.
             'setup' => $user->can('pengaturan.sekolah') || $user->can('sistem.server') ? (new SetupChecklist())->steps($user) : [],
         ]);
+    }
+
+    /**
+     * React preview of the dashboard through Inertia (overhaul stage 1, `App/Dashboard`).
+     */
+    public function preview(): ResponseInterface
+    {
+        $user = auth()->user();
+
+        return Inertia::render('App/Dashboard', [
+            'greeting' => 'Selamat datang, ' . ($user->full_name ?: $user->username) . '.',
+            'stats'    => static function (): array {
+                if (! service('modules')->isEnabled('Pendaftaran')) {
+                    return [];
+                }
+
+                $summary = (new ApplicantStats())->summary();
+
+                return [
+                    ['label' => 'Pendaftar tahun ini', 'value' => $summary['total']],
+                    ['label' => 'Daftar hari ini', 'value' => $summary['today']],
+                    ['label' => 'Berkas lengkap', 'value' => $summary['complete']],
+                    ['label' => 'Mungkin ganda', 'value' => $summary['duplicates']],
+                ];
+            },
+        ], lang: ['App']);
     }
 
     /**

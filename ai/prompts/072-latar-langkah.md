@@ -4,8 +4,10 @@ name: latar-langkah
 kind: svg
 batch: langkah
 files: img/langkah/latar-langkah-1.svg, img/langkah/latar-langkah-2.svg, img/langkah/latar-langkah-3.svg, css/latar-langkah.css
-status: done
+status: superseded
 ---
+
+> Status: superseded by [105](105-langkah-kelas.md)–[109](109-langkah-berkas.md) (D-135, isometric). Kept for history.
 
 # 072 — latar-langkah (art backgrounds of the "Cara mendaftar" cards)
 

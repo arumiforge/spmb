@@ -11,8 +11,23 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 - Data dictionary (`docs/data-dictionary.md`): every table and column of the overhaul schema with types, keys,
   defaults and the old → new mapping. Integration branch `react` created from `main`.
 - Decision D-139: every module is switched on at the React switch; none ships switched off.
+- Overhaul stage 1, foundation (D-132, D-140): Vite + React 19 + TypeScript strict + Tailwind v4 build next to the
+  old one; shadcn/ui base primitives (Radix, logical RTL classes) in `resources/js/components/ui`; ESLint, Prettier,
+  Vitest + React Testing Library (`npm run typecheck`, `lint:js`, `test:js`); in-house Inertia adapter
+  (`app/Libraries/Inertia`: HTML and JSON pages, lazy/optional/always props, partial reloads, asset version 409,
+  303 redirects, errors and flash, shared props, translations, location visits, XSRF cookie) with the root view
+  `app/Views/inertia.php`, a Vite manifest helper and `InertiaAssertions` for feature tests; Hugeicons Pro
+  compiler (`npm run icons` → `resources/js/icons/icons.generated.tsx`) and `<Icon>`; React dashboard preview at
+  `/admin/baru`; CI frontend job runs typecheck, lint, Vitest and both builds.
+- Isometric art (D-135, D-141): `ai/style-guide.md` rewritten for 3D isometric vector art (2:1 grid, three face
+  tones, faceless santri figures, `--art-*` colour tokens for light/dark and white label, SVG budgets); 86 new
+  Codex briefs 100–185 with `_template-iso.md`; `ai/tools/check_assets.py` checks isometric SVGs; the queue in
+  `ai/README.md` is rebuilt and Codex art PRs go into `react`.
 
 ### Changed
+- Painted briefs 001–079 are marked superseded (kept for history), the SVG kit (013–018, 049) is kept for review
+  against the isometric style. `npm run build` runs both builds (`build:legacy`, `build:react`); `npm run dev` is
+  the Vite dev server. CI4's CSRF header is `X-XSRF-TOKEN` (D-140). esbuild 0.28.
 - Tests run in parallel (D-113): `composer test` uses one PHPUnit worker per CPU core with its own test
   database, and database tests migrate once per process and reset only the tables a test touched (full suite
   16 min → 72 s in a cloud session). `composer test:affected` runs only the tests for changed files,

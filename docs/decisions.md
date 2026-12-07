@@ -661,3 +661,33 @@ Decision: Work runs as a sequence of sessions, one stage each. A session reads `
 Status: accepted (user, 2026-12-07; answers the stage 0 question on D-134)
 Decision: The React release switches on every module for the first client, the March features included (scores, announcements, WhatsApp sending, re-registration, interview, payments, equipment, reports); no module ships switched off to be turned on later. The switch waits until all of them are done. The feature switches (Fitur page, module registry of D-020) stay in the product for other schools. WhatsApp sending without a connected provider falls back to the ready-message buttons of D-125 step 1.
 Consequences: The 20 December checkpoint (`docs/overhaul-plan.md` section 6) also checks the schedule of stages 12–18; after a go there is no later fallback, so a stage running late is caught there.
+
+## D-140 — Inertia adapter details: protocol v3, session CSRF with a mirror cookie, side-by-side builds (2026-12-07)
+Status: accepted (overhaul stage 1; refines D-132 and `docs/overhaul-plan.md` 1.2–1.4)
+Context: The current `@inertiajs/react` is v3 (the plan assumed v2): the first page object sits in a
+`<script data-page="app" type="application/json">` tag and `flash` is a top-level page field. CI4's CSRF runs in
+session mode for the old views.
+Decision: The in-house adapter (`app/Libraries/Inertia`) speaks the v3 protocol. `Inertia::render($component, $props,
+lang: [...])` takes the language files as a named argument (the plan's `->lang()` chain would need a custom response
+class). Session flashdata goes into the page's `flash` (validation errors excluded), errors into the `errors` prop
+(error bags supported). CSRF stays in session mode: every Inertia response sets a readable `XSRF-TOKEN` cookie with
+the current token and `Config\Security::$headerName` is `X-XSRF-TOKEN`, so the old forms and the React client work
+with the same token. Optional props are sent only when a partial reload names them. A global `inertia` filter does
+the 409 version check, the 303 after PUT/PATCH/DELETE and stores Inertia visits as the previous URL for
+`redirect()->back()`. Vite and the old Tailwind CLI + esbuild build run side by side into `public/build/` until the
+switch (`npm run build` runs both). The React theme is `resources/css/react.css` (becomes `app.css` at the switch).
+Base primitives follow shadcn/ui (MIT) because `pro/shadcnstudio` ships blocks that import them but not the
+primitives themselves. Hugeicons keys are the file name (Rounded Stroke) or `name:style`.
+Consequences: Stage 2 builds the layouts on this API. Tests read bodies with `$result->response()->getBody()`.
+
+## D-141 — Isometric art format details (2026-12-07)
+Status: accepted (overhaul stage 1, art agent; refines D-135 and `docs/overhaul-plan.md` 5.1–5.2)
+Decision: Art uses a true 2:1 pixel grid (lines at about 26.57°, not 30°). Each asset is one SVG for light and dark,
+recoloured by `--art-*` CSS tokens (dark set under `.dark`), so React must inline the SVG (e.g. a Vite `?raw` import in
+the `Art`/`EmptyState` components); an `<img>` cannot be recoloured. Budget classes besides the plan's four: `page`
+≤ 40 KB, `module` ≤ 25 KB, `state` ≤ 20 KB, `share` SVG ≤ 60 KB plus PNG/WebP ≤ 200 KB at 1200×630. New briefs use status
+`open`; brief 010 maps to 144, and 169/170 are the empty states of academic years and class statements. Codex art
+PRs go into `react` until the switch.
+Consequences: Stage 2 writes `Art`/`EmptyState` to inline SVGs and adds `resources/css/art.css` (tokens) when the
+first art lands; the `spmb-ai-image` skill still describes paintings and is rewritten in stage 11 (or earlier when art
+arrives).
