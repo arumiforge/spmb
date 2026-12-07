@@ -49,8 +49,9 @@ final class AuthGroupsTest extends CIUnitTestCase
             static fn (string $key): string => explode('.', $key)[0] . '.*',
             array_keys($this->config->permissions),
         ));
+        $perUser = array_map(static fn (string $scope): string => $scope . '.*', AuthGroups::PER_USER_SCOPES);
 
-        $this->assertSame([], array_values(array_diff($scopes, $this->config->matrix['superadmin'])));
+        $this->assertSame([], array_values(array_diff($scopes, $this->config->matrix['superadmin'], $perUser)));
     }
 
     public function testOnlySuperAdminManagesAdminsAndSystem(): void
@@ -88,20 +89,69 @@ final class AuthGroupsTest extends CIUnitTestCase
         $this->assertSame(['superadmin', 'admin'], $holders('pendaftar.delete'));
 
         // D-051: Panitia also records test attendance, re-registration and uniform pickup; settings stay with Admin Sekolah.
-        $this->assertSame(['superadmin', 'admin', 'panitia'], $holders('tes.kehadiran'));
         $this->assertSame(['superadmin', 'admin', 'panitia'], $holders('daftar-ulang.proses'));
-        $this->assertSame(['superadmin', 'admin', 'panitia'], $holders('seragam.proses'));
+        $this->assertSame(['superadmin', 'admin', 'panitia', 'petugas_perlengkapan'], $holders('perlengkapan.serahkan'));
         $this->assertNotContains('tes.atur', $this->config->matrix['panitia']);
         $this->assertNotContains('pengaturan.pendaftaran', $this->config->matrix['panitia']);
     }
 
     /**
-     * D-063: only Admin Sekolah and Panitia for school staff (plus the developer's Super Admin).
+     * D-130: the staff roles (plus the developer's Super Admin); current users keep admin/panitia.
      */
-    public function testOnlyThreeStaffRoles(): void
+    public function testRolesOfD130(): void
     {
-        $this->assertSame(['superadmin', 'admin', 'panitia'], array_keys($this->config->groups));
+        $this->assertSame(
+            ['superadmin', 'admin', 'panitia', 'bendahara', 'pimpinan', 'petugas_perlengkapan', 'petugas_tes'],
+            array_keys($this->config->groups),
+        );
         $this->assertSame('panitia', $this->config->defaultGroup);
+    }
+
+    /**
+     * D-126, D-130: the interview permission is in no role, not even Super Admin; it is granted per user.
+     */
+    public function testInterviewPermissionIsInNoRole(): void
+    {
+        $this->assertArrayHasKey('wawancara.view', $this->config->permissions);
+        $this->assertArrayHasKey('wawancara.edit', $this->config->permissions);
+
+        foreach ($this->config->matrix as $group => $permissions) {
+            foreach ($permissions as $permission) {
+                $this->assertStringStartsNotWith('wawancara.', $permission, $group);
+            }
+        }
+    }
+
+    /**
+     * D-130: what the new roles may do.
+     */
+    public function testNewRolePermissions(): void
+    {
+        $holders = function (string $permission): array {
+            $scope = explode('.', $permission)[0] . '.*';
+
+            return array_keys(array_filter(
+                $this->config->matrix,
+                static fn (array $list): bool => in_array($permission, $list, true) || in_array($scope, $list, true),
+            ));
+        };
+
+        $this->assertSame(['superadmin', 'admin', 'bendahara'], $holders('pembayaran.terima'));
+        $this->assertSame(['superadmin', 'admin', 'bendahara', 'pimpinan'], $holders('laporan.keuangan'));
+        $this->assertSame(['superadmin', 'admin', 'petugas_perlengkapan'], $holders('perlengkapan.stok'));
+        $this->assertSame(['superadmin', 'admin', 'panitia', 'petugas_tes'], $holders('nilai.input'));
+        $this->assertSame(['superadmin', 'admin', 'panitia', 'petugas_tes'], $holders('tes.kehadiran'));
+
+        // Pimpinan reads only: no permission that changes data.
+        foreach ($this->config->matrix['pimpinan'] as $permission) {
+            $this->assertContains($permission, ['dasbor.view', 'pendaftar.view', 'laporan.view', 'laporan.export', 'laporan.keuangan', 'analitik.view'], $permission);
+        }
+
+        // Petugas Tes and Petugas Perlengkapan do not see applicant records or settings.
+        foreach (['petugas_tes', 'petugas_perlengkapan'] as $group) {
+            $this->assertNotContains('pendaftar.view', $this->config->matrix[$group], $group);
+            $this->assertNotContains('pengaturan.*', $this->config->matrix[$group], $group);
+        }
     }
 
     public function testDefaultGroupExists(): void
