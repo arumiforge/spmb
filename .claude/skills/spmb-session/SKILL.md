@@ -30,7 +30,9 @@ leave it in a state the next session (possibly another account) can pick up.
 4. **Claim work**: check *Active work* in `progress.md` and open PRs. Never
    commit to a branch another session has claimed. Use the branch this session
    was given, or create one from `origin/main`; add/update your row
-   (branch, session label, task, status) and commit it early.
+   (branch, session label, task, status) and commit it early. Push and open the
+   PR (into `react` during the overhaul) right after that first commit; later
+   pushes update it (user, 2026-12-07).
 5. Tell the user in one or two lines where things stand and what you will do.
 
 ## During the session

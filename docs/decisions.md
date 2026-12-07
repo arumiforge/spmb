@@ -693,7 +693,7 @@ first art lands; the `spmb-ai-image` skill still describes paintings and is rewr
 arrives).
 
 ## D-142 — Stage 2 shells: public preview at `/baru`, SSR only on opt-in pages, shared shell props (2026-12-07)
-Status: accepted (overhaul stage 2; refines `docs/overhaul-plan.md` 1.2, 1.5 and 3.1)
+Status: accepted (user, 2026-12-07: placeholder at `/baru` confirmed; overhaul stage 2; refines `docs/overhaul-plan.md` 1.2, 1.5 and 3.1)
 Context: Stage 2 needs a server-rendered public placeholder, but the old home at `/` (ticker, popup, slides, 34
 feature-test calls) stays in use on staging until stage 7 rebuilds it.
 Decision: The React home placeholder lives at `/baru` (like the dashboard preview at `/admin/baru`); stage 7 moves
