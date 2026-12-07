@@ -19,7 +19,8 @@ type AuthLayoutProps = {
  * Used by wrapping, not as a persistent layout: each auth page passes its own title.
  */
 export default function AuthLayout({ children, title, art }: AuthLayoutProps) {
-    const { school, urls } = usePage<SharedProps>().props;
+    // `logoWide`: the wide school logo, sent by the sign-in pages when one is uploaded (white label).
+    const { school, urls, logoWide } = usePage<SharedProps & { logoWide?: string | null }>().props;
 
     useEffect(() => forceLight(), []);
 
@@ -28,15 +29,19 @@ export default function AuthLayout({ children, title, art }: AuthLayoutProps) {
             <Head title={title} />
             <div className="flex flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6">
                 <a href={urls.home} className="flex items-center gap-3 text-foreground">
-                    {school.logo ? (
+                    {logoWide ? (
+                        <img src={logoWide} alt={school.name} className="h-12 w-auto max-w-72 object-contain" />
+                    ) : school.logo ? (
                         <img src={school.logo} alt="" className="size-12 object-contain" />
                     ) : (
                         <Icon name="school" className="size-10 text-primary" />
                     )}
-                    <span className="flex flex-col leading-tight">
-                        <span className="text-lg font-semibold">{school.name}</span>
-                        {school.tagline && <span className="text-sm text-muted-foreground">{school.tagline}</span>}
-                    </span>
+                    {!logoWide && (
+                        <span className="flex flex-col leading-tight">
+                            <span className="text-lg font-semibold">{school.name}</span>
+                            {school.tagline && <span className="text-sm text-muted-foreground">{school.tagline}</span>}
+                        </span>
+                    )}
                 </a>
                 <Card className="w-full max-w-md">
                     <CardContent className="flex flex-col gap-6">{children}</CardContent>

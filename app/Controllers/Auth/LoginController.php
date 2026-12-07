@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Auth;
 
+use App\Libraries\BrandingAssets;
 use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -41,6 +42,7 @@ class LoginController extends ShieldLoginController
 
         return Inertia::render('App/Auth/Login', [
             'action'        => url_to('login'),
+            'logoWide'      => BrandingAssets::url('logoWide'),
             'allowRemember' => (bool) (setting('Auth.sessionConfig')['allowRemembering'] ?? false),
             'old'           => [
                 'login'    => (string) (old('login') ?? old('email') ?? old('username') ?? ''),

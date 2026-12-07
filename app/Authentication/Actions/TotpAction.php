@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Authentication\Actions;
 
 use App\Controllers\Auth\LoginController;
+use App\Libraries\BrandingAssets;
 use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -41,8 +42,9 @@ class TotpAction implements ActionInterface, ConditionalActionInterface
         $user = auth('session')->getAuthenticator()->getPendingUser();
 
         return Inertia::render('App/Auth/TwoFactor', [
-            'expired' => $user === null,
-            'action'  => url_to('auth-action-verify'),
+            'expired'  => $user === null,
+            'action'   => url_to('auth-action-verify'),
+            'logoWide' => BrandingAssets::url('logoWide'),
         ], lang: ['Akun']);
     }
 
