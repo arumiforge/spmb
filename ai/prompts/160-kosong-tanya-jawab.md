@@ -11,11 +11,11 @@ batch: iso-kosong-2
 status: open
 ---
 
-# 160 — kosong-tanya-jawab (empty state: no q&a published)
+# 160 — kosong-tanya-jawab (empty state: no Q&A published)
 
 ## Purpose
 
-One specific empty state: no q&a published. Calm "nothing here yet", never an error.
+One specific empty state: no Q&A published. Calm "nothing here yet", never an error.
 
 ## Where it is used
 
