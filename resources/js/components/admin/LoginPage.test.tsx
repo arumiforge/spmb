@@ -1,10 +1,11 @@
+// Lives here, not next to the page: resources/js/app.tsx bundles every file under pages/ as a page.
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sharedProps } from '@/components/admin/test-props';
 
-import Login from './Login';
+import Login from '@/pages/Auth/Login';
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown>, flash: {} as Record<string, unknown> }));
 const post = vi.hoisted(() => vi.fn());
