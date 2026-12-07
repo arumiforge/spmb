@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: ikon-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [126](126-ikon-panduan.md) (D-135, isometric). Kept for history.
 
 # 040 — ikon-panduan
 

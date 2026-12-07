@@ -7,8 +7,10 @@ shape: landscape
 size: 1536x1024
 background: white
 variants: light
-status: done
+status: superseded
 ---
+
+> Status: superseded by [100](100-beranda-gerbang.md) (D-135, isometric). Kept for history.
 
 # 001 — hero-beranda
 

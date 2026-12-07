@@ -4,7 +4,11 @@
 Usage (from the repository root):
     python3 ai/tools/check_assets.py            # every brief with status "generated"
     python3 ai/tools/check_assets.py 015 019    # only these brief IDs, whatever their status
-    python3 ai/tools/check_assets.py --all      # every brief that is not "done"
+    python3 ai/tools/check_assets.py --all      # every brief that is not "done" or "superseded"
+
+Isometric briefs (kind: iso, from 100 on, D-135) are checked against ai/style-guide.md sections 5-6:
+class budget, viewBox on the 2:1 grid, scoped colour classes with --art-* variables, id prefixes,
+forbidden elements, two-stop gradients and the WebP fallback.
 
 Needs Python 3.9+ and Pillow (pip install pillow) for the WebP/JPEG checks.
 Exit code 1 when any check fails.
@@ -38,6 +42,24 @@ SVG_BUDGET_KB = {"pola": 4, "pemisah": 3, "tombol": 6, "memuat": 4}
 SVG_DEFAULT_KB = 6
 SUFFIX = {"light": "", "dark": "-dark", "hijau": "-hijau", "dark-hijau": "-dark-hijau"}
 FORBIDDEN_SVG_TAGS = {"text", "script", "foreignObject", "image", "style-import", "font", "tspan", "textPath"}
+
+# Isometric SVG classes (D-135): viewBox (width, height) and minified budget in KB; style guide section 6.
+ISO_CLASSES = {
+    "hero": ((1280, 800), 60),
+    "page": ((960, 720), 40),
+    "step": ((640, 480), 25),
+    "module": ((640, 480), 25),
+    "state": ((640, 512), 20),
+    "empty": ((480, 384), 15),
+    "icon": ((256, 256), 6),
+    "share": ((1200, 630), 60),
+}
+ISO_SHARE_RASTER_KB = 200
+ISO_TOKENS = re.compile(
+    r"--art-(?:brand-(?:50|[1-9]00)|neutral-(?:50|[1-9]00)|leaf-[357]00|gold|navy|skin-[1-4]|ink|shadow)"
+)
+ISO_FORBIDDEN = FORBIDDEN_SVG_TAGS | {"filter", "animate", "animateTransform", "animateMotion", "set"}
+COLOUR_PROPS = ("fill", "stroke", "stop-color", "color", "flood-color", "lighting-color")
 
 failures: list[str] = []
 passes = 0
@@ -211,6 +233,112 @@ def check_svg_brief(brief: str, fm: dict[str, str]) -> None:
         fail(brief, "missing ai/generated/demo/index.html")
 
 
+def iso_colour_ok(value: str, allow_current: bool) -> bool:
+    v = value.strip()
+    if v in {"none", "transparent", "inherit"} or v.startswith("url(#"):
+        return True
+    if v == "currentColor":
+        return allow_current
+    m = re.fullmatch(r"var\(\s*(--[\w-]+)\s*,\s*#[0-9a-fA-F]{3,8}\s*\)", v)
+    return bool(m and ISO_TOKENS.fullmatch(m.group(1)))
+
+
+def check_iso_svg(brief: str, path: Path, cls: str) -> None:
+    rel = path.relative_to(ROOT)
+    raw = path.read_text(encoding="utf-8")
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as e:
+        fail(brief, f"{rel} is not valid XML: {e}")
+        return
+    (want_w, want_h), budget = ISO_CLASSES[cls]
+    vb = (root.get("viewBox") or "").replace(",", " ").split()
+    if len(vb) != 4:
+        fail(brief, f"{rel} has no valid viewBox")
+    else:
+        x, y, w, h = (float(n) for n in vb)
+        if (x, y) != (0, 0):
+            fail(brief, f"{rel} viewBox must start at 0 0")
+        if (w, h) != (want_w, want_h):
+            fail(brief, f"{rel} viewBox is {w:g}x{h:g}, class '{cls}' uses {want_w}x{want_h}")
+        if cls != "share" and (w % 32 or h % 16):
+            fail(brief, f"{rel} viewBox {w:g}x{h:g} is off the 2:1 grid (width multiple of 32, height of 16)")
+    if root.get("width") or root.get("height"):
+        fail(brief, f"{rel} has width/height attributes; the app sizes the art")
+    scope = f"iso-{brief}"
+    if scope not in (root.get("class") or "").split():
+        fail(brief, f"{rel} root element needs class=\"{scope}\"")
+    allow_current = cls == "icon"
+    for el in root.iter():
+        tag = el.tag.split("}", 1)[-1]
+        if tag in ISO_FORBIDDEN:
+            fail(brief, f"{rel} contains <{tag}>")
+        if tag in {"linearGradient", "radialGradient"}:
+            stops = [c for c in el if c.tag.split("}", 1)[-1] == "stop"]
+            if len(stops) > 2:
+                fail(brief, f"{rel} has a gradient with {len(stops)} stops (two at most)")
+        for key, value in el.attrib.items():
+            k = key.split("}", 1)[-1]
+            if k.lower().startswith("on"):
+                fail(brief, f"{rel} has an event handler '{k}'")
+            if k == "href" and not value.startswith("#"):
+                fail(brief, f"{rel} references an external resource '{value}'")
+            if k == "id" and not value.startswith(f"{scope}-"):
+                fail(brief, f"{rel} id '{value}' must start with '{scope}-'")
+            if k in COLOUR_PROPS and not iso_colour_ok(value, allow_current):
+                fail(brief, f"{rel} <{tag} {k}=\"{value}\"> must use a scoped class or var(--art-*,#fallback)")
+            if k == "style":
+                for prop, val in re.findall(r"([\w-]+)\s*:\s*([^;]+)", value):
+                    if prop in COLOUR_PROPS and not iso_colour_ok(val, allow_current):
+                        fail(brief, f"{rel} inline style {prop}:{val.strip()} is not an --art-* token")
+    css = "".join(("".join(s.itertext())) for s in root.iter() if s.tag.split("}", 1)[-1] == "style")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        for sel in selectors.split(","):
+            if not sel.strip().startswith(f".{scope}"):
+                fail(brief, f"{rel} style selector '{sel.strip()}' must start with '.{scope}'")
+        for prop, val in re.findall(r"([\w-]+)\s*:\s*([^;]+)", body):
+            if prop in COLOUR_PROPS and not iso_colour_ok(val, allow_current):
+                fail(brief, f"{rel} style {prop}:{val.strip()} is not an --art-* token")
+    if re.search(r"@import|@keyframes|animation\s*:|transition\s*:|url\((?!#)", raw):
+        fail(brief, f"{rel} has motion or an external resource (art has no motion)")
+    bare = re.sub(r"var\([^()]*\)", "", raw)
+    if re.search(r"#[0-9a-fA-F]{3,8}\b(?![\w-])", re.sub(r"(href|id)=\"[^\"]*\"|url\(#[^)]*\)", "", bare)):
+        fail(brief, f"{rel} has a hard-coded colour outside var(--art-*,#fallback)")
+    kb = path.stat().st_size / 1024
+    if kb > budget:
+        webp = path.with_suffix(".webp")
+        if cls in {"icon", "share"} or not webp.is_file():
+            fail(brief, f"{rel} is {kb:.1f} KB, budget {budget} KB (class '{cls}')")
+        else:
+            limit = min(2 * want_w, 1600)
+            for f in (webp, path.with_name(path.stem + "-hijau.webp")):
+                check_raster(brief, f, None, 3 * budget, True, longest=limit)
+    ok()
+
+
+def check_iso_brief(brief: str, fm: dict[str, str]) -> None:
+    cls = fm.get("class", "")
+    if cls not in ISO_CLASSES:
+        fail(brief, f"unknown iso class '{cls}' (one of {', '.join(ISO_CLASSES)})")
+        return
+    files = [f.strip() for f in fm.get("files", "").split(",") if f.strip()]
+    if not files:
+        fail(brief, "brief lists no files")
+    for f in files:
+        path = INSTALL / f
+        if not path.is_file():
+            fail(brief, f"missing {path.relative_to(ROOT)}")
+        elif path.suffix == ".svg":
+            if not f.startswith("img/iso/"):
+                fail(brief, f"{f} must live under img/iso/<group>/")
+            check_iso_svg(brief, path, cls)
+        elif cls == "share" and path.suffix in {".png", ".webp"}:
+            check_raster(brief, path, 1200, ISO_SHARE_RASTER_KB, False, 630)
+        else:
+            fail(brief, f"{f}: unexpected file type for an iso brief")
+
+
 def main(argv: list[str]) -> int:
     ids = [a for a in argv if a.isdigit()]
     every = "--all" in argv
@@ -222,7 +350,7 @@ def main(argv: list[str]) -> int:
         status = fm.get("status", "")
         if ids and bid not in ids:
             continue
-        if not ids and not (status == "generated" or (every and status != "done")):
+        if not ids and not (status == "generated" or (every and status not in {"done", "superseded"})):
             continue
         kind = fm.get("kind", "painting")
         checked += 1
@@ -230,6 +358,8 @@ def main(argv: list[str]) -> int:
             check_painting(bid, fm)
         elif kind == "svg":
             check_svg_brief(bid, fm)
+        elif kind == "iso":
+            check_iso_brief(bid, fm)
         else:
             print(f"skip {bid}: kind '{kind}' is checked by hand")
     for line in failures:

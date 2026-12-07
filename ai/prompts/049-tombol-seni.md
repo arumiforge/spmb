@@ -7,6 +7,8 @@ files: img/tombol/tombol-seni-bentuk.svg, img/tombol/tombol-seni-tepi.svg, img/t
 status: requested
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 049 — tombol-seni (art buttons and the raised bottom-bar badge)
 
 ## Purpose

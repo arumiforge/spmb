@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: ikon-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [128](128-ikon-alamat.md) (D-135, isometric). Kept for history.
 
 # 042 — ikon-alamat
 

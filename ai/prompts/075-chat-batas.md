@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: asisten-chat
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [173](173-chat-batas.md) (D-135, isometric). Kept for history.
 
 # 075 — chat-batas
 

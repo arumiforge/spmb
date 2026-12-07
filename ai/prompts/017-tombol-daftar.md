@@ -7,6 +7,8 @@ files: img/tombol/tombol-ornamen.svg, css/tombol-daftar.css
 status: done
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 017 — tombol-daftar (special "Daftar sekarang" button)
 
 ## Purpose

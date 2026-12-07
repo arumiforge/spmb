@@ -7,8 +7,10 @@ shape: square
 size: 1024x1024
 background: transparent
 variants: light+dark
-status: done
+status: superseded
 ---
+
+> Status: superseded by [141](141-kosong-data.md) (D-135, isometric). Kept for history.
 
 # 004 — kosong-data
 

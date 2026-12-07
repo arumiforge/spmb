@@ -7,8 +7,10 @@ shape: portrait
 size: 1024x1536
 background: transparent
 variants: light+dark
-status: done
+status: superseded
 ---
+
+> Status: superseded by [111](111-masuk.md) (D-135, isometric). Kept for history.
 
 # 003 — masuk-dasbor
 
