@@ -4,8 +4,8 @@ School admission system (Sistem Penerimaan Murid Baru) by **Arumi Studios**; fir
 Kudus, 2027/2028. White label: school data comes from the `settings` table, never from constants.
 
 ## Every session
-- Start with the `spmb-session` skill (new Claude account: `docs/cloud-environment.md` first). Read
-  `docs/progress.md`; update it before you finish. Docs index: `docs/README.md`.
+- Start with the `spmb-session` skill (new account: `docs/cloud-environment.md` first). One stage per session
+  (D-138): read `docs/progress.md`, do the stage, then update it and write `docs/next-session.md`.
 - Decisions live in `docs/decisions.md`, open questions in `docs/interview/`. Never build against an
   assumption that contradicts a decision: ask, or record a new decision.
 

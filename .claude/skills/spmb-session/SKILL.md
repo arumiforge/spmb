@@ -25,7 +25,7 @@ leave it in a state the next session (possibly another account) can pick up.
    ```
    Run `composer install` if `vendor/` is missing. In cloud sessions MySQL does not
    survive an idle container: if `mysqladmin ping` fails, run `service mysql start`.
-3. **Read context, in order**: `CLAUDE.md` → `docs/progress.md` → latest
+3. **Read context, in order**: `CLAUDE.md` → `docs/next-session.md` (the stage to do) → `docs/progress.md` → latest
    `docs/interview/round-NN.md` → last entries of `docs/decisions.md`.
 4. **Claim work**: check *Active work* in `progress.md` and open PRs. Never
    commit to a branch another session has claimed. Use the branch this session
@@ -50,7 +50,14 @@ Do this before finishing, and also proactively when the conversation is long.
    - *Session log*: one line — date · session label · branch — what was done; next.
      Keep the last 10 lines; delete older ones (git keeps history).
 2. Update docs and `CHANGELOG.md` per `spmb-docs`.
-3. Commit (`docs(progress): ...` or together with the work), push, open/update the PR.
+3. Write `docs/next-session.md` (D-138): replace its content with the prompt that starts the next
+   session — the stage to do, the branch to start from (or the PR it depends on), the files and decisions to
+   read first, the exact scope and what "done" means, and the stage after it. Keep it under ~40 lines; the
+   next session must not need this chat.
+4. Commit (`docs(progress): ...` or together with the work), push, open/update the PR.
+
+One stage per session (D-138): finish the stage, hand off and stop, rather than starting the next stage in
+the same conversation. If a stage turns out too big, end at a clean point and hand off the rest.
 
 ## Environment differences between accounts
 
