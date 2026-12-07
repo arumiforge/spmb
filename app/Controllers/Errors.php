@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\Locales;
+use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 use Throwable;
 
@@ -16,14 +18,30 @@ use Throwable;
  * database is down), a self-contained page without settings is shown instead.
  *
  * Used as the 404 override (Config\Routing) and by app/Views/errors/html/*.php.
+ * Inertia visits (a click inside a React page) get the React page `App/Error` with the same status
+ * instead (D-142), so the client shows a page rather than a pop-up with HTML.
  */
 class Errors extends BaseController
 {
-    public function notFound(): string
+    public function notFound(): ResponseInterface|string
     {
+        if (Inertia::isInertiaRequest()) {
+            return self::inertia(404);
+        }
+
         $this->response->setStatusCode(404);
 
         return self::render(404);
+    }
+
+    /**
+     * React error page for an Inertia visit: 403 (no access), 404 or 500, with that HTTP status.
+     */
+    public static function inertia(int $code): ResponseInterface
+    {
+        $code = in_array($code, [403, 404, 500], true) ? $code : 500;
+
+        return Inertia::render('App/Error', ['status' => $code], lang: ['App'])->setStatusCode($code);
     }
 
     /**
