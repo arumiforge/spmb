@@ -7,8 +7,10 @@ generate: landscape 1536x1024
 background: painted
 variants: light, hijau
 batch: paintings-pages
-status: done
+status: superseded
 ---
+
+> Status: superseded by [121](121-bagikan-umum.md) (D-135, isometric). Kept for history.
 
 # 035 — bagikan-umum
 

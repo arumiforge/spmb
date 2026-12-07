@@ -7,6 +7,8 @@ files: img/pola/pola-kawung.svg, img/pola/pola-khatam.svg, img/pola/pola-anyaman
 status: done
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 015 — pola (tileable background patterns)
 
 ## Purpose

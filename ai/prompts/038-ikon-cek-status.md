@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: ikon-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [124](124-ikon-cek-status.md) (D-135, isometric). Kept for history.
 
 # 038 — ikon-cek-status
 

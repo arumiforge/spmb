@@ -7,8 +7,10 @@ shape: portrait
 size: 1024x1536
 background: transparent
 variants: light
-status: done
+status: superseded
 ---
+
+> Status: superseded by [110](110-daftar.md) (D-135, isometric). Kept for history.
 
 # 002 — daftar-online
 

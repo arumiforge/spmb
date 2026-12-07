@@ -7,8 +7,10 @@ generate: landscape 1536x1024
 background: transparent
 variants: light, dark, hijau, dark-hijau
 batch: paintings-pages
-status: done
+status: superseded
 ---
+
+> Status: superseded by [100](100-beranda-gerbang.md) (D-135, isometric). Kept for history.
 
 # 019 — hero-beranda-santri
 

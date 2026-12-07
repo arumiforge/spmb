@@ -13,6 +13,8 @@ variants: dark
 status: requested
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 014 — varian-gelap (dark versions of 001, 002, 006, 011, 012)
 
 ## Purpose
