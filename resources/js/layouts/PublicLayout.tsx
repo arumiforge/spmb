@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/spmb/Toaster';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -38,7 +39,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </main>
             <SiteFooter site={site} />
             {site.popup && <HomePopup popup={site.popup} />}
-            {/* Toaster: mounted by the coordinator */}
+            <Toaster />
         </div>
     );
 }

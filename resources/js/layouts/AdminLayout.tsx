@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/spmb/Toaster';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -82,7 +83,7 @@ export default function AdminLayout({ children, title, description, actions }: A
                     {children}
                 </main>
             </SidebarInset>
-            {/* Toaster: mounted by the coordinator */}
+            <Toaster />
         </SidebarProvider>
     );
 }

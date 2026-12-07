@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/spmb/Toaster';
 import { Head, usePage } from '@inertiajs/react';
 import { useEffect, type ReactNode } from 'react';
 
@@ -57,7 +58,7 @@ export default function AuthLayout({ children, title, art }: AuthLayoutProps) {
                     </div>
                 )}
             </div>
-            {/* Toaster: mounted by the coordinator */}
+            <Toaster />
         </div>
     );
 }
