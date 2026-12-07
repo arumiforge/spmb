@@ -44,8 +44,7 @@ Status **proposed**; they follow from D-132…D-135.
 Added with the overhaul plan (stage 0, `docs/overhaul-plan.md` section 7):
 
 - ~~Who creates the integration branch `react`~~: created 2026-12-07 at the user's request.
-- D-134 "one release": may the March modules (scores, announcements, WhatsApp sending, re-registration, payments,
-  equipment) ship switched off and be turned on later if they are not ready by 30 December? (default: yes)
+- ~~May the March modules ship switched off if late?~~ No: every module is on at the switch (user, D-139).
 - ~~The school's ERD data dictionary~~: the user asked us to write the column list: `docs/data-dictionary.md`.
 
 ## Outcomes

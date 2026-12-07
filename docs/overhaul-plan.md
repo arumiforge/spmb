@@ -334,8 +334,8 @@ Old PHP views of a module are deleted in the stage that rebuilds it, with their 
 | 19 | **Switch** (29–30 Dec) | User merges `react → main`; `spmb backup production`; `spmb deploy staging`, checks; `spmb deploy production`; smoke tests; first client's branding pack (classes, statements, number format, waves 2027 with times, document kinds, ten equipment items) loaded | 0 | Production on the new system before 1 January |
 
 Buffer: 31 December. Stages 12–17 are the March features (tests 20–21 March, re-registration from 23 March);
-D-134 asks for them before wave 1, so they are scheduled before the switch, but each is a switchable module
-(`spmb-module`), so an unfinished one stays switched off without blocking the release (see 6).
+D-134 asks for them before wave 1 and D-139 says every module is switched on at the switch: none ships switched
+off, so the switch waits until stages 12–18 are done (see 6).
 
 ## 5. Isometric art (D-135)
 
@@ -379,7 +379,7 @@ All painted briefs 001–079 are superseded (status `superseded`, kept for histo
 
 | Risk | Mitigation |
 | --- | --- |
-| 19 sessions in 23 days; one missed day pushes everything | Stages are ordered so the wave 1 path is complete by stage 11; March features are switchable modules |
+| 19 sessions in 23 days; one missed day pushes everything; no module may ship switched off (D-139) | Stages are ordered so the wave 1 path is complete by stage 11; the 20 December checkpoint also checks that stages 12–18 still fit before 30 December |
 | In-house Inertia adapter has gaps | Small protocol; full adapter test suite in stage 1; client is the official `@inertiajs/react` |
 | SSR container adds an operational part | Client-render fallback on timeout; SSR only for public pages |
 | ERD move breaks live data | In-place migrations tested on demo data (stage 3) and a production copy (stages 11, 18); backup before the switch; rollback = previous image + restore |
@@ -390,7 +390,9 @@ All painted briefs 001–079 are superseded (status `superseded`, kept for histo
 
 **Checkpoint (20 December, end of stage 11)**: go when the wave 1 path (settings, `/daftar` both classes with
 uploads and statements, number `YYGCNNN`, status check + card, staff review + paper receipt, test scheduling and
-attendance, public site) works on staging from `react` with migrated setup data.
+attendance, public site) works on staging from `react` with migrated setup data **and** the stages are no more than
+one day behind, so stages 12–18 (all modules on, D-139) can still land by 28 December with the 29–31 December
+buffer. After a go there is no later fallback: the switch waits for every module.
 
 **Fallback (no-go)**: wave 1 opens on the current system (`main`). Two extra sessions on `main` (21–22 Dec) add
 the minimum the school needs on the old views: class choice + statements (D-115, D-116), number tokens (D-117),
@@ -401,7 +403,6 @@ moves the applicants registered meanwhile (2.9 step 4 already does this).
 ## 7. Open questions for Arumi Studios (asked in the stage 0 handoff)
 
 - Who creates the `react` branch: done 2026-12-07 at the user's request, from `main` after PR #64.
-- D-134 "one release": may the March modules (stages 12–17) ship switched off and turn on later if they are not
-  ready by 30 December? The plan schedules them before the switch either way.
+- D-134 "one release": answered 2026-12-07, every module is on at the switch, none ships switched off (D-139).
 - The school's data dictionary: not available; our column list is `docs/data-dictionary.md` (answered 2026-12-07).
 - Round 3's four open items still use their defaults.

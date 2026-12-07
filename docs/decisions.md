@@ -656,3 +656,8 @@ Consequences: `docs/architecture.md`, `docs/development.md`, the `spmb-ui` skill
 Status: accepted (user, 2026-12-07)
 Context: Long conversations lose context and slow down; the overhaul (D-132…D-137) is too large for one session.
 Decision: Work runs as a sequence of sessions, one stage each. A session reads `docs/next-session.md`, does that stage only, then updates `docs/progress.md`, replaces `docs/next-session.md` with the prompt for the next stage (stage, base branch or PR it depends on, files and decisions to read, scope, definition of done, the stage after), pushes and stops. Sub-agents (D-114) may still be used inside a stage. `docs/next-session.md` is a coordinator-owned shared file.
+
+## D-139 — Every module on at the switch (2026-12-07)
+Status: accepted (user, 2026-12-07; answers the stage 0 question on D-134)
+Decision: The React release switches on every module for the first client, the March features included (scores, announcements, WhatsApp sending, re-registration, interview, payments, equipment, reports); no module ships switched off to be turned on later. The switch waits until all of them are done. The feature switches (Fitur page, module registry of D-020) stay in the product for other schools. WhatsApp sending without a connected provider falls back to the ready-message buttons of D-125 step 1.
+Consequences: The 20 December checkpoint (`docs/overhaul-plan.md` section 6) also checks the schedule of stages 12–18; after a go there is no later fallback, so a stage running late is caught there.
