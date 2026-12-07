@@ -9,6 +9,7 @@ User-facing guides for each role are in Indonesian and live inside the app: `/pa
 | Document | Purpose |
 | --- | --- |
 | [next-session.md](next-session.md) | **Start here.** The prompt for the next session's stage (D-138) |
+| [overhaul-plan.md](overhaul-plan.md) | React + Inertia overhaul, ERD schema, page inventory and the one-session stages (D-115…D-138) |
 | [progress.md](progress.md) | **Read first.** Current state, active branches, next steps, blockers |
 | [project-brief.md](project-brief.md) | The school's brief, summarised in English |
 | [requirements.md](requirements.md) | Functional and non-functional requirements, roles |
