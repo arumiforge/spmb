@@ -38,6 +38,7 @@ export const kitDefaults = {
     'file.remove': 'Hapus {name}',
     'file.uploading': 'Mengunggah {percent}%',
     'file.list': 'Berkas yang dipilih',
+    'file.or': 'atau',
     'confirm.title': 'Lanjutkan?',
     'confirm.confirm': 'Ya, lanjutkan',
     'confirm.cancel': 'Batal',
