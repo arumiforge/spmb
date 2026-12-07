@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Modules\Situs\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
+use App\Libraries\Inertia\PublicProps;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Situs\Libraries\AnswerRenderer;
 use Modules\Situs\Models\SiteQuestionModel;
@@ -93,6 +96,17 @@ class Situs extends BaseController
                 'address'    => (string) setting('School.address'),
             ],
         ]);
+    }
+
+    /**
+     * Preview of the React home page at /baru (D-142, `Situs/Beranda`), rendered on the server when spmb-ssr
+     * runs. Stage 7 moves the real home page here and to "/".
+     */
+    public function beranda(): ResponseInterface
+    {
+        return Inertia::render('Situs/Beranda', PublicProps::with([
+            'oldHome' => site_url('/'),
+        ], home: true), lang: PublicProps::lang(), viewData: ['title' => setting_localized('School.tagline') . ' · ' . setting('School.name')], ssr: true);
     }
 
     /**
