@@ -113,3 +113,43 @@ dashboard users; image resizing; light visitor analytics; modern interactive cha
 friendly breadcrumbs; Indonesian guide pages per role; non-technical language
 except for super admin; public SD data for Central Java to normalise school names.
 Details in [requirements.md](requirements.md).
+
+## Source 3 — Technical specification from the school (2026-12-07)
+
+"Rancangan Sistem Informasi Penerimaan Murid Baru — SMP NU Al Ma'ruf Kudus, TP 2027/2028" (SRS, flowcharts,
+database design, acceptance criteria). Gap analysis and open questions: [interview/round-02.md](interview/round-02.md).
+
+- **Principles**: two interfaces (public site, admin site), two methods (self or assisted at school), one public
+  form without any staff login, one database for identity, tests, documents, payments and equipment.
+- **Classes**: the applicant picks Kelas Reguler or Kelas Tahfidz before the form. Final confirmation: one tick
+  (data correct) for Reguler, two for Tahfidz (also "ready and willing to board"); the server checks the ticks;
+  statement text, version and time are stored.
+- **Number**: 7 digits `YYGCNNN` (year, initial wave, class code 1 Reguler / 2 Tahfidz, sequence 001–999); one
+  counter per admission year for all classes, methods and waves; never reused; fixed when data change.
+- **Waves 2027**: 1 = January–February (test 20–21 March, announcement 23 March); 2 = 24 March–30 April (test 2 May,
+  announcement 4 May); 3 = May–July (test and announcement conditional; temporary card without a schedule).
+  Open/close with date and time (WIB), no overlap.
+- **Form** (5 steps): class and identity, previous school, parents/guardian (main WhatsApp number and its owner
+  required), documents, confirmation. Occupation, income and other economic data are not asked on the form.
+- **Documents**: only two uploads, the letter from the SD/MI (school's own format or SMP NU Al Ma'ruf's
+  downloadable format, no format choice) and a recent photo. KK, birth certificate, parents' ID cards, child ID
+  card and certificates are handed in on paper: at registration when assisted, at re-registration when self-
+  registered; staff record receipt and never ask again.
+- **Tests**: sessions, rooms, quotas, automatic allocation, attendance; configurable components with scores
+  (draft → approved → published); results do not decide admission on their own. Personal results only after an
+  access check.
+- **WhatsApp**: official provider; messages on registration, schedule changes, results, re-registration,
+  payments, equipment, completion; recipient filters, queue, retry, delivery log. A failed message never blocks
+  registration.
+- **Re-registration**: lookup by number or QR, physical documents, a short parent interview (occupation, income
+  as amount or band, education, dependants; restricted access), payment, equipment hand-over, PDF proof.
+  Statuses are kept separately per area.
+- **Payments**: fee components, discounts, invoices, instalments, receipts, corrections with reason, balances;
+  no official amounts in the document.
+- **Equipment**: ten default items (uniform fabric, badge, belt, white and black socks, tie, cap, head band, koko
+  shirt, school sarong), per-student checklist and extra items, sizes, partial hand-over, returns, stock.
+- **Roles proposed**: Super Admin, Admin SPMB, test/verification admin, Bendahara, equipment admin, Pimpinan
+  (read only).
+- **Handover requested**: source code and repository, migrations and ERD, API documentation, admin guide,
+  templates, school-owned super admin account, domain/hosting access, backups, UAT results.
+- Stack advice (Laravel/Filament) is optional; other frameworks are allowed.
