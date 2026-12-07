@@ -17,11 +17,13 @@ ARG NGINX_IMAGE=nginx:1.28-alpine
 ARG COMPOSER_IMAGE=composer:2
 
 # --- Frontend assets (Tailwind scans the PHP views, so they are copied in) -----------------
-# Builds public/build/ (CSS, JS) and public/assets/img/**/*.svg (svgo copies of resources/img/, D-086).
+# Builds public/build/ (old CSS/JS, and the Vite manifest + assets of the React pages, D-132) and
+# public/assets/img/**/*.svg (svgo copies of resources/img/, D-086). pro/ is never in the context (D-136).
 FROM ${NODE_IMAGE} AS assets
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
+COPY vite.config.ts tsconfig.json ./
 COPY scripts/ scripts/
 COPY resources/ resources/
 COPY app/ app/
