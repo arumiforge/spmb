@@ -47,6 +47,10 @@ export default defineConfig({
             input: ['resources/js/app.tsx'],
         },
     },
+    // `npm run build:ssr` (D-142): one self-contained build/ssr/ssr.js, so the spmb-ssr image needs no node_modules.
+    ssr: {
+        noExternal: true,
+    },
     server: {
         // `npm run dev`: the hot() plugin writes public/build/hot so the PHP side loads assets from here.
         host: '127.0.0.1',
