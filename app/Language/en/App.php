@@ -48,6 +48,8 @@ return [
     'serverErrorText'  => 'This page cannot be shown right now. Please reload it in a few moments. If it keeps happening, contact the school’s admission team.',
     'errorCode'        => 'Code {0}',
     'backHome'         => 'Back to Home',
+    'updatingTitle'    => 'This page is being updated',
+    'updatingText'     => 'We are preparing a new version of this page. Please come back a little later, or contact the school committee if you need help.',
     'reload'           => 'Reload page',
     'readGuide'        => 'Read the guide',
     'contactWhatsapp'  => 'Message the admission team on WhatsApp',

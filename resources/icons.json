@@ -241,6 +241,10 @@
         {
             "name": "computer",
             "style": "rounded-bulk"
+        },
+        {
+            "name": "wrench-01",
+            "style": "rounded-bulk"
         }
     ]
 }
