@@ -68,7 +68,8 @@ on servers that Arumi Studios operates, not shipped to clients as software.
 
 | Component | Licence | Note |
 | --- | --- | --- |
-| Flowbite Pro (admin dashboard v2.2.0, landing pages v1.1.0) | Flowbite commercial licence held by Arumi Studios | Licence proof is kept by Arumi Studios outside this repository. Source in `flowbite/` is a markup reference only: the repository must stay private and Pro source must never be published, extracted or given to clients. |
+| shadcn studio (blocks, components, themes) | shadcn studio commercial licence held by Arumi Studios | Source in `pro/shadcnstudio/` is a reference (D-136): adapted components are copied into the app; the repository must stay private and the source must never be published or given to clients. |
+| Hugeicons Pro (Rounded and Sharp sets, SVG) | Hugeicons Pro licence held by Arumi Studios | SVGs in `pro/hugeicons/`; only the icons the app uses are compiled into it (D-136). Same rules as above. |
 
 ## Data
 
