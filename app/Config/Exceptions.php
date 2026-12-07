@@ -2,9 +2,15 @@
 
 namespace Config;
 
+use App\Controllers\Errors;
+use App\Libraries\Inertia\Factory;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Debug\ExceptionHandler;
 use CodeIgniter\Debug\ExceptionHandlerInterface;
+use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\IncomingRequest;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LogLevel;
 use Throwable;
 
@@ -101,6 +107,40 @@ class Exceptions extends BaseConfig
      */
     public function handler(int $statusCode, Throwable $exception): ExceptionHandlerInterface
     {
-        return new ExceptionHandler($this);
+        $default = new ExceptionHandler($this);
+
+        // Inertia visits get the React error page (App/Error) when details are hidden (D-142).
+        return new class ($default) implements ExceptionHandlerInterface {
+            public function __construct(private readonly ExceptionHandlerInterface $default)
+            {
+            }
+
+            public function handle(Throwable $exception, RequestInterface $request, ResponseInterface $response, int $statusCode, int $exitCode): void
+            {
+                if ($request instanceof IncomingRequest && Factory::isInertiaRequest($request) && ! Exceptions::displayErrors()) {
+                    try {
+                        Errors::inertia($exception instanceof PageNotFoundException ? 404 : 500)->send();
+                    } catch (Throwable) {
+                        // The page needs settings and the database; without them the plain error page follows.
+                        $this->default->handle($exception, $request, $response, $statusCode, $exitCode);
+
+                        return;
+                    }
+
+                    if (ENVIRONMENT !== 'testing') {
+                        exit($exitCode); // @codeCoverageIgnore
+                    }
+
+                    return;
+                }
+
+                $this->default->handle($exception, $request, $response, $statusCode, $exitCode);
+            }
+        };
+    }
+
+    public static function displayErrors(): bool
+    {
+        return in_array(strtolower((string) ini_get('display_errors')), ['1', 'true', 'on', 'yes'], true);
     }
 }

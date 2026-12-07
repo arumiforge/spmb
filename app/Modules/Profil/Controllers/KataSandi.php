@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Profil\Controllers;
 
+use App\Controllers\Auth\LoginController;
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Authentication\Passwords;
 
 /**
@@ -15,16 +18,25 @@ use CodeIgniter\Shield\Authentication\Passwords;
  */
 class KataSandi extends BaseController
 {
-    public function index(): string
+    /**
+     * React page `Profil/KataSandi` inside the admin shell (D-142).
+     */
+    public function index(): ResponseInterface
     {
         $user = auth()->user();
 
-        return view('Modules\Profil\Views\password', [
+        return Inertia::render('Profil/KataSandi', [
             'title'       => lang('Akun.passwordTitle'),
-            'subtitle'    => lang('Akun.passwordIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Profil Saya', 'url' => 'admin/profil'], ['label' => 'Ganti Kata Sandi']],
-            'forced'      => $user->requiresPasswordReset(),
-        ]);
+            'description' => lang('Akun.passwordIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Akun.profileTitle'), 'url' => site_url('admin/profil')],
+                ['label' => lang('Akun.passwordTitle')],
+            ],
+            'forced' => $user->requiresPasswordReset(),
+            'action' => url_to('profil.kata-sandi'),
+            'cancel' => url_to('profil'),
+        ], lang: ['Akun', 'App']);
     }
 
     public function update(): RedirectResponse
@@ -58,6 +70,7 @@ class KataSandi extends BaseController
 
         service('audit')->log('password_changed', 'users', (int) $user->id, null, null, 'Kata sandi diganti oleh pemilik akun');
 
-        return redirect()->route('profil')->with('message', lang('Akun.passwordSaved'));
+        // The profile page is still a PHP view: a full page visit for the React form (LoginController::fullVisit).
+        return LoginController::fullVisit(redirect()->route('profil')->with('message', lang('Akun.passwordSaved')));
     }
 }

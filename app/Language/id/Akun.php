@@ -16,6 +16,9 @@ return [
     'forgotPassword'     => 'Lupa kata sandi? Hubungi Admin Sekolah untuk membuat kata sandi baru.',
     'notStaff'           => 'Calon murid atau orang tua? Anda tidak perlu masuk.',
     'backToSite'         => 'Kembali ke halaman utama',
+    'passwordRequired'   => 'Isi kata sandi Anda.',
+    'showPassword'       => 'Tampilkan kata sandi',
+    'hidePassword'       => 'Sembunyikan kata sandi',
 
     // Verification at sign-in
     'verifyTitle'           => 'Verifikasi Dua Langkah',
@@ -28,6 +31,7 @@ return [
     'verifyTooManyAttempts' => 'Kode salah terlalu sering. Demi keamanan, silakan masuk lagi dari awal.',
     'verifyExpired'         => 'Waktu verifikasi sudah habis. Silakan masuk lagi.',
     'verifyPendingMessage'  => 'Masukkan kode dari aplikasi Google Authenticator.',
+    'verifyCodeRequired'    => 'Isi kode verifikasi dari aplikasi, atau salah satu kode cadangan.',
 
     // Profile
     'profileTitle'      => 'Profil Saya',
@@ -53,6 +57,9 @@ return [
     'passwordSaved'    => 'Kata sandi baru berhasil disimpan.',
     'passwordWrong'    => 'Kata sandi sekarang belum sesuai.',
     'passwordMismatch' => 'Ulangan kata sandi baru belum sama.',
+    'currentRequired'  => 'Isi kata sandi Anda sekarang.',
+    'newRequired'      => 'Isi kata sandi baru.',
+    'newTooShort'      => 'Kata sandi baru minimal 8 karakter.',
 
     // Two-step setup
     'tfTitle'          => 'Verifikasi Dua Langkah',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Controllers\Errors;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\SetupChecklist;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -42,8 +43,10 @@ class Dashboard extends BaseController
         $user = auth()->user();
 
         return Inertia::render('App/Dashboard', [
-            'greeting' => 'Selamat datang, ' . ($user->full_name ?: $user->username) . '.',
-            'stats'    => static function (): array {
+            'title'       => lang('App.dashboard'),
+            'breadcrumbs' => [['label' => lang('App.dashboard')]],
+            'greeting'    => 'Selamat datang, ' . ($user->full_name ?: $user->username) . '.',
+            'stats'       => static function (): array {
                 if (! service('modules')->isEnabled('Pendaftaran')) {
                     return [];
                 }
@@ -63,8 +66,13 @@ class Dashboard extends BaseController
     /**
      * Shown when a page needs a permission the user does not have.
      */
-    public function denied(): string
+    public function denied(): ResponseInterface|string
     {
+        // From a React page (Inertia visit) the answer is the React error page with the same status.
+        if (Inertia::isInertiaRequest()) {
+            return Errors::inertia(403);
+        }
+
         $this->response->setStatusCode(403);
 
         return view('admin/denied', [
