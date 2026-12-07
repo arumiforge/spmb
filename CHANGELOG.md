@@ -4,6 +4,11 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Added
+- Overhaul plan (`docs/overhaul-plan.md`): Inertia adapter and React source layout, the school's ERD as tables
+  with an in-place data move, every page mapped to a shadcn studio block, 19 one-session stages up to the switch
+  before wave 1, isometric art briefs, risks, go/no-go on 20 December and the fallback.
+
 ### Changed
 - Tests run in parallel (D-113): `composer test` uses one PHPUnit worker per CPU core with its own test
   database, and database tests migrate once per process and reset only the tables a test touched (full suite

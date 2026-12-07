@@ -41,6 +41,13 @@ Status **proposed**; they follow from D-132…D-135.
 - Art colours: brand colour shades + warm neutrals + one gold accent, recoloured per school (default), brand colour only, or a fixed palette?
 - Wave 1 opening: 1 January 2027 at 00:00 or 08:00 WIB, or not fixed yet (build for 1 January)?
 
+Added with the overhaul plan (stage 0, `docs/overhaul-plan.md` section 7):
+
+- Who creates the integration branch `react`: the stage 1 session with permission (default), or Arumi Studios?
+- D-134 "one release": may the March modules (scores, announcements, WhatsApp sending, re-registration, payments,
+  equipment) ship switched off and be turned on later if they are not ready by 30 December? (default: yes)
+- Can the school's ERD data dictionary be added to `docs/interview/` so the schema stage matches its column names?
+
 ## Outcomes
 
 _Filled in when the open items are answered._
