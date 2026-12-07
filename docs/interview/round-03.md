@@ -43,10 +43,10 @@ Status **proposed**; they follow from D-132…D-135.
 
 Added with the overhaul plan (stage 0, `docs/overhaul-plan.md` section 7):
 
-- Who creates the integration branch `react`: the stage 1 session with permission (default), or Arumi Studios?
+- ~~Who creates the integration branch `react`~~: created 2026-12-07 at the user's request.
 - D-134 "one release": may the March modules (scores, announcements, WhatsApp sending, re-registration, payments,
   equipment) ship switched off and be turned on later if they are not ready by 30 December? (default: yes)
-- Can the school's ERD data dictionary be added to `docs/interview/` so the schema stage matches its column names?
+- ~~The school's ERD data dictionary~~: the user asked us to write the column list: `docs/data-dictionary.md`.
 
 ## Outcomes
 

@@ -8,10 +8,9 @@ Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 
 Stage: overhaul 1 — foundation (docs/overhaul-plan.md section 4, row 1).
 
-Base: the integration branch `react`. If it does not exist yet, create it from `origin/main` (after the stage 0
-PR from `pw/confident-bardeen-1rt2td` is merged; if still open, from that branch) — ask the user once for
-permission to push `react`, or ask them to create it. Do the work on the branch this session was given (cut from
-`react`) and open the PR into `react`, not `main`.
+Base: the integration branch `react` (exists since 2026-12-07). If the data-dictionary PR from
+`pw/confident-bardeen-1rt2td` into `react` is still open, start from that branch. Do the work on the branch this
+session was given (cut from `react`) and open the PR into `react`, not `main`.
 
 Read first: docs/overhaul-plan.md sections 1 (architecture), 1.2 (adapter), 1.3 (source layout), 1.6 (tests),
 5.1 (style guide outline); D-132, D-136, D-137; docs/coordination.md; ai/style-guide.md and ai/README.md;

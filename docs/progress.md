@@ -59,7 +59,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/confident-bardeen-1rt2td` | session overhaul-0 | Overhaul stage 0: `docs/overhaul-plan.md` | PR open |
+| `react` | integration branch | Overhaul (D-132…D-138); every stage PRs into it; `react → main` at the switch | created 2026-12-07 from `main` |
+| `pw/confident-bardeen-1rt2td` | session overhaul-0 | Overhaul stage 0: plan merged (#64); data dictionary into `react` | PR open |
 | `pw/festive-euler-0xqrc5` | session spec-review | School's specification checked; interview rounds 2–3 answered (D-115…D-138); licensed shadcn studio + Hugeicons Pro in `pro/` | merged into `main` (#63) |
 | `nty/admiring-clarke-3c0shp` | session parallel-agents | Fast parallel tests (D-113), sub-agent workflow and shared-file rules (D-114), session MySQL tuning | merged into `main` (PR #61) |
 | `pw/peaceful-tesla-bjooc9` | session server-flow | Server flow (D-112) merged (#59); now: pointer to Fondasi (shared repo `arumiforge/server` → `fondasi`) | PR open |
@@ -166,7 +167,7 @@ when the container idles).
 
 ## Blockers / waiting on
 
-- **Overhaul plan questions** (`docs/overhaul-plan.md` section 7): who creates the `react` branch; may the March modules (stages 12–17) ship switched off if not ready by 30 December (D-134 says one release); the school's ERD data dictionary for stage 3.
+- **Overhaul plan question** (`docs/overhaul-plan.md` section 7): may the March modules (stages 12–17) ship switched off if not ready by 30 December (D-134 says one release)? Default: yes.
 - **Total overhaul by wave 1 (D-132…D-135, D-134 risk accepted)**: React + TypeScript via Inertia on CI4, shadcn studio + Hugeicons (`pro/`, D-136), schema restructured to the school's ERD, all school features of D-115…D-130, 3D isometric art; deadline about 1 January 2027. Round 3 open items (production data, art people/colours, exact opening time) unanswered: build with the defaults in `docs/interview/round-03.md`.
 - School still to confirm (phase 3 works with any answer): test days, sessions per day, rooms and capacity; tests per wave or after all waves.
 - Each Claude account needs its cloud environment set up once from `docs/cloud-environment.md` (old inline scripts fail on PHP 8.5.13).
@@ -180,6 +181,7 @@ when the container idles).
 ## Session log (newest first, keep the last 10)
 
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — overhaul stage 0: `docs/overhaul-plan.md` (Inertia adapter design, React source layout, ERD schema + in-place move, page inventory mapped to shadcn studio blocks, 19 stages with dates, isometric style guide outline + brief groups 100–185, risks, go/no-go 20 Dec, fallback). Next: stage 1, foundation.
+- 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — PR #64 merged (user's request), `react` created from `main`, `docs/data-dictionary.md` (full column list) PR into `react`. Next: stage 1, foundation.
 - 2026-12-07 · session spec-review · `pw/festive-euler-0xqrc5` — school's SRS summarised and diffed (round 2); staged interview: all school features adopted with our adaptations (D-115…D-131), then total overhaul: React via Inertia on CI4, ERD restructure, everything by wave 1, 3D isometric art (D-132…D-135); licensed packages in `pro/` (D-136); Flowbite removed, shadcn studio UI, phones follow the web (D-137); one stage per session with a handoff prompt in `docs/next-session.md` (D-138). Next: overhaul stage 0 (plan).
 - 2026-12-02 · session parallel-agents · `nty/admiring-clarke-3c0shp` — audit + D-113/D-114: FastDatabase (migrate once, reset touched tables), parallel runner with one DB and cache prefix per worker, per-test service reset (fixed order-dependent tests), CI on tmpfs MySQL, session MySQL tuning, agent worktree + CI wait scripts, `docs/coordination.md` rewritten, CLAUDE.md 60 lines. Suite 969 s → 72 s. Merged (#61), CI green on `main`. Next: owner sets required checks.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — PR #59 merged; first `check.sh` on `spmb-prod` (S9); shared repo created (interview F-001…F-008) and SPMB points to it from `CLAUDE.md`. Next: rename to `fondasi`, switch SPMB's data/scripts to Fondasi.
@@ -188,4 +190,3 @@ when the container idles).
 - 2026-11-25 · session admin-site · `igi/gifted-davinci-j917i9` — admin round D-098…D-109 with workers A–E: logo 304 redirect fix, server page, setup checklist, folding cards, one-column settings + rail, Berkas examples + SK Aktif, Analitik, ticker/popup/footer links, registration stepper + guardian + consent, home timeline, complete demo applicant; deploy clears cache. Next: merge E (three languages), full suite, PR.
 - 2026-11-24 · session guides · `nty/intelligent-curie-pb1lv6` — home "Lokasi dan kontak": contacts card left, one map right / below on phones, map caption + directions button (D-096); staff guides moved to `/admin/panduan` (own role, Super Admin all; old public links redirect), search box inside Panduan and Tanya Jawab (D-097); 475 tests green. Next: merge, deploy staging, check, production.
 - 2026-11-24 · session polish · `pw/sleepy-hopper-d0a7h5` — PR #51 merged (019/020/027 repainted); Codex `langkah` batch reviewed and installed (046–048 scenes, 072 card backgrounds); PR #43's go-live notes carried into this file. Next: deploy, load branding on production, school data, uptime monitor.
-- 2026-11-24 · session polish · `pw/sleepy-hopper-d0a7h5` — checked production (was on 04b2ccc, then on #47 after the user's deploy); reviewed Codex #49 (019–027 and 035 installed after Codex repainted 019, 020, 027 for D-089); D-090…D-095: step-card art and briefs, map preview, footer/top bar, SPMB name + migration, HTML minifier, dashboard bottom bar Pengaturan and site link, subgrid form alignment; 471 tests green. PR #50 merged. Next: deploy, load branding on production, Codex `langkah` batch.

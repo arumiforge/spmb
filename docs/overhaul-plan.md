@@ -128,9 +128,9 @@ with a demo install (added in stage 18, required before the switch).
 
 The school's specification describes the ERD by table groups (D-133, `project-brief.md` Source 3); its full data
 dictionary is not in the repository. Names below follow those groups and our conventions (English snake_case,
-`id` BIGINT unsigned, `created_at`/`updated_at`, `deleted_at` where rows can be withdrawn, audit trail on every
-change to applicant data, permissions, settings). **If the school's data dictionary is added to `docs/interview/`,
-stage 3 aligns column names with it.**
+`id` INT unsigned like the current tables, `created_at`/`updated_at`, `deleted_at` where rows can be withdrawn, audit trail on every
+change to applicant data, permissions, settings). The full column list (types, keys, defaults) is in
+[data-dictionary.md](data-dictionary.md); if the school's own data dictionary arrives, stage 3 aligns names with it.
 
 ### 2.1 Kept as they are
 
@@ -313,9 +313,9 @@ Old PHP views of a module are deleted in the stage that rebuilds it, with their 
 
 | # | Stage (target date) | Scope | Agents | Done when |
 | --- | --- | --- | --- | --- |
-| 1 | **Foundation** (8 Dec) | Create `react` from `main` (ask the user once: push to `react` needs permission, or the user creates it). Vite + React 19 + TS strict + Tailwind v4 + shadcn base (`components/ui` from `pro/`); Inertia adapter with tests (render, partial, version 409, 303, errors, shared props, CSRF); `inertia.php` root view; i18n prop + `useT`; Hugeicons compiler + `resources/icons.json`; one page (`App/Dashboard` placeholder) via Inertia; CI frontend job; licence notes (`THIRD_PARTY_NOTICES.md`). Agent 1: rewrite `ai/style-guide.md` for isometric art + rewrite briefs (section 5), `ai/` only | 1 (art) | Placeholder dashboard renders through Inertia locally and in tests; adapter tests green; build and typecheck in CI |
+| 1 | **Foundation** (8 Dec) | Vite + React 19 + TS strict + Tailwind v4 + shadcn base (`components/ui` from `pro/`); Inertia adapter with tests (render, partial, version 409, 303, errors, shared props, CSRF); `inertia.php` root view; i18n prop + `useT`; Hugeicons compiler + `resources/icons.json`; one page (`App/Dashboard` placeholder) via Inertia; CI frontend job; licence notes (`THIRD_PARTY_NOTICES.md`). Agent 1: rewrite `ai/style-guide.md` for isometric art + rewrite briefs (section 5), `ai/` only | 1 (art) | Placeholder dashboard renders through Inertia locally and in tests; adapter tests green; build and typecheck in CI |
 | 2 | **Shells and kits** (9 Dec) | AdminLayout (sidebar from `Menu`, sheet on phones, header, breadcrumbs, user menu, theme, language), PublicLayout (navbar, footer, ticker, popup, language switch, RTL), AuthLayout + login, 2FA, password change, error pages; kits: DataTable (server pagination/sort/filter params helper in PHP + React), Form kit (react-hook-form + zod + server errors), EmptyState, StatusBadge, Toaster, ConfirmDialog, FileDrop; SSR entry + `spmb-ssr` image + compose service | 3 (admin shell / public shell + SSR + Docker / kits) | Login → dashboard works in React; `/` placeholder is server-rendered; kits have Vitest tests |
-| 3 | **Schema** (10 Dec) | All migrations of 2.2–2.4 and the in-place move (2.9), models, `AuthGroups` (2.10, coordinator), number generator tokens, wave resolver from time, overlap check, status areas, registration history; delete the old Pendaftaran/Berkas/Kartu/Tes controllers+views+view tests that the schema breaks; service and migration tests (incl. moving demo data) | 2 (documents + upload drafts / tests repoint + counters) after the coordinator's migrations | `php spark migrate` on a copy of the demo DB moves everything; all backend tests green |
+| 3 | **Schema** (10 Dec) | All migrations of 2.2–2.4 (columns: `docs/data-dictionary.md`) and the in-place move (2.9), models, `AuthGroups` (2.10, coordinator), number generator tokens, wave resolver from time, overlap check, status areas, registration history; delete the old Pendaftaran/Berkas/Kartu/Tes controllers+views+view tests that the schema breaks; service and migration tests (incl. moving demo data) | 2 (documents + upload drafts / tests repoint + counters) after the coordinator's migrations | `php spark migrate` on a copy of the demo DB moves everything; all backend tests green |
 | 4 | **Settings and users** (11 Dec) | Pengaturan pages incl. academic years, classes + statements, waves with times, registration (number format with new tokens, fields D-120), document types (kind, due), card, tes; Pengguna with several roles and the interview permission; Profil + 2FA | 3 (school/security/features/server + users/profile / registration settings: years, classes, statements, waves, fields / documents + card + tes settings) | Every settings page works in React with tests; demo install seeds the new settings |
 | 5 | **Public registration** (12 Dec) | `/daftar` 5 steps (class first, D-115), fields D-120, method question (D-119), upload drafts in step 4 (D-118, template download + notice), statements (D-116: unticked, button off, reset on change, server check), number issued (D-117), success page; browser-side draft (FR item 13); SSR | 3 (form UI / registration + upload-draft services and controller / Playwright flow + Vitest for statements logic) | A Reguler and a Tahfidz registration complete end to end (Playwright); server refuses missing ticks or files without issuing a number. User: `spmb deploy staging origin/react` |
 | 6 | **Applicant access and card** (13 Dec) | `/cek-status` (number + birth date, private link), status page with areas, documents (re-upload when asked), schedule or "akan diinformasikan" (D-121), edit data; card PDF with photo, class, masked NISN; `/kartu/<token>` verify page | 2 (status pages / card PDF + verify) | Playwright: register → check status → download card |
@@ -400,8 +400,8 @@ moves the applicants registered meanwhile (2.9 step 4 already does this).
 
 ## 7. Open questions for Arumi Studios (asked in the stage 0 handoff)
 
-- Who creates the `react` branch (the stage 1 session, with your permission, or you)?
+- Who creates the `react` branch: done 2026-12-07 at the user's request, from `main` after PR #64.
 - D-134 "one release": may the March modules (stages 12–17) ship switched off and turn on later if they are not
   ready by 30 December? The plan schedules them before the switch either way.
-- The school's data dictionary (ERD columns): can it be added to `docs/interview/` so stage 3 matches its names?
+- The school's data dictionary: not available; our column list is `docs/data-dictionary.md` (answered 2026-12-07).
 - Round 3's four open items still use their defaults.

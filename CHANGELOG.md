@@ -8,6 +8,8 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 - Overhaul plan (`docs/overhaul-plan.md`): Inertia adapter and React source layout, the school's ERD as tables
   with an in-place data move, every page mapped to a shadcn studio block, 19 one-session stages up to the switch
   before wave 1, isometric art briefs, risks, go/no-go on 20 December and the fallback.
+- Data dictionary (`docs/data-dictionary.md`): every table and column of the overhaul schema with types, keys,
+  defaults and the old → new mapping. Integration branch `react` created from `main`.
 
 ### Changed
 - Tests run in parallel (D-113): `composer test` uses one PHPUnit worker per CPU core with its own test
