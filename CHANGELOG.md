@@ -24,7 +24,21 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   Codex briefs 100–185 with `_template-iso.md`; `ai/tools/check_assets.py` checks isometric SVGs; the queue in
   `ai/README.md` is rebuilt and Codex art PRs go into `react`.
 
+- Overhaul stage 2, shells and kits (D-142, D-143): React admin shell (sidebar from the menu with Hugeicons,
+  collapses to icons on desktop and becomes a sheet on phones, breadcrumbs, light/dark toggle, account menu) with
+  the dashboard preview at `/admin/baru`; React sign-in, two-step code and password change (Shield unchanged);
+  React error page for Inertia visits (403/404/500); public shell (top bar, navbar with a phone sheet, news ticker,
+  popup, footer, ID/EN/AR switch, right-to-left) with the home preview at `/baru`, `/en/baru`, `/ar/baru`;
+  server-side rendering of public pages through the new `spmb-ssr` image and `ssr` service (internal network,
+  1.5 s timeout, browser fallback); kits with Vitest tests: DataTable with `TableParams` (server-side paging,
+  sorting, search, filters), form kit (react-hook-form + zod, Indonesian messages, server errors on the fields),
+  FileDrop, ConfirmDialog/useConfirm, Toaster for flash messages, EmptyState, Art with `--art-*` tokens,
+  StatusBadge; shadcn/ui sidebar, breadcrumb, alert-dialog, form, pagination, progress and sonner primitives.
+
 ### Changed
+- Shared props gain `languages` and `urls`; the theme choice is remembered per browser (`spmb-theme`, light by
+  default). `npm run build` also writes `build/ssr/ssr.js`; `npm run ssr` runs it. Vite assets use the `/build/`
+  base. New frontend libraries (MIT): react-hook-form, @hookform/resolvers, zod, @tanstack/react-table, sonner.
 - Painted briefs 001–079 are marked superseded (kept for history), the SVG kit (013–018, 049) is kept for review
   against the isometric style. `npm run build` runs both builds (`build:legacy`, `build:react`); `npm run dev` is
   the Vite dev server. CI4's CSRF header is `X-XSRF-TOKEN` (D-140). esbuild 0.28.

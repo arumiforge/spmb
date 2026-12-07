@@ -707,3 +707,18 @@ root view. New frontend libraries (all MIT): react-hook-form, zod, @hookform/res
 sonner.
 Consequences: Login, the two-step code and the password change render in React now; the old views stay as files
 until their stage removes them.
+
+## D-143 — Stage 2 conventions: layouts, sign-in hand-over, error pages, form and table kits (2026-12-07)
+Status: accepted (overhaul stage 2; refines D-140, D-142)
+Decision: Pages set a persistent layout (`Page.layout = (page) => <AdminLayout>{page}</AdminLayout>`); admin pages
+pass `title`, `description` and `breadcrumbs`. While most admin pages are still PHP, sidebar links are normal page
+loads, and a sign-in, code or password step that redirects to a PHP page answers an Inertia visit with
+409 + `X-Inertia-Location` (`LoginController::fullVisit`, Shield's cookies kept). Inertia visits that end in
+403/404/500 get the React page `App/Error` with that status (404 override, `/admin/akses-ditolak`, and a wrapper
+around CI4's exception handler when details are hidden); normal loads keep the PHP error pages. The form kit
+keeps values in react-hook-form and submits with `router.visit` (`preserveState: 'errors'`); server `errors` are
+put on the fields. Data tables use `page`, `per_page`, `sort` (`-col`), `q`, `filter[key]` with server-side
+whitelists (`App\Libraries\DataTable\TableParams`); search matches `%`/`_` literally. Server-rendered public
+pages are indexable with hreflang links; every other Inertia page stays `noindex`. Vite's `base` is `/build/`.
+Consequences: Stage 4 onwards builds settings and lists on these kits; texts of the kits can be translated with a
+`Kit` language file when a public page needs them in English or Arabic.
