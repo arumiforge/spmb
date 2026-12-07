@@ -61,6 +61,10 @@ Bundled into `public/build/assets/` by Vite:
 | class-variance-authority | Apache-2.0 | Component variants |
 | clsx, tailwind-merge | MIT | Class name helpers (`cn`) |
 | tslib | 0BSD | Runtime helper pulled in by Radix packages |
+| react-hook-form, @hookform/resolvers | MIT | Form kit (overhaul stage 2, D-142) |
+| zod | MIT | Form validation schemas (stage 2) |
+| @tanstack/react-table, @tanstack/table-core | MIT | DataTable kit, server-side pagination/sort/filter (stage 2) |
+| sonner | MIT | Toaster for flash messages (stage 2) |
 | shadcn/ui component sources | MIT | Base primitives written into `resources/js/components/ui` following shadcn/ui (new-york, Radix) |
 
 Development only (build, types, lint, tests; not shipped): vite, @vitejs/plugin-react, @tailwindcss/vite,
