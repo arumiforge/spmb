@@ -31,9 +31,23 @@ class Factory
     private array $shared = [];
 
     private Closure|string|null $version = null;
+    private ?Ssr $ssr                    = null;
 
     public function __construct(private readonly Vite $vite = new Vite())
     {
+    }
+
+    /**
+     * The SSR client (D-142); tests swap it with setSsr().
+     */
+    public function ssr(): Ssr
+    {
+        return $this->ssr ??= new Ssr();
+    }
+
+    public function setSsr(?Ssr $ssr): void
+    {
+        $this->ssr = $ssr;
     }
 
     public function vite(): Vite
@@ -93,9 +107,11 @@ class Factory
     /**
      * @param array<string, mixed> $props    Page props: values, closures, Inertia::optional(), Inertia::always()
      * @param list<string>         $lang     Language files whose lines the page reads with useT() (plan 1.4)
-     * @param array<string, mixed> $viewData Extra data for the root view (e.g. a server-side title)
+     * @param array<string, mixed> $viewData Extra data for the root view (e.g. a server-side title, `robots`)
+     * @param bool                 $ssr      Render on the server through spmb-ssr (public pages only, D-142). Such pages
+     *                                       are indexable by default (`robots` "index, follow"); others stay "noindex".
      */
-    public function render(string $component, array $props = [], array $lang = [], array $viewData = []): ResponseInterface
+    public function render(string $component, array $props = [], array $lang = [], array $viewData = [], bool $ssr = false): ResponseInterface
     {
         /** @var IncomingRequest $request */
         $request  = service('request');
@@ -112,10 +128,15 @@ class Factory
                 ->setBody($this->encode($page));
         }
 
+        // Only full page loads are rendered on the server; Inertia visits get JSON as above.
+        $rendered = $ssr ? $this->ssr()->render($page) : null;
+
         return $response
             ->setContentType('text/html')
             ->setBody(view(self::ROOT_VIEW, [
+                'robots' => $ssr ? 'index, follow' : 'noindex',
                 ...$viewData,
+                'ssr'      => $rendered,
                 'page'     => $page,
                 'pageJson' => $this->encode($page),
                 'vite'     => $this->vite,
