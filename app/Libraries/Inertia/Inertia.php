@@ -24,10 +24,11 @@ final class Inertia
      * @param array<string, mixed> $props
      * @param list<string>         $lang
      * @param array<string, mixed> $viewData
+     * @param bool                 $ssr      Server-side rendering for public pages (D-142)
      */
-    public static function render(string $component, array $props = [], array $lang = [], array $viewData = []): ResponseInterface
+    public static function render(string $component, array $props = [], array $lang = [], array $viewData = [], bool $ssr = false): ResponseInterface
     {
-        return service('inertia')->render($component, $props, $lang, $viewData);
+        return service('inertia')->render($component, $props, $lang, $viewData, $ssr);
     }
 
     /**

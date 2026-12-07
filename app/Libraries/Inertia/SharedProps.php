@@ -21,14 +21,49 @@ final class SharedProps
     public static function defaults(): array
     {
         return [
-            'auth'     => static fn (): array => ['user' => self::user()],
-            'can'      => static fn (): array => self::permissions(),
-            'menu'     => static fn (): array => self::menu(),
-            'school'   => static fn (): array => self::school(),
-            'errors'   => new AlwaysProp(static fn (): array => self::errors()),
-            'locale'   => static fn (): string => Locales::current(),
-            'dir'      => static fn (): string => Locales::direction(),
-            'features' => static fn (): array => service('modules')->enabled(),
+            'auth'      => static fn (): array => ['user' => self::user()],
+            'can'       => static fn (): array => self::permissions(),
+            'menu'      => static fn (): array => self::menu(),
+            'school'    => static fn (): array => self::school(),
+            'errors'    => new AlwaysProp(static fn (): array => self::errors()),
+            'locale'    => static fn (): string => Locales::current(),
+            'dir'       => static fn (): string => Locales::direction(),
+            'languages' => static fn (): array => self::languages(),
+            'urls'      => static fn (): array => self::urls(),
+            'features'  => static fn (): array => service('modules')->enabled(),
+        ];
+    }
+
+    /**
+     * Public-site languages switched on (D-109), each with the current page's address in that language.
+     *
+     * @return list<array{code: string, name: string, label: string, dir: string, url: string}>
+     */
+    public static function languages(): array
+    {
+        return array_map(static fn (string $code): array => [
+            'code'  => $code,
+            'name'  => Locales::NAMES[$code],
+            'label' => Locales::LABELS[$code],
+            'dir'   => Locales::direction($code),
+            'url'   => Locales::currentUrlIn($code),
+        ], Locales::enabled());
+    }
+
+    /**
+     * Fixed addresses the shells link to, so React never builds staff URLs by hand.
+     *
+     * @return array{home: string, dashboard: string, profile: string, password: string, login: string, logout: string}
+     */
+    public static function urls(): array
+    {
+        return [
+            'home'      => site_url('/'),
+            'dashboard' => site_url('admin'),
+            'profile'   => site_url('admin/profil'),
+            'password'  => site_url('admin/profil/kata-sandi'),
+            'login'     => site_url('masuk'),
+            'logout'    => site_url('keluar'),
         ];
     }
 

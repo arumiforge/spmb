@@ -6,6 +6,7 @@
  */
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
+@import './art.css';
 
 @source '../js/**/*.{ts,tsx}';
 @source '../../app/Modules/*/Pages/**/*.tsx';

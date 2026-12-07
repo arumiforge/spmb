@@ -7,11 +7,12 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-141)**: stage 0 (plan, data dictionary) merged into `react`. **Stage 1 (foundation) done** on
-`claude/overhaul-1-foundation`, PR into `react`: Vite + React 19 + TypeScript strict + Tailwind v4 next to the old build,
-shadcn/ui base primitives, Hugeicons compiler + `<Icon>`, in-house Inertia adapter with tests (D-140), React dashboard
-preview at `/admin/baru`, CI frontend job; isometric style guide + briefs 100–185 (D-141). Next: stage 2, shells and
-kits (`docs/next-session.md`).
+**Overhaul (D-115…D-143)**: stages 0–1 merged into `react` (#64–#68). **Stage 2 (shells and kits) done** on
+`claude/overhaul-2-shells`, PR #69 into `react`: React admin shell (sidebar from the menu, sheet on phones, breadcrumbs,
+theme, user menu) with `/admin/baru`; React sign-in, two-step code, password change and Inertia error pages; public
+shell (ticker, popup, footer, ID/EN/AR, RTL) with the SSR home preview at `/baru` (D-142); `spmb-ssr` image + `ssr`
+compose service; kits (DataTable + `TableParams`, form kit, FileDrop, ConfirmDialog, Toaster, EmptyState, Art,
+StatusBadge) with Vitest tests (D-143). Next: stage 3, schema (`docs/next-session.md`).
 
 **Admin round (D-098…D-109)** on `igi/gifted-davinci-j917i9`: document examples + SK Aktif, setup checklist, server page,
 folding cards, one-column settings with "Isi halaman" rail, wider sidebar, news ticker, home popup, editable footer
@@ -60,7 +61,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-1-foundation` | session overhaul-1 | Overhaul stage 1: toolchain, Inertia adapter, Hugeicons, `/admin/baru`, CI, isometric briefs (D-140, D-141) | PR open into `react` |
+| `claude/overhaul-2-shells` | session overhaul-2 | Overhaul stage 2: admin/public/auth shells, login + 2FA + password in React, error pages, kits, SSR (D-142, D-143) | PR open into `react` (#69) |
+| `claude/overhaul-1-foundation` | session overhaul-1 | Overhaul stage 1: toolchain, Inertia adapter, Hugeicons, `/admin/baru`, CI, isometric briefs (D-140, D-141) | merged into `react` (#67) |
 | `react` | integration branch | Overhaul (D-132…D-138); every stage PRs into it; `react → main` at the switch | created 2026-12-07 from `main` |
 | `pw/confident-bardeen-1rt2td` | session overhaul-0 | Overhaul stage 0: plan (#64), data dictionary (#65); D-139 into `react` (#66) | merged |
 | `pw/festive-euler-0xqrc5` | session spec-review | School's specification checked; interview rounds 2–3 answered (D-115…D-138); licensed shadcn studio + Hugeicons Pro in `pro/` | merged into `main` (#63) |
@@ -88,10 +90,14 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–1 done; next stage 2 (shells and kits) from `claude/overhaul-1-foundation` while its PR into `react` is open; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–2 done; next stage 3 (schema) from `origin/react` once PR #69 is merged (else from `claude/overhaul-2-shells`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 1 follow-ups: the `spmb-ai-image` skill still describes paintings (rewrite when isometric art arrives, D-141);
    Codex can start the isometric queue in `ai/README.md` (batch `iso-ikon` first, PRs into `react`); `/admin/baru`
    is temporary (removed in stage 8); the Docker image now also copies `vite.config.ts` and `tsconfig.json`.
+   Stage 2 follow-ups: `/baru` moves to `/` in stage 7 (old home + its tests deleted then); the `spmb-ssr` image and
+   the `ssr` service are not built or run yet (no Docker in the session): first `spmb deploy staging origin/react`
+   must check them (`docker compose ps`, `curl` a public page for `data-server-rendered`); add `Kit` and `Status`
+   language files to pages that use the kits in English/Arabic; pause/play icons for the ticker (inline SVG now).
 00000000. **Parallel work (D-113, D-114)**: after the PR is merged, new cloud containers get the tuned MySQL
    from `.claude/cloud/setup.sh` (no environment change needed). Use `composer test` (parallel, ~75 s),
    `composer test:affected` for sub-agents, and `docs/coordination.md` for any multi-task batch. Owner: in
@@ -184,6 +190,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.
 - 2026-12-07 · session overhaul-1 · `claude/overhaul-1-foundation` — stage 1: Vite/React/TS/Tailwind toolchain beside the old build, shadcn/ui primitives, Hugeicons compiler, Inertia adapter (v3 protocol, D-140) with 30 PHPUnit tests + `InertiaAssertions`, `/admin/baru` checked in Chromium (HTML + JSON), CI frontend job; art sub-agent: isometric style guide, briefs 100–185, checker (D-141). Next: stage 2, shells and kits.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — overhaul stage 0: `docs/overhaul-plan.md` (Inertia adapter design, React source layout, ERD schema + in-place move, page inventory mapped to shadcn studio blocks, 19 stages with dates, isometric style guide outline + brief groups 100–185, risks, go/no-go 20 Dec, fallback). Next: stage 1, foundation.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — #65 merged into `react`; D-139: every module on at the switch, none ships switched off; plan checkpoint updated.
@@ -193,4 +200,3 @@ when the container idles).
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — PR #59 merged; first `check.sh` on `spmb-prod` (S9); shared repo created (interview F-001…F-008) and SPMB points to it from `CLAUDE.md`. Next: rename to `fondasi`, switch SPMB's data/scripts to Fondasi.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — D-112: read-only `check.sh` (states S0…S9 + next command), `setup.sh` for servers already running Docker/other services (keeps packages, merges daemon.json, no restart while containers run, `ALLOW_PORTS`/`FIREWALL`, marker file), `spmb up` and `spmb check`, `docs/server-playbook.md`, `deploy/templates/app.compose.yaml`. Next: merge, run `spmb check` on `spmb-prod`.
 - 2026-11-25 · session admin-site · `igi/gifted-davinci-j917i9` — PR #56 merged (CI green); round two with workers F (region list + address picker), G (Tanya Asisten), H (Statistik, also fixed switched-off module routes); Codex briefs 073–079. Next: PR for round two, deploy, one-time address matching, AI connection setup.
-- 2026-11-25 · session admin-site · `igi/gifted-davinci-j917i9` — admin round D-098…D-109 with workers A–E: logo 304 redirect fix, server page, setup checklist, folding cards, one-column settings + rail, Berkas examples + SK Aktif, Analitik, ticker/popup/footer links, registration stepper + guardian + consent, home timeline, complete demo applicant; deploy clears cache. Next: merge E (three languages), full suite, PR.

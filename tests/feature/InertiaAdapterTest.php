@@ -263,6 +263,9 @@ final class InertiaAdapterTest extends CIUnitTestCase
         $html = $this->actingAs($user)->get('admin/baru');
         $this->assertInertia($html, 'App/Dashboard', function (array $props): void {
             $this->assertSame('Selamat datang, Kepala Test.', $props['greeting']);
+            $this->assertSame('Dasbor', $props['title']);
+            $this->assertSame([['label' => 'Dasbor']], $props['breadcrumbs']);
+            $this->assertSame(site_url('admin/profil/kata-sandi'), $props['urls']['password']);
             $this->assertSame('Pendaftar tahun ini', $props['stats'][0]['label']);
             $this->assertSame('Dasbor', $props['t']['App']['dashboard']);
             $this->assertSame('Kepala Test', $props['auth']['user']['name']);

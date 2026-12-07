@@ -189,8 +189,8 @@ During the overhaul the React pages live next to the PHP views (plan: `docs/over
   partial reload that names it; `Inertia::always(value)` also on partial reloads; `Inertia::location($url)` for
   downloads and other sites. `lang:` lists the CI4 language files the page reads with `useT('App.dashboard')`.
 - Page files: `App/<Page>` → `resources/js/pages/<Page>.tsx`; `<Module>/<Page>` → `app/Modules/<Module>/Pages/<Page>.tsx`.
-- Shared props (`SharedProps`): `auth.user`, `can`, `menu`, `school`, `errors`, `locale`, `dir`, `features`, `t`;
-  the page object also carries `flash` (session flashdata). Types in `resources/js/types/index.ts`.
+- Shared props (`SharedProps`): `auth.user`, `can`, `menu`, `school`, `errors`, `locale`, `dir`, `languages`,
+  `urls`, `features`, `t`; the page object also carries `flash` (session flashdata, shown by the Toaster). Types in `resources/js/types/index.ts`.
 - Validation: keep CI4 validation and `redirect()->back()->withInput()` / `->with('errors', …)`; the errors come
   back as the `errors` prop. CSRF: the page gets an `XSRF-TOKEN` cookie and the client sends `X-XSRF-TOKEN`.
 - Tests: `use Tests\Support\InertiaAssertions;` then `$this->assertInertia($result, 'App/Dashboard', fn (array $props) => …)`;
@@ -198,3 +198,38 @@ During the overhaul the React pages live next to the PHP views (plan: `docs/over
   (`TestResponse::getBody()` goes through the DOM parser).
 - UI: shadcn/ui primitives in `resources/js/components/ui` (Radix), logical classes only (`ms-`, `pe-`, `start-`;
   ESLint rejects `ml-`/`pr-`/`left-`), icons with `<Icon name="tick-02" />` from the list in `resources/icons.json`.
+
+### Layouts, SSR and kits (overhaul stage 2, D-142, D-143)
+
+- Layouts: `AdminLayout` (sidebar from `menu`, sheet on phones, breadcrumbs, theme, user menu), `PublicLayout`
+  (top bar, navbar with a sheet on phones, news ticker, popup, footer, language switch, RTL) and `AuthLayout`.
+  A page sets its layout once: `Page.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>`; admin
+  pages pass `title`, `description` and `breadcrumbs` (`[{label, url}]`, the last one without `url`). Public pages
+  merge the site chrome with `PublicProps::with([...])` and list `PublicProps::lang()` (namespace `Publik`).
+- Previews until their stage: `/admin/baru` (dashboard) and `/baru`, `/en/baru`, `/ar/baru` (home, SSR).
+  Sign-in (`/masuk`), the two-step code (`/verifikasi`) and the password change (`/admin/profil/kata-sandi`) are
+  React now; a redirect from them to a page that is still PHP becomes a full page load
+  (`LoginController::fullVisit`). Inertia visits that fail get `App/Error` (403/404/500); normal loads keep the
+  PHP error pages.
+- SSR: `Inertia::render(…, ssr: true)` on public pages only. Locally: `npm run build` (also writes
+  `build/ssr/ssr.js`), `npm run ssr` (port 13714), and in `.env` `inertia.ssr.enabled = true`,
+  `inertia.ssr.url = http://127.0.0.1:13714/render`. Off by default (`Config\Inertia`); failures fall back to the
+  browser render. SSR pages are indexable with hreflang links; other Inertia pages stay `noindex`.
+- Forms to CI4 controllers: post with Inertia (`forceFormData: true` when not using the form kit), because CI4's
+  `getPost()` does not read JSON bodies.
+- Kits in `resources/js/components/spmb` (barrel `@/components/spmb`):
+  - Lists: `TableParams::make()->sortable([...], default: '-key')->searchable([...])->filter('key', 'col', [...])
+    ->fromRequest($this->request)->paginate($builderOrModel, $map)` gives `{data, meta}`; render
+    `<DataTable result={props.rows} prop="rows" columns={…} filters={…} />`. Address format `page`, `per_page`,
+    `sort` (`-col` descending), `q`, `filter[key]`; defaults are left out; only whitelisted columns and values
+    reach SQL.
+  - Forms: `useSpmbForm({schema, defaultValues})` + `<SpmbForm form action method>` + `InputField`,
+    `TextareaField`, `SelectField`, `CheckboxField`, `SwitchField`, `FileField`, `SubmitButton`; zod messages in
+    plain Indonesian (`lib/zod-id.ts`); the server `errors` land on the same fields. Submits with `router.visit`
+    (no second copy of the values in Inertia's `useForm`); PUT/PATCH with files go as POST + `_method`.
+  - `FileDrop` (drag and drop, type and size checks, previews, progress), `ConfirmDialog` / `useConfirm()`,
+    `<Toaster />` (in every layout; shows `flash` once), `EmptyState` (icon or art), `Art` (inline SVG imported
+    with `?raw` so the `--art-*` tokens in `resources/css/art.css` recolour it, D-141), `StatusBadge` (labels from
+    the `Status` language file, tones in `status.ts`).
+  - Kit texts default to Indonesian (`kit-text.ts`); a `Kit` language file may override them per locale.
+  - Vitest: mock Inertia with `vi.mock('@inertiajs/react', () => import('./test-inertia'))`.

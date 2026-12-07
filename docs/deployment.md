@@ -54,6 +54,13 @@ without it.
 
 - `assets` stage: `node:24` runs `npm ci && npm run build` (Tailwind scans `app/`). Both `app` and `web`
   copy its `public/build/` and `public/assets/img/` (minified SVGs) — see *Build notes* below.
+- `ssr` (D-142): `node:24-alpine` runs `build/ssr/ssr.js` (server-side rendering of public pages) as the
+  `node` user on port 13714, read-only, no capabilities. It sits on the stack's internal `ssr` network with
+  `app` only (no published port, no internet); `app` reaches it as `http://ssr:13714/render` through the env
+  vars `inertia_ssr_enabled` / `inertia_ssr_url` (underscore names: the image's shell drops names with dots).
+  When it is down, slow (1.5 s) or broken, pages render in the browser and the error is logged, never a 500.
+  `spmb deploy` builds the image only for commits whose Dockerfile has the `ssr` stage, so older commits still
+  deploy and roll back; `compose up --wait` also waits for its health check.
 - `app`: `php:8.5-fpm` + intl, mysqli, gd (jpeg, webp, freetype), zip, exif, pcntl; `php.ini-production`
   with `docker/php/spmb.ini` (upload 10M, post 12M, memory 256M, `expose_php Off`, Asia/Jakarta, OPcache
   without timestamp checks); Composer `--no-dev --optimize`. Code is owned by root and read-only;

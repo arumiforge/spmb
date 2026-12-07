@@ -305,14 +305,34 @@ image_commit() {
     docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "spmb-app:$1" 2>/dev/null || true
 }
 
+# Image targets of a commit: app and web, plus ssr from the commit that added it (D-142), so older commits
+# (rollback, `deploy <ref>`) still build and start.
+targets_of() {
+    if git -C "$SRC" show "$1:docker/Dockerfile" 2>/dev/null | grep -q ' AS ssr$'; then
+        echo "app web ssr"
+    else
+        echo "app web"
+    fi
+}
+
+# True when every image of <tag> exists (ssr only for tags whose commit has it).
+images_exist() {
+    local tag="$1" sha target
+    image_exists "spmb-app:$tag" || return 1
+    sha="$(image_commit "$tag")"
+    for target in $(targets_of "${sha:-$tag}"); do
+        image_exists "spmb-$target:$tag" || return 1
+    done
+}
+
 build_images() {
     local sha="$1" tag="${1:0:12}" target
-    if image_exists "spmb-app:$tag" && image_exists "spmb-web:$tag"; then
-        say "   Images spmb-app:$tag and spmb-web:$tag exist; not rebuilt."
+    if images_exist "$tag"; then
+        say "   Images spmb-{$(targets_of "$sha" | tr ' ' ',')}:$tag exist; not rebuilt."
         return 0
     fi
     step "Building $tag ($(git -C "$SRC" log -1 --format='%cs %s' "$sha"))"
-    for target in app web; do
+    for target in $(targets_of "$sha"); do
         git -C "$SRC" archive --format=tar "$sha" \
             | DOCKER_BUILDKIT=1 docker build -f docker/Dockerfile --target "$target" \
                 --label "org.opencontainers.image.revision=$sha" \
@@ -331,7 +351,7 @@ prune_images() {
     docker image ls spmb-app --format '{{.Tag}}' | awk -v n="$KEEP_IMAGES" 'NR > n' | while read -r tag; do
         [ -n "$tag" ] || continue
         case "$keep" in *" $tag "*) continue ;; esac
-        docker image rm "spmb-app:$tag" "spmb-web:$tag" >/dev/null 2>&1 || true
+        docker image rm "spmb-app:$tag" "spmb-web:$tag" "spmb-ssr:$tag" >/dev/null 2>&1 || true
         say "   Removed old image $tag"
     done
     docker image prune -f >/dev/null 2>&1 || true
@@ -397,7 +417,7 @@ activate() {
     dc "$env" exec -T app php spark cache:clear >/dev/null 2>&1 || warn "cache:clear failed; continuing."
 
     if ! health_check "$env"; then
-        dc "$env" logs --tail 50 app web || true
+        dc "$env" logs --tail 50 || true
         fail_and_roll_back "$env" "$current" "health check failed"
     fi
 
@@ -451,7 +471,7 @@ cmd_deploy() {
         if [ -z "$ref" ]; then
             tag="$(get_var "$(env_dir staging)/stack.env" SPMB_TAG)"
             [ -n "$tag" ] || die "Staging runs no image yet. Deploy staging first, or give a ref: spmb deploy production <ref>"
-            if ! image_exists "spmb-app:$tag" || ! image_exists "spmb-web:$tag"; then
+            if ! images_exist "$tag"; then
                 die "Images for $tag are missing."
             fi
             sha="$(image_commit "$tag")"
@@ -494,7 +514,7 @@ cmd_up() {
     if [ -n "$ref" ] || [ -z "$tag" ]; then
         cmd_deploy "$env" ${ref:+"$ref"}
     elif ! stack_running "$env" || ! health_check "$env" >/dev/null 2>&1; then
-        if image_exists "spmb-app:$tag" && image_exists "spmb-web:$tag"; then
+        if images_exist "$tag"; then
             step "$env is not running: starting the same image $tag again"
             lock
             install_host_bits

@@ -19,7 +19,8 @@ function hot(): Plugin {
         configureServer(server) {
             server.httpServer?.once('listening', () => {
                 mkdirSync('public/build', { recursive: true });
-                writeFileSync(hotFile, `http://${server.config.server.host}:${server.config.server.port}`);
+                const base = server.config.base.replace(/\/$/, '');
+                writeFileSync(hotFile, `http://${server.config.server.host}:${server.config.server.port}${base}`);
             });
             const clean = () => rmSync(hotFile, { force: true });
             process.once('exit', clean);
@@ -32,6 +33,8 @@ function hot(): Plugin {
 export default defineConfig({
     plugins: [react(), tailwindcss(), hot()],
     publicDir: false,
+    // Assets are served from /build/ (public/build): chunk imports and preload links need that prefix.
+    base: '/build/',
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
@@ -46,6 +49,10 @@ export default defineConfig({
         rollupOptions: {
             input: ['resources/js/app.tsx'],
         },
+    },
+    // `npm run build:ssr` (D-142): one self-contained build/ssr/ssr.js, so the spmb-ssr image needs no node_modules.
+    ssr: {
+        noExternal: true,
     },
     server: {
         // `npm run dev`: the hot() plugin writes public/build/hot so the PHP side loads assets from here.

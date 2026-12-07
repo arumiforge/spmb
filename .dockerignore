@@ -9,6 +9,7 @@
 node_modules
 vendor
 public/build
+build
 pro
 ai
 docs

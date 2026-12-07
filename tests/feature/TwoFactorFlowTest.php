@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Authentication\Actions\TotpAction;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Test\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Two-step verification screens: setup on the profile page, the login step,
@@ -21,6 +24,7 @@ final class TwoFactorFlowTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     private const PASSWORD = 'Rahasia-Kuat-2027';
 
@@ -122,13 +126,44 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         $this->assertFalse(auth()->loggedIn());
 
         $page = $this->withSession()->get('verifikasi');
-        $page->assertOK();
-        $page->assertSee('Verifikasi Dua Langkah');
+        $this->assertInertia($page, 'App/Auth/TwoFactor', function (array $props): void {
+            $this->assertFalse($props['expired']);
+            $this->assertSame(site_url('verifikasi'), $props['action']);
+            $this->assertSame('Verifikasi Dua Langkah', $props['t']['Akun']['verifyTitle']);
+        });
 
         $verify = $this->withSession()->post('verifikasi', ['code' => (new Google2FA())->getCurrentOtp($secret)]);
         $verify->assertRedirect();
         $this->assertStringEndsWith('/admin', $verify->getRedirectUrl());
         $this->assertTrue(auth()->loggedIn());
+    }
+
+    public function testReactCodeStepLeavesInertiaForTheDashboard(): void
+    {
+        [$secret] = $this->enableTwoFactor();
+        $this->post('masuk', ['email' => 'budi@example.test', 'password' => self::PASSWORD]);
+
+        $wrong = $this->withSession()->withHeaders($this->inertiaHeaders())->post('verifikasi', ['code' => '000000']);
+        $wrong->assertRedirectTo(site_url('verifikasi'));
+
+        $page = $this->withSession()->withHeaders($this->inertiaHeaders())->get('verifikasi');
+        $this->assertInertia($page, 'App/Auth/TwoFactor', function (array $props, array $page): void {
+            $this->assertSame(lang('Akun.verifyWrongCode'), $page['flash']['error']);
+        });
+
+        $verify = $this->withSession()->withHeaders($this->inertiaHeaders())->post('verifikasi', ['code' => (new Google2FA())->getCurrentOtp($secret)]);
+        $verify->assertStatus(409);
+        $this->assertStringEndsWith('/admin', $verify->response()->getHeaderLine('X-Inertia-Location'));
+        $this->assertTrue(auth()->loggedIn());
+    }
+
+    public function testCodeStepShowsTheExpiredStateWithoutAPendingSignIn(): void
+    {
+        $page = new TestResponse((new TotpAction())->show());
+
+        $this->assertInertia($page, 'App/Auth/TwoFactor', function (array $props): void {
+            $this->assertTrue($props['expired']);
+        });
     }
 
     public function testRecoveryCodeWorksOnceAtLogin(): void
@@ -210,6 +245,50 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         $result->assertRedirectTo(site_url('admin/profil'));
         $user = model(UserModel::class, false)->findById($this->user->id);
         $this->assertFalse($user->requiresPasswordReset());
+        $this->assertTrue(service('passwords')->verify('Pagi-Cerah-Sekali-88', $user->password_hash));
+    }
+
+    public function testForcedPasswordChangeLandsOnTheReactPage(): void
+    {
+        $this->user->forcePasswordReset();
+
+        $redirect = $this->actingAs($this->user)->withHeaders($this->inertiaHeaders())->get('admin/baru');
+        $redirect->assertRedirectTo(site_url('admin/profil/kata-sandi'));
+
+        $page = $this->actingAs($this->user)->withSession()->withHeaders($this->inertiaHeaders())->get('admin/profil/kata-sandi');
+        $this->assertInertia($page, 'Profil/KataSandi', function (array $props, array $page): void {
+            $this->assertTrue($props['forced']);
+            $this->assertSame('Silakan buat kata sandi baru sebelum melanjutkan.', $page['flash']['warning']);
+            $this->assertSame('Ganti Kata Sandi', $props['breadcrumbs'][2]['label']);
+            $this->assertNotEmpty($props['menu']);
+        });
+    }
+
+    public function testPasswordPageForEveryStaffMember(): void
+    {
+        $this->get('admin/profil/kata-sandi')->assertRedirectTo(site_url('masuk'));
+
+        $page = $this->actingAs($this->user)->get('admin/profil/kata-sandi');
+        $this->assertInertia($page, 'Profil/KataSandi', function (array $props): void {
+            $this->assertFalse($props['forced']);
+            $this->assertSame(site_url('admin/profil/kata-sandi'), $props['action']);
+            $this->assertSame(lang('Akun.passwordTitle'), $props['title']);
+            $this->assertSame('Batal', $props['t']['App']['cancel']);
+        });
+    }
+
+    public function testReactPasswordChangeLeavesInertiaForTheProfile(): void
+    {
+        $result = $this->actingAs($this->user)->withHeaders($this->inertiaHeaders())->post('admin/profil/kata-sandi', [
+            'current_password' => self::PASSWORD,
+            'password'         => 'Pagi-Cerah-Sekali-88',
+            'password_confirm' => 'Pagi-Cerah-Sekali-88',
+        ]);
+
+        $result->assertStatus(409);
+        $this->assertSame(site_url('admin/profil'), $result->response()->getHeaderLine('X-Inertia-Location'));
+        $this->assertSame(lang('Akun.passwordSaved'), session('message'));
+        $user = model(UserModel::class, false)->findById($this->user->id);
         $this->assertTrue(service('passwords')->verify('Pagi-Cerah-Sekali-88', $user->password_hash));
     }
 
