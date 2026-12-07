@@ -10,6 +10,7 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   before wave 1, isometric art briefs, risks, go/no-go on 20 December and the fallback.
 - Data dictionary (`docs/data-dictionary.md`): every table and column of the overhaul schema with types, keys,
   defaults and the old → new mapping. Integration branch `react` created from `main`.
+- Decision D-139: every module is switched on at the React switch; none ships switched off.
 
 ### Changed
 - Tests run in parallel (D-113): `composer test` uses one PHPUnit worker per CPU core with its own test
