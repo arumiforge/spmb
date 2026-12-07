@@ -554,3 +554,100 @@ Consequences: full suite 16 min 9 s → 72 s on 4 vCPU (one-process run: about 4
 Status: accepted (user, 2026-12-02)
 Context: Most merge conflicts came from hand-maintained shared files: `docs/progress.md` (15 of the last 30 merged PRs), `CHANGELOG.md` (14), `ai/README.md` (10), `docs/decisions.md` (9); three migration timestamp pairs collided. The repository is user-owned, so GitHub's merge queue is not available.
 Decision: One coordinator per session runs at most 3 sub-agents per wave (4 vCPU), each in its own worktree (`scripts/agent-worktree.sh`, own test database) with a fixed file list that does not overlap another agent's. Sub-agents run only affected tests (`--affected=<batch> --workers=2`), commit locally and never push. Only the coordinator edits shared files (progress, changelog, decisions, requirements/roadmap/architecture, `ai/README.md`, dependency manifests, `AuthGroups`, `.github/`, `.claude/`) and hands out D-numbers and migration timestamps; agents propose such changes in their report. Merge rule: an agent branch is merged into the batch branch when its tests pass and the merge is clean, without a "must be up to date" rule; after each wave the coordinator runs the full suite, pushes, waits for CI with `scripts/ci-wait.sh` in the background and fixes forward if it turns red. One PR per batch into `main`, merged by Arumi Studios. Agent rules, commits and PRs stay English; UI stays Indonesian. Procedure and prompt templates: `docs/coordination.md`; `CLAUDE.md` is kept to 60 lines.
+
+## D-115 — Classes chosen before the form (2026-12-07)
+Status: accepted (user, interview round 2, stage 1; school specification §4A)
+Decision: An applicant picks a class (for the first client "Kelas Reguler", code 1, and "Kelas Tahfidz", code 2) before the registration form. The list of classes (name, one-digit code, description, active, order) is a setting per installation, so other schools can have other classes or none. The class is stored per registration with the initial class code kept apart from the current class; staff filter by class; a change after registration needs a reason and is audited.
+
+## D-116 — Final statements per class (2026-12-07)
+Status: accepted (user, interview round 2, stage 1; refines D-107)
+Decision: The last step shows the statement "data yang diisikan benar" for every class plus the extra statements of the chosen class (Tahfidz: "siap dan bersedia untuk mondok"). All start unticked; the send button stays disabled until every required statement is ticked and turns off again when one is unticked; changing the class or data before sending clears the ticks. The server checks the same rule and refuses the request without issuing a number. Each statement is stored per registration with its text, version, answer and time (`consent_records`, never deleted). Privacy and WhatsApp notices stay information, not extra ticks.
+
+## D-117 — Number tokens for wave and class; first client uses YYGCNNN (2026-12-07)
+Status: accepted (user, interview round 2, stage 1; extends D-031, D-049)
+Decision: The number format gains a token for the initial wave number and one for the initial class code. The first client's format is year (2 digits), wave, class, sequence of 3 digits, e.g. 2711001; one counter per admission year for all classes, methods and waves, never reset when the wave changes, never reused, unchanged when data, class, session or wave change later. When the sequence would exceed its digits (999) issuing stops with a clear message; staff are warned as the count nears the limit.
+
+## D-118 — Two uploads inside the form; other documents on paper (2026-12-07)
+Status: accepted (user, interview round 2, stages 1–2; refines D-036, D-043, D-098)
+Decision: The registration form gets a documents step: the letter from the SD/MI (PDF/JPG/PNG, up to 5 MB, with the download button for the school's template and the notice that the SD/MI's own format is accepted too; no format choice, no format field) and a recent photo (JPG/PNG, up to 2 MB) are required before a number is issued; files are held as a temporary draft until the registration is saved. Document types get a kind, upload or paper, and per kind when it is due (at registration when assisted, at re-registration when self-registered). Staff record receipt of each paper document (date, officer, note); a document already received is never asked for again. For the first client KK, birth certificate, father's and mother's ID cards, child ID card and certificates are paper documents.
+
+## D-119 — Assisted registration on the public form (2026-12-07)
+Status: accepted (user, interview round 2, stage 2; refines FR-REG-02)
+Decision: Staff at school help parents on the same public form; the form asks the method ("mandiri" or "dibantu di sekolah"), stored as information only, never as a permission. The dashboard form for staff stays as a backup (quota full, corrections) and is labelled so. Choosing "dibantu" does not mark paper documents as received.
+
+## D-120 — Extra applicant fields (2026-12-07)
+Status: accepted (user, interview round 2, stage 2; extends D-037)
+Decision: New fields, each with the usual setting (required, optional, staff only, hidden): RT, RW, postal code, child order, number of siblings, owner of the main WhatsApp number (father/mother/guardian/other; required by default), alternative phone number, achievements (text). School type and NPSN come from the SD/MI list.
+
+## D-121 — Waves with time, status and dates (2026-12-07)
+Status: accepted (user, interview round 2, stage 2)
+Decision: Waves open and close at a date and time (Asia/Jakarta), may not overlap within a year, and show a status derived from time and settings (belum dibuka, aktif, ditutup, selesai). Each wave holds an announcement time, re-registration start and end, and a "test schedule to be announced" flag that prints "Jadwal tes pemetaan akan diinformasikan melalui website resmi SPMB dan WhatsApp yang terdaftar" on the card until a seat is assigned. The wave is set by the server from the time the form is saved.
+
+## D-122 — Applicant access stays; OTP later (2026-12-07)
+Status: accepted (user, interview round 2, stage 3; confirms D-034)
+Decision: Number + birth date and the private link remain the applicant access (the school's "equivalent mechanism"). A one-time code by WhatsApp is added as an option once a WhatsApp provider is connected (D-125).
+
+## D-123 — Test components and scores (2026-12-07)
+Status: accepted (user, interview round 2, stage 3; replaces the "separate interview" note of D-111)
+Decision: Test components are configured per academic year (score with min/max and optional weight, or a grade; e.g. academic, literacy, numeracy, religion, Qur'an reading, interview, recommendation). Staff enter results per session roster; a result per applicant moves draft → approved → published, with versions. The test never decides admission by itself. Attendance gains "selesai".
+
+## D-124 — Announcements and personal results (2026-12-07)
+Status: accepted (user, interview round 2, stage 3)
+Decision: Announcements per year and optional wave, with draft, approval and a publish time; general announcements are public. An applicant's own result appears on their status page only after the access check and only from the publish time; wave 3 may publish per group (filter) or per applicant. Drafts never leak.
+
+## D-125 — WhatsApp in two steps (2026-12-07)
+Status: accepted (user, interview round 2, stage 3; replaces "later" for FR-PLT-09)
+Decision: First, buttons that open WhatsApp with a ready message (no provider). Then a provider-neutral sending module: templates, recipients by wave, session, class, status, instalment, equipment or individual, queue, de-duplication, retries, delivery log and a provider webhook. The school chooses and pays the provider. A failed message never undoes a registration or publication.
+
+## D-126 — Economic data only in the re-registration interview (2026-12-07)
+Status: accepted (user, interview round 2, stage 4; replaces the form part of D-048)
+Decision: Occupation, income, education and dependants are not asked on the public form (the fields become "staff only"). At re-registration staff fill a parent/guardian interview tab, which can be saved as a draft and resumed: per parent/guardian occupation, education, income as an amount or a band (never both) with a status that keeps known, no income, unknown and not applicable apart, plus dependants, notes, status, time and officer. Reading or changing it needs a special permission. Income never appears on cards, announcements, WhatsApp, receipts, re-registration proofs or general exports; Statistik shows only totals (groups below 3 hidden, D-111). The interview is not a selection test.
+
+## D-127 — Re-registration module (2026-12-07)
+Status: accepted (user, interview round 2, stage 4; replaces FR-DU-01)
+Decision: Staff find the applicant by number or QR, check paper documents, run the interview, record payments and equipment, and confirm re-registration with a PDF proof (identity, date, document status, payment, equipment, officer, notes; no income). Statuses are stored separately per area: registration, documents, test, result, re-registration (belum, dalam proses, sudah, mengundurkan diri, batal), payment, equipment, administration (belum lengkap, lengkap, ditutup) and interview (belum, dalam proses, selesai, pengecualian disetujui). Exceptions need a reason. Whether re-registration may be "sudah" while instalments are still open is a setting.
+
+## D-128 — Payments as bookkeeping (2026-12-07)
+Status: accepted (user, interview round 2, stage 4; a payment gateway stays "later", FR-PLT-10)
+Decision: Module Pembayaran: fee components per year, discounts and scholarships, one invoice per registration with snapshot lines, instalment plan and due dates, payments (cash or transfer, reference, optional proof, officer, verification, idempotency key) with a receipt PDF each, corrections and refunds as separate entries with reason and approval (never deletes). Amounts in DECIMAL. Status from the balance: belum bayar, cicilan, lunas, lebih bayar, bebas biaya. Changing a fee never changes existing invoices.
+
+## D-129 — Equipment with checklist and stock (2026-12-07)
+Status: accepted (user, interview round 2, stage 4; replaces FR-SRG-01/02)
+Decision: Module Perlengkapan: items and variants (sizes) in settings, packages per year, per-student entitlements with extra items for one student, hand-overs and returns as movements (partial shows "Sebagian"), stock in/out/correction in one transaction with the hand-over and never negative, receipt and "not yet received" lists. The first client's ten default items: kain seragam, bet seragam, ikat pinggang, kaos kaki putih, kaos kaki hitam, dasi, topi, iket kepala, baju koko, sarung batik sekolah.
+
+## D-130 — More staff roles (2026-12-07)
+Status: accepted (user, interview round 2, stage 5; replaces the role list of D-063)
+Decision: Roles: Super Admin (developer), Admin Sekolah, Panitia, Bendahara (payments and finance reports), Pimpinan (dashboard, Statistik and reports, read only), Petugas Perlengkapan (equipment and stock), Petugas Tes (attendance and score entry), and the applicant access (Siswa). One user may hold several roles; checks stay permission-based (D-014). The interview permission is separate from all roles and granted per user.
+
+## D-131 — No technical handover to the school (2026-12-07)
+Status: accepted (user, interview round 2, stage 5; confirms D-017 and D-063 for Super Admin)
+Decision: The school does not receive the source code, repository, Super Admin, server, hosting, domain or backup access; all of that goes through the developer (Arumi Studios). The school works with its own Admin Sekolah and staff accounts and gets user guides; requests in the specification's handover list are answered by the developer on request.
+
+## D-132 — Frontend in React through Inertia on CodeIgniter 4 (2026-12-07)
+Status: accepted (user, interview rounds 2 and 3); details proposed in `docs/interview/round-03.md`
+Context: The user holds licences for shadcn studio and Hugeicons and allows a total overhaul.
+Decision: Every page, public and admin, is rebuilt in one switch as React + TypeScript with shadcn/ui and shadcn studio blocks, Hugeicons for icons, Tailwind CSS v4, built with Vite. CodeIgniter 4 stays the backend (routes, permissions, business logic, PDFs, tests, Docker deploy) and serves pages through the Inertia protocol with a small in-house adapter; public pages are server-rendered for search engines and slow phones. Replaces Flowbite (D-010, D-018) and Lucide (icon part of D-070) once the switch lands; the visual rules of D-070 otherwise stay, and D-109 languages stay.
+Consequences: shadcn studio and Hugeicons Pro are commercial: the developer's licence keys are needed to install them (never committed), and `THIRD_PARTY_NOTICES.md` records them (D-017 asks for approval of commercial terms: given by the user). Node becomes needed at run time for server rendering. All view tests are rewritten.
+
+## D-133 — Database restructured to the school's ERD (2026-12-07)
+Status: accepted (user, interview round 3)
+Decision: The schema follows the school's design: students (master identity) separate from yearly registrations, academic_years, registration_waves, origin schools, guardians, registration_history, consent_records, document types/student documents/versions, test rooms/sessions/assignments/components/results/summaries, announcements, re-registrations and interviews, fees/invoices/payments, equipment, notifications. Our own conventions stay where the document is silent (audit trail, permissions, settings, region and SD/MI lists). Existing data (installations already live) is moved by migrations.
+
+## D-134 — Everything ready before wave 1 (2026-12-07)
+Status: accepted (user, interview rounds 2 and 3; risk accepted)
+Decision: The React switch, the ERD restructure and all features of D-115…D-130 are built for the opening of wave 1 (planned 1 January 2027), as one release.
+Consequences: About 3.5 weeks for a rewrite plus new modules; the developer accepted the risk of a late or unstable opening. Work runs in parallel batches (D-114) and the current system stays deployable until the switch.
+
+## D-135 — Art style: 3D isometric vector (2026-12-07)
+Status: accepted (user, 2026-12-07; replaces the painted storybook style of D-027 and the painting parts of D-055, D-075, D-082); details proposed in `docs/interview/round-03.md`
+Decision: All illustrations, scene art, home-page art, step art and empty/error states are redrawn as 3D isometric vector art (clean geometric shapes on an isometric grid, flat shading with soft light/shadow faces). Every existing painting is replaced; none is mixed with the new style. Codex still makes the assets from briefs in `ai/` (D-073: santri, Islamic, Nahdlatul Ulama, Indonesian, Bhinneka identity stays) and `ai/style-guide.md` is rewritten for the new style. Brand colour stays swappable.
+
+## D-136 — Licensed shadcn studio and Hugeicons Pro sources live in `pro/` (2026-12-07)
+Status: accepted (user sent the licensed packages, 2026-12-07; same model as D-018)
+Decision: The developer's shadcn studio package (blocks, components and themes in Radix and Base UI variants, TSX) is kept in `pro/shadcnstudio/` and the Hugeicons Pro SVG set (Rounded: Stroke, Solid, Bulk, Duotone, Twotone; Sharp: Stroke, Solid) in `pro/hugeicons/`, both unchanged, as a reference. The app copies and adapts the components it needs into its own source (Radix variants by default) and compiles only the icons it uses from a list, as `resources/icons.json` does for Lucide today. `pro/` is excluded from the Docker build context and from asset builds. The repository stays private; Pro source is never published or given to clients.
+Consequences: The repository grows by about 215 MB on disk (well compressed in git). Making the repository public would need `pro/` and `flowbite/` removed from history.
+
+## D-137 — Flowbite removed; shadcn studio's UI and UX; any React library; phones follow the web (2026-12-07)
+Status: accepted (user, 2026-12-07; replaces D-010, D-018 and the mobile-only navigation of D-081; refines D-132)
+Decision: Flowbite is dropped: the licensed `flowbite/` reference is deleted now; the open-source `flowbite` npm package goes when the React switch lands (the current views still use it until then). Layout, navigation, forms, tables and states follow shadcn studio's blocks and patterns, for the public site and the dashboard. Any library of the React ecosystem may be used where it helps (the licence check of D-017 still applies). The design starts from the web layout and phones follow it: the same structure and patterns shrink responsively (e.g. the shadcn studio sidebar becomes a sheet), with no separate phone-only patterns such as the bottom bar and right drawer of D-081; every page must still work well on a phone.
+Consequences: `docs/architecture.md`, `docs/development.md`, the `spmb-ui` skill and `ai/` briefs are rewritten with the overhaul plan. Making the repository public later still needs `flowbite/` removed from history.

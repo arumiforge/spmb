@@ -32,10 +32,10 @@ Kudus, 2027/2028. White label: school data comes from the `settings` table, neve
   "up to date" rule). Per wave: full `composer test`, push, `scripts/ci-wait.sh` in the background; fix forward.
 
 ## Stack and architecture (details: `docs/architecture.md`, `docs/development.md`)
-CodeIgniter 4.7 (PHP 8.5.13+) · MySQL 8.4 · Tailwind CSS v4 + Flowbite · Lucide · Node 24 (asset build) ·
-Docker Compose on Ubuntu 24.04 behind Cloudflare Tunnel. Never edit `vendor/`.
+CodeIgniter 4.7 (PHP 8.5.13+) · MySQL 8.4 · Node 24 · Docker Compose on Ubuntu 24.04 behind Cloudflare Tunnel.
+Overhaul in progress (D-132…D-137): React + TypeScript via Inertia, shadcn studio, Hugeicons. Never edit `vendor/`.
 - Feature modules in `app/Modules/<Name>/`, switchable in settings (`spmb-module`). Permission checks, not
-  role names; roles Super Admin, Admin Sekolah, Panitia; applicants have no account (D-063, D-008).
+  role names; roles per D-130; applicants have no account (D-008).
 - Uploads outside `public/` through an authorised controller; QR codes carry a random token, never NIK/NISN;
   audit log on every change to applicant data; optional TOTP 2FA. Admin pages: full width, breadcrumbs.
 
@@ -54,7 +54,7 @@ Codex briefs in `ai/`) · `spmb-deploy` (Docker, server) · `spmb-interview` (re
 - Fondasi (`arumiforge/fondasi`, was `arumiforge/server`): for server/deploy, S3/R2, integration settings, shared
   reference data or Indonesian text, attach it (`add_repo`) and follow its `CLAUDE.md`, skills and `F-…` decisions
   unless this repo records an exception. Shared data/skills come via `tools/fondasi-sync` (`fondasi.lock`) only.
-- `flowbite/` holds licensed Flowbite Pro templates as a reference: copy only the markup you need into
-  `app/Views`, adapt it, never publish Pro source; the repository must stay private.
+- `pro/` holds licensed shadcn studio and Hugeicons Pro sources (D-136) as a reference: copy only what you need,
+  adapt it, never publish Pro source; the repository must stay private. Flowbite is gone (D-137).
 - Proprietary, © Arumi Studios (`LICENSE`, D-017): no open-source licence headers. New dependencies must be
   MIT, BSD, Apache-2.0 or ISC (ask before GPL/AGPL or commercial terms); update `THIRD_PARTY_NOTICES.md`.

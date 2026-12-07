@@ -91,4 +91,31 @@ Highest impact first. Defaults are what we build if there is no answer.
 
 ## Outcomes
 
-_Filled in when the answers arrive._
+Asked again as a staged interview in chat on 2026-12-07 (user: not everything the school asks must be adopted).
+Stages 1–4 took the recommended answer for every item; stage 5 changed course.
+
+| Item | Answer | Decision |
+| --- | --- | --- |
+| Class choice | Adopt, class list in settings | D-115 |
+| Final statements | Adopt, statements per class | D-116 |
+| Number YYGCNNN | Adopt via new tokens | D-117 |
+| Uploads in the form | Adopt as written | D-118 |
+| Assisted registration | Public form is main, admin form stays as backup | D-119 |
+| Paper documents | Adopt, receipt per document | D-118 |
+| Extra fields | All four groups | D-120 |
+| Waves | Adopt all | D-121 |
+| Applicant access | Keep, OTP later | D-122 |
+| Test scores | Adopt | D-123 |
+| Announcements and results | Adopt | D-124 |
+| WhatsApp | Links now, sending module before the tests | D-125 |
+| Interview and economic data | Adopt | D-126 |
+| Re-registration | Adopt | D-127 |
+| Payments | Adopt | D-128 |
+| Equipment | Checklist + stock | D-129 |
+| Roles | Add Bendahara, Pimpinan, Petugas Perlengkapan, Petugas Tes | D-130 |
+| Handover | Nothing technical for the school; everything through the developer | D-131 |
+| Data model / stack | Move the frontend to React (shadcn studio, Hugeicons; licences held by the developer); total overhaul allowed | D-132, round 3 |
+| Build order | Everything before wave 1 | D-134 |
+
+Q1–Q8 above are answered by these rows (Q1 → D-119, Q2 → D-118, Q3 → D-122, Q4 → D-126, Q5 → D-125,
+Q6 → D-130, Q7 → D-131, Q8 → D-134).
