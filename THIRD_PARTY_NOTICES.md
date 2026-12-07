@@ -48,6 +48,29 @@ BSD-3-Clause and are not deployed (`composer install --no-dev`).
 | @fontsource/noto-sans-arabic | OFL-1.1 (SIL Open Font License; package MIT) | Noto Sans Arabic font files, copied into `public/build/fonts/` for the Arabic website (D-109). The font may be bundled and served with the product; it is not sold on its own and keeps its name and licence |
 | qr-scanner (nimiq) | MIT | Camera QR scanning for test attendance (phase 3, `resources/js/scanner.js`) |
 
+## Frontend: React overhaul (npm, added in overhaul stage 1, D-132)
+
+Bundled into `public/build/assets/` by Vite:
+
+| Package | Licence | Note |
+| --- | --- | --- |
+| react, react-dom, scheduler | MIT | UI library |
+| @inertiajs/react, @inertiajs/core | MIT | Inertia client; the server side is our own adapter (`app/Libraries/Inertia`) |
+| es-toolkit, laravel-precognition | MIT | Dependencies of @inertiajs/core |
+| radix-ui | MIT | Headless primitives behind the shadcn/ui components |
+| class-variance-authority | Apache-2.0 | Component variants |
+| clsx, tailwind-merge | MIT | Class name helpers (`cn`) |
+| tslib | 0BSD | Runtime helper pulled in by Radix packages |
+| shadcn/ui component sources | MIT | Base primitives written into `resources/js/components/ui` following shadcn/ui (new-york, Radix) |
+
+Development only (build, types, lint, tests; not shipped): vite, @vitejs/plugin-react, @tailwindcss/vite,
+tw-animate-css (MIT); typescript (Apache-2.0); eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks,
+eslint-plugin-react-refresh, globals, prettier, prettier-plugin-tailwindcss (MIT); vitest, jsdom,
+@testing-library/react, @testing-library/jest-dom, @testing-library/user-event, @types/react, @types/react-dom,
+@types/node (MIT). esbuild moved to 0.28 (MIT) for Vite 8.
+
+The licensed shadcn studio and Hugeicons Pro sets are listed under *Commercial* below (D-136).
+
 ## Server images and tools (not distributed with the product)
 
 The Docker images are built on the server from these public base images and packages; they are installed

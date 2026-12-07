@@ -15,7 +15,8 @@ the assets into the app. You do not touch application code.
 - Never change `app/`, `public/`, `resources/`, `docs/`, other briefs, or anything outside `ai/`.
 - Never copy school logos or the content of `flowbite/` (licensed source) into an asset.
 - Work on a new branch `art/codex-<YYYYMMDD>-<batch>` (for example `art/codex-20261123-svg-kit`),
-  created from the latest `main`. Open **one pull request into `main`** per batch. **Never merge it.**
+  created from the latest `react` (the overhaul integration branch; `main` after the switch). Open **one pull
+  request into `react`** per batch. **Never merge it.**
 
 ## 2. Git identity and commit rules
 
@@ -147,7 +148,7 @@ Then do the brief's own **Acceptance checks** by eye and tick them in the pull r
 1. Set `status: generated` (from `open` or `requested`) in each delivered brief and in the queue table of `ai/README.md`.
 2. Update `ai/generated/README.md`: one row per delivered file — ID, file, size in px and KB,
    background, and review notes (e.g. "regenerated twice: removed letter-like marks on the board").
-3. Commit, push, and open the pull request into `main`:
+3. Commit, push, and open the pull request into `react`:
    - title: `feat(ai): <batch> (<first ID>–<last ID>)`;
    - body: the delivery table, the ticked acceptance checks per brief, the checker output, and
      "Ready for Claude to review and install." No AI attribution.

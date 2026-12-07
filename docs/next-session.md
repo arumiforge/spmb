@@ -6,32 +6,34 @@ file with the prompt for the next stage before it ends (D-138).
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 
-Stage: overhaul 1 — foundation (docs/overhaul-plan.md section 4, row 1).
+Stage: overhaul 2 — shells and kits (docs/overhaul-plan.md section 4, row 2).
 
-Base: the integration branch `react` (exists since 2026-12-07). If the data-dictionary PR from
-`pw/confident-bardeen-1rt2td` into `react` is still open, start from that branch. Do the work on the branch this
-session was given (cut from `react`) and open the PR into `react`, not `main`.
+Base: stage 1 is in the PR from `claude/overhaul-1-foundation` into `react`. If it is merged, cut your branch from
+`origin/react`; if it is still open, cut it from `origin/claude/overhaul-1-foundation`. Open the PR into `react`.
 
-Read first: docs/overhaul-plan.md sections 1 (architecture), 1.2 (adapter), 1.3 (source layout), 1.6 (tests),
-5.1 (style guide outline); D-132, D-136, D-137; docs/coordination.md; ai/style-guide.md and ai/README.md;
-pro/shadcnstudio/ss-components/src/registry/radix and pro/hugeicons/Rounded/Stroke (folder layout only).
+Read first: docs/overhaul-plan.md sections 1.2–1.6 and 3 (page inventory, blocks per page); D-070, D-081 (replaced),
+D-109, D-137, D-140 (adapter API), D-141 (art inlined via CSS tokens); docs/development.md "React pages through
+Inertia"; docs/coordination.md; resources/js (app.tsx, components/ui, lib, types), app/Libraries/Inertia,
+tests/feature/InertiaAdapterTest.php; app/Libraries/Menu.php, app/Views/layouts/*.php (what the old shells show);
+pro/shadcnstudio blocks for dashboard shell, navbar, footer, login and datatable (Radix variants).
 
 Scope:
-1. Toolchain: Vite + React 19 + TypeScript strict + @tailwindcss/vite + shadcn base primitives copied from
-   pro/ (Radix variants) into resources/js/components/ui; ESLint/Prettier; Vitest + RTL; npm scripts build,
-   typecheck, lint:js, test:js. Keep the old Tailwind/esbuild build working side by side (old views still live).
-2. Inertia adapter in app/Libraries/Inertia (render, closures/optional/always props, partial reloads, version
-   409, 303 filter, errors + flash, shared props, lang namespaces, CSRF cookie/header) + root view
-   app/Views/inertia.php + Vite manifest helper + tests/_support/InertiaAssertions.php, with full PHPUnit tests.
-3. Hugeicons compiler: scripts/icons.mjs reads pro/hugeicons by resources/icons.json, writes
-   resources/js/icons/icons.generated.tsx (committed) + <Icon>; keep the Lucide PHP icons until the switch.
-4. One page through Inertia: `App/Dashboard` placeholder at a temporary route (e.g. /admin/baru) behind login.
-5. CI frontend job: npm ci, typecheck, lint:js, test:js, build. THIRD_PARTY_NOTICES.md for the new packages.
-6. One sub-agent (ai/ only): rewrite ai/style-guide.md for isometric art (plan 5.1), mark briefs 001–079
-   superseded, write the new briefs 100–185 (plan 5.2) and the queue in ai/README.md (coordinator edits
-   ai/README.md from the agent's report; it is a shared file).
+1. AdminLayout: shadcn studio sidebar from the `menu` shared prop (Hugeicons mapped from the Lucide names; add
+   them to resources/icons.json), sheet on phones, header with breadcrumbs, user menu, theme (light default) and
+   language; full width. Move App/Dashboard (/admin/baru) into it.
+2. PublicLayout (navbar, footer, news ticker, popup, language switch, RTL) and AuthLayout; React login, 2FA step
+   and password change on Inertia (keep Shield; old views may stay as fallback until their stage), error pages
+   for Inertia visits (403/404/500).
+3. Kits with Vitest tests: DataTable (server pagination/sort/filter: PHP params helper + React), Form kit
+   (react-hook-form + zod + server `errors`), EmptyState + Art (inline SVG, D-141), StatusBadge, Toaster (flash),
+   ConfirmDialog, FileDrop. New libraries MIT/ISC/BSD/Apache only, THIRD_PARTY_NOTICES.md updated.
+4. SSR: resources/js/ssr.tsx, `spmb-ssr` image (node:24-alpine) + compose service, PHP SSR call with 1.5 s
+   timeout and client fallback, public routes only; `/` placeholder server-rendered.
+5. Up to 3 sub-agents (admin shell / public shell + SSR + Docker / kits), file lists without overlap; the
+   coordinator does resources/icons.json, package.json, AuthGroups and docs first.
 
-Done when: composer test, composer lint, npm run build, typecheck and test:js are green; the placeholder page
-renders via Inertia (HTML first visit, JSON with X-Inertia); PR into `react` open; docs/progress.md updated;
-this file replaced with the prompt for stage 2 (shells and kits). Then stop.
+Done when: composer test, composer lint, npm run build, typecheck, lint:js and test:js are green; login →
+dashboard works in React in Chromium (360 and 1280 px screenshots); `/` placeholder is server-rendered; kits have
+Vitest tests; PR into `react` open; docs/progress.md updated; this file replaced with the prompt for stage 3
+(schema). Then stop.
 ```

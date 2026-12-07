@@ -40,7 +40,8 @@ spmb-ssr (Node 24, public pages only) ◄────────────┘
 
 ### 1.2 Inertia adapter (in house, `app/Libraries/Inertia/`)
 
-No maintained CodeIgniter 4 adapter exists, so we write a small one against the Inertia v2 protocol:
+No maintained CodeIgniter 4 adapter exists, so we write a small one against the Inertia protocol (built in stage 1
+against the v3 client; details and deviations from this table in D-140):
 
 | Piece | Behaviour |
 | --- | --- |
@@ -96,7 +97,7 @@ scripts/icons.mjs               rewritten: reads pro/hugeicons/<Family>/<Style>/
 ### 1.4 Languages (D-109)
 
 CI4 language files stay the single source (PDF, email and React all read them). A page declares the namespaces it
-needs (`Inertia::render('…', $props)->lang(['Pendaftaran', 'Umum'])`); the shared prop `t` carries only those keys.
+needs (`Inertia::render('…', $props, lang: ['Pendaftaran', 'Umum'])`, D-140); the shared prop `t` carries only those keys.
 `useT('Pendaftaran.form.nama')` with `{placeholder}` replacement. Arabic sets `dir="rtl"` on `<html>`; components
 use logical classes (`ms-`, `pe-`, `start-`, `end-`), checked by a lint rule. Slugs stay Indonesian; the admin
 dashboard stays Indonesian only, as today.

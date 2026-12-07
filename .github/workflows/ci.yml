@@ -111,18 +111,19 @@ jobs:
   assets:
     name: Frontend build
     runs-on: ubuntu-24.04
-    # hashFiles() is only available at step level, so each step checks for package.json.
     steps:
       - uses: actions/checkout@v4
-      - name: No frontend yet
-        if: ${{ hashFiles('package.json') == '' }}
-        run: echo "package.json not found; skipping frontend build."
       - uses: actions/setup-node@v4
-        if: ${{ hashFiles('package.json') != '' }}
         with:
           node-version: '24'
           cache: npm
-      - if: ${{ hashFiles('package.json') != '' }}
-        run: npm ci
-      - if: ${{ hashFiles('package.json') != '' }}
+      - run: npm ci
+      # React + TypeScript (D-132): types, lint and formatting, Vitest, then both builds (old views + Vite).
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint:js
+      - name: Vitest
+        run: npm run test:js
+      - name: Build
         run: npm run build
