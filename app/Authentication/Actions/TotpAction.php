@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Authentication\Actions;
 
+use App\Controllers\Auth\LoginController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Authentication\Actions\ActionInterface;
 use CodeIgniter\Shield\Authentication\Actions\ConditionalActionInterface;
 use CodeIgniter\Shield\Entities\User;
@@ -30,15 +33,17 @@ class TotpAction implements ActionInterface, ConditionalActionInterface
         return service('twoFactor')->isEnabled((int) $user->id);
     }
 
-    public function show(): string
+    /**
+     * The code step in React (`App/Auth/TwoFactor`, D-142); Shield's ActionController returns it as is.
+     */
+    public function show(): ResponseInterface
     {
         $user = auth('session')->getAuthenticator()->getPendingUser();
 
-        if ($user === null) {
-            return view('auth/two_factor_verify', ['expired' => true]);
-        }
-
-        return view('auth/two_factor_verify', ['expired' => false]);
+        return Inertia::render('App/Auth/TwoFactor', [
+            'expired' => $user === null,
+            'action'  => url_to('auth-action-verify'),
+        ], lang: ['Akun']);
     }
 
     /**
@@ -68,7 +73,7 @@ class TotpAction implements ActionInterface, ConditionalActionInterface
             session()->remove(self::ATTEMPTS_KEY);
             $authenticator->checkAction($identity, $identity->secret);
 
-            return redirect()->to(config('Auth')->loginRedirect());
+            return LoginController::fullVisit(redirect()->to(config('Auth')->loginRedirect()));
         }
 
         $attempts = (int) session(self::ATTEMPTS_KEY) + 1;

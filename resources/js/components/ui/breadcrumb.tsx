@@ -30,7 +30,11 @@ function BreadcrumbLink({ asChild, className, ...props }: ComponentProps<'a'> & 
     const Comp = asChild ? SlotPrimitive.Slot : 'a';
 
     return (
-        <Comp data-slot="breadcrumb-link" className={cn('transition-colors hover:text-foreground', className)} {...props} />
+        <Comp
+            data-slot="breadcrumb-link"
+            className={cn('transition-colors hover:text-foreground', className)}
+            {...props}
+        />
     );
 }
 

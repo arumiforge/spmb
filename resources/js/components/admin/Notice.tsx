@@ -22,7 +22,15 @@ const tones: Record<Tone, { icon: IconName; className: string }> = {
  * A message inside a form or card (wrong password, expired step). One-time page messages go to the Toaster
  * instead. Plain border all round and the icon in the text colour (D-070).
  */
-export function Notice({ tone = 'info', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+export function Notice({
+    tone = 'info',
+    children,
+    className,
+}: {
+    tone?: Tone;
+    children: ReactNode;
+    className?: string;
+}) {
     const { icon, className: toneClass } = tones[tone];
 
     return (

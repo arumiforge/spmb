@@ -29,7 +29,9 @@ export function AdminBreadcrumbs({ items }: { items: Crumb[] }) {
                             {index > 0 && <BreadcrumbSeparator className="hidden sm:block" />}
                             <BreadcrumbItem className={last ? 'min-w-0' : 'hidden sm:inline-flex'}>
                                 {last || !item.url ? (
-                                    <BreadcrumbPage className={last ? 'truncate' : undefined}>{item.label}</BreadcrumbPage>
+                                    <BreadcrumbPage className={last ? 'truncate' : undefined}>
+                                        {item.label}
+                                    </BreadcrumbPage>
                                 ) : (
                                     <BreadcrumbLink href={item.url}>{item.label}</BreadcrumbLink>
                                 )}

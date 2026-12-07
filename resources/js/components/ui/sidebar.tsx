@@ -191,19 +191,23 @@ function Sidebar({
                 data-slot="sidebar-gap"
                 className={cn(
                     'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
-                    'group-data-[collapsible=offcanvas]:w-0 group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
+                    'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[collapsible=offcanvas]:w-0',
                 )}
             />
             <div
                 data-slot="sidebar-container"
                 className={cn(
                     'fixed inset-y-0 start-0 z-10 hidden h-svh w-(--sidebar-width) border-e transition-[inset-inline-start,width] duration-200 ease-linear md:flex',
-                    'group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)] group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
+                    'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]',
                     className,
                 )}
                 {...props}
             >
-                <div data-sidebar="sidebar" data-slot="sidebar-inner" className="flex h-full w-full flex-col bg-sidebar">
+                <div
+                    data-sidebar="sidebar"
+                    data-slot="sidebar-inner"
+                    className="flex h-full w-full flex-col bg-sidebar"
+                >
                     {children}
                 </div>
             </div>

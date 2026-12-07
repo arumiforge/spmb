@@ -45,8 +45,8 @@ class Dashboard extends BaseController
         return Inertia::render('App/Dashboard', [
             'title'       => lang('App.dashboard'),
             'breadcrumbs' => [['label' => lang('App.dashboard')]],
-            'greeting' => 'Selamat datang, ' . ($user->full_name ?: $user->username) . '.',
-            'stats'    => static function (): array {
+            'greeting'    => 'Selamat datang, ' . ($user->full_name ?: $user->username) . '.',
+            'stats'       => static function (): array {
                 if (! service('modules')->isEnabled('Pendaftaran')) {
                     return [];
                 }

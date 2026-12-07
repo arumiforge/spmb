@@ -44,7 +44,10 @@ export default function AuthLayout({ children, title, art }: AuthLayoutProps) {
             </div>
             <div className="hidden items-center justify-center bg-muted p-10 md:flex" data-slot="auth-art">
                 {art ?? (
-                    <div aria-hidden="true" className="grid aspect-square w-full max-w-md place-items-center rounded-2xl border bg-background/60">
+                    <div
+                        aria-hidden="true"
+                        className="grid aspect-square w-full max-w-md place-items-center rounded-2xl border bg-background/60"
+                    >
                         <Icon name="square-lock-02:rounded-bulk" className="size-24 text-primary/70" />
                     </div>
                 )}

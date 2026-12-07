@@ -29,7 +29,9 @@ export default function Dashboard() {
                         {greeting}
                         <Badge variant="secondary">Pratinjau</Badge>
                     </CardTitle>
-                    <CardDescription>Halaman ini tampilan baru yang sedang disiapkan. Menu lengkap menyusul.</CardDescription>
+                    <CardDescription>
+                        Halaman ini tampilan baru yang sedang disiapkan. Menu lengkap menyusul.
+                    </CardDescription>
                 </CardHeader>
                 {auth.user && auth.user.roles.length > 0 && (
                     <CardContent className="flex flex-wrap gap-2">

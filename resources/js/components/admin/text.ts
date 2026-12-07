@@ -16,3 +16,12 @@ export const shellText = {
     lightMode: 'Tampilan terang',
     skipToContent: 'Langsung ke isi halaman',
 } as const;
+
+/** One or two letters for the avatar: first letters of the first and last name. */
+export function initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+
+    return (
+        ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase() || '?'
+    );
+}

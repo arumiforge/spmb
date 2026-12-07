@@ -14,13 +14,7 @@ import {
 import { Icon } from '@/icons/Icon';
 import type { SharedProps } from '@/types';
 
-import { shellText } from './text';
-
-export function initials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-
-    return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase() || '?';
-}
+import { initials, shellText } from './text';
 
 /**
  * Account menu (shadcn studio dropdown-profile). Links are plain page loads: the profile pages are still
