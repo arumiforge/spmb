@@ -40,9 +40,10 @@ class Security extends BaseConfig
      * CSRF Header Name
      * --------------------------------------------------------------------------
      *
-     * Header name for Cross Site Request Forgery protection.
+     * Header name for Cross Site Request Forgery protection. The Inertia client (D-132) sends the
+     * XSRF-TOKEN cookie (set by App\Libraries\Inertia\Factory) back in this header.
      */
-    public string $headerName = 'X-CSRF-TOKEN';
+    public string $headerName = 'X-XSRF-TOKEN';
 
     /**
      * --------------------------------------------------------------------------

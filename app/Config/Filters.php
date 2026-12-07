@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Filters\Inertia;
 use App\Filters\MinifyHtml;
 use App\Filters\StaffArea;
 use App\Filters\WebsiteLanguage;
@@ -42,6 +43,7 @@ class Filters extends BaseFilters
         'minifyhtml'    => MinifyHtml::class,
         'bahasa'        => WebsiteLanguage::class,
         'analitik'      => CountVisit::class,
+        'inertia'       => Inertia::class,
     ];
 
     /**
@@ -84,11 +86,13 @@ class Filters extends BaseFilters
         'before' => [
             // 'honeypot',
             'csrf',
+            'inertia', // asset version check for React pages (409), D-132
             // 'invalidchars',
         ],
         'after' => [
             // 'honeypot',
             'secureheaders',
+            'inertia',    // 303 after PUT/PATCH/DELETE, previous URL for Inertia visits (D-132)
             'minifyhtml', // smaller pages, view files untouched (D-094)
             'analitik',   // visitor statistics, public pages only (module Analitik)
         ],

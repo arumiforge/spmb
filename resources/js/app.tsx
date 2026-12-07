@@ -6,7 +6,13 @@ import { createRoot } from 'react-dom/client';
 
 import { resolvePage } from '@/lib/pages';
 
-createInertiaApp({
+// Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages (plan 1.2).
+const pages = {
+    ...import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx'),
+    ...import.meta.glob<{ default: ComponentType }>('../../app/Modules/*/Pages/**/*.tsx'),
+};
+
+void createInertiaApp({
     title: (title) => {
         const school = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content ?? 'SPMB';
 
@@ -18,9 +24,3 @@ createInertiaApp({
     },
     progress: { color: 'var(--brand)' },
 });
-
-// Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages (plan 1.2).
-const pages = {
-    ...import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx'),
-    ...import.meta.glob<{ default: ComponentType }>('../../app/Modules/*/Pages/**/*.tsx'),
-};
