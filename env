@@ -67,3 +67,13 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# INERTIA SERVER-SIDE RENDERING (D-142)
+#--------------------------------------------------------------------
+# Public pages that ask for it are rendered by the SSR service (`npm run build`, then `npm run ssr`;
+# in Docker the `ssr` service). Off by default; pages then render in the browser.
+
+# inertia.ssr.enabled = true
+# inertia.ssr.url = http://127.0.0.1:13714/render
+# inertia.ssr.timeout = 1.5

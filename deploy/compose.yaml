@@ -5,7 +5,8 @@
 #   docker compose -p spmb-<env> --env-file stack.env -f compose.yaml up -d
 # from that folder. stack.env (made by `spmb init`) sets every ${…} below; app.env is the
 # CodeIgniter .env of this environment. Only the web port is published, on 127.0.0.1;
-# cloudflared on the host forwards the public hostname to it.
+# cloudflared on the host forwards the public hostname to it. The ssr service (server-side rendering of
+# public pages, D-142) sits on an internal network shared with app only: no published port, no internet.
 
 name: spmb-${SPMB_ENV:?SPMB_ENV is not set}
 
@@ -49,9 +50,39 @@ services:
         condition: service_healthy
     environment:
       TZ: Asia/Jakarta
+      # Server-side rendering through the ssr service (Config\Inertia). Underscore names, because the image's
+      # /bin/sh entrypoint drops variables with dots; CodeIgniter reads both spellings. When ssr is down, pages
+      # render in the browser.
+      inertia_ssr_enabled: "true"
+      inertia_ssr_url: http://ssr:13714/render
     volumes:
       - ./app.env:/var/www/html/.env:ro
       - writable:/var/www/html/writable
+    networks:
+      - default
+      - ssr
+    logging: *logging
+
+  ssr:
+    image: spmb-ssr:${SPMB_TAG}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+    networks:
+      ssr:
+        aliases:
+          - spmb-ssr
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:13714/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging: *logging
 
   web:
@@ -63,6 +94,12 @@ services:
     ports:
       - "127.0.0.1:${SPMB_PORT:?SPMB_PORT is not set}:80"
     logging: *logging
+
+networks:
+  default:
+  # app ↔ ssr only; internal: no route to the internet and nothing published on the host.
+  ssr:
+    internal: true
 
 volumes:
   db:
