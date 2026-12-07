@@ -691,3 +691,19 @@ PRs go into `react` until the switch.
 Consequences: Stage 2 writes `Art`/`EmptyState` to inline SVGs and adds `resources/css/art.css` (tokens) when the
 first art lands; the `spmb-ai-image` skill still describes paintings and is rewritten in stage 11 (or earlier when art
 arrives).
+
+## D-142 — Stage 2 shells: public preview at `/baru`, SSR only on opt-in pages, shared shell props (2026-12-07)
+Status: accepted (overhaul stage 2; refines `docs/overhaul-plan.md` 1.2, 1.5 and 3.1)
+Context: Stage 2 needs a server-rendered public placeholder, but the old home at `/` (ticker, popup, slides, 34
+feature-test calls) stays in use on staging until stage 7 rebuilds it.
+Decision: The React home placeholder lives at `/baru` (like the dashboard preview at `/admin/baru`); stage 7 moves
+the real home to `/` and deletes the old view and its tests. A page asks for SSR explicitly (public pages only);
+the PHP side posts the page object to the `spmb-ssr` service with a 1.5 s timeout and renders on the client when it
+fails or is switched off. Shared props gain `languages` (enabled public languages with the current page's address
+in each) and `urls` (home, dashboard, profile, password, login, logout). Flash messages stay the v3 top-level
+`flash` field (`message`/`success`, `error`, `warning`, `info`) and are shown by the Toaster in every layout. The
+theme (light default, D-078) is a per-browser choice in `localStorage` (`spmb-theme`), applied before paint by the
+root view. New frontend libraries (all MIT): react-hook-form, zod, @hookform/resolvers, @tanstack/react-table,
+sonner.
+Consequences: Login, the two-step code and the password change render in React now; the old views stay as files
+until their stage removes them.

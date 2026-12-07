@@ -142,6 +142,105 @@
         {
             "name": "dashboard-square-01",
             "style": "rounded-bulk"
+        },
+        "browser",
+        "book-open-01",
+        "pie-chart",
+        "chart-column",
+        "chart-line-data-01",
+        "clipboard",
+        "clock-01",
+        "setting-01",
+        "grid-view",
+        "inbox",
+        "lock-key",
+        "link-01",
+        "megaphone-01",
+        "help-circle",
+        "message-question",
+        "add-01",
+        "security-check",
+        "sparkles",
+        "computer",
+        "menu-01",
+        {
+            "name": "sidebar-left",
+            "category": "Dashboard"
+        },
+        "search",
+        "sun-01",
+        {
+            "name": "moon",
+            "category": "Weather"
+        },
+        "globe",
+        "language-square",
+        {
+            "name": "user",
+            "category": "Users"
+        },
+        "user-circle",
+        "user-edit-01",
+        "arrow-left-01-round",
+        "arrow-right-01-round",
+        "arrow-up-01-round",
+        "arrow-left-double-round",
+        "arrow-right-double-round",
+        "arrow-up-down-round",
+        "unfold-more-round",
+        "more-horizontal",
+        "more-vertical",
+        "upload-04",
+        "cloud-upload",
+        "file-attachment",
+        "alert-02",
+        "alert-circle",
+        "filter",
+        "view",
+        "view-off",
+        "notification-01",
+        "delete-02",
+        "loading",
+        "search-remove",
+        "login-01",
+        "smart-phone-01",
+        "mail-01",
+        "location-01",
+        "call",
+        "whatsapp",
+        "facebook-01",
+        "instagram",
+        "youtube",
+        "tiktok",
+        "news",
+        "refresh",
+        "download-04",
+        "square-lock-02",
+        "edit-02",
+        "user-search-01",
+        {
+            "name": "inbox",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "alert-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "search-remove",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "square-lock-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "cloud-upload",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "computer",
+            "style": "rounded-bulk"
         }
     ]
 }
