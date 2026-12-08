@@ -324,4 +324,25 @@ return [
     'editSaved'       => 'Perubahan data berhasil disimpan.',
     'editNothing'     => 'Tidak ada data yang berubah.',
     'editCancelled'   => 'Data pendaftaran yang dibatalkan tidak bisa diubah. Hubungi panitia.',
+    // Overhaul stage 3: rules of the new schema (D-115…D-121).
+    'waveRules' => [
+        'number'              => 'Nomor gelombang harus 1 sampai 9.',
+        'numberTaken'         => 'Nomor gelombang {0} sudah dipakai gelombang lain di tahun ajaran ini.',
+        'time'                => 'Isi tanggal dan jam dengan lengkap.',
+        'closesAfterOpens'    => 'Waktu tutup harus sesudah waktu buka.',
+        'overlap'             => 'Waktunya bertabrakan dengan {0}. Atur agar tidak ada gelombang yang waktunya sama.',
+        'reregistrationOrder' => 'Akhir daftar ulang harus sesudah awal daftar ulang.',
+        'quotaMode'           => 'Pilih cara kuota yang tersedia.',
+    ],
+    'waveStatus' => [
+        'belum_dibuka' => 'Belum dibuka',
+        'aktif'        => 'Dibuka',
+        'ditutup'      => 'Ditutup',
+        'selesai'      => 'Selesai',
+    ],
+    'numberFull'    => 'Nomor pendaftaran untuk tahun ajaran ini sudah habis ({0} nomor). Pendaftaran belum bisa disimpan. Hubungi Admin Sekolah untuk mengubah format nomor.',
+    'numberWarning' => 'Nomor pendaftaran sudah terpakai {0} dari {1}. Ubah format nomor sebelum habis.',
+    'statementsMissing' => 'Centang semua pernyataan wajib sebelum mengirim pendaftaran.',
+    'reasonRequired'    => 'Tuliskan alasan perubahan.',
+    'classInactive'     => 'Kelas yang dipilih tidak tersedia.',
 ];
