@@ -314,10 +314,10 @@ final class BerkasPengaturanTest extends CIUnitTestCase
     private function typeForm(array $values): array
     {
         return $values + [
-            'name'             => 'Berkas Baru', 'code' => 'baru', 'description' => '', 'kind' => 'upload', 'in_form' => '0',
-            'due_self'         => 'registration', 'due_assisted' => 'registration', 'show_on_card' => '0',
-            'is_required'      => '1', 'may_follow' => '0', 'is_active' => '1', 'max_size' => '2', 'size_unit' => 'MB',
-            'formats'          => ['jpg', 'png', 'pdf'], 'template_enabled' => '0', 'template_label' => '', 'remove_template' => '0',
+            'name'        => 'Berkas Baru', 'code' => 'baru', 'description' => '', 'kind' => 'upload', 'in_form' => '0',
+            'due_self'    => 'registration', 'due_assisted' => 'registration', 'show_on_card' => '0',
+            'is_required' => '1', 'may_follow' => '0', 'is_active' => '1', 'max_size' => '2', 'size_unit' => 'MB',
+            'formats'     => ['jpg', 'png', 'pdf'], 'template_enabled' => '0', 'template_label' => '', 'remove_template' => '0',
         ];
     }
 }

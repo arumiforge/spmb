@@ -22,7 +22,6 @@ class Pengaturan extends BaseController
     public const FIELDS = ['availableWhen', 'headerText', 'footerNote'];
 
     public const HEADER_MAX = 80;
-
     public const FOOTER_MAX = 150;
 
     public function index(): ResponseInterface

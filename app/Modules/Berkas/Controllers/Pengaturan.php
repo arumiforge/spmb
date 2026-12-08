@@ -330,10 +330,10 @@ class Pengaturan extends BaseController
     {
         $isNew = $type === null;
         $type ??= [
-            'id'           => null, 'code' => '', 'name' => '', 'description' => '', 'kind' => 'upload', 'in_form' => 0,
-            'due_self'     => 'registration', 'due_assisted' => 'registration', 'show_on_card' => 0,
-            'is_required'  => 1, 'may_follow' => 0, 'max_size_kb' => 2048, 'extensions' => 'jpg,jpeg,png,pdf',
-            'is_active'    => 1, 'template_path' => null, 'template_name' => null, 'template_enabled' => 0,
+            'id'             => null, 'code' => '', 'name' => '', 'description' => '', 'kind' => 'upload', 'in_form' => 0,
+            'due_self'       => 'registration', 'due_assisted' => 'registration', 'show_on_card' => 0,
+            'is_required'    => 1, 'may_follow' => 0, 'max_size_kb' => 2048, 'extensions' => 'jpg,jpeg,png,pdf',
+            'is_active'      => 1, 'template_path' => null, 'template_name' => null, 'template_enabled' => 0,
             'template_label' => null,
         ];
 
@@ -468,11 +468,11 @@ class Pengaturan extends BaseController
         }
 
         $data = [
-            'name'         => trim((string) $post['name']),
-            'code'         => $post['code'],
-            'description'  => trim((string) ($post['description'] ?? '')) ?: null,
-            'kind'         => $upload ? 'upload' : 'paper',
-            'in_form'      => $inForm,
+            'name'        => trim((string) $post['name']),
+            'code'        => $post['code'],
+            'description' => trim((string) ($post['description'] ?? '')) ?: null,
+            'kind'        => $upload ? 'upload' : 'paper',
+            'in_form'     => $inForm,
             // Asked inside the form means a self-registered child hands it in while registering.
             'due_self'     => $inForm === 1 ? 'registration' : (string) $post['due_self'],
             'due_assisted' => (string) $post['due_assisted'],

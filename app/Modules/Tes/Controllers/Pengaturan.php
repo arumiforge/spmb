@@ -19,10 +19,8 @@ use CodeIgniter\HTTP\ResponseInterface;
 class Pengaturan extends BaseController
 {
     public const INSTRUCTIONS_MAX = 500;
-
-    public const DURATION_MIN = 30;
-
-    public const DURATION_MAX = 480;
+    public const DURATION_MIN     = 30;
+    public const DURATION_MAX     = 480;
 
     public function index(): ResponseInterface
     {
