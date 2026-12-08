@@ -26,10 +26,10 @@ final class PengaturanPendaftaranTest extends CIUnitTestCase
     use RegistrationFixtures;
     use ViewerAccounts;
 
+    private const SETTINGS = ['onlineOpen', 'numberFormat', 'numberScope', 'formFields', 'requiredFields', 'hiddenFields', 'staffOnlyFields'];
+
     protected $namespace;
     protected $refresh = true;
-
-    private const SETTINGS = ['onlineOpen', 'numberFormat', 'numberScope', 'formFields', 'requiredFields', 'hiddenFields', 'staffOnlyFields'];
 
     protected function setUp(): void
     {

@@ -186,7 +186,7 @@ class Kelas extends BaseController
         }
 
         if ($id === null) {
-            $last              = $this->classes->selectMax('sort_order')->first();
+            $last               = $this->classes->selectMax('sort_order')->first();
             $data['sort_order'] = (int) ($last['sort_order'] ?? 0) + 1;
             $this->classes->insert($data);
         } else {

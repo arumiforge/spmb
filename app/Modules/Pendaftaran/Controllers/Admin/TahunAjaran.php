@@ -128,8 +128,8 @@ class TahunAjaran extends BaseController
             return $this->backWithErrors($this->validator->getErrors());
         }
 
-        $code   = AcademicYearModel::validCode((string) $this->request->getPost('code'));
-        $data   = [
+        $code = AcademicYearModel::validCode((string) $this->request->getPost('code'));
+        $data = [
             'code'      => $code,
             'name'      => $this->text('name') ?? lang('Pendaftaran.years.nameDefault', [(string) $code]),
             'starts_on' => $this->text('starts_on'),

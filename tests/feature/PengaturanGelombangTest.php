@@ -50,20 +50,20 @@ final class PengaturanGelombangTest extends CIUnitTestCase
     private function input(array $overrides = []): array
     {
         return $overrides + [
-            'academic_year_id' => (string) $this->currentYearId(),
-            'number'           => '2',
-            'name'             => '',
-            'opens_at'         => '2027-03-01T08:00',
-            'closes_at'        => '2027-03-31T23:59',
-            'announcement_at'  => '2027-04-10T09:00',
+            'academic_year_id'         => (string) $this->currentYearId(),
+            'number'                   => '2',
+            'name'                     => '',
+            'opens_at'                 => '2027-03-01T08:00',
+            'closes_at'                => '2027-03-31T23:59',
+            'announcement_at'          => '2027-04-10T09:00',
             'reregistration_starts_at' => '2027-04-11T08:00',
             'reregistration_ends_at'   => '2027-04-20T15:00',
             'test_schedule_pending'    => '1',
-            'quota'            => '80',
-            'quota_mode'       => 'close',
-            'online_quota'     => '',
-            'description'      => 'Gelombang kedua.',
-            'is_active'        => '1',
+            'quota'                    => '80',
+            'quota_mode'               => 'close',
+            'online_quota'             => '',
+            'description'              => 'Gelombang kedua.',
+            'is_active'                => '1',
         ];
     }
 
@@ -117,9 +117,9 @@ final class PengaturanGelombangTest extends CIUnitTestCase
         $result->assertSessionHas('message');
 
         $this->seeInDatabase('registration_waves', [
-            'academic_year_id' => $this->currentYearId(), 'number' => 2, 'name' => 'Gelombang 2',
-            'opens_at'         => '2027-03-01 08:00:00', 'closes_at' => '2027-03-31 23:59:59',
-            'announcement_at'  => '2027-04-10 09:00:00', 'reregistration_ends_at' => '2027-04-20 15:00:59',
+            'academic_year_id'      => $this->currentYearId(), 'number' => 2, 'name' => 'Gelombang 2',
+            'opens_at'              => '2027-03-01 08:00:00', 'closes_at' => '2027-03-31 23:59:59',
+            'announcement_at'       => '2027-04-10 09:00:00', 'reregistration_ends_at' => '2027-04-20 15:00:59',
             'test_schedule_pending' => 1, 'quota' => 80, 'quota_mode' => 'close', 'online_quota' => null, 'is_active' => 1,
         ]);
         $this->seeInDatabase('audit_logs', ['event' => 'created', 'subject_type' => 'registration_waves']);
@@ -160,7 +160,7 @@ final class PengaturanGelombangTest extends CIUnitTestCase
         $id = $this->makeWave(['number' => 1, 'name' => 'Gelombang 1', 'opens_at' => '2027-01-01 08:00:00', 'closes_at' => '2027-01-31 23:59:59']);
 
         $this->actingAs($this->makeStaff('admin'))->post('admin/pengaturan/gelombang/' . $id, $this->input([
-            'number' => '1', 'name' => 'Gelombang Awal', 'opens_at' => '2027-01-01T08:00', 'closes_at' => '2027-02-05T16:00',
+            'number'     => '1', 'name' => 'Gelombang Awal', 'opens_at' => '2027-01-01T08:00', 'closes_at' => '2027-02-05T16:00',
             'quota_mode' => 'online_limit', 'online_quota' => '50', 'announcement_at' => '', 'test_schedule_pending' => '0',
         ]))->assertSessionHas('message');
 

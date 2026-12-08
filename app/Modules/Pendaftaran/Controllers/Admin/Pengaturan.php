@@ -60,8 +60,8 @@ class Pengaturan extends BaseController
                 'wave'  => 1,
                 'class' => (int) ($class['code'] ?? 1),
             ],
-            'usage'       => $year === null ? null : (new RegistrationNumber())->usage((int) $year['id']),
-            'action'      => url_to('pengaturan.pendaftaran'),
+            'usage'  => $year === null ? null : (new RegistrationNumber())->usage((int) $year['id']),
+            'action' => url_to('pengaturan.pendaftaran'),
         ], lang: ['Pendaftaran', 'App']);
     }
 
@@ -76,7 +76,7 @@ class Pengaturan extends BaseController
             return $this->backWithErrors($this->validator->getErrors());
         }
 
-        $format          = trim((string) $this->request->getPost('numberFormat'));
+        $format           = trim((string) $this->request->getPost('numberFormat'));
         [$modes, $errors] = FormFields::check((array) $this->request->getPost('fields'));
 
         if (! RegistrationNumber::isValidFormat($format)) {

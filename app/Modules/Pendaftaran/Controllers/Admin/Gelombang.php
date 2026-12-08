@@ -8,8 +8,8 @@ use App\Controllers\BaseController;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
-use CodeIgniter\I18n\Time;
 use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\I18n\Time;
 use Modules\Pendaftaran\Controllers\Admin\Concerns\SettingsPage;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
@@ -51,26 +51,26 @@ class Gelombang extends BaseController
             $id    = (int) $wave['id'];
             $count = $this->waves->registrationCount($id);
             $row   = [
-                'id'             => $id,
-                'number'         => (int) $wave['number'],
-                'name'           => (string) $wave['name'],
-                'name_en'        => (string) ($wave['name_en'] ?? ''),
-                'name_ar'        => (string) ($wave['name_ar'] ?? ''),
-                'description'    => (string) ($wave['description'] ?? ''),
-                'description_en' => (string) ($wave['description_en'] ?? ''),
-                'description_ar' => (string) ($wave['description_ar'] ?? ''),
-                'quota'          => $wave['quota'] === null ? null : (int) $wave['quota'],
-                'quota_mode'     => (string) $wave['quota_mode'],
-                'online_quota'   => $wave['online_quota'] === null ? null : (int) $wave['online_quota'],
+                'id'                    => $id,
+                'number'                => (int) $wave['number'],
+                'name'                  => (string) $wave['name'],
+                'name_en'               => (string) ($wave['name_en'] ?? ''),
+                'name_ar'               => (string) ($wave['name_ar'] ?? ''),
+                'description'           => (string) ($wave['description'] ?? ''),
+                'description_en'        => (string) ($wave['description_en'] ?? ''),
+                'description_ar'        => (string) ($wave['description_ar'] ?? ''),
+                'quota'                 => $wave['quota'] === null ? null : (int) $wave['quota'],
+                'quota_mode'            => (string) $wave['quota_mode'],
+                'online_quota'          => $wave['online_quota'] === null ? null : (int) $wave['online_quota'],
                 'test_schedule_pending' => (int) $wave['test_schedule_pending'] === 1,
-                'is_active'      => (int) $wave['is_active'] === 1,
-                'registrations'  => $count,
-                'status'         => $resolver->status($wave, $now),
-                'opens_label'    => self::displayDateTime($wave['opens_at']),
-                'closes_label'   => self::displayDateTime($wave['closes_at']),
-                'deletable'      => $this->usedBy($id) === 0,
-                'update_url'     => url_to('gelombang.ubah', $id),
-                'delete_url'     => url_to('gelombang.hapus', $id),
+                'is_active'             => (int) $wave['is_active'] === 1,
+                'registrations'         => $count,
+                'status'                => $resolver->status($wave, $now),
+                'opens_label'           => self::displayDateTime($wave['opens_at']),
+                'closes_label'          => self::displayDateTime($wave['closes_at']),
+                'deletable'             => $this->usedBy($id) === 0,
+                'update_url'            => url_to('gelombang.ubah', $id),
+                'delete_url'            => url_to('gelombang.hapus', $id),
             ];
 
             foreach (self::DATETIMES as $column) {
