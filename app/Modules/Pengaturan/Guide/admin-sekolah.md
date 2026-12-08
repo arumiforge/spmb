@@ -12,16 +12,18 @@ Langkah yang sudah selesai dicoret dan diberi tanda centang hijau. Setelah semua
 
 ## Mengatur identitas sekolah
 
-Identitas sekolah tampil di website, halaman masuk, kartu pendaftaran, dan dokumen.
+Identitas sekolah tampil di website, halaman masuk, kartu pendaftaran, dan dokumen. Halamannya dibagi menjadi beberapa bagian: **Identitas**, **Kontak**, **Media sosial**, **Tampilan**, **Bahasa website**, **Logo dan Gambar**, dan **Gambar halaman depan**. Di komputer, daftar bagian ada di sebelah kiri. Tekan nama bagian untuk langsung menuju ke sana.
 
 1. Di menu kiri, pilih **Identitas Sekolah**.
-2. Isi nama sekolah, nama singkat, alamat, dan kontak.
-3. Pilih **warna utama** sekolah. Pilih warna yang cukup gelap agar tulisan putih tetap terbaca.
-4. Unggah **logo** sekolah (PNG, JPG, atau WebP, paling besar 1 MB).
-5. Tekan **Simpan Pengaturan**.
+2. Di bagian **Identitas**, isi nama sekolah, nama singkat, slogan, dan alamat.
+3. Di bagian **Kontak**, isi nomor telepon, WhatsApp, email, dan alamat website sekolah.
+4. Di bagian **Tampilan**, pilih **warna utama** sekolah. Pilih warna yang cukup gelap agar tulisan putih tetap terbaca.
+5. Di bagian **Logo dan Gambar**, unggah **logo** sekolah (PNG, JPG, atau WebP, paling besar 2 MB).
+6. Tekan **Simpan Pengaturan** di bagian bawah layar. Tombol ini selalu terlihat, jadi semua bagian tersimpan sekaligus.
 
 > **Tips:** Logo persegi dengan latar transparan (PNG) akan terlihat paling rapi.
 
+- Jika ada isian yang belum benar, maka tulisan merah muncul di bawah isian itu. Perbaiki, lalu tekan **Simpan Pengaturan** lagi.
 - Jika logo tidak berubah, maka muat ulang halaman (tekan Ctrl+F5 di komputer).
 
 ## Memilih kabupaten/kota sekolah
@@ -29,7 +31,7 @@ Identitas sekolah tampil di website, halaman masuk, kartu pendaftaran, dan dokum
 Pilihan ini membuat isian alamat di formulir pendaftaran langsung terisi provinsi dan kabupaten/kota sekolah. Calon murid tinggal memilih kecamatan dan desa.
 
 1. Di menu kiri, pilih **Identitas Sekolah**.
-2. Di kotak **Kabupaten/kota sekolah**, pilih kabupaten atau kota tempat sekolah berada. Daftarnya dikelompokkan per provinsi.
+2. Di bagian **Identitas**, buka kotak **Kabupaten/kota sekolah**, lalu pilih kabupaten atau kota tempat sekolah berada. Daftarnya dikelompokkan per provinsi.
 3. Tekan **Simpan Pengaturan**.
 
 > **Tips:** Pencarian desa di formulir juga mendahulukan desa di kabupaten/kota ini. Pilih **Belum dipilih** jika tidak ingin ada isian yang terisi lebih dulu.
@@ -51,7 +53,7 @@ Untuk mematikan bahasa Inggris atau Arab:
 
 1. Di menu kiri, pilih **Identitas Sekolah**.
 2. Buka bagian **Bahasa website**.
-3. Hapus centang **Tampilkan versi bahasa Inggris** atau **Tampilkan versi bahasa Arab**.
+3. Geser tombol **Tampilkan versi bahasa Inggris** atau **Tampilkan versi bahasa Arab** sampai mati.
 4. Tekan **Simpan Pengaturan**.
 
 - Jika sebuah bahasa dimatikan, maka pilihan bahasa itu hilang dari website dan pengunjung yang membuka alamatnya diarahkan ke halaman bahasa Indonesia. Terjemahan yang sudah Anda isi tetap tersimpan.
