@@ -38,8 +38,8 @@ class DemoAllocationSeeder extends Seeder
 
         $staff = $this->db->table('users')->select('id')->orderBy('id', 'ASC')->get(1)->getRowArray();
         $row   = $this->db->table('test_assignments a')
-            ->select('a.applicant_id, a.session_id')
-            ->join('applicants ap', 'ap.id = a.applicant_id')
+            ->select('a.registration_id, a.session_id')
+            ->join('registrations ap', 'ap.id = a.registration_id')
             ->where('ap.status <>', 'cancelled')
             ->where('ap.deleted_at', null)
             ->orderBy('a.id', 'ASC')
@@ -50,12 +50,12 @@ class DemoAllocationSeeder extends Seeder
             return;
         }
 
-        $applicant = $this->db->table('applicants')->where('id', $row['applicant_id'])->get()->getRowArray();
+        $applicant = $this->db->table('registrations')->where('id', $row['registration_id'])->get()->getRowArray();
 
         foreach ($scheduler->choicesFor($applicant, (int) $row['session_id']) as $session) {
             if ($session['free'] > 0 && $session['test_date'] !== null) {
                 try {
-                    $scheduler->move((int) $row['applicant_id'], (int) $session['id'], (int) $staff['id'], 'Sakit, minta pindah ke hari lain');
+                    $scheduler->move((int) $row['registration_id'], (int) $session['id'], (int) $staff['id'], 'Sakit, minta pindah ke hari lain');
                 } catch (SchedulerException) {
                     // Demo data only; skip when the sessions do not allow it.
                 }

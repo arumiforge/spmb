@@ -15,11 +15,9 @@ $routes->group('', ['namespace' => 'Modules\Tes\Controllers'], static function (
     $routes->get('admin/tes/penjadwalan', 'Penjadwalan::index', ['as' => 'tes.penjadwalan'] + $atur);
     $routes->post('admin/tes/penjadwalan', 'Penjadwalan::run', $atur);
 
-    $routes->get('admin/tes/peserta', 'Peserta::index', ['as' => 'tes.peserta'] + $kehadiran);
+    // Participants and one applicant's seat return with the React Tes pages (overhaul stage 9).
+    $routes->get('admin/tes/peserta', '\App\Controllers\Diperbarui::index', ['as' => 'tes.peserta'] + $kehadiran);
     $routes->get('admin/tes/riwayat-jadwal', 'RiwayatJadwal::index', ['as' => 'tes.riwayat-jadwal'] + $kehadiran);
 
-    // One applicant's seat: give, move, remove.
-    $routes->get('admin/pendaftar/(:num)/tes', 'JadwalPendaftar::edit/$1', ['as' => 'tes.jadwal-pendaftar'] + $kehadiran);
-    $routes->post('admin/pendaftar/(:num)/tes', 'JadwalPendaftar::update/$1', $kehadiran);
-    $routes->post('admin/pendaftar/(:num)/tes/hapus', 'JadwalPendaftar::delete/$1', ['as' => 'tes.jadwal-pendaftar.hapus'] + $atur);
+    $routes->get('admin/pendaftar/(:num)/tes', '\App\Controllers\Diperbarui::index', ['as' => 'tes.jadwal-pendaftar'] + $kehadiran);
 });

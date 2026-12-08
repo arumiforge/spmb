@@ -7,7 +7,8 @@ namespace Modules\Tes\Models;
 use App\Models\Concerns\Auditable;
 use CodeIgniter\Model;
 use DateTimeImmutable;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 
 /**
  * Test sessions (table test_sessions). Owner: work package A (Jadwal).
@@ -16,7 +17,7 @@ use Modules\Pendaftaran\Models\WaveModel;
  * The owning work package may add methods and validation; other packages use
  * only the documented methods and must not change existing signatures.
  *
- * Seats taken = assignments of applicants that are not cancelled or deleted
+ * Seats taken = assignments of registrations that are not cancelled or deleted
  * (a cancelled applicant frees the seat without touching the assignment).
  */
 class TestSessionModel extends Model
@@ -31,7 +32,7 @@ class TestSessionModel extends Model
     protected $useSoftDeletes = true;
     protected $useTimestamps  = true;
     protected $allowedFields  = [
-        'academic_year', 'wave_id', 'test_date', 'starts_at', 'ends_at', 'room_id', 'quota', 'label', 'is_active', 'notes',
+        'academic_year_id', 'wave_id', 'test_date', 'starts_at', 'ends_at', 'room_id', 'quota', 'label', 'is_active', 'notes',
     ];
 
     protected function initialize(): void
@@ -41,7 +42,7 @@ class TestSessionModel extends Model
 
     /**
      * Sessions with room and counts, in time order (date, start, room order).
-     * Filters: academic_year (default: setting Pendaftaran.academicYear), date,
+     * Filters: academic_year_id (default: the current academic year), date,
      * date_from, date_to, wave_id ('none' = sessions for every wave), room_id,
      * active (bool). Each row adds room_name, room_location, filled, present,
      * absent, pending (pending + rescheduled) and free (quota - filled, min 0).
@@ -52,15 +53,15 @@ class TestSessionModel extends Model
      */
     public function withStats(array $filters = []): array
     {
-        $year    = (string) ($filters['academic_year'] ?? setting('Pendaftaran.academicYear'));
+        $year    = (int) ($filters['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId());
         $builder = $this->db->table('test_sessions s')
             ->select('s.*, r.name AS room_name, r.location AS room_location, r.sort_order AS room_order')
             ->select("COUNT(ap.id) AS filled, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'present'), 0) AS present, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'absent'), 0) AS absent, COALESCE(SUM(ap.id IS NOT NULL AND a.status IN ('pending', 'rescheduled')), 0) AS pending", false)
             ->join('test_rooms r', 'r.id = s.room_id')
             ->join('test_assignments a', 'a.session_id = s.id', 'left')
-            ->join('applicants ap', "ap.id = a.applicant_id AND ap.deleted_at IS NULL AND ap.status != 'cancelled'", 'left')
+            ->join('registrations ap', "ap.id = a.registration_id AND ap.deleted_at IS NULL AND ap.status != 'cancelled'", 'left')
             ->where('s.deleted_at', null)
-            ->where('s.academic_year', $year)
+            ->where('s.academic_year_id', $year)
             ->groupBy('s.id')
             ->orderBy('s.test_date', 'ASC')
             ->orderBy('s.starts_at', 'ASC')
@@ -109,7 +110,7 @@ class TestSessionModel extends Model
             return null;
         }
 
-        foreach ($this->withStats(['academic_year' => $session['academic_year'], 'date' => $session['test_date']]) as $row) {
+        foreach ($this->withStats(['academic_year_id' => $session['academic_year_id'], 'date' => $session['test_date']]) as $row) {
             if ((int) $row['id'] === $id) {
                 return $row;
             }
@@ -119,13 +120,13 @@ class TestSessionModel extends Model
     }
 
     /**
-     * Seats taken: assignments of applicants that are not cancelled or deleted.
+     * Seats taken: assignments of registrations that are not cancelled or deleted.
      * Package A (quota may not go below it).
      */
     public function seatsTaken(int $sessionId): int
     {
         return $this->db->table('test_assignments a')
-            ->join('applicants ap', 'ap.id = a.applicant_id')
+            ->join('registrations ap', 'ap.id = a.registration_id')
             ->where('a.session_id', $sessionId)
             ->where('ap.deleted_at', null)
             ->where('ap.status !=', 'cancelled')
@@ -180,7 +181,7 @@ class TestSessionModel extends Model
     /**
      * Checks a session before it is saved (FR-TEST-01, D-059) and returns
      * friendly messages keyed by field; empty = valid. $data holds
-     * academic_year, wave_id, test_date, starts_at, ends_at, room_id, quota;
+     * academic_year_id, wave_id, test_date, starts_at, ends_at, room_id, quota;
      * $existing is the stored row when editing.
      *
      * Rules: valid date and times, end after start, not on a holiday, room
@@ -232,9 +233,9 @@ class TestSessionModel extends Model
         $waveId = $data['wave_id'] ?? null;
 
         if ($waveId !== null && $waveId !== '') {
-            $wave = model(WaveModel::class)->find((int) $waveId);
+            $wave = model(RegistrationWaveModel::class, false)->find((int) $waveId);
 
-            if ($wave === null || (string) $wave['academic_year'] !== (string) ($data['academic_year'] ?? '')) {
+            if ($wave === null || (int) $wave['academic_year_id'] !== (int) ($data['academic_year_id'] ?? 0)) {
                 $errors['wave_id'] = lang('TesJadwal.errWave');
             }
         }

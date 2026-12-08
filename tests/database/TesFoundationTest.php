@@ -6,7 +6,7 @@ use App\Libraries\ModuleRegistry;
 use CodeIgniter\Test\CIUnitTestCase;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Panduan\Libraries\GuideBuilder;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestSessionModel;
@@ -48,13 +48,13 @@ final class TesFoundationTest extends CIUnitTestCase
         $applicant = $this->makeApplicant();
         $schedule  = new TestSchedule();
 
-        $this->assertNull($schedule->forApplicant((int) $applicant['id']));
+        $this->assertNull($schedule->forRegistration((int) $applicant['id']));
         $this->assertSame('Belum dijadwalkan', $schedule->cardLine((int) $applicant['id']));
 
         $session = $this->makeSession(['room_id' => $this->makeRoom(['name' => 'Lab Komputer'])]);
         $this->makeAssignment((int) $applicant['id'], $session, ['seat_number' => 3]);
 
-        $row = $schedule->forApplicant((int) $applicant['id']);
+        $row = $schedule->forRegistration((int) $applicant['id']);
         $this->assertSame($session, $row['session_id']);
         $this->assertSame('pending', $row['status']);
         $this->assertSame('Belum tes', $row['status_label']);
@@ -83,9 +83,9 @@ final class TesFoundationTest extends CIUnitTestCase
         $this->makeAssignment((int) $absent['id'], $early, ['status' => 'absent']);
         $this->makeAssignment((int) $gone['id'], $early);
         $this->makeAssignment((int) $deleted['id'], $early, ['status' => 'rescheduled']);
-        model(ApplicantModel::class, false)->delete($deleted['id']);
+        model(RegistrationModel::class, false)->delete($deleted['id']);
 
-        $rows = model(TestSessionModel::class)->withStats(['academic_year' => '2027/2028']);
+        $rows = model(TestSessionModel::class)->withStats(['academic_year_id' => $this->currentYearId()]);
 
         $this->assertSame([$early, $late], array_map('intval', array_column($rows, 'id')), 'time order, one year only');
         $this->assertSame([2, 1, 1, 0, 1], [$rows[0]['filled'], $rows[0]['present'], $rows[0]['absent'], $rows[0]['pending'], $rows[0]['free']]);

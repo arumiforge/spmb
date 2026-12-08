@@ -6,7 +6,8 @@ namespace Modules\Tes\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\RedirectResponse;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Tes\Services\Scheduler;
 
 /**
@@ -18,8 +19,9 @@ class Penjadwalan extends BaseController
 {
     public function index(): string
     {
-        $year      = (string) setting('Pendaftaran.academicYear');
-        $waves     = model(WaveModel::class)->forYear($year);
+        $current   = model(AcademicYearModel::class, false)->currentOrFail();
+        $year      = (int) $current['id'];
+        $waves     = model(RegistrationWaveModel::class, false)->forYear($year);
         $scheduler = new Scheduler();
         $waveId    = $this->waveInput((string) $this->request->getGet('gelombang'), $waves);
         $mulai     = (string) $this->request->getGet('mulai');
@@ -28,7 +30,7 @@ class Penjadwalan extends BaseController
         $dateError = $mulai !== '' && Scheduler::validDate($mulai) === null;
 
         if ($this->request->getGet('lihat') === '1' && ! $dateError) {
-            $preview = $scheduler->allocate(['academic_year' => $year, 'wave_id' => $waveId, 'from_date' => $fromDate], true);
+            $preview = $scheduler->allocate(['academic_year_id' => $year, 'wave_id' => $waveId, 'from_date' => $fromDate], true);
         }
 
         $sessions = $scheduler->openSessions($year, $waveId, $fromDate);
@@ -36,7 +38,7 @@ class Penjadwalan extends BaseController
 
         return view('Modules\Tes\Views\penjadwalan\index', [
             'title'       => lang('TesPenjadwalan.allocTitle'),
-            'subtitle'    => lang('TesPenjadwalan.allocIntro', [$year]),
+            'subtitle'    => lang('TesPenjadwalan.allocIntro', [$current['code']]),
             'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Tes.breadcrumb')], ['label' => lang('TesPenjadwalan.allocTitle')]],
             'waves'       => array_column($waves, 'name', 'id'),
             'counts'      => $counts,
@@ -52,8 +54,8 @@ class Penjadwalan extends BaseController
 
     public function run(): RedirectResponse
     {
-        $year   = (string) setting('Pendaftaran.academicYear');
-        $waves  = model(WaveModel::class)->forYear($year);
+        $year   = model(AcademicYearModel::class, false)->currentId();
+        $waves  = model(RegistrationWaveModel::class, false)->forYear($year);
         $waveId = $this->waveInput((string) $this->request->getPost('gelombang'), $waves);
         $from   = Scheduler::validDate((string) $this->request->getPost('mulai'));
 
@@ -62,10 +64,10 @@ class Penjadwalan extends BaseController
         }
 
         $report = (new Scheduler())->allocate([
-            'academic_year' => $year,
-            'wave_id'       => $waveId,
-            'from_date'     => $from,
-            'staff_id'      => (int) auth()->id(),
+            'academic_year_id' => $year,
+            'wave_id'          => $waveId,
+            'from_date'        => $from,
+            'staff_id'         => (int) auth()->id(),
         ]);
 
         if ($report['placed'] === 0) {

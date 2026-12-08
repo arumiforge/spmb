@@ -21,6 +21,11 @@ use Modules\Pendaftaran\Models\StudentModel;
  */
 trait RegistrationFixtures
 {
+    /**
+     * @var array<int, int> academic year id => shared wave id (makeFromApplicantColumns)
+     */
+    private array $fixtureWaves = [];
+
     private int $registrationSequence = 0;
 
     protected function currentYearId(): int
@@ -63,7 +68,7 @@ trait RegistrationFixtures
     {
         $yearId = (int) ($overrides['academic_year_id'] ?? $this->currentYearId());
         $waves  = model(RegistrationWaveModel::class, false);
-        $number = $overrides['number'] ?? (int) ($waves->withDeleted()->selectMax('number')->where('academic_year_id', $yearId)->first()['number'] ?? 0) + 1;
+        $number = $overrides['number'] ?? (int) (db_connect()->table('registration_waves')->selectMax('number')->where('academic_year_id', $yearId)->get()->getRow()->number ?? 0) + 1;
 
         return (int) $waves->insert($overrides + [
             'academic_year_id' => $yearId,
@@ -74,6 +79,48 @@ trait RegistrationFixtures
             'quota_mode'       => 'none',
             'is_active'        => 1,
         ]);
+    }
+
+    /**
+     * A registration from the old applicants-style columns (academic_year code, method online/offline,
+     * previous_school_*, parent_phone, wave_id null), for tests written before the overhaul schema.
+     * Registrations without a wave share one wave of their year.
+     *
+     * @param array<string, mixed> $overrides
+     *
+     * @return array<string, mixed> RegistrationModel::withStudent() row
+     */
+    protected function makeFromApplicantColumns(array $overrides): array
+    {
+        $renamed = ['previous_school_id' => 'origin_school_id', 'previous_school_name' => 'origin_school_name', 'parent_phone' => 'contact_phone', 'parent_email' => 'contact_email'];
+
+        foreach ($renamed as $old => $new) {
+            if (array_key_exists($old, $overrides)) {
+                $overrides[$new] = $overrides[$old];
+                unset($overrides[$old]);
+            }
+        }
+
+        if (isset($overrides['method']) && in_array($overrides['method'], ['online', 'offline'], true)) {
+            $overrides['channel'] ??= $overrides['method'] === 'offline' ? 'admin' : 'public';
+            $overrides['method'] = $overrides['method'] === 'offline' ? 'dibantu' : 'mandiri';
+        }
+
+        $yearId = $this->currentYearId();
+
+        if (array_key_exists('academic_year', $overrides)) {
+            $year   = model(AcademicYearModel::class, false)->byCode((string) $overrides['academic_year']);
+            $yearId = $year === null ? $this->makeAcademicYear((string) $overrides['academic_year'], ['status' => 'draft']) : (int) $year['id'];
+            unset($overrides['academic_year']);
+            $overrides['academic_year_id'] = $yearId;
+        }
+
+        if (($overrides['wave_id'] ?? null) === null) {
+            $this->fixtureWaves[$yearId] ??= $this->makeWave(['academic_year_id' => $yearId]);
+            $overrides['wave_id'] = $this->fixtureWaves[$yearId];
+        }
+
+        return $this->makeRegistration($overrides);
     }
 
     /**

@@ -100,6 +100,19 @@ class RegistrationModel extends Model
     }
 
     /**
+     * A registration by its number (exact; the column collation ignores letter case), joined as
+     * withStudent(), or null. Cancelled ones are included; deleted ones are not.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByNumber(string $number): ?array
+    {
+        $row = $this->listing()->where('r.registration_number', trim($number))->get(1)->getRowArray();
+
+        return $row ?: null;
+    }
+
+    /**
      * The registration whose private link carries $token (stored as SHA-256, D-034), joined as
      * withStudent(), or null.
      *

@@ -7,6 +7,7 @@
  * Attendance status labels: lang('Status.test.<code>').
  */
 return [
+    'schedulePending' => 'Jadwal tes pemetaan akan diinformasikan melalui website resmi SPMB dan WhatsApp yang terdaftar.',
     'title'      => 'Tes Penempatan',
     'breadcrumb' => 'Tes',
 

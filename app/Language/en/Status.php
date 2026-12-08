@@ -26,9 +26,11 @@ return [
     ],
     'test' => [
         'unscheduled' => 'Not scheduled yet',
+        'scheduled'   => 'Scheduled',
         'pending'     => 'Not taken yet',
         'present'     => 'Present',
         'absent'      => 'Absent',
+        'finished'    => 'Test finished',
         'rescheduled' => 'Rescheduled',
     ],
     'gender' => [

@@ -7,6 +7,8 @@ return [
     // Card facts (PDF, check page, staff lookup).
     'number'           => 'Nomor Pendaftaran',
     'name'             => 'Nama',
+    'nisn'             => 'NISN',
+    'className'        => 'Kelas',
     'wave'             => 'Gelombang',
     'school'           => 'Asal Sekolah',
     'method'           => 'Cara Daftar',

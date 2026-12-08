@@ -8,7 +8,8 @@ use App\Controllers\Branding;
 use chillerlan\QRCode\Common\EccLevel;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
+use Modules\Pendaftaran\Models\StudentModel;
 use Modules\Referensi\Models\SchoolModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Throwable;
@@ -28,23 +29,23 @@ class CardPdf
     /**
      * Card facts shown on the PDF, the check page and the staff lookup.
      *
-     * @param array<string, mixed> $applicant applicants row
+     * @param array<string, mixed> $applicant RegistrationModel::withStudent() row
      *
-     * @return array{number: string, name: string, wave: string, school: string, method: string, academicYear: string, testStatus: string}
+     * @return array{number: string, name: string, nisn: string, className: string, wave: string, school: string, method: string, academicYear: string, testStatus: string}
      */
     public static function details(array $applicant): array
     {
-        $wave = empty($applicant['wave_id']) ? null : model(WaveModel::class)->withDeleted()->find((int) $applicant['wave_id']);
+        $wave = empty($applicant['wave_id']) ? null : model(RegistrationWaveModel::class, false)->withDeleted()->find((int) $applicant['wave_id']);
 
         $school = '';
 
-        if (! empty($applicant['previous_school_id'])) {
-            $row    = model(SchoolModel::class)->find((int) $applicant['previous_school_id']);
+        if (! empty($applicant['origin_school_id'])) {
+            $row    = model(SchoolModel::class)->find((int) $applicant['origin_school_id']);
             $school = (string) ($row['name'] ?? '');
         }
 
         if ($school === '') {
-            $school = (string) ($applicant['previous_school_name'] ?? '');
+            $school = (string) ($applicant['origin_school_name'] ?? '');
         }
 
         $method = 'Status.method.' . ($applicant['method'] ?? '');
@@ -52,18 +53,20 @@ class CardPdf
         return [
             'number'       => (string) $applicant['registration_number'],
             'name'         => (string) $applicant['full_name'],
+            'nisn'         => ($applicant['nisn'] ?? '') === '' ? '-' : StudentModel::maskNisn((string) $applicant['nisn']),
+            'className'    => (string) ($applicant['class_name'] ?? '-'),
             'wave'         => $wave === null ? '-' : localized($wave, 'name'),
             'school'       => $school === '' ? '-' : $school,
             'method'       => lang($method) === $method ? '-' : lang($method),
-            'academicYear' => (string) $applicant['academic_year'],
+            'academicYear' => (string) ($applicant['academic_year'] ?? ''),
             'testStatus'   => service('modules')->isEnabled('Tes')
-                ? (new TestSchedule())->cardLine((int) $applicant['id'])
+                ? (new TestSchedule())->cardLine((int) $applicant['id'], (bool) ($wave['test_schedule_pending'] ?? false))
                 : lang('Kartu.testNotScheduled'),
         ];
     }
 
     /**
-     * @param array<string, mixed> $applicant applicants row
+     * @param array<string, mixed> $applicant RegistrationModel::withStudent() row
      *
      * @return string PDF bytes
      */
@@ -142,6 +145,8 @@ class CardPdf
 
         $rows = [
             lang('Kartu.name')       => $card['name'],
+            lang('Kartu.nisn')       => $card['nisn'],
+            lang('Kartu.className')  => $card['className'],
             lang('Kartu.wave')       => $card['wave'],
             lang('Kartu.school')     => $card['school'],
             lang('Kartu.method')     => $card['method'],

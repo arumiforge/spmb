@@ -100,8 +100,8 @@ final class TesJadwalSesiTest extends CIUnitTestCase
         ])->assertRedirectTo(site_url('admin/tes/sesi') . '?tanggal=2027-06-14');
 
         $row = model(TestSessionModel::class)->first();
-        $this->assertSame(['2027/2028', '2027-06-14', '07:30:00', '09:30:00', '28', (string) $waveId, 'Sesi 1'], [
-            $row['academic_year'], $row['test_date'], $row['starts_at'], $row['ends_at'], (string) $row['quota'], (string) $row['wave_id'], $row['label'],
+        $this->assertSame([(string) $this->currentYearId(), '2027-06-14', '07:30:00', '09:30:00', '28', (string) $waveId, 'Sesi 1'], [
+            (string) $row['academic_year_id'], $row['test_date'], $row['starts_at'], $row['ends_at'], (string) $row['quota'], (string) $row['wave_id'], $row['label'],
         ]);
         $this->seeInDatabase('audit_logs', ['event' => 'created', 'subject_type' => 'test_sessions']);
     }
@@ -194,7 +194,7 @@ final class TesJadwalSesiTest extends CIUnitTestCase
         $this->actingAs($admin)->post('admin/tes/sesi/' . $id . '/ubah', $post + ['confirm' => '1'])->assertSessionHas('message');
         $row = model(TestSessionModel::class)->find($id);
         $this->assertSame(['2027-06-14', '08:00:00'], [$row['test_date'], $row['starts_at']]);
-        $this->seeInDatabase('test_assignments', ['applicant_id' => $applicant['id'], 'session_id' => $id, 'seat_number' => 4]);
+        $this->seeInDatabase('test_assignments', ['registration_id' => $applicant['id'], 'session_id' => $id, 'seat_number' => 4]);
         $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'test_sessions', 'subject_id' => (string) $id]);
 
         // Label and quota changes do not ask.

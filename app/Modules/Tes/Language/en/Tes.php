@@ -2,6 +2,7 @@
 
 /** Public strings of the Tes module in English (D-109): the test schedule on the applicant page. */
 return [
+    'schedulePending' => 'The placement test schedule will be announced on the official SPMB website and by WhatsApp to the registered number.',
     'title'         => 'Placement test',
     'date'          => 'Date',
     'time'          => 'Time',

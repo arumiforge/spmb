@@ -9,6 +9,8 @@ return [
 
     'number'           => 'Registration number',
     'name'             => 'Name',
+    'nisn'             => 'NISN',
+    'className'        => 'Class',
     'wave'             => 'Registration round',
     'school'           => 'Previous school',
     'method'           => 'How registered',

@@ -30,9 +30,11 @@ return [
     ],
     'test' => [
         'unscheduled' => 'Belum dijadwalkan',
+        'scheduled'   => 'Sudah dijadwalkan',
         'pending'     => 'Belum tes',
         'present'     => 'Hadir',
         'absent'      => 'Tidak hadir',
+        'finished'    => 'Selesai tes',
         'rescheduled' => 'Dijadwalkan ulang',
     ],
     'gender' => [

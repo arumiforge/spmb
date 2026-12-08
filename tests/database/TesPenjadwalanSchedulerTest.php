@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Services\Scheduler;
@@ -49,8 +49,8 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
     {
         $out = [];
 
-        foreach (db_connect()->table('test_assignments')->orderBy('applicant_id')->get()->getResultArray() as $row) {
-            $out[(int) $row['applicant_id']] = ['session' => (int) $row['session_id'], 'seat' => (int) $row['seat_number'], 'status' => $row['status']];
+        foreach (db_connect()->table('test_assignments')->orderBy('registration_id')->get()->getResultArray() as $row) {
+            $out[(int) $row['registration_id']] = ['session' => (int) $row['session_id'], 'seat' => (int) $row['seat_number'], 'status' => $row['status']];
         }
 
         return $out;
@@ -203,7 +203,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $first     = $this->makeApplicant();
         $cancelled = $this->makeApplicant();
         $this->allocate();
-        model(ApplicantModel::class, false)->update((int) $cancelled['id'], ['status' => 'cancelled']);
+        model(RegistrationModel::class, false)->update((int) $cancelled['id'], ['status' => 'cancelled']);
         $new = $this->makeApplicant();
 
         $report = $this->allocate();
@@ -222,7 +222,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $verified   = $this->makeApplicant(['status' => 'verified']);
         $this->makeApplicant(['status' => 'cancelled']);
         $deleted = $this->makeApplicant();
-        model(ApplicantModel::class, false)->delete((int) $deleted['id']);
+        model(RegistrationModel::class, false)->delete((int) $deleted['id']);
         $this->makeApplicant(['academic_year' => '2028/2029']);
 
         $this->allocate();
@@ -275,12 +275,12 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
 
         $this->scheduler->allocate(['from_date' => '2027-06-01', 'staff_id' => (int) $staff->id]);
 
-        $change = db_connect()->table('test_schedule_changes')->where('applicant_id', $a['id'])->get()->getRowArray();
+        $change = db_connect()->table('test_schedule_changes')->where('registration_id', $a['id'])->get()->getRowArray();
         $this->assertSame('allocated', $change['kind']);
         $this->assertNull($change['from_session_id']);
         $this->assertSame((string) $session, (string) $change['to_session_id']);
         $this->assertNull($change['changed_by']);
-        $this->assertNull(model(TestAssignmentModel::class)->forApplicant((int) $a['id'])['assigned_by']);
+        $this->assertNull(model(TestAssignmentModel::class)->forRegistration((int) $a['id'])['assigned_by']);
 
         $audit = db_connect()->table('audit_logs')->where('event', 'test_allocated')->get()->getResultArray();
         $this->assertCount(1, $audit);
@@ -295,7 +295,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $tomorrow = $this->makeSession(['test_date' => Scheduler::tomorrow()]);
         $a        = $this->makeApplicant();
 
-        $this->scheduler->allocate(['academic_year' => '2027/2028']);
+        $this->scheduler->allocate(['academic_year_id' => $this->currentYearId()]);
 
         $this->assertSame($tomorrow, $this->seats()[(int) $a['id']]['session']);
         $this->assertNotSame($today, $tomorrow);
@@ -320,7 +320,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $change = db_connect()->table('test_schedule_changes')->get()->getRowArray();
         $this->assertSame(['assigned', 'Daftar susulan', (string) $staff->id], [$change['kind'], $change['reason'], (string) $change['changed_by']]);
         $audit = db_connect()->table('audit_logs')->where('event', 'test_assigned')->get()->getRowArray();
-        $this->assertSame(['applicants', (string) $a['id']], [$audit['subject_type'], $audit['subject_id']]);
+        $this->assertSame(['registrations', (string) $a['id']], [$audit['subject_type'], $audit['subject_id']]);
         $this->assertStringContainsString('PMB-2027-0002', $audit['description']);
     }
 
@@ -423,7 +423,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
             }
         }
 
-        $this->assertSame((string) $from, (string) model(TestAssignmentModel::class)->forApplicant((int) $a['id'])['session_id']);
+        $this->assertSame((string) $from, (string) model(TestAssignmentModel::class)->forRegistration((int) $a['id'])['session_id']);
         $this->assertSame(0, db_connect()->table('test_schedule_changes')->countAllResults());
     }
 
@@ -453,7 +453,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
 
         $this->scheduler->remove((int) $a['id'], $staff, 'Mengundurkan diri');
 
-        $this->assertNull(model(TestAssignmentModel::class)->forApplicant((int) $a['id']));
+        $this->assertNull(model(TestAssignmentModel::class)->forRegistration((int) $a['id']));
         $kinds = db_connect()->table('test_schedule_changes')->orderBy('id')->get()->getResultArray();
         $this->assertSame(['assigned', 'removed'], array_column($kinds, 'kind'));
         $this->assertNull($kinds[1]['to_session_id']);
@@ -486,7 +486,7 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $staff = (int) $this->makeStaff('admin')->id;
         $a     = $this->makeApplicant();
         $this->makeAssignment((int) $a['id'], $this->makeSession());
-        model(ApplicantModel::class, false)->update((int) $a['id'], ['status' => 'cancelled']);
+        model(RegistrationModel::class, false)->update((int) $a['id'], ['status' => 'cancelled']);
 
         $this->scheduler->remove((int) $a['id'], $staff, 'Pendaftaran dibatalkan');
 
@@ -502,13 +502,13 @@ final class TesPenjadwalanSchedulerTest extends CIUnitTestCase
         $this->makeApplicant(['wave_id' => $wave]);
         $noWave = $this->makeApplicant();
 
-        $this->assertEqualsCanonicalizing([(string) $wave => 2, '' => 1], $this->scheduler->eligibleCounts('2027/2028'));
+        $this->assertEqualsCanonicalizing([(string) $wave => 2, '' => 1], $this->scheduler->eligibleCounts($this->currentYearId()));
 
         $forWave = $this->makeSession(['wave_id' => $wave]);
         $forAll  = $this->makeSession(['test_date' => '2027-06-13']);
         $this->makeSession(['test_date' => '2027-06-14', 'is_active' => 0]);
 
         $this->assertSame([$forAll], array_map('intval', array_column($this->scheduler->choicesFor($noWave), 'id')));
-        $this->assertSame([$forWave, $forAll], array_map('intval', array_column($this->scheduler->choicesFor(model(ApplicantModel::class)->where('wave_id', $wave)->first()), 'id')));
+        $this->assertSame([$forWave, $forAll], array_map('intval', array_column($this->scheduler->choicesFor(model(RegistrationModel::class)->where('wave_id', $wave)->first()), 'id')));
     }
 }

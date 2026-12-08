@@ -26,7 +26,7 @@ class CardTokenModel extends Model
     protected $useTimestamps  = true;
     protected $updatedField   = '';
     protected $allowedFields  = [
-        'applicant_id', 'token', 'created_by', 'revoked_at', 'last_seen_at',
+        'registration_id', 'token', 'created_by', 'revoked_at', 'last_seen_at',
     ];
 
     protected function initialize(): void
@@ -39,9 +39,9 @@ class CardTokenModel extends Model
      *
      * @return array<string, mixed>|null
      */
-    public function activeFor(int $applicantId): ?array
+    public function activeFor(int $registrationId): ?array
     {
-        return $this->where('applicant_id', $applicantId)
+        return $this->where('registration_id', $registrationId)
             ->where('revoked_at', null)
             ->orderBy('id', 'DESC')
             ->first();

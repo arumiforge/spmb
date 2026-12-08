@@ -8,7 +8,8 @@ use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
 use InvalidArgumentException;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Models\TestRoomModel;
 use Modules\Tes\Models\TestSessionModel;
@@ -30,7 +31,7 @@ use Throwable;
  *   rooms                list of room ids
  *   wave_id              null/'' = every wave, or a wave of the academic year
  *   label                label pattern, default "Sesi {n}"
- *   academic_year        optional, default setting Pendaftaran.academicYear
+ *   academic_year_id     optional, default the current academic year
  */
 class SessionGenerator
 {
@@ -117,7 +118,7 @@ class SessionGenerator
 
                     $quota                = min((int) $room['capacity'], TestSessionModel::QUOTA_MAX);
                     $result['sessions'][] = [
-                        'academic_year' => $input['academic_year'],
+                        'academic_year_id' => $input['academic_year_id'],
                         'wave_id'       => $input['wave_id'],
                         'test_date'     => $date,
                         'starts_at'     => $slot['start'],
@@ -259,7 +260,7 @@ class SessionGenerator
     private function normalise(array $input): array
     {
         $errors = [];
-        $year   = (string) ($input['academic_year'] ?? setting('Pendaftaran.academicYear'));
+        $year   = (int) ($input['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId());
         $from   = trim((string) ($input['date_from'] ?? ''));
         $to     = trim((string) ($input['date_to'] ?? ''));
 
@@ -345,9 +346,9 @@ class SessionGenerator
         $waveId = $waveId === null || $waveId === '' ? null : (int) $waveId;
 
         if ($waveId !== null) {
-            $wave = model(WaveModel::class)->find($waveId);
+            $wave = model(RegistrationWaveModel::class, false)->find($waveId);
 
-            if ($wave === null || (string) $wave['academic_year'] !== $year) {
+            if ($wave === null || (int) $wave['academic_year_id'] !== $year) {
                 $errors['wave_id'] = lang('TesJadwal.errWave');
             }
         }
@@ -356,14 +357,14 @@ class SessionGenerator
         $label = $label === '' ? self::DEFAULT_LABEL : mb_substr($label, 0, 60);
 
         return [[
-            'academic_year' => $year,
-            'date_from'     => $from,
-            'date_to'       => $to,
-            'weekdays'      => $weekdays,
-            'slots'         => $slots,
-            'rooms'         => array_map('intval', array_column($rooms, 'id')),
-            'wave_id'       => $waveId,
-            'label'         => $label,
+            'academic_year_id' => $year,
+            'date_from'        => $from,
+            'date_to'          => $to,
+            'weekdays'         => $weekdays,
+            'slots'            => $slots,
+            'rooms'            => array_map('intval', array_column($rooms, 'id')),
+            'wave_id'          => $waveId,
+            'label'            => $label,
         ], $errors, $rooms];
     }
 }

@@ -26,41 +26,42 @@ class TestScheduleChangeModel extends Model
     protected $useSoftDeletes = false;
     protected $useTimestamps  = true;
     protected $updatedField   = '';
-    protected $allowedFields  = ['applicant_id', 'from_session_id', 'to_session_id', 'kind', 'reason', 'changed_by'];
+    protected $allowedFields  = ['registration_id', 'from_session_id', 'to_session_id', 'kind', 'reason', 'changed_by'];
 
     /**
-     * Changes for one applicant, newest first.
+     * Changes for one registration, newest first.
      *
      * @return list<array<string, mixed>>
      */
-    public function forApplicant(int $applicantId): array
+    public function forRegistration(int $registrationId): array
     {
-        return $this->where('applicant_id', $applicantId)->orderBy('id', 'DESC')->findAll();
+        return $this->where('registration_id', $registrationId)->orderBy('id', 'DESC')->findAll();
     }
 
     /**
      * Changes with applicant, from/to session facts and staff name, newest
      * first (package B). Each row adds registration_number, full_name,
      * from_date/from_start/from_end/from_room, to_* likewise, staff_name.
-     * Filters: applicant_id, from / to (Y-m-d, created_at), kind, q (number or name).
+     * Filters: registration_id, from / to (Y-m-d, created_at), kind, q (number or name).
      *
      * @param array<string, mixed> $filters
      */
     public function detailed(array $filters = []): static
     {
-        $this->select('test_schedule_changes.*, ap.registration_number, ap.full_name')
+        $this->select('test_schedule_changes.*, ap.registration_number, st.full_name')
             ->select('fs.test_date AS from_date, fs.starts_at AS from_start, fs.ends_at AS from_end, fs.label AS from_label, fr.name AS from_room')
             ->select('ts.test_date AS to_date, ts.starts_at AS to_start, ts.ends_at AS to_end, ts.label AS to_label, tr.name AS to_room')
             ->select('COALESCE(NULLIF(u.full_name, \'\'), u.username) AS staff_name', false)
-            ->join('applicants ap', 'ap.id = test_schedule_changes.applicant_id')
+            ->join('registrations ap', 'ap.id = test_schedule_changes.registration_id')
+            ->join('students st', 'st.id = ap.student_id')
             ->join('test_sessions fs', 'fs.id = test_schedule_changes.from_session_id', 'left')
             ->join('test_rooms fr', 'fr.id = fs.room_id', 'left')
             ->join('test_sessions ts', 'ts.id = test_schedule_changes.to_session_id', 'left')
             ->join('test_rooms tr', 'tr.id = ts.room_id', 'left')
             ->join('users u', 'u.id = test_schedule_changes.changed_by', 'left');
 
-        if (! empty($filters['applicant_id'])) {
-            $this->where('test_schedule_changes.applicant_id', (int) $filters['applicant_id']);
+        if (! empty($filters['registration_id'])) {
+            $this->where('test_schedule_changes.registration_id', (int) $filters['registration_id']);
         }
 
         if (! empty($filters['from'])) {
@@ -76,19 +77,19 @@ class TestScheduleChangeModel extends Model
         }
 
         if (! empty($filters['q'])) {
-            $this->groupStart()->like('ap.full_name', $filters['q'])->orLike('ap.registration_number', $filters['q'])->groupEnd();
+            $this->groupStart()->like('st.full_name', $filters['q'])->orLike('ap.registration_number', $filters['q'])->groupEnd();
         }
 
         return $this->orderBy('test_schedule_changes.id', 'DESC');
     }
 
     /**
-     * The applicant's latest changes with details (see detailed()).
+     * The registration's latest changes with details (see detailed()).
      *
      * @return list<array<string, mixed>>
      */
-    public function latestForApplicant(int $applicantId, int $limit = 5): array
+    public function latestForRegistration(int $registrationId, int $limit = 5): array
     {
-        return $this->detailed(['applicant_id' => $applicantId])->findAll($limit);
+        return $this->detailed(['registration_id' => $registrationId])->findAll($limit);
     }
 }

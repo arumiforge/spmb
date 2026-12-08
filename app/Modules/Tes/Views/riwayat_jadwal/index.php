@@ -77,7 +77,7 @@ $change   = static fn (array $r): string => view('Modules\Tes\Views\riwayat_jadw
                         <tr class="border-b border-gray-100 align-top last:border-0 dark:border-gray-700">
                             <td class="whitespace-nowrap px-4 py-3"><span class="text-gray-900 dark:text-white"><?= esc(tanggal_indo($r['created_at'])) ?></span><span class="block text-xs"><?= esc(date('H.i', strtotime((string) $r['created_at'])) . ' ' . setting('School.timezoneLabel')) ?></span></td>
                             <td class="px-4 py-3">
-                                <a href="<?= url_to('pendaftar.detail', $r['applicant_id']) ?>" class="font-medium text-gray-900 hover:text-primary-700 hover:underline dark:text-white dark:hover:text-primary-400"><?= esc($r['full_name']) ?></a>
+                                <a href="<?= url_to('pendaftar.detail', $r['registration_id']) ?>" class="font-medium text-gray-900 hover:text-primary-700 hover:underline dark:text-white dark:hover:text-primary-400"><?= esc($r['full_name']) ?></a>
                                 <p class="font-mono text-xs text-gray-500 dark:text-gray-400"><?= esc($r['registration_number']) ?></p>
                             </td>
                             <td class="px-4 py-3"><?= $kind($r) ?></td>
@@ -95,7 +95,7 @@ $change   = static fn (array $r): string => view('Modules\Tes\Views\riwayat_jadw
                 <li class="space-y-2 p-4 text-sm">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <a href="<?= url_to('pendaftar.detail', $r['applicant_id']) ?>" class="block truncate font-medium text-gray-900 hover:underline dark:text-white"><?= esc($r['full_name']) ?></a>
+                            <a href="<?= url_to('pendaftar.detail', $r['registration_id']) ?>" class="block truncate font-medium text-gray-900 hover:underline dark:text-white"><?= esc($r['full_name']) ?></a>
                             <p class="font-mono text-gray-600 dark:text-gray-300"><?= esc($r['registration_number']) ?></p>
                         </div>
                         <?= $kind($r) ?>

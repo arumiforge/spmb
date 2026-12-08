@@ -26,9 +26,11 @@ return [
     ],
     'test' => [
         'unscheduled' => 'لم يُحدَّد موعده بعد',
+        'scheduled'   => 'تمت الجدولة',
         'pending'     => 'لم يُؤدَّ بعد',
         'present'     => 'حاضر',
         'absent'      => 'غائب',
+        'finished'    => 'انتهى الاختبار',
         'rescheduled' => 'أُعيدت جدولته',
     ],
     'gender' => [

@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Kartu\Services\CardTokenService;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 
 /**
  * Staff print and renew cards (kartu.cetak). Staff may always print, whatever
@@ -28,7 +28,7 @@ class Cetak extends BaseController
 
         $staffId = (int) auth()->id();
         $token   = (new CardTokenService())->tokenFor($id, $staffId);
-        service('audit')->log('card_printed', 'applicants', $id, null, null, 'Kartu ' . $applicant['registration_number'] . ' dicetak', $staffId);
+        service('audit')->log('card_printed', 'registrations', $id, null, null, 'Kartu ' . $applicant['registration_number'] . ' dicetak', $staffId);
 
         return $this->response
             ->setHeader('Content-Type', 'application/pdf')
@@ -56,7 +56,7 @@ class Cetak extends BaseController
      */
     private function applicant(int $id): array
     {
-        $applicant = model(ApplicantModel::class)->find($id);
+        $applicant = model(RegistrationModel::class, false)->withStudent($id);
 
         if ($applicant === null) {
             throw PageNotFoundException::forPageNotFound(lang('Kartu.notFound'));
