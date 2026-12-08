@@ -42,7 +42,7 @@ Grafik menampilkan 15 kelompok terbanyak. Sisanya digabung menjadi **Lainnya**. 
 4. Di bagian **Pendaftaran**, lihat jumlah pendaftar per hari atau per minggu, per gelombang, cara mendaftar, dan kelengkapan berkas.
 5. Di bagian **Perbandingan**, lihat sebaran penghasilan per gelombang dan per kecamatan. Tekan **Penghasilan ayah** atau **Penghasilan ibu** untuk berganti.
 
-> **Tips:** Pilihan pekerjaan dan penghasilan mengikuti daftar di **Pengaturan → Pendaftaran**.
+> **Tips:** Pekerjaan dan penghasilan orang tua dicatat panitia saat wawancara daftar ulang, jadi bagian ini baru terisi setelah wawancara dimulai.
 
 ## Mengunduh tabel statistik
 
