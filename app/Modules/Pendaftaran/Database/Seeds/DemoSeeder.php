@@ -20,11 +20,12 @@ use Modules\Pendaftaran\Services\RegistrationService;
 
 /**
  * Development data (php spark spmb:install --demo): a Tahfidz class with its extra statement beside the
- * regular class, three waves with times for the current academic year (the first open now), about 30
+ * regular class (the statement "data benar" for every class comes from the migration), the next academic
+ * year as a draft, three waves with times for the current academic year (the first open now), about 30
  * registrations made through RegistrationService in both classes, and one "complete example" with every
  * field filled in, a guardian, a school from the list and (when the Berkas module is on) every document
- * uploaded and checked, so staff can see what a complete record looks like. Idempotent: the class, waves
- * and the 30 registrations only when missing, the example only when it does not exist yet.
+ * uploaded and checked, so staff can see what a complete record looks like. Idempotent: the class, the
+ * next year, waves and the 30 registrations only when missing, the example only when it does not exist yet.
  */
 class DemoSeeder extends Seeder
 {
@@ -96,6 +97,7 @@ class DemoSeeder extends Seeder
         $yearId = (int) $year['id'];
 
         $this->seedTahfidz();
+        $this->seedNextYear((string) $year['code']);
 
         if ($waves->withDeleted()->where('academic_year_id', $yearId)->countAllResults() === 0) {
             $at = static fn (int $days, string $time): string => date('Y-m-d', strtotime(($days >= 0 ? '+' : '') . $days . ' days')) . ' ' . $time;
@@ -132,6 +134,28 @@ class DemoSeeder extends Seeder
             'class_type_id' => $id, 'code' => 'siap_mondok', 'text' => 'Saya siap dan bersedia untuk mondok.',
             'text_en'       => 'I am ready and willing to live at the boarding school.', 'text_ar' => 'أنا مستعد وراغب في الإقامة في المعهد.',
             'is_required'   => 1, 'is_active' => 1, 'sort_order' => 1,
+        ]);
+    }
+
+    /**
+     * The next academic year as a draft, so Pengaturan → Tahun Ajaran shows more than one year.
+     */
+    private function seedNextYear(string $currentCode): void
+    {
+        $years = model(AcademicYearModel::class, false);
+        $first = (int) substr($currentCode, 0, 4) + 1;
+        $code  = $first . '/' . ($first + 1);
+
+        if ($years->byCode($code) !== null) {
+            return;
+        }
+
+        $years->insert([
+            'code'      => $code,
+            'name'      => 'Tahun Ajaran ' . $code,
+            'starts_on' => $first . '-07-13',
+            'ends_on'   => ($first + 1) . '-06-30',
+            'status'    => 'draft',
         ]);
     }
 
