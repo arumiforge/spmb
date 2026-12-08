@@ -5,38 +5,53 @@ declare(strict_types=1);
 namespace Modules\Pengaturan\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 
 /**
  * Security policy (Super Admin): which roles must use two-step verification.
  */
 class Keamanan extends BaseController
 {
-    public function index(): string
+    /**
+     * React page `Pengaturan/Keamanan`: one tick box per role of AuthGroups (D-130), with how many of its
+     * users already use two-step verification.
+     */
+    public function index(): ResponseInterface
     {
-        $groups = config('AuthGroups')->groups;
-        $counts = [];
         $db     = db_connect();
         $tables = config('Auth')->tables;
+        $roles  = [];
 
-        foreach (array_keys($groups) as $group) {
+        foreach (config('AuthGroups')->groups as $group => $info) {
             $total   = $db->table($tables['groups_users'])->where('group', $group)->countAllResults();
             $enabled = $db->table('user_two_factor')
                 ->whereIn('user_id', static fn ($builder) => $builder->select('user_id')->from($tables['groups_users'])->where('group', $group))
                 ->where('confirmed_at IS NOT NULL')
                 ->countAllResults();
 
-            $counts[$group] = [$enabled, $total];
+            $roles[] = [
+                'key'         => $group,
+                'title'       => $info['title'],
+                'description' => $info['description'],
+                'enabled'     => $enabled,
+                'total'       => $total,
+            ];
         }
 
-        return view('Modules\Pengaturan\Views\keamanan', [
+        return Inertia::render('Pengaturan/Keamanan', [
             'title'       => lang('Pengaturan.securityTitle'),
-            'subtitle'    => lang('Pengaturan.securityIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengaturan'], ['label' => 'Keamanan']],
-            'groups'      => $groups,
-            'required'    => (array) setting('TwoFactor.requiredRoles'),
-            'counts'      => $counts,
-        ]);
+            'description' => lang('Pengaturan.securityIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('App.navSettings')],
+                ['label' => lang('Pengaturan.securityTitle')],
+            ],
+            'roles'    => $roles,
+            'required' => array_values(array_intersect(array_keys(config('AuthGroups')->groups), (array) setting('TwoFactor.requiredRoles'))),
+            'action'   => url_to('pengaturan.keamanan'),
+        ], lang: ['Pengaturan', 'App']);
     }
 
     public function update(): RedirectResponse

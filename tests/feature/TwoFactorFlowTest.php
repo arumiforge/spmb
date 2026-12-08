@@ -77,9 +77,15 @@ final class TwoFactorFlowTest extends CIUnitTestCase
     {
         $result = $this->actingAs($this->user)->get('admin/profil/verifikasi-dua-langkah');
 
-        $result->assertOK();
-        $this->assertStringContainsString('src="data:image/svg+xml;base64,', $result->getBody());
-        $result->assertSee('Aktifkan');
+        $this->assertInertia($result, 'Profil/DuaLangkah', function (array $props): void {
+            $this->assertFalse($props['enabled']);
+            $this->assertFalse($props['required']);
+            $this->assertStringStartsWith('data:image/svg+xml;base64,', $props['qr']);
+            $this->assertMatchesRegularExpression('/\A[A-Z2-7]{4}( [A-Z2-7]{1,4})+\z/', $props['secret']);
+            $this->assertSame(site_url('admin/profil/verifikasi-dua-langkah/aktifkan'), $props['links']['enable']);
+            $this->assertSame('Aktifkan', $props['t']['Akun']['tfEnable']);
+            $this->assertSame('Profil Saya', $props['breadcrumbs'][1]['label']);
+        });
     }
 
     public function testReloadingSetupKeepsTheSameKey(): void
@@ -99,9 +105,13 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         $this->assertTrue(service('twoFactor')->isEnabled((int) $this->user->id));
 
         $codes = $this->withSession()->get('admin/profil/verifikasi-dua-langkah/kode-cadangan');
-        $codes->assertOK();
-        $codes->assertSee('Simpan Kode Cadangan Anda');
-        $this->assertMatchesRegularExpression('/[A-Z2-9]{5}-[A-Z2-9]{5}/', $codes->getBody());
+        $this->assertInertia($codes, 'Profil/KodeCadangan', function (array $props): void {
+            $this->assertSame('Simpan Kode Cadangan Anda', $props['title']);
+            $this->assertCount(8, $props['codes']);
+            $this->assertMatchesRegularExpression('/\A[A-Z2-9]{5}-[A-Z2-9]{5}\z/', $props['codes'][0]);
+            $this->assertSame(site_url('admin/profil/verifikasi-dua-langkah'), $props['breadcrumbs'][2]['url']);
+        });
+        $this->assertStringContainsString('no-store', $codes->response()->getHeaderLine('Cache-Control'));
 
         $again = $this->withSession()->get('admin/profil/verifikasi-dua-langkah/kode-cadangan');
         $again->assertRedirectTo(site_url('admin/profil/verifikasi-dua-langkah'));
@@ -206,7 +216,9 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         $result = $this->actingAs($this->user)->get('admin');
         $result->assertRedirectTo(site_url('admin/profil/verifikasi-dua-langkah'));
 
-        $this->actingAs($this->user)->get('admin/profil/verifikasi-dua-langkah')->assertOK();
+        $this->assertInertia($this->actingAs($this->user)->get('admin/profil/verifikasi-dua-langkah'), 'Profil/DuaLangkah', function (array $props): void {
+            $this->assertTrue($props['required']);
+        });
     }
 
     public function testRequiredTwoFactorCannotBeTurnedOff(): void
@@ -219,11 +231,66 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         $this->assertTrue(service('twoFactor')->isEnabled((int) $this->user->id));
     }
 
+    public function testProfilePageForEveryStaffMember(): void
+    {
+        $this->get('admin/profil')->assertRedirectTo(site_url('masuk'));
+
+        $this->user->addGroup('petugas_tes');
+        $page = $this->actingAs($this->user)->get('admin/profil');
+        $this->assertInertia($page, 'Profil/Index', function (array $props): void {
+            $this->assertSame('Budi Santoso', $props['account']['name']);
+            $this->assertSame('budi', $props['account']['username']);
+            $this->assertSame('budi@example.test', $props['account']['email']);
+            $this->assertEqualsCanonicalizing(['Panitia', 'Petugas Tes'], $props['account']['roles']);
+            $this->assertSame(['enabled' => false, 'required' => false], $props['twoFactor']);
+            $this->assertSame(site_url('admin/profil/kata-sandi'), $props['links']['password']);
+            $this->assertSame('Profil Saya', $props['title']);
+        });
+    }
+
+    public function testEnabledPageShowsStatusAndRemainingCodes(): void
+    {
+        $this->enableTwoFactor();
+        setting('TwoFactor.requiredRoles', ['panitia']);
+
+        $this->assertInertia($this->actingAs($this->user)->get('admin/profil/verifikasi-dua-langkah'), 'Profil/DuaLangkah', function (array $props): void {
+            $this->assertTrue($props['enabled']);
+            $this->assertTrue($props['required']);
+            $this->assertSame(8, $props['remaining']);
+            $this->assertNull($props['secret']);
+            $this->assertNull($props['qr']);
+        });
+
+        $this->assertInertia($this->actingAs($this->user)->get('admin/profil'), 'Profil/Index', function (array $props): void {
+            $this->assertSame(['enabled' => true, 'required' => true], $props['twoFactor']);
+        });
+    }
+
+    public function testRegeneratingCodesNeedsThePasswordAndShowsThemOnce(): void
+    {
+        [, $old] = $this->enableTwoFactor();
+
+        $wrong = $this->actingAs($this->user)->post('admin/profil/verifikasi-dua-langkah/kode-cadangan', ['password' => 'salah']);
+        $wrong->assertRedirectTo(site_url('admin/profil/verifikasi-dua-langkah'));
+        $this->assertArrayHasKey('regen_password', $_SESSION['errors']);
+        $this->assertTrue(service('twoFactor')->verify((int) $this->user->id, $old[0]));
+
+        $_SESSION = [];
+        $this->actingAs($this->user)->post('admin/profil/verifikasi-dua-langkah/kode-cadangan', ['password' => self::PASSWORD])
+            ->assertRedirectTo(site_url('admin/profil/verifikasi-dua-langkah/kode-cadangan'));
+        $this->seeInDatabase('audit_logs', ['event' => '2fa_recovery_regenerated', 'subject_id' => $this->user->id]);
+        $this->assertFalse(service('twoFactor')->verify((int) $this->user->id, $old[1]));
+
+        $this->assertInertia($this->withSession()->get('admin/profil/verifikasi-dua-langkah/kode-cadangan'), 'Profil/KodeCadangan');
+        $this->withSession()->get('admin/profil/verifikasi-dua-langkah/kode-cadangan')->assertRedirectTo(site_url('admin/profil/verifikasi-dua-langkah'));
+    }
+
     public function testDisableNeedsThePassword(): void
     {
         $this->enableTwoFactor();
 
-        $this->actingAs($this->user)->post('admin/profil/verifikasi-dua-langkah/matikan', ['password' => 'salah']);
+        $this->actingAs($this->user)->post('admin/profil/verifikasi-dua-langkah/matikan', ['password' => 'salah'])->assertSessionHas('errors');
+        $this->assertArrayHasKey('disable_password', $_SESSION['errors']);
         $this->assertTrue(service('twoFactor')->isEnabled((int) $this->user->id));
 
         $this->actingAs($this->user)->post('admin/profil/verifikasi-dua-langkah/matikan', ['password' => self::PASSWORD]);
@@ -277,7 +344,7 @@ final class TwoFactorFlowTest extends CIUnitTestCase
         });
     }
 
-    public function testReactPasswordChangeLeavesInertiaForTheProfile(): void
+    public function testReactPasswordChangeRedirectsToTheProfile(): void
     {
         $result = $this->actingAs($this->user)->withHeaders($this->inertiaHeaders())->post('admin/profil/kata-sandi', [
             'current_password' => self::PASSWORD,
@@ -285,8 +352,8 @@ final class TwoFactorFlowTest extends CIUnitTestCase
             'password_confirm' => 'Pagi-Cerah-Sekali-88',
         ]);
 
-        $result->assertStatus(409);
-        $this->assertSame(site_url('admin/profil'), $result->response()->getHeaderLine('X-Inertia-Location'));
+        // The profile is a React page too: a normal Inertia redirect.
+        $result->assertRedirectTo(site_url('admin/profil'));
         $this->assertSame(lang('Akun.passwordSaved'), session('message'));
         $user = model(UserModel::class, false)->findById($this->user->id);
         $this->assertTrue(service('passwords')->verify('Pagi-Cerah-Sekali-88', $user->password_hash));
