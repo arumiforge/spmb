@@ -94,7 +94,7 @@ final class BerkasPengaturanTest extends CIUnitTestCase
         $this->assertInertia($this->actingAs($admin)->get('admin/pengaturan/berkas'), 'Berkas/Pengaturan', function (array $props): void {
             $this->assertSame('Berkas Wajib', $props['title']);
             $this->assertSame(['imageMaxEdge' => 1600, 'imageQuality' => 80, 'deadline' => ''], $props['settings']);
-            $this->assertSame(site_url('admin/pengaturan/berkas/tambah'), $props['urls']['add']);
+            $this->assertSame(site_url('admin/pengaturan/berkas/tambah'), $props['links']['add']);
             $this->assertSame(['kk', 'akta', 'foto', 'sk-aktif', 'rapor-skl'], array_column($props['types'], 'code'));
 
             [$kk, , $foto, $sk, $rapor] = $props['types'];
@@ -118,15 +118,15 @@ final class BerkasPengaturanTest extends CIUnitTestCase
             $this->assertSame(['en', 'ar'], $props['locales']);
             $this->assertArrayHasKey('name_en', $props['values']);
             $this->assertNull($props['template']);
-            $this->assertNull($props['urls']['delete']);
-            $this->assertSame(site_url('admin/pengaturan/berkas/tambah'), $props['urls']['action']);
+            $this->assertNull($props['links']['delete']);
+            $this->assertSame(site_url('admin/pengaturan/berkas/tambah'), $props['links']['action']);
         });
 
         $this->assertInertia($this->actingAs($admin)->get("admin/pengaturan/berkas/{$foto['id']}/ubah"), 'Berkas/JenisBerkas', function (array $props) use ($foto): void {
             $this->assertFalse($props['isNew']);
             $values = $props['values'];
             $this->assertSame(['foto', 'Pas Foto', true, true, ['jpg', 'png']], [$values['code'], $values['name'], $values['in_form'], $values['show_on_card'], $values['formats']]);
-            $this->assertSame(site_url("admin/pengaturan/berkas/{$foto['id']}/hapus"), $props['urls']['delete']);
+            $this->assertSame(site_url("admin/pengaturan/berkas/{$foto['id']}/hapus"), $props['links']['delete']);
             $this->assertSame('Pas Foto', $props['breadcrumbs'][3]['label']);
         });
 

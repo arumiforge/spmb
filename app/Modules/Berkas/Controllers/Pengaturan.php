@@ -84,7 +84,7 @@ class Pengaturan extends BaseController
             'breadcrumbs' => $this->breadcrumbs(),
             'settings'    => $settings,
             'types'       => array_map($this->listItem(...), $this->types->ordered()),
-            'urls'        => ['settings' => url_to('berkas.pengaturan'), 'add' => url_to('berkas.jenis.tambah')],
+            'links'       => ['settings' => url_to('berkas.pengaturan'), 'add' => url_to('berkas.jenis.tambah')],
         ], lang: ['Berkas', 'App']);
     }
 
@@ -379,7 +379,7 @@ class Pengaturan extends BaseController
             'locales'     => $locales,
             'template'    => $hasTemplate ? ['name' => TemplateStorage::downloadName($type), 'url' => url_to('berkas.jenis.contoh', $type['id'])] : null,
             'limits'      => ['sizeMinKb' => self::SIZE_MIN_KB, 'sizeMaxKb' => self::SIZE_MAX_KB, 'templateMaxKb' => TemplateStorage::MAX_KB],
-            'urls'        => [
+            'links'       => [
                 'action' => $isNew ? url_to('berkas.jenis.tambah') : url_to('berkas.jenis.ubah', $type['id']),
                 'cancel' => url_to('berkas.pengaturan'),
                 'delete' => $isNew ? null : url_to('berkas.jenis.hapus', $type['id']),

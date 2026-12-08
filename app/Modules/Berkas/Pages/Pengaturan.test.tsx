@@ -63,7 +63,7 @@ describe('Berkas/Pengaturan', () => {
             props: {
                 settings: { imageMaxEdge: 1600, imageQuality: 80, deadline: '' },
                 types: [kk, foto],
-                urls: { settings: '/admin/pengaturan/berkas', add: '/admin/pengaturan/berkas/tambah' },
+                links: { settings: '/admin/pengaturan/berkas', add: '/admin/pengaturan/berkas/tambah' },
             },
         });
     });
@@ -155,7 +155,7 @@ describe('Berkas/JenisBerkas', () => {
                 locales: ['en'],
                 template: null,
                 limits: { sizeMinKb: 100, sizeMaxKb: 10240, templateMaxKb: 5120 },
-                urls: {
+                links: {
                     action: '/admin/pengaturan/berkas/1/ubah',
                     cancel: '/admin/pengaturan/berkas',
                     delete: '/admin/pengaturan/berkas/1/hapus',

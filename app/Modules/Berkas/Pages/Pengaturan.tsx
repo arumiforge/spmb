@@ -43,7 +43,7 @@ export interface DocumentTypeItem {
 export type BerkasPengaturanProps = PageProps<{
     settings: { imageMaxEdge: number; imageQuality: number; deadline: string };
     types: DocumentTypeItem[];
-    urls: { settings: string; add: string };
+    links: { settings: string; add: string };
 }>;
 
 function Badge({ label, tone }: { label: string; tone: StatusTone }) {
@@ -194,7 +194,7 @@ function ImageSettingsForm({ settings, action }: { settings: BerkasPengaturanPro
  * the photo settings. The add/edit form is its own page (Berkas/JenisBerkas).
  */
 export default function Pengaturan() {
-    const { settings, types, urls } = usePage<BerkasPengaturanProps>().props;
+    const { settings, types, links } = usePage<BerkasPengaturanProps>().props;
     const t = useT();
     const { confirm, dialog } = useConfirm();
 
@@ -212,7 +212,7 @@ export default function Pengaturan() {
 
     const addButton = (
         <Button asChild>
-            <Link href={urls.add}>
+            <Link href={links.add}>
                 <Icon name="add-01" />
                 {t('Berkas.addType')}
             </Link>
@@ -257,7 +257,7 @@ export default function Pengaturan() {
                     )}
                 </SettingsSection>
                 <SettingsSection id="ukuran-foto" title={t('Berkas.imageHeading')} description={t('Berkas.imageHelp')}>
-                    <ImageSettingsForm settings={settings} action={urls.settings} />
+                    <ImageSettingsForm settings={settings} action={links.settings} />
                 </SettingsSection>
             </SettingsSections>
             {dialog}

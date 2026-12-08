@@ -43,7 +43,7 @@ export type JenisBerkasProps = PageProps<{
     locales: string[];
     template: { name: string; url: string } | null;
     limits: DocumentTypeLimits;
-    urls: { action: string; cancel: string; delete: string | null };
+    links: { action: string; cancel: string; delete: string | null };
 }>;
 
 const localeLabel: Record<string, string> = { en: 'App.translationEnglish', ar: 'App.translationArabic' };
@@ -85,7 +85,7 @@ function Translations({
  * due per registration method, allowed files and size, the card photo, the example file, required and shown.
  */
 export default function JenisBerkas() {
-    const { isNew, values, locales, template, limits, urls } = usePage<JenisBerkasProps>().props;
+    const { isNew, values, locales, template, limits, links } = usePage<JenisBerkasProps>().props;
     const t = useT();
     const { confirm, dialog } = useConfirm();
 
@@ -118,7 +118,7 @@ export default function JenisBerkas() {
     const dueOptions = DUE.map((due) => ({ value: due, label: t(dueKeys[due]) }));
 
     const remove = async () => {
-        if (!urls.delete) {
+        if (!links.delete) {
             return;
         }
         const ok = await confirm({
@@ -128,7 +128,7 @@ export default function JenisBerkas() {
             tone: 'destructive',
         });
         if (ok) {
-            router.post(urls.delete, {}, { forceFormData: true });
+            router.post(links.delete, {}, { forceFormData: true });
         }
     };
 
@@ -144,7 +144,7 @@ export default function JenisBerkas() {
         <>
             <SpmbForm
                 form={form}
-                action={urls.action}
+                action={links.action}
                 transform={documentTypePayload}
                 visitOptions={{ forceFormData: true }}
                 className="flex flex-col gap-6"
@@ -346,7 +346,7 @@ export default function JenisBerkas() {
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">
                     <Button variant="outline" asChild>
-                        <Link href={urls.cancel}>{t('App.cancel')}</Link>
+                        <Link href={links.cancel}>{t('App.cancel')}</Link>
                     </Button>
                     <SubmitButton>
                         <Icon name="floppy-disk" />
@@ -355,7 +355,7 @@ export default function JenisBerkas() {
                 </div>
             </SpmbForm>
 
-            {!isNew && urls.delete && (
+            {!isNew && links.delete && (
                 <SettingsSections className="mt-10 border-t pt-8">
                     <SettingsSection title={t('Berkas.deleteHeading')} description={t('Berkas.deleteHelp')}>
                         <div>
