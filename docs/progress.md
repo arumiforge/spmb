@@ -7,12 +7,12 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-143)**: stages 0–1 merged into `react` (#64–#68). **Stage 2 (shells and kits) done** on
-`claude/overhaul-2-shells`, PR #69 into `react`: React admin shell (sidebar from the menu, sheet on phones, breadcrumbs,
-theme, user menu) with `/admin/baru`; React sign-in, two-step code, password change and Inertia error pages; public
-shell (ticker, popup, footer, ID/EN/AR, RTL) with the SSR home preview at `/baru` (D-142); `spmb-ssr` image + `ssr`
-compose service; kits (DataTable + `TableParams`, form kit, FileDrop, ConfirmDialog, Toaster, EmptyState, Art,
-StatusBadge) with Vitest tests (D-143). Next: stage 3, schema (`docs/next-session.md`).
+**Overhaul (D-115…D-144)**: stages 0–2 merged into `react` (#64–#69). **Stage 3 (schema) done** on
+`pw/inspiring-allen-lnfkmk`, PR #70 into `react`: ERD core tables, interview tables, student documents with versions,
+paper receipt and upload drafts, roles of D-130; in-place move of the demo data (same ids; tested on a copy of the old
+demo database, `PendaftaranMoveMigrationTest`); RegistrationService, number tokens with the 90% warning, wave resolver
+and rules, status areas with history, DocumentService. The old registration, document, attendance and participant
+pages show "sedang diperbarui" until their stage (D-144). Next: stage 4, settings and users (`docs/next-session.md`).
 
 **Admin round (D-098…D-109)** on `igi/gifted-davinci-j917i9`: document examples + SK Aktif, setup checklist, server page,
 folding cards, one-column settings with "Isi halaman" rail, wider sidebar, news ticker, home popup, editable footer
@@ -61,7 +61,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver) | in progress, PR into `react` |
+| `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver, D-144) | done, PR #70 into `react` |
 | `claude/overhaul-2-shells` | session overhaul-2 | Overhaul stage 2: admin/public/auth shells, login + 2FA + password in React, error pages, kits, SSR (D-142, D-143) | merged into `react` (#69) |
 | `claude/overhaul-1-foundation` | session overhaul-1 | Overhaul stage 1: toolchain, Inertia adapter, Hugeicons, `/admin/baru`, CI, isometric briefs (D-140, D-141) | merged into `react` (#67) |
 | `react` | integration branch | Overhaul (D-132…D-138); every stage PRs into it; `react → main` at the switch | created 2026-12-07 from `main` |

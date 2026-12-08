@@ -190,8 +190,9 @@ sign-in (`TwoFactor.maxAttempts`).
 | `audit_logs` | App | Who changed what and when |
 | `user_two_factor` | App | Optional TOTP per user |
 | `ref_sekolah` | Referensi | Previous schools (D-012, D-039) |
-| `waves`, `registration_counters`, `applicants` | Pendaftaran | Waves, numbering (D-031), applicants (D-037) |
-| `document_types`, `applicant_documents` | Berkas | Required documents and uploads (D-036, D-043) |
+| `academic_years`, `class_types`, `class_statements`, `registration_waves`, `students`, `guardians`, `registrations`, `registration_history`, `consent_records`, `registration_counters` | Pendaftaran | Years, classes and statements, waves with times, the child, parents and guardian, registrations with status areas and history, numbering (D-031, D-115…D-121, D-127); columns in `docs/data-dictionary.md` |
+| `occupations`, `education_levels`, `income_bands`, `interviews`, `interview_guardians` | Pendaftaran | Re-registration interview (D-126; pages come later) |
+| `document_types`, `student_documents`, `student_document_versions`, `upload_drafts` | Berkas | Document types (upload or paper), each child's documents with file versions and paper receipt, form upload drafts (D-036, D-043, D-118) |
 | `card_tokens` | Kartu | Revocable QR tokens (D-034) |
 | `test_rooms`, `test_holidays`, `test_sessions`, `test_assignments`, `test_schedule_changes` | Tes | Rooms, calendar, sessions, seats and the schedule change log (D-059…D-064) |
 | `site_questions` | Situs | Tanya Jawab questions and answers (Markdown), audited (D-072) |
@@ -241,7 +242,7 @@ The Referensi module also ships the Indonesian administrative regions (Kepmendag
 `Database/Data/wilayah/` like the SD/MI list (version-gated `referensi:import --bawaan`, setting
 `Referensi.regionsVersion`; converter `scripts/wilayah.mjs`). Applicants pick their address province → regency/city →
 district → village from it (public JSON lookups `/wilayah/daftar` and `/wilayah/cari`, throttled and cached);
-`applicants` stores the four codes next to the display names in the old text columns ("Kab. Kudus"). Without
+`students` stores the four codes next to the display names in the old text columns ("Kab. Kudus"). Without
 JavaScript, or for a place not in the list, the text fields still work. Older typed addresses are matched once
 (`RegionMatcher`/`AddressBackfill`, command `referensi:cocokkan-alamat`, or Sekolah Asal → Alamat pendaftar).
 Statistik groups applicants by these codes and names. Details: `docs/modules/referensi.md`.

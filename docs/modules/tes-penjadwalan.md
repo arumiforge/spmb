@@ -1,5 +1,7 @@
 # Tes — Penjadwalan (package B)
 
+> **Overhaul (D-144):** stage 3 points seats and the change log at `registrations` and sessions at `academic_years`; the participant and per-applicant seat pages show "sedang diperbarui" until their React stage.
+
 Allocation of test seats, moving and removing a seat, the schedule change log and the
 applicant's schedule (FR-TEST-02, FR-TEST-04, D-060, D-062). Part of the `Tes` module
 ([`tes.md`](tes.md)); plan in `docs/phase-3-plan.md` → B.

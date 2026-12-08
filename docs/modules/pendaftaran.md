@@ -1,5 +1,7 @@
 # Pendaftaran (registration)
 
+> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; they return in React in stages 4 (settings, waves), 5 (`/daftar`), 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
+
 Waves, registration numbers, the online and offline form, duplicate warnings,
 the public status check and the applicant's own page. Requirements FR-REG-01…05,
 FR-REG-07; decisions D-008, D-031, D-032, D-034, D-037.

@@ -1,5 +1,7 @@
 # Statistik (applicant statistics)
 
+> **Overhaul (D-144):** stage 3 reads `registrations` joined with `students` (a derived table with the old column names); income and occupation are empty until the interview stage.
+
 Staff-only statistics about applicants for school planning (D-111): where applicants live and which
 schools they come from, the parents' occupation and income, guardian, gender, religion, age, SD vs MI
 and public vs private origin, online vs at school, registrations over time and document completeness,
