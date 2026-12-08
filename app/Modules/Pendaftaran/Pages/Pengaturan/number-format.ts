@@ -41,7 +41,7 @@ function occurrences(value: string, needle: string): number {
 export function maxSequence(format: string): number {
     const match = /\{(0+|N+)\}/.exec(format);
 
-    return match ? Number('9'.repeat(Math.min(9, match[1].length))) : 0;
+    return match?.[1] ? Number('9'.repeat(Math.min(9, match[1].length))) : 0;
 }
 
 /** Applies the format (RegistrationNumber::format). */

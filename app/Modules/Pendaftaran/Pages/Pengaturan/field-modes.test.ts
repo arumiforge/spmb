@@ -27,7 +27,7 @@ describe('groupFields', () => {
         const groups = groupFields(fields, ['student', 'address', 'parents']);
 
         expect(groups.map((g) => g.key)).toEqual(['student', 'parents']);
-        expect(groups[1].fields.map((f) => f.key)).toEqual(parents);
+        expect(groups[1]?.fields.map((f) => f.key)).toEqual(parents);
     });
 });
 
