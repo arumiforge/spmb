@@ -5,7 +5,10 @@ import { z } from 'zod';
  * Modules\Berkas\Controllers\Pengaturan::postedType(); keep both in step.
  */
 
-export type Translate = (key: string, replacements?: Record<string, string | number> | Array<string | number>) => string;
+export type Translate = (
+    key: string,
+    replacements?: Record<string, string | number> | Array<string | number>,
+) => string;
 
 export const KINDS = ['upload', 'paper'] as const;
 export const DUE = ['registration', 'reregistration', 'none'] as const;
@@ -16,6 +19,13 @@ export type Kind = (typeof KINDS)[number];
 export type Due = (typeof DUE)[number];
 export type Format = (typeof FORMATS)[number];
 export type SizeUnit = (typeof SIZE_UNITS)[number];
+
+/** Language keys of the due moments (D-118). */
+export const dueKeys: Record<Due, string> = {
+    registration: 'Berkas.dueRegistration',
+    reregistration: 'Berkas.dueReregistration',
+    none: 'Berkas.dueNone',
+};
 
 export interface DocumentTypeLimits {
     sizeMinKb: number;
