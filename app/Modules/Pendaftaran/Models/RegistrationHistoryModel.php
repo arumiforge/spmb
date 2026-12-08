@@ -12,12 +12,12 @@ use CodeIgniter\Model;
  */
 class RegistrationHistoryModel extends Model
 {
-    protected $table          = 'registration_history';
-    protected $primaryKey     = 'id';
-    protected $returnType     = 'array';
-    protected $useTimestamps  = true;
-    protected $updatedField   = '';
-    protected $allowedFields  = ['registration_id', 'area', 'from_value', 'to_value', 'reason', 'changed_by'];
+    protected $table         = 'registration_history';
+    protected $primaryKey    = 'id';
+    protected $returnType    = 'array';
+    protected $useTimestamps = true;
+    protected $updatedField  = '';
+    protected $allowedFields = ['registration_id', 'area', 'from_value', 'to_value', 'reason', 'changed_by'];
 
     /**
      * History of one registration, newest first.

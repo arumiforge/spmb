@@ -11,7 +11,7 @@ use Modules\Referensi\Libraries\RegionInput;
 
 /**
  * php spark referensi:cocokkan-alamat — matches the typed addresses of earlier
- * applicants to the national region list (D-111). Run once after the list
+ * students to the national region list (D-111). Run once after the list
  * arrives; safe to run again. Admin Sekolah can do the same in Sekolah Asal →
  * Alamat pendaftar.
  */
@@ -19,7 +19,7 @@ class MatchAddresses extends BaseCommand
 {
     protected $group       = 'SPMB';
     protected $name        = 'referensi:cocokkan-alamat';
-    protected $description = 'Matches the typed addresses of applicants to the national region list (codes + official names).';
+    protected $description = 'Matches the typed addresses of students to the national region list (codes + official names).';
     protected $usage       = 'referensi:cocokkan-alamat [options]';
     protected $options     = [
         '--dry-run'     => 'Show what would change; write nothing',

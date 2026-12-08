@@ -32,6 +32,13 @@ class DocumentTypeModel extends Model
         'pdf'  => ['application/pdf'],
     ];
 
+    public const KINDS = ['upload', 'paper'];
+
+    /**
+     * When a document is due (D-118), per registration method.
+     */
+    public const DUE = ['registration', 'reregistration', 'none'];
+
     protected $table          = 'document_types';
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';
@@ -42,11 +49,6 @@ class DocumentTypeModel extends Model
         'template_path', 'template_name', 'template_enabled', 'template_label',
         'name_en', 'name_ar', 'description_en', 'description_ar', 'template_label_en', 'template_label_ar',
     ];
-
-    public const KINDS = ['upload', 'paper'];
-
-    /** When a document is due (D-118), per registration method. */
-    public const DUE = ['registration', 'reregistration', 'none'];
 
     protected function initialize(): void
     {

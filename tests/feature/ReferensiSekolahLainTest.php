@@ -5,12 +5,12 @@ declare(strict_types=1);
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
- * Mapping school names typed by applicants (/admin/referensi/sekolah-lain).
+ * Mapping school names typed during registration (/admin/referensi/sekolah-lain).
  *
  * @internal
  */
@@ -37,9 +37,9 @@ final class ReferensiSekolahLainTest extends CIUnitTestCase
         $this->makeApplicant(['previous_school_name' => 'SD 1 Jati Kulon']);
         $this->makeApplicant(['previous_school_name' => 'SD 1 Jati Kulon ']);
         $this->makeApplicant(['previous_school_name' => 'SD Swasta Pati']);
-        $this->makeApplicant(['previous_school_id' => $id]);
+        $this->makeApplicant(['origin_school_id' => $id]);
         $deleted = $this->makeApplicant(['previous_school_name' => 'SD Terhapus']);
-        model(ApplicantModel::class, false)->delete($deleted);
+        model(RegistrationModel::class, false)->delete($deleted);
 
         $result = $this->actingAs($admin)->get('admin/referensi/sekolah-lain');
 
@@ -84,10 +84,10 @@ final class ReferensiSekolahLainTest extends CIUnitTestCase
 
         $result->assertRedirectTo(site_url('admin/referensi/sekolah-lain'));
         $result->assertSessionHas('message', lang('Referensi.mapped', [2, 'SD NEGERI 1 JATI KULON']));
-        $this->seeInDatabase('applicants', ['id' => $a, 'previous_school_id' => $school]);
-        $this->seeInDatabase('applicants', ['id' => $b, 'previous_school_id' => $school]);
-        $this->seeInDatabase('applicants', ['id' => $other, 'previous_school_id' => null]);
-        $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'applicants', 'subject_id' => $a]);
+        $this->seeInDatabase('registrations', ['id' => $a, 'origin_school_id' => $school]);
+        $this->seeInDatabase('registrations', ['id' => $b, 'origin_school_id' => $school]);
+        $this->seeInDatabase('registrations', ['id' => $other, 'origin_school_id' => null]);
+        $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'registrations', 'subject_id' => $a]);
         $this->seeInDatabase('audit_logs', ['event' => 'school_mapped', 'subject_type' => 'ref_sekolah', 'subject_id' => $school]);
     }
 
@@ -112,7 +112,7 @@ final class ReferensiSekolahLainTest extends CIUnitTestCase
         $result->assertRedirectTo(site_url('admin/referensi/sekolah-lain'));
         $school = db_connect()->table('ref_sekolah')->where('name', 'MI Al Hikmah')->get()->getRowArray();
         $this->assertSame('manual', $school['source']);
-        $this->seeInDatabase('applicants', ['id' => $id, 'previous_school_id' => $school['id']]);
+        $this->seeInDatabase('registrations', ['id' => $id, 'origin_school_id' => $school['id']]);
     }
 
     public function testAddAndAssignValidates(): void
@@ -122,6 +122,6 @@ final class ReferensiSekolahLainTest extends CIUnitTestCase
         $this->actingAs($this->makeStaff('admin1', 'admin'))->post('admin/referensi/sekolah-lain/tambah', ['nama' => 'MI Al Hikmah Pati', 'name' => '', 'level' => 'MI']);
 
         $this->assertArrayHasKey('name', session('errors'));
-        $this->seeInDatabase('applicants', ['previous_school_id' => null]);
+        $this->seeInDatabase('registrations', ['origin_school_id' => null]);
     }
 }

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Database\Concerns;
 
+use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Database\Forge;
+
 /**
  * Helpers for the overhaul migrations (D-139) that move a column from an old table to a new one:
  * drop the foreign key on a column whatever its name, and rename a column in place.
  *
- * @property \CodeIgniter\Database\BaseConnection $db
- * @property \CodeIgniter\Database\Forge          $forge
+ * @property BaseConnection $db
+ * @property Forge          $forge
  */
 trait RepointsColumns
 {

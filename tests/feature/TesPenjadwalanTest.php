@@ -2,13 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Libraries\ApplicantAccess;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use Modules\Pendaftaran\Models\RegistrationModel;
-use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Services\Scheduler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Database\FastDatabase;

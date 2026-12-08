@@ -33,9 +33,9 @@ class Alamat extends BaseController
         $db     = db_connect();
         $counts = ['total' => 0, 'coded' => 0];
 
-        if ($db->tableExists('applicants') && $db->fieldExists('village_code', 'applicants')) {
-            $counts['total'] = $db->table('applicants')->where('deleted_at', null)->countAllResults();
-            $counts['coded'] = $db->table('applicants')->where('deleted_at', null)->where('village_code IS NOT NULL', null, false)->countAllResults();
+        if ($db->tableExists('students') && $db->fieldExists('village_code', 'students')) {
+            $counts['total'] = $db->table('students')->where('deleted_at', null)->countAllResults();
+            $counts['coded'] = $db->table('students')->where('deleted_at', null)->where('village_code IS NOT NULL', null, false)->countAllResults();
         }
 
         return view('Modules\Referensi\Views\alamat', [

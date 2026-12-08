@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Berkas\Models;
 
 use App\Models\Concerns\Auditable;
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Model;
 
 /**
@@ -88,7 +89,7 @@ class StudentDocumentModel extends Model
         return array_map('intval', array_column($rows, 'document_type_id'));
     }
 
-    private function withFile(): \CodeIgniter\Database\BaseBuilder
+    private function withFile(): BaseBuilder
     {
         return $this->db->table('student_documents d')
             ->select('d.*, v.file_path, v.original_name, v.mime, v.size_bytes, v.uploaded_by, v.created_at AS uploaded_at')

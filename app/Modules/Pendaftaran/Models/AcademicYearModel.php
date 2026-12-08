@@ -55,6 +55,23 @@ class AcademicYearModel extends Model
     }
 
     /**
+     * Code of the current academic year ("2027/2028") for texts and placeholders; falls back to the
+     * old setting Pendaftaran.academicYear before the academic_years table exists.
+     */
+    public static function currentCode(): string
+    {
+        if (db_connect()->tableExists('academic_years')) {
+            $row = model(self::class, false)->current();
+
+            if ($row !== null) {
+                return (string) $row['code'];
+            }
+        }
+
+        return (string) setting('Pendaftaran.academicYear');
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function byCode(string $code): ?array

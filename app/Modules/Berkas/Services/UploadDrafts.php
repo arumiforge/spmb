@@ -113,8 +113,8 @@ class UploadDrafts
     public function attach(string $token, array $registration, ?int $staffId = null, ?DocumentService $documents = null): int
     {
         $documents ??= new DocumentService($this->storage);
-        $types       = model(DocumentTypeModel::class, false);
-        $count       = 0;
+        $types = model(DocumentTypeModel::class, false);
+        $count = 0;
 
         foreach ($this->forToken($token) as $typeId => $draft) {
             $type = $types->find($typeId);

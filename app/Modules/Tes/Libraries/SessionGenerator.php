@@ -119,15 +119,15 @@ class SessionGenerator
                     $quota                = min((int) $room['capacity'], TestSessionModel::QUOTA_MAX);
                     $result['sessions'][] = [
                         'academic_year_id' => $input['academic_year_id'],
-                        'wave_id'       => $input['wave_id'],
-                        'test_date'     => $date,
-                        'starts_at'     => $slot['start'],
-                        'ends_at'       => $slot['end'],
-                        'room_id'       => (int) $room['id'],
-                        'quota'         => $quota,
-                        'label'         => mb_substr(str_replace('{n}', (string) ($n + 1), $input['label']), 0, 60),
-                        'is_active'     => 1,
-                        'room_name'     => (string) $room['name'],
+                        'wave_id'          => $input['wave_id'],
+                        'test_date'        => $date,
+                        'starts_at'        => $slot['start'],
+                        'ends_at'          => $slot['end'],
+                        'room_id'          => (int) $room['id'],
+                        'quota'            => $quota,
+                        'label'            => mb_substr(str_replace('{n}', (string) ($n + 1), $input['label']), 0, 60),
+                        'is_active'        => 1,
+                        'room_name'        => (string) $room['name'],
                     ];
                     $dayCount++;
                     $daySeats += $quota;

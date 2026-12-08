@@ -3,20 +3,20 @@
 /** Labels for the audit log viewer (Riwayat), merged by AuditPresenter. */
 return [
     'events' => [
-        'document_uploaded'  => 'Berkas diunggah',
-        'document_verified'  => 'Berkas diperiksa',
-        'document_replaced'  => 'Berkas diganti',
-        'document_received'  => 'Berkas kertas diterima',
+        'document_uploaded' => 'Berkas diunggah',
+        'document_verified' => 'Berkas diperiksa',
+        'document_replaced' => 'Berkas diganti',
+        'document_received' => 'Berkas kertas diterima',
     ],
     'eventColors' => [
-        'document_uploaded'  => 'blue',
-        'document_verified'  => 'green',
-        'document_replaced'  => 'yellow',
-        'document_received'  => 'green',
+        'document_uploaded' => 'blue',
+        'document_verified' => 'green',
+        'document_replaced' => 'yellow',
+        'document_received' => 'green',
     ],
     'subjects' => [
-        'document_types'      => 'Jenis Berkas',
-        'student_documents'   => 'Berkas Pendaftar',
+        'document_types'    => 'Jenis Berkas',
+        'student_documents' => 'Berkas Pendaftar',
     ],
     'settingGroups' => [
         'Berkas' => 'Pengaturan Berkas',

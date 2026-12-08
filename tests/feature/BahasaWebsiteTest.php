@@ -12,7 +12,6 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Config\School;
 use Config\Services;
 use Modules\Berkas\Models\DocumentTypeModel;
-use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Models\SiteQuestionModel;
 use Tests\Support\Database\FastDatabase;
@@ -144,35 +143,16 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         $this->assertStringNotContainsString('hreflang=', (string) $id->getBody());
     }
 
-    public function testRegistrationFormWorksUnderAPrefix(): void
+    public function testRegistrationPageUnderAPrefixSpeaksTheLanguage(): void
     {
-        $this->makeWave(['starts_on' => '2026-01-01', 'ends_on' => '2027-12-31']);
+        // The form is rebuilt in React (overhaul stage 5); meanwhile the "being updated" page follows the prefix.
+        $en = $this->get('en/daftar');
+        $en->assertOK();
+        $this->assertStringContainsString(json_encode('This page is being updated'), html_entity_decode((string) $en->getBody(), ENT_QUOTES));
 
-        $form = $this->get('en/daftar');
-        $form->assertOK();
-        $form->assertSee('New student registration form');
-        $this->assertStringContainsString('action="' . base_url('en/daftar') . '"', (string) $form->getBody());
-        $form->assertSee('Check and send');
-
-        $this->post('en/daftar', $this->applicantInput())->assertRedirectTo(base_url('en/daftar/selesai'));
-        $this->assertSame(1, model(ApplicantModel::class)->countAllResults());
-
-        $done = $this->withSession($_SESSION)->get('en/daftar/selesai');
-        $done->assertSee('Registration complete');
-        // The private link opens in the same language.
-        $this->assertStringContainsString(base_url('en/tautan/'), (string) $done->getBody());
-    }
-
-    public function testValidationMessagesFollowTheLanguage(): void
-    {
-        $this->makeWave(['starts_on' => '2026-01-01', 'ends_on' => '2027-12-31']);
-
-        $result = $this->post('ar/daftar', $this->applicantInput(['nisn' => '12', 'agree' => '0']));
-        $result->assertSessionHas('errors');
-
-        $errors = $_SESSION['errors'];
-        $this->assertSame('يجب أن يتكوّن الرقم الوطني للطالب (NISN) من 10 رقمًا.', $errors['nisn']);
-        $this->assertSame(lang('Pendaftaran.agreeRequired', [], 'ar'), $errors['agree']);
+        $ar = $this->get('ar/daftar');
+        $ar->assertOK();
+        $this->assertStringContainsString(lang('App.updatingTitle', [], 'ar'), html_entity_decode((string) $ar->getBody(), ENT_QUOTES));
     }
 
     public function testMissingTranslationsFallBackToIndonesian(): void

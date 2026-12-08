@@ -20,11 +20,11 @@ class RegistrationHistory
     }
 
     /**
-     * @param string|int|null $from Code or id before the change (null = none)
-     * @param string|int|null $to   Code or id after the change
+     * @param int|string|null $from Code or id before the change (null = none)
+     * @param int|string|null $to   Code or id after the change
      * @param int|null        $by   Staff user; null = the signed-in user, or the applicant/system
      */
-    public function record(int $registrationId, string $area, string|int|null $from, string|int|null $to, ?string $reason = null, ?int $by = null): void
+    public function record(int $registrationId, string $area, int|string|null $from, int|string|null $to, ?string $reason = null, ?int $by = null): void
     {
         $reason = $reason === null ? null : trim($reason);
 

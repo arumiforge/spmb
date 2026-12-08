@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Modules\Berkas\Database\Seeds;
 
 use CodeIgniter\Database\Seeder;
-use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Models\StudentDocumentModel;
 use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Services\UploadRejected;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 
 /**
- * Demo documents (development only): for applicants that have no documents
- * yet, uploads generated sample images with a mix of statuses so the queue
- * and panels have something to show. Idempotent; does nothing when there are
- * no applicants (run "php spark spmb:install --demo" again after the
- * Pendaftaran demo data exists).
+ * Demo documents (development only): for registrations that have no documents
+ * yet, uploads generated sample images for the upload types and records some
+ * paper documents as received, with a mix of statuses (D-118). Idempotent;
+ * does nothing when there are no registrations (run "php spark spmb:install
+ * --demo" again after the Pendaftaran demo data exists).
  */
 class DemoSeeder extends Seeder
 {
@@ -30,43 +30,44 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $types      = model(DocumentTypeModel::class, false)->active();
-        $documents  = model(ApplicantDocumentModel::class, false);
-        $applicants = model(ApplicantModel::class, false)->orderBy('id', 'ASC')->findAll(self::LIMIT);
-        $service    = new DocumentService();
+        $types         = model(DocumentTypeModel::class, false)->active();
+        $documents     = model(StudentDocumentModel::class, false);
+        $registrations = model(RegistrationModel::class, false)->listing()->orderBy('r.id', 'ASC')->get(self::LIMIT)->getResultArray();
+        $service       = new DocumentService();
+        $staff         = $this->firstStaffId();
 
         if ($types === []) {
             return;
         }
 
-        foreach ($applicants as $n => $applicant) {
-            if ($documents->withDeleted()->where('applicant_id', $applicant['id'])->countAllResults() > 0) {
+        foreach ($registrations as $n => $registration) {
+            if ($documents->where('registration_id', $registration['id'])->countAllResults() > 0) {
                 continue;
             }
 
             foreach ($types as $t => $type) {
-                // Leave some documents missing; mark "may follow" ones as to follow.
+                // Leave some documents missing.
                 if (($n + $t) % 5 === 4) {
                     continue;
                 }
 
                 try {
-                    if ((bool) $type['may_follow'] && $n % 2 === 0) {
-                        $service->markToFollow($applicant, $type, null);
+                    if (DocumentTypeModel::isPaper($type)) {
+                        if ($staff !== null && $n % 2 === 0) {
+                            $service->receivePaper($registration, $type, $staff);
+                        }
 
                         continue;
                     }
 
-                    $tmp = $this->sampleImage((string) $type['name'], (string) $applicant['full_name']);
-                    $doc = $service->upload($applicant, $type, $tmp, 'demo-' . $type['code'] . '.jpg', null);
+                    $tmp = $this->sampleImage((string) $type['name'], (string) $registration['full_name']);
+                    $doc = $service->upload($registration, $type, $tmp, 'demo-' . $type['code'] . '.jpg', $staff);
                     @unlink($tmp);
 
-                    $staff = $this->firstStaffId();
-
                     if ($staff !== null && $n % 3 === 1) {
-                        $service->verify($doc, 'valid', '', $staff);
+                        $service->verify($doc, 'diterima', '', $staff);
                     } elseif ($staff !== null && $n % 3 === 2 && $t === 0) {
-                        $service->verify($doc, 'invalid', 'Foto buram, tulisan tidak terbaca. Mohon foto ulang di tempat terang.', $staff);
+                        $service->verify($doc, 'perlu_diperbaiki', 'Foto buram, tulisan tidak terbaca. Mohon foto ulang di tempat terang.', $staff);
                     }
                 } catch (UploadRejected) {
                     continue;

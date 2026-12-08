@@ -6,8 +6,6 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\TestResponse;
-use Modules\Pendaftaran\Libraries\ApplicantForm;
-use Modules\Pendaftaran\Services\ApplicantService;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 use Tests\Support\ViewerAccounts;
@@ -99,21 +97,10 @@ final class AdminLayoutTest extends CIUnitTestCase
 
     public function testQuickSearchGoesToApplicantList(): void
     {
-        $this->makeWave();
-        $data = ApplicantForm::clean($this->applicantInput(['full_name' => 'Budi Santoso']), [...ApplicantForm::CORE, ...ApplicantForm::CONFIGURABLE]);
-        (new ApplicantService())->register($data, 'offline');
-        $user = $this->makeUser('panitia');
-
-        $page = $this->actingAs($user)->get('admin');
+        $page = $this->actingAs($this->makeUser('panitia'))->get('admin');
         $this->assertSame(1, preg_match('#<dialog id="cari-cepat".*?<form method="get" action="([^"]+)".*?</dialog>#s', $page->getBody(), $form));
         $this->assertStringEndsWith('admin/pendaftar', $form[1]);
         $this->assertMatchesRegularExpression('#<dialog id="cari-cepat".*?<input type="search" id="cari-cepat-q" name="q"#s', $page->getBody());
-
-        $result = $this->actingAs($user)->get('admin/pendaftar?q=Budi');
-        $result->assertOK();
-        $result->assertSee('Budi Santoso');
-
-        $this->actingAs($user)->get('admin/pendaftar?q=TidakAda')->assertDontSee('Budi Santoso');
     }
 
     public function testFooterCredit(): void
@@ -123,17 +110,5 @@ final class AdminLayoutTest extends CIUnitTestCase
             $result->assertSee('Developed by : Mr. F');
             $this->assertMatchesRegularExpression('#<footer[^>]*>.*Developed by : Mr\. F.*</footer>#s', $result->getBody());
         }
-    }
-
-    public function testListFiltersFoldOnPhonesUntilUsed(): void
-    {
-        $user = $this->makeUser('admin');
-
-        $folded = $this->actingAs($user)->get('admin/pendaftar');
-        $folded->assertSee('Saring pendaftar');
-        $folded->assertSee('id="pendaftar-saring" class="hidden ');
-
-        $open = $this->actingAs($user)->get('admin/pendaftar?cara=online');
-        $open->assertSee('id="pendaftar-saring" class="sm:col-span-2');
     }
 }

@@ -2,7 +2,7 @@
 /**
  * Previous-school picker for registration forms (public and staff).
  *
- * Posts previous_school_id (hidden, list entry) and previous_school_name
+ * Posts origin_school_id (hidden, list entry) and origin_school_name
  * (free text). Without JavaScript it is a plain text field; with JavaScript it
  * suggests schools from GET /sekolah-asal/cari as an ARIA combobox. Read the
  * posted pair with SchoolModel::fromPicker($id, $name).
@@ -16,9 +16,9 @@
 
 use Modules\Referensi\Models\SchoolModel;
 
-$pickedId = old('previous_school_id', $picker['id'] ?? null);
+$pickedId = old('origin_school_id', $picker['id'] ?? null);
 $pickedId = is_numeric($pickedId) && (int) $pickedId > 0 ? (int) $pickedId : null;
-$text     = old('previous_school_name', $picker['name'] ?? null);
+$text     = old('origin_school_name', $picker['name'] ?? null);
 $label    = $pickedId !== null ? model(SchoolModel::class)->label($pickedId) : null;
 
 if ($label === null) {
@@ -43,18 +43,18 @@ $field    = $error !== null
      data-chosen="<?= esc(lang('Referensi.pickerChosen'), 'attr') ?>"
      data-free-text="<?= esc(lang('Referensi.pickerFreeText'), 'attr') ?>"
      data-results="<?= esc(lang('Referensi.pickerResults'), 'attr') ?>">
-    <label for="previous_school_name" class="mb-2 block text-sm font-medium <?= $error !== null ? 'text-red-700 dark:text-red-500' : 'text-gray-900 dark:text-white' ?>">
+    <label for="origin_school_name" class="mb-2 block text-sm font-medium <?= $error !== null ? 'text-red-700 dark:text-red-500' : 'text-gray-900 dark:text-white' ?>">
         <?= lang('Referensi.pickerLabel') ?>
         <?php if (! $required) : ?><span class="font-normal text-gray-500 dark:text-gray-400">(<?= lang('App.optional') ?>)</span><?php endif ?>
     </label>
     <div class="relative">
         <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-gray-500 dark:text-gray-400"><?= icon('school', 'h-4 w-4') ?></span>
-        <input type="text" id="previous_school_name" name="previous_school_name" value="<?= esc($text, 'attr') ?>"
+        <input type="text" id="origin_school_name" name="origin_school_name" value="<?= esc($text, 'attr') ?>"
                maxlength="150" autocomplete="off" spellcheck="false" placeholder="<?= esc(lang('Referensi.pickerPlaceholder'), 'attr') ?>"
                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="school-picker-list"
                aria-describedby="<?= $describe ?>"<?= $error !== null ? ' aria-invalid="true"' : '' ?><?= $required ? ' required' : '' ?>
                class="<?= $field ?>" data-picker-input>
-        <input type="hidden" name="previous_school_id" value="<?= $pickedId ?? '' ?>" data-picker-id>
+        <input type="hidden" name="origin_school_id" value="<?= $pickedId ?? '' ?>" data-picker-id>
         <ul id="school-picker-list" role="listbox" aria-label="<?= esc(lang('Referensi.pickerLabel'), 'attr') ?>" hidden data-picker-list
             class="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 text-sm shadow-lg dark:border-gray-600 dark:bg-gray-700"></ul>
     </div>

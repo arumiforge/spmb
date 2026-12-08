@@ -7,7 +7,7 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Referensi;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\StudentModel;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\Referensi\ReferensiFixtures;
 use Tests\Support\Referensi\RegionFixtures;
@@ -107,7 +107,7 @@ final class ReferensiWilayahTest extends CIUnitTestCase
 
     public function testAdminPreviewsAndSavesTheMatching(): void
     {
-        $id    = $this->makeApplicant(['village' => 'Ds. Getas Pejaten', 'district' => 'Kec. Jati', 'regency' => 'Kudus', 'province' => 'Jawa Tengah']);
+        $id    = $this->makeStudentAt(['village' => 'Ds. Getas Pejaten', 'district' => 'Kec. Jati', 'regency' => 'Kudus', 'province' => 'Jawa Tengah']);
         $admin = $this->makeStaff('admin1', 'admin');
 
         $page = $this->actingAs($admin)->get('admin/referensi/alamat');
@@ -118,10 +118,10 @@ final class ReferensiWilayahTest extends CIUnitTestCase
         $preview = $this->actingAs($admin)->get('admin/referensi/alamat?pratinjau=1');
         $preview->assertSee('Getaspejaten, Jati, Kab. Kudus, Jawa Tengah');
         $preview->assertSee(lang('Referensi.addressSave'));
-        $this->assertNull(model(ApplicantModel::class, false)->find($id)['village_code']);
+        $this->assertNull(model(StudentModel::class, false)->find($id)['village_code']);
 
         $this->actingAs($admin)->post('admin/referensi/alamat')->assertRedirectTo(site_url('admin/referensi/alamat'));
-        $this->assertSame('33.19.03.2008', model(ApplicantModel::class, false)->find($id)['village_code']);
+        $this->assertSame('33.19.03.2008', model(StudentModel::class, false)->find($id)['village_code']);
 
         $this->actingAs($admin)->get('admin/referensi/sekolah')->assertSee(lang('Referensi.addressButton'));
     }

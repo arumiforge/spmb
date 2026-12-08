@@ -8,8 +8,8 @@
  */
 return [
     'schedulePending' => 'Jadwal tes pemetaan akan diinformasikan melalui website resmi SPMB dan WhatsApp yang terdaftar.',
-    'title'      => 'Tes Penempatan',
-    'breadcrumb' => 'Tes',
+    'title'           => 'Tes Penempatan',
+    'breadcrumb'      => 'Tes',
 
     // Facts of a session, used on several pages.
     'date'          => 'Tanggal',

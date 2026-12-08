@@ -50,7 +50,7 @@ class MoveApplicantDocuments extends Migration
             }
 
             $current ??= $rows[array_key_last($rows)];
-            $docId     = (int) $current['id'];
+            $docId = (int) $current['id'];
 
             $this->db->table('student_documents')->insert([
                 'id'               => $docId,

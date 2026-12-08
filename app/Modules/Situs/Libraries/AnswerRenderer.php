@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Situs\Libraries;
 
 use League\CommonMark\CommonMarkConverter;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 
 /**
  * Turns an answer written in Markdown into safe HTML for /tanya-jawab.
@@ -29,7 +30,7 @@ class AnswerRenderer
     {
         $markdown = strtr($markdown, [
             '{nama_sekolah}' => (string) setting('School.name'),
-            '{tahun_ajaran}' => (string) setting('Pendaftaran.academicYear'),
+            '{tahun_ajaran}' => AcademicYearModel::currentCode(),
         ]);
 
         $this->converter ??= new CommonMarkConverter(['html_input' => 'strip', 'allow_unsafe_links' => false]

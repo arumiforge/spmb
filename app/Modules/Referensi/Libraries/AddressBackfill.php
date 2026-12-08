@@ -6,24 +6,24 @@ namespace Modules\Referensi\Libraries;
 
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseConnection;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\StudentModel;
 
 /**
- * Matches the typed addresses of earlier applicants to the national region
+ * Matches the typed addresses of earlier students to the national region
  * list (D-111), once after the list arrives: `php spark referensi:cocokkan-alamat`
  * or Sekolah Asal → Alamat pendaftar.
  *
- * Applicants without a village code but with some address text are matched
+ * Students without a village code but with some address text are matched
  * with RegionMatcher (same name, then without spaces, then one or two letters
  * off inside the known district/regency). Matched levels get their code and
  * official display name; levels that could not be matched keep the text as
- * typed and are reported. Writes go through ApplicantModel, so every change is
+ * typed and are reported. Writes go through StudentModel, so every change is
  * audited. Safe to run again: rows already complete are skipped.
  */
 class AddressBackfill
 {
     /**
-     * Result rows kept for the report (counts cover every applicant).
+     * Result rows kept for the report (counts cover every student).
      */
     public const REPORT_ROWS = 300;
 
@@ -37,11 +37,11 @@ class AddressBackfill
     }
 
     /**
-     * Applicants whose address still has no village code but some text to match.
+     * Students whose address still has no village code but some text to match.
      */
     public function pendingCount(): int
     {
-        if (! $this->db->tableExists('applicants') || ! $this->db->fieldExists('village_code', 'applicants')) {
+        if (! $this->db->tableExists('students') || ! $this->db->fieldExists('village_code', 'students')) {
             return 0;
         }
 
@@ -60,13 +60,16 @@ class AddressBackfill
             return $report;
         }
 
-        $matcher    = $this->matcher ?? new RegionMatcher($this->db);
-        $applicants = model(ApplicantModel::class);
-        $lastId     = 0;
+        $matcher  = $this->matcher ?? new RegionMatcher($this->db);
+        $students = model(StudentModel::class);
+        $lastId   = 0;
+        $number   = '(SELECT r.registration_number FROM ' . $this->db->prefixTable('registrations') . ' r WHERE r.student_id = '
+            . $this->db->prefixTable('students') . '.id ORDER BY r.id DESC LIMIT 1) AS registration_number';
 
         do {
             $batch = $this->pending()
-                ->select('id, registration_number, full_name, province, regency, district, village, province_code, regency_code, district_code, village_code')
+                ->select('id, full_name, province, regency, district, village, province_code, regency_code, district_code, village_code')
+                ->select($number, false)
                 ->where('id >', $lastId)->orderBy('id', 'ASC')->limit(200)->get()->getResultArray();
 
             foreach ($batch as $row) {
@@ -96,14 +99,14 @@ class AddressBackfill
                     $report['changed']++;
 
                     if (! $dryRun) {
-                        $applicants->update((int) $row['id'], $changes);
+                        $students->update((int) $row['id'], $changes);
                     }
                 }
 
                 if (count($report['rows']) < self::REPORT_ROWS && ($changes !== [] || $status !== 'full')) {
                     $report['rows'][] = [
                         'id'        => (int) $row['id'],
-                        'number'    => (string) $row['registration_number'],
+                        'number'    => (string) ($row['registration_number'] ?? ''),
                         'name'      => (string) $row['full_name'],
                         'typed'     => self::typed($row),
                         'result'    => $match['level'] === 0 ? '' : self::path($match['names']),
@@ -115,7 +118,7 @@ class AddressBackfill
         } while (count($batch) === 200);
 
         if (! $dryRun && $report['changed'] > 0) {
-            service('audit')->log('addresses_matched', 'applicants', null, null, [
+            service('audit')->log('addresses_matched', 'students', null, null, [
                 'checked' => $report['checked'],
                 'changed' => $report['changed'],
                 'full'    => $report['full'],
@@ -157,7 +160,7 @@ class AddressBackfill
 
     private function pending(): BaseBuilder
     {
-        $builder = $this->db->table('applicants')->where('deleted_at', null)->where('village_code', null)->groupStart();
+        $builder = $this->db->table('students')->where('deleted_at', null)->where('village_code', null)->groupStart();
 
         foreach (self::FIELDS as $field) {
             $builder->orGroupStart()->where($field . ' IS NOT NULL', null, false)->where('TRIM(' . $field . ") <> ''", null, false)->groupEnd();

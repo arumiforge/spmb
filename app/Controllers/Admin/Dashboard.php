@@ -9,7 +9,7 @@ use App\Controllers\Errors;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\SetupChecklist;
 use CodeIgniter\HTTP\ResponseInterface;
-use Modules\Pendaftaran\Services\ApplicantStats;
+use Modules\Pendaftaran\Services\RegistrationStats;
 
 class Dashboard extends BaseController
 {
@@ -28,7 +28,7 @@ class Dashboard extends BaseController
             ),
             'twoFactorOn' => service('twoFactor')->isEnabled((int) $user->id),
             // Registration counts while the Pendaftaran module is on (null otherwise).
-            'stats'       => service('modules')->isEnabled('Pendaftaran') ? (new ApplicantStats())->summary() : null,
+            'stats'       => service('modules')->isEnabled('Pendaftaran') ? (new RegistrationStats())->summary() : null,
             'canViewList' => $user->can('pendaftar.view'),
             // "Persiapan sistem" (D-099) for the people who set the system up, with only the steps they can fix.
             'setup' => $user->can('pengaturan.sekolah') || $user->can('sistem.server') ? (new SetupChecklist())->steps($user) : [],
@@ -51,7 +51,7 @@ class Dashboard extends BaseController
                     return [];
                 }
 
-                $summary = (new ApplicantStats())->summary();
+                $summary = (new RegistrationStats())->summary();
 
                 return [
                     ['label' => 'Pendaftar tahun ini', 'value' => $summary['total']],

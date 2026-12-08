@@ -6,6 +6,7 @@
  * @var CodeIgniter\Shield\Entities\User $user
  */
 
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestSessionModel;
 
@@ -17,9 +18,11 @@ $sessions    = model(TestSessionModel::class)->withStats(['date' => date('Y-m-d'
 $unscheduled = null;
 
 if ($user->can('tes.atur')) {
+    // Read the year first: another query in the middle would reset the builder's table aliases.
+    $yearId      = model(AcademicYearModel::class, false)->currentId();
     $unscheduled = db_connect()->table('registrations ap')
         ->join('test_assignments a', 'a.registration_id = ap.id', 'left')
-        ->where('ap.academic_year_id', model(Modules\Pendaftaran\Models\AcademicYearModel::class, false)->currentId())
+        ->where('ap.academic_year_id', $yearId)
         ->where('ap.deleted_at', null)
         ->where('ap.status <>', 'cancelled')
         ->where('a.id', null)

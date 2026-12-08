@@ -16,7 +16,9 @@ use CodeIgniter\Database\Migration;
  */
 class AddKindToDocumentTypes extends Migration
 {
-    /** Types that stay uploads inside the form, with their new size limit in KB. */
+    /**
+     * Types that stay uploads inside the form, with their new size limit in KB.
+     */
     public const IN_FORM = ['foto' => 2048, 'sk-aktif' => 5120];
 
     public function up(): void

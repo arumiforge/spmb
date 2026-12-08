@@ -17,7 +17,9 @@ use Throwable;
  */
 class DocumentService
 {
-    /** Results of a check by the committee. */
+    /**
+     * Results of a check by the committee.
+     */
     public const VERDICTS = ['diterima', 'ditolak', 'perlu_diperbaiki'];
 
     private readonly StudentDocumentModel $documents;
@@ -74,8 +76,8 @@ class DocumentService
     /**
      * Makes an already stored file (an upload draft) the current version of a document.
      *
-     * @param array<string, mixed>                                                            $registration
-     * @param array<string, mixed>                                                            $type
+     * @param array<string, mixed>                                                           $registration
+     * @param array<string, mixed>                                                           $type
      * @param array{file_path: string, original_name: string, mime: string, size_bytes: int} $stored
      *
      * @return array<string, mixed>
@@ -192,9 +194,9 @@ class DocumentService
     }
 
     /**
-     * @param array<string, mixed>                                                            $registration
-     * @param array<string, mixed>                                                            $type
-     * @param array<string, mixed>|null                                                       $current
+     * @param array<string, mixed>                                                           $registration
+     * @param array<string, mixed>                                                           $type
+     * @param array<string, mixed>|null                                                      $current
      * @param array{file_path: string, original_name: string, mime: string, size_bytes: int} $stored
      */
     private function addVersion(array $registration, array $type, ?array $current, array $stored, ?int $staffId): int

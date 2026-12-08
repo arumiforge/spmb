@@ -46,7 +46,7 @@ class RegistrationStatus
         private ?RegistrationHistory $history = null,
     ) {
         $this->registrations ??= model(RegistrationModel::class, false);
-        $this->history       ??= new RegistrationHistory();
+        $this->history ??= new RegistrationHistory();
     }
 
     /**

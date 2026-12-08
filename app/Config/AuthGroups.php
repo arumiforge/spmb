@@ -18,6 +18,14 @@ use CodeIgniter\Shield\Config\AuthGroups as ShieldAuthGroups;
 class AuthGroups extends ShieldAuthGroups
 {
     /**
+     * Scopes no role receives through the matrix, not even Super Admin:
+     * granted per user (D-126, D-130).
+     *
+     * @var list<string>
+     */
+    public const PER_USER_SCOPES = ['wawancara'];
+
+    /**
      * --------------------------------------------------------------------
      * Default Group
      * --------------------------------------------------------------------
@@ -135,13 +143,13 @@ class AuthGroups extends ShieldAuthGroups
         'pembayaran.setujui' => 'Menyetujui koreksi dan pengembalian dana',
         'pembayaran.atur'    => 'Mengatur biaya, potongan, dan beasiswa',
 
-        'perlengkapan.view'      => 'Melihat daftar perlengkapan murid',
-        'perlengkapan.serahkan'  => 'Mencatat penyerahan dan pengembalian perlengkapan',
-        'perlengkapan.stok'      => 'Mencatat stok perlengkapan masuk, keluar, dan koreksi',
-        'perlengkapan.atur'      => 'Mengatur barang, ukuran, dan paket perlengkapan',
+        'perlengkapan.view'     => 'Melihat daftar perlengkapan murid',
+        'perlengkapan.serahkan' => 'Mencatat penyerahan dan pengembalian perlengkapan',
+        'perlengkapan.stok'     => 'Mencatat stok perlengkapan masuk, keluar, dan koreksi',
+        'perlengkapan.atur'     => 'Mengatur barang, ukuran, dan paket perlengkapan',
 
-        'laporan.view'   => 'Melihat laporan dan statistik',
-        'laporan.export' => 'Mengunduh laporan',
+        'laporan.view'     => 'Melihat laporan dan statistik',
+        'laporan.export'   => 'Mengunduh laporan',
         'laporan.keuangan' => 'Melihat dan mengunduh laporan keuangan',
 
         'situs.kelola'  => 'Mengubah isi halaman website dan pengumuman',
@@ -151,14 +159,6 @@ class AuthGroups extends ShieldAuthGroups
         'asisten.atur' => 'Mengatur Tanya Asisten (tampil di website, sapaan, pilihan cepat) dan melihat pertanyaan pengunjung',
         'asisten.ai'   => 'Mengatur koneksi AI Tanya Asisten (penyedia, API key, batas pemakaian)',
     ];
-
-    /**
-     * Scopes no role receives through the matrix, not even Super Admin:
-     * granted per user (D-126, D-130).
-     *
-     * @var list<string>
-     */
-    public const PER_USER_SCOPES = ['wawancara'];
 
     /**
      * --------------------------------------------------------------------

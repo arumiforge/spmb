@@ -8,6 +8,7 @@ use App\Libraries\Locales;
 use CodeIgniter\I18n\Time;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Panduan\Libraries\GuideBuilder;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Situs\Models\SiteQuestionModel;
 use Modules\Situs\Services\WaveSchedule;
 use Throwable;
@@ -100,7 +101,7 @@ final class KnowledgeBuilder
             }
         }
 
-        $lines[] = '- Academic year of this admission: ' . setting('Pendaftaran.academicYear');
+        $lines[] = '- Academic year of this admission: ' . AcademicYearModel::currentCode();
         $lines[] = '- Online registration form open today: ' . ($this->safe(static fn (): bool => WaveSchedule::onlineOpen(), false) ? 'yes (/daftar)' : 'no');
 
         return implode("\n", $lines);
@@ -180,7 +181,7 @@ final class KnowledgeBuilder
         }
 
         $lines = ['## Questions and answers (/tanya-jawab)'];
-        $vars  = ['{nama_sekolah}' => (string) setting('School.name'), '{tahun_ajaran}' => (string) setting('Pendaftaran.academicYear')];
+        $vars  = ['{nama_sekolah}' => (string) setting('School.name'), '{tahun_ajaran}' => AcademicYearModel::currentCode()];
 
         foreach ($rows as $row) {
             $lines[] = 'Q: ' . strtr(Locales::field($row, 'question', $locale), $vars);

@@ -74,7 +74,7 @@ class CreateRegistrationWaves extends Migration
                 continue; // an invalid year string; such a wave was never usable
             }
 
-            $number = ($numbers[$yearId] ?? 0) + 1;
+            $number           = ($numbers[$yearId] ?? 0) + 1;
             $numbers[$yearId] = $number;
 
             $this->db->table('registration_waves')->insert([

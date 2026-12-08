@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Tes\Database\Seeds\DemoSeeder;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Models\TestRoomModel;
@@ -28,7 +29,7 @@ final class TesJadwalDemoSeederTest extends CIUnitTestCase
 
         $this->assertSame(4, model(TestRoomModel::class)->countAllResults());
         $this->assertSame(2, model(TestHolidayModel::class)->countAllResults());
-        $this->assertSame(6 * 2 * 4, model(TestSessionModel::class)->where('academic_year_id', model(\Modules\Pendaftaran\Models\AcademicYearModel::class)->currentId())->countAllResults());
+        $this->assertSame(6 * 2 * 4, model(TestSessionModel::class)->where('academic_year_id', model(AcademicYearModel::class)->currentId())->countAllResults());
 
         $days = DemoSeeder::testDays();
         $this->assertSame(date('Y-m-d', strtotime('+30 days')) <= $days[0], true);

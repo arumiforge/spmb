@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Pendaftaran;
 
 use App\Models\UserModel;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Shield\Entities\User;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\ClassTypeModel;
@@ -59,23 +60,39 @@ trait RegistrationFixtures
     }
 
     /**
-     * A wave of the current academic year, open now unless times are given. The number defaults to the
-     * next free one of the year.
+     * A wave of the current academic year, open now (the test clock, Time::now()) unless times are
+     * given. The number defaults to the next free one of the year. The old columns starts_on and
+     * ends_on (dates) and academic_year (code) are accepted too.
      *
      * @param array<string, mixed> $overrides
      */
     protected function makeWave(array $overrides = []): int
     {
-        $yearId = (int) ($overrides['academic_year_id'] ?? $this->currentYearId());
-        $waves  = model(RegistrationWaveModel::class, false);
-        $number = $overrides['number'] ?? (int) (db_connect()->table('registration_waves')->selectMax('number')->where('academic_year_id', $yearId)->get()->getRow()->number ?? 0) + 1;
+        if (array_key_exists('starts_on', $overrides)) {
+            $overrides['opens_at'] = $overrides['starts_on'] . ' 00:00:00';
+        }
 
-        return (int) $waves->insert($overrides + [
+        if (array_key_exists('ends_on', $overrides)) {
+            $overrides['closes_at'] = $overrides['ends_on'] . ' 23:59:59';
+        }
+
+        if (array_key_exists('academic_year', $overrides)) {
+            $year                          = model(AcademicYearModel::class, false)->byCode((string) $overrides['academic_year']);
+            $overrides['academic_year_id'] = $year === null ? $this->makeAcademicYear((string) $overrides['academic_year']) : (int) $year['id'];
+        }
+
+        unset($overrides['starts_on'], $overrides['ends_on'], $overrides['academic_year']);
+
+        $yearId = (int) ($overrides['academic_year_id'] ?? $this->currentYearId());
+        $number = $overrides['number'] ?? (int) (db_connect()->table('registration_waves')->selectMax('number')->where('academic_year_id', $yearId)->get()->getRow()->number ?? 0) + 1;
+        $now    = Time::now();
+
+        return (int) model(RegistrationWaveModel::class, false)->insert($overrides + [
             'academic_year_id' => $yearId,
             'number'           => $number,
             'name'             => 'Gelombang ' . $number,
-            'opens_at'         => date('Y-m-d H:i:s', strtotime('-10 days')),
-            'closes_at'        => date('Y-m-d H:i:s', strtotime('+10 days')),
+            'opens_at'         => $now->subDays(10)->toDateTimeString(),
+            'closes_at'        => $now->addDays(10)->toDateTimeString(),
             'quota_mode'       => 'none',
             'is_active'        => 1,
         ]);

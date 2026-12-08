@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pendaftaran\Services;
 
 use CodeIgniter\Events\Events;
+use CodeIgniter\Model;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Modules\Pendaftaran\Exceptions\RegistrationClosed;
@@ -50,9 +51,9 @@ class RegistrationService
         private ?RegistrationWaveModel $waves = null,
     ) {
         $this->registrations ??= model(RegistrationModel::class, false);
-        $this->students      ??= model(StudentModel::class, false);
-        $this->guardians     ??= model(GuardianModel::class, false);
-        $this->waves         ??= model(RegistrationWaveModel::class, false);
+        $this->students ??= model(StudentModel::class, false);
+        $this->guardians ??= model(GuardianModel::class, false);
+        $this->waves ??= model(RegistrationWaveModel::class, false);
     }
 
     /**
@@ -71,9 +72,9 @@ class RegistrationService
      *
      * @return array{registration: array<string, mixed>, token: string, duplicates: list<array<string, mixed>>}
      *
-     * @throws RegistrationClosed    no wave open (public), switched off or full
-     * @throws StatementsMissing     a required statement was not ticked
      * @throws InvalidArgumentException unknown class, method or channel
+     * @throws RegistrationClosed       no wave open (public), switched off or full
+     * @throws StatementsMissing        a required statement was not ticked
      */
     public function register(array $data, array $options = []): array
     {
@@ -417,7 +418,7 @@ class RegistrationService
     /**
      * @param array<string, mixed> $row
      */
-    private function insert(\CodeIgniter\Model $model, array $row): int
+    private function insert(Model $model, array $row): int
     {
         if ($model->insert($row) === false) {
             throw new RuntimeException('Could not be saved: ' . implode(' ', $model->errors()));

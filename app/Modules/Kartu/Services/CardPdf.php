@@ -87,7 +87,7 @@ class CardPdf
         $pdf->SetLineWidth(0.5);
         $pdf->Rect(10, 10, 190, 128.5);
 
-        $this->header($pdf);
+        $this->header($pdf, $card['academicYear']);
         $this->body($pdf, $card);
         $this->photoBox($pdf);
         $this->qr($pdf, site_url('kartu/' . $token), 155, 87, 36);
@@ -111,7 +111,7 @@ class CardPdf
         return $pdf->Output('S');
     }
 
-    private function header(CardDocument $pdf): void
+    private function header(CardDocument $pdf, string $academicYear): void
     {
         $textX = 16;
 
@@ -126,7 +126,7 @@ class CardPdf
         $pdf->SetFont('Helvetica', 'B', 11);
         $pdf->Cell($width, 6, $this->fit($pdf, (string) setting('Kartu.headerText'), $width), 0, 2, 'L');
         $pdf->SetFont('Helvetica', '', 9);
-        $pdf->Cell($width, 5, $this->latin(lang('Kartu.pdfAcademicYear', [(string) setting('Pendaftaran.academicYear')])), 0, 2, 'L');
+        $pdf->Cell($width, 5, $this->latin(lang('Kartu.pdfAcademicYear', [$academicYear])), 0, 2, 'L');
 
         $pdf->SetLineWidth(0.4);
         $pdf->Line(16, 39, 194, 39);

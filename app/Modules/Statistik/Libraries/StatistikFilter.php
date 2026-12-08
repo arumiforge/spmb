@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Statistik\Libraries;
 
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 
 /**
  * The filters of the Statistik page, read from the query string:
@@ -44,13 +45,14 @@ final class StatistikFilter
      */
     public static function fromQuery(array $get): self
     {
-        $current = (string) setting('Pendaftaran.academicYear');
+        $current = AcademicYearModel::currentCode();
         $years   = self::years($current);
         $year    = is_string($get['tahun'] ?? null) && in_array($get['tahun'], $years, true) ? $get['tahun'] : $current;
+        $yearRow = model(AcademicYearModel::class, false)->byCode($year);
 
         $waves = [];
 
-        foreach (model(WaveModel::class)->forYear($year) as $row) {
+        foreach ($yearRow === null ? [] : model(RegistrationWaveModel::class, false)->forYear((int) $yearRow['id']) as $row) {
             $waves[(int) $row['id']] = (string) $row['name'];
         }
 
@@ -81,14 +83,14 @@ final class StatistikFilter
     }
 
     /**
-     * Academic years that have applicants or waves, plus the current one, newest first.
+     * Academic years (the current one first among equals), newest first.
      *
      * @return list<string>
      */
     private static function years(string $current): array
     {
-        $rows  = db_connect()->table('applicants')->select('academic_year')->distinct()->where('deleted_at', null)->get()->getResultArray();
-        $years = array_unique([$current, ...array_column($rows, 'academic_year'), ...model(WaveModel::class)->years()]);
+        $rows  = model(AcademicYearModel::class, false)->newestFirst();
+        $years = array_unique([$current, ...array_column($rows, 'code')]);
         $years = array_values(array_filter(array_map('strval', $years), static fn (string $y): bool => $y !== ''));
         rsort($years);
 
@@ -104,7 +106,7 @@ final class StatistikFilter
     public function query(array $changes = []): string
     {
         $values = array_merge([
-            'tahun'       => $this->year === (string) setting('Pendaftaran.academicYear') ? null : $this->year,
+            'tahun'       => $this->year === AcademicYearModel::currentCode() ? null : $this->year,
             'gelombang'   => $this->wave === null ? null : (string) $this->wave,
             'status'      => $this->status === 'aktif' ? null : $this->status,
             'kab'         => $this->regency,
@@ -121,6 +123,6 @@ final class StatistikFilter
 
     public function isFiltered(): bool
     {
-        return $this->year !== (string) setting('Pendaftaran.academicYear') || $this->wave !== null || $this->status !== 'aktif';
+        return $this->year !== AcademicYearModel::currentCode() || $this->wave !== null || $this->status !== 'aktif';
     }
 }

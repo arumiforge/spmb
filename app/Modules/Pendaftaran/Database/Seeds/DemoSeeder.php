@@ -6,6 +6,7 @@ namespace Modules\Pendaftaran\Database\Seeds;
 
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Database\Seeder;
+use DateTimeImmutable;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Berkas\Models\StudentDocumentModel;
 use Modules\Berkas\Services\DocumentService;
@@ -124,13 +125,13 @@ class DemoSeeder extends Seeder
         }
 
         $id = (int) $classes->insert([
-            'code' => 2, 'name' => 'Kelas Tahfidz', 'name_en' => "Qur'an memorisation class", 'name_ar' => 'فصل تحفيظ القرآن',
+            'code'        => 2, 'name' => 'Kelas Tahfidz', 'name_en' => "Qur'an memorisation class", 'name_ar' => 'فصل تحفيظ القرآن',
             'description' => "Kelas dengan program hafalan Al-Qur'an dan asrama (data contoh).", 'is_active' => 1, 'sort_order' => 2,
         ]);
         model(ClassStatementModel::class, false)->insert([
             'class_type_id' => $id, 'code' => 'siap_mondok', 'text' => 'Saya siap dan bersedia untuk mondok.',
-            'text_en' => 'I am ready and willing to live at the boarding school.', 'text_ar' => 'أنا مستعد وراغب في الإقامة في المعهد.',
-            'is_required' => 1, 'is_active' => 1, 'sort_order' => 1,
+            'text_en'       => 'I am ready and willing to live at the boarding school.', 'text_ar' => 'أنا مستعد وراغب في الإقامة في المعهد.',
+            'is_required'   => 1, 'is_active' => 1, 'sort_order' => 1,
         ]);
     }
 
@@ -197,7 +198,7 @@ class DemoSeeder extends Seeder
             // Spread registration times over the days the first wave has been open; a few on the backup form.
             $at      = min(time(), (int) strtotime('-' . (int) floor((29 - $i) * 0.6) . ' days ' . (8 + $i % 9) . ':' . sprintf('%02d', ($i * 13) % 60)));
             $backup  = $i % 7 === 3;
-            $options = ['at' => new \DateTimeImmutable(date('Y-m-d H:i:s', max($at, strtotime((string) $waves[0]['opens_at']))))];
+            $options = ['at' => new DateTimeImmutable(date('Y-m-d H:i:s', max($at, strtotime((string) $waves[0]['opens_at']))))];
 
             if ($backup) {
                 $options += ['channel' => 'admin', 'staff_id' => $staff === null ? null : (int) $staff['id'], 'wave_id' => (int) $waves[0]['id']];
@@ -214,7 +215,6 @@ class DemoSeeder extends Seeder
                 $service->changeStatus((int) $row['id'], 'cancelled', 'Data contoh');
             }
         }
-
     }
 
     /**

@@ -6,8 +6,8 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Database\Seeds\InstallSeeder;
-use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Services\DocumentService;
 use Tests\Support\Berkas\BerkasTestHelpers;
 use Tests\Support\Database\FastDatabase;
 

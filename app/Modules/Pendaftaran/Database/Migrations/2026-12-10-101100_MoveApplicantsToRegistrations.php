@@ -18,7 +18,8 @@ use CodeIgniter\Database\Migration;
  */
 class MoveApplicantsToRegistrations extends Migration
 {
-    private const MOVED_NOTE = 'Data pekerjaan dan penghasilan dipindahkan dari formulir pendaftaran lama.';
+    private const MOVED_NOTE      = 'Data pekerjaan dan penghasilan dipindahkan dari formulir pendaftaran lama.';
+    private const RELATION_LABELS = ['father' => 'ayah', 'mother' => 'ibu', 'guardian' => 'wali'];
 
     /**
      * @var array<string, int> academic year code → id
@@ -80,22 +81,22 @@ class MoveApplicantsToRegistrations extends Migration
                 'method'              => $applicant['method'] === 'offline' ? 'dibantu' : 'mandiri',
                 'channel'             => $applicant['method'] === 'offline' ? 'admin' : 'public',
                 ...$this->originSchool($applicant),
-                'graduation_year'       => $applicant['graduation_year'],
-                'has_guardian'          => (int) ($applicant['has_guardian'] ?? 0),
-                'contact_phone'         => (string) $applicant['parent_phone'],
-                'contact_phone_owner'   => 'other',
-                'contact_email'         => $applicant['parent_email'],
-                'status'                => $applicant['status'],
-                'document_status'       => $applicant['document_status'],
-                'test_status'           => $testStatus[$id] ?? 'unscheduled',
-                'possible_duplicate'    => (int) $applicant['possible_duplicate'],
-                'access_token_hash'     => $applicant['access_token_hash'],
-                'notes'                 => $applicant['notes'],
-                'created_by'            => $applicant['created_by'],
-                'registered_at'         => $applicant['registered_at'],
-                'created_at'            => $applicant['created_at'],
-                'updated_at'            => $applicant['updated_at'],
-                'deleted_at'            => $applicant['deleted_at'],
+                'graduation_year'     => $applicant['graduation_year'],
+                'has_guardian'        => (int) ($applicant['has_guardian'] ?? 0),
+                'contact_phone'       => (string) $applicant['parent_phone'],
+                'contact_phone_owner' => 'other',
+                'contact_email'       => $applicant['parent_email'],
+                'status'              => $applicant['status'],
+                'document_status'     => $applicant['document_status'],
+                'test_status'         => $testStatus[$id] ?? 'unscheduled',
+                'possible_duplicate'  => (int) $applicant['possible_duplicate'],
+                'access_token_hash'   => $applicant['access_token_hash'],
+                'notes'               => $applicant['notes'],
+                'created_by'          => $applicant['created_by'],
+                'registered_at'       => $applicant['registered_at'],
+                'created_at'          => $applicant['created_at'],
+                'updated_at'          => $applicant['updated_at'],
+                'deleted_at'          => $applicant['deleted_at'],
             ]);
 
             $this->interview($id, $applicant, $guardians);
@@ -209,7 +210,7 @@ class MoveApplicantsToRegistrations extends Migration
             ];
 
             if ($occupation !== null && ! $deceased) {
-                $row['occupation_id'] = $this->occupations[mb_strtolower($occupation)] ?? null;
+                $row['occupation_id']    = $this->occupations[mb_strtolower($occupation)] ?? null;
                 $row['occupation_other'] = $row['occupation_id'] === null ? mb_substr($occupation, 0, 60) : null;
             }
 
@@ -245,8 +246,6 @@ class MoveApplicantsToRegistrations extends Migration
             $this->db->table('interview_guardians')->insert($row + ['interview_id' => $interviewId, 'created_at' => $now, 'updated_at' => $now]);
         }
     }
-
-    private const RELATION_LABELS = ['father' => 'ayah', 'mother' => 'ibu', 'guardian' => 'wali'];
 
     /**
      * Origin school: the list entry (with NPSN and SD/MI type) or the typed name.

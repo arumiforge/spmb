@@ -39,10 +39,9 @@ final class TataIsiTest extends CIUnitTestCase
         $admin->addGroup('admin');
 
         $pages = [
-            'admin/pengaturan/sekolah'     => 'form-sekolah',
-            'admin/pengaturan/pendaftaran' => 'form-pengaturan-pendaftaran',
-            'admin/pengaturan/tes'         => 'form-pengaturan-tes',
-            'admin/pengaturan/kartu'       => 'form-pengaturan-kartu',
+            'admin/pengaturan/sekolah' => 'form-sekolah',
+            'admin/pengaturan/tes'     => 'form-pengaturan-tes',
+            'admin/pengaturan/kartu'   => 'form-pengaturan-kartu',
         ];
 
         foreach ($pages as $url => $formId) {
