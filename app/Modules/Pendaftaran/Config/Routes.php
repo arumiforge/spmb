@@ -15,7 +15,7 @@ use CodeIgniter\Router\RouteCollection;
 $updating = '\App\Controllers\Diperbarui::index';
 
 // Registration settings (overhaul stage 4): React pages, one controller each. Saving posts back to the
-// page's own address; rows are changed at <id> and removed at <id>/hapus.
+// page's own address; rows are changed at <id>, removed at <id>/hapus and moved up or down at <id>/urutan.
 $routes->group('admin/pengaturan', ['namespace' => 'Modules\Pendaftaran\Controllers\Admin'], static function (RouteCollection $routes): void {
     $perm = ['filter' => 'permission:pengaturan.pendaftaran'];
 
@@ -29,9 +29,11 @@ $routes->group('admin/pengaturan', ['namespace' => 'Modules\Pendaftaran\Controll
     $routes->post('kelas', 'Kelas::create', $perm);
     $routes->post('kelas/(:num)', 'Kelas::update/$1', ['as' => 'kelas.ubah'] + $perm);
     $routes->post('kelas/(:num)/hapus', 'Kelas::delete/$1', ['as' => 'kelas.hapus'] + $perm);
+    $routes->post('kelas/(:num)/urutan', 'Kelas::move/$1', ['as' => 'kelas.urutan'] + $perm);
     $routes->post('kelas/pernyataan', 'Pernyataan::create', ['as' => 'pernyataan.tambah'] + $perm);
     $routes->post('kelas/pernyataan/(:num)', 'Pernyataan::update/$1', ['as' => 'pernyataan.ubah'] + $perm);
     $routes->post('kelas/pernyataan/(:num)/hapus', 'Pernyataan::delete/$1', ['as' => 'pernyataan.hapus'] + $perm);
+    $routes->post('kelas/pernyataan/(:num)/urutan', 'Pernyataan::move/$1', ['as' => 'pernyataan.urutan'] + $perm);
 
     // ?tahun=<academic_year_id> picks the year; the current year by default.
     $routes->get('gelombang', 'Gelombang::index', ['as' => 'gelombang'] + $perm);
