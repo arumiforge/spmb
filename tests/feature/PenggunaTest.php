@@ -8,6 +8,7 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Pengguna\Controllers\Pengguna;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\InertiaAssertions;
 
@@ -360,7 +361,7 @@ final class PenggunaTest extends CIUnitTestCase
         $admin = $this->makeUser('admin1', 'admin');
         $staff = $this->makeUser('budi', 'panitia');
         $setup = service('twoFactor')->beginSetup((int) $staff->id, 'budi');
-        service('twoFactor')->confirmSetup((int) $staff->id, (new PragmaRX\Google2FA\Google2FA())->getCurrentOtp($setup['secret']));
+        service('twoFactor')->confirmSetup((int) $staff->id, (new Google2FA())->getCurrentOtp($setup['secret']));
 
         $this->actingAs($admin)->post("admin/pengguna/{$staff->id}/matikan-dua-langkah")->assertRedirectTo(site_url("admin/pengguna/{$staff->id}/ubah"));
         $this->assertFalse(service('twoFactor')->isEnabled((int) $staff->id));

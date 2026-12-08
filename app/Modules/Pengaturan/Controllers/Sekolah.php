@@ -110,8 +110,8 @@ class Sekolah extends BaseController
             foreach ($asset['ext'] as $ext) {
                 $accept[] = match ($ext) {
                     'jpg', 'jpeg' => 'image/jpeg',
-                    'ico'   => '.ico',
-                    default => 'image/' . $ext,
+                    'ico'         => '.ico',
+                    default       => 'image/' . $ext,
                 };
             }
 
