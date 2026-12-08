@@ -61,7 +61,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver, D-144) | done, PR #70 into `react` |
+| `pw/affectionate-babbage-aykkmg` | session overhaul-4 (coordinator) | Overhaul stage 4: settings, users and profile in React (3 sub-agents) | in progress, PR into `react` |
+| `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver, D-144) | merged into `react` (#70) |
 | `claude/overhaul-2-shells` | session overhaul-2 | Overhaul stage 2: admin/public/auth shells, login + 2FA + password in React, error pages, kits, SSR (D-142, D-143) | merged into `react` (#69) |
 | `claude/overhaul-1-foundation` | session overhaul-1 | Overhaul stage 1: toolchain, Inertia adapter, Hugeicons, `/admin/baru`, CI, isometric briefs (D-140, D-141) | merged into `react` (#67) |
 | `react` | integration branch | Overhaul (D-132…D-138); every stage PRs into it; `react → main` at the switch | created 2026-12-07 from `main` |

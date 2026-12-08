@@ -102,7 +102,8 @@ class SetupChecklist
         $open   = $this->count('registration_waves', ['academic_year_id' => $yearId, 'deleted_at' => null, 'is_active' => 1, 'closes_at >=' => date('Y-m-d H:i:s')]);
 
         $steps = [
-            $this->step('reg-year', 'Pendaftaran', 'Periksa tahun ajaran', 'Tahun ajaran sekarang: ' . ($year !== '' ? $year : '(kosong)') . '. Nomor pendaftaran dimulai lagi setiap tahun ajaran.', 'admin/pengaturan/pendaftaran', $perm, $year !== ''),
+            $this->step('reg-year', 'Pendaftaran', 'Periksa tahun ajaran', 'Tahun ajaran sekarang: ' . ($year !== '' ? $year : '(kosong)') . '. Pastikan tahun ajaran yang sedang dibuka sudah benar.', 'admin/pengaturan/tahun-ajaran', $perm, $year !== ''),
+            $this->step('reg-classes', 'Pendaftaran', 'Periksa kelas dan pernyataan', 'Kelas yang bisa dipilih dan pernyataan yang dicentang orang tua sebelum mengirim formulir.', 'admin/pengaturan/kelas', $perm, $this->count('class_types', ['is_active' => 1, 'deleted_at' => null]) > 0),
             $this->step('reg-waves', 'Pendaftaran', 'Buat gelombang pendaftaran', 'Atur tanggal buka dan tutup serta kuota setiap gelombang.', 'admin/pengaturan/gelombang', $perm, $waves > 0),
             $this->step('reg-open-wave', 'Pendaftaran', 'Pastikan ada gelombang yang aktif', 'Minimal satu gelombang aktif yang belum lewat tanggal tutupnya.', 'admin/pengaturan/gelombang', $perm, $open > 0),
             $this->step('reg-online', 'Pendaftaran', 'Buka pendaftaran online', 'Saat ditutup, orang tua hanya bisa mendaftar langsung di sekolah.', 'admin/pengaturan/pendaftaran', $perm, (bool) setting('Pendaftaran.onlineOpen'), false),

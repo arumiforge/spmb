@@ -245,6 +245,37 @@
         {
             "name": "wrench-01",
             "style": "rounded-bulk"
-        }
+        },
+        "copy-01",
+        "star",
+        "calendar-check-in-01",
+        {
+            "name": "qr-code",
+            "category": "Security"
+        },
+        "id",
+        "printer",
+        "image-01",
+        "arrow-up-02-round",
+        "arrow-down-02-round",
+        "floppy-disk",
+        "user-lock-01",
+        "toggle-on",
+        "file-download",
+        "file-edit",
+        "time-04",
+        "text-number-sign",
+        "repeat",
+        "user-block-01",
+        "user-check-01",
+        "square-unlock-02",
+        "note-edit",
+        "checkmark-badge-01",
+        "id-verified",
+        "password-validation",
+        "license",
+        "drag-04",
+        "square-lock-check-02",
+        "book-edit"
     ]
 }

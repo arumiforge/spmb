@@ -5,7 +5,16 @@ import { z } from 'zod';
 
 import '../test-dom';
 import { resetPage, router, setPage } from '../test-inertia';
-import { CheckboxField, InputField, SpmbForm, SubmitButton, SwitchField, TextareaField, useSpmbForm } from './index';
+import {
+    CheckboxField,
+    InputField,
+    RadioGroupField,
+    SpmbForm,
+    SubmitButton,
+    SwitchField,
+    TextareaField,
+    useSpmbForm,
+} from './index';
 import { hasFiles } from './server-errors';
 
 vi.mock('@inertiajs/react', () => import('../test-inertia'));
@@ -115,5 +124,43 @@ describe('form kit', () => {
     it('detects files so PUT can be sent as POST with _method', () => {
         expect(hasFiles({ berkas: [new File(['x'], 'a.pdf')] })).toBe(true);
         expect(hasFiles({ nama: 'Siti', daftar: [1, 2] })).toBe(false);
+    });
+});
+
+describe('RadioGroupField', () => {
+    const modes = z.object({ mode: z.enum(['required', 'optional', 'hidden']) });
+
+    function Modes() {
+        const form = useSpmbForm({ schema: modes, defaultValues: { mode: 'optional' } });
+
+        return (
+            <SpmbForm form={form} action="/admin/pengaturan/pendaftaran">
+                <RadioGroupField
+                    name="mode"
+                    label="NISN"
+                    orientation="row"
+                    options={[
+                        { value: 'required', label: 'Wajib' },
+                        { value: 'optional', label: 'Boleh kosong', description: 'Orang tua boleh melewati.' },
+                        { value: 'hidden', label: 'Tidak ditanyakan' },
+                    ]}
+                />
+                <SubmitButton>Simpan</SubmitButton>
+            </SpmbForm>
+        );
+    }
+
+    it('shows every choice, starts on the default and sends the picked value', async () => {
+        const user = userEvent.setup();
+        render(<Modes />);
+
+        expect(screen.getByRole('radio', { name: /Boleh kosong/ })).toBeChecked();
+        expect(screen.getByText('Orang tua boleh melewati.')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('radio', { name: 'Wajib' }));
+        await user.click(screen.getByRole('button', { name: 'Simpan' }));
+
+        await waitFor(() => expect(router.visit).toHaveBeenCalled());
+        expect(router.visit.mock.calls[0]?.[1]?.data).toEqual({ mode: 'required' });
     });
 });
