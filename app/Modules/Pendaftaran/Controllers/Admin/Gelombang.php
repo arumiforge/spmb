@@ -8,6 +8,7 @@ use App\Controllers\BaseController;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Pendaftaran\Controllers\Admin\Concerns\SettingsPage;
 use Modules\Pendaftaran\Models\AcademicYearModel;
@@ -43,6 +44,7 @@ class Gelombang extends BaseController
         $wanted     = (int) $this->request->getGet('tahun');
         $year       = $byId[$wanted] ?? $current ?? ($years[0] ?? null);
         $resolver   = new WaveResolver($this->waves);
+        $now        = Time::now();
         $rows       = [];
 
         foreach ($year === null ? [] : $this->waves->forYear((int) $year['id']) as $wave) {
@@ -63,7 +65,7 @@ class Gelombang extends BaseController
                 'test_schedule_pending' => (int) $wave['test_schedule_pending'] === 1,
                 'is_active'      => (int) $wave['is_active'] === 1,
                 'registrations'  => $count,
-                'status'         => $resolver->status($wave),
+                'status'         => $resolver->status($wave, $now),
                 'opens_label'    => self::displayDateTime($wave['opens_at']),
                 'closes_label'   => self::displayDateTime($wave['closes_at']),
                 'deletable'      => $this->usedBy($id) === 0,
