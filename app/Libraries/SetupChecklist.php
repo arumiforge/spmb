@@ -6,6 +6,7 @@ namespace App\Libraries;
 
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Situs\Models\SiteQuestionModel;
 use Throwable;
 
@@ -74,6 +75,18 @@ class SetupChecklist
     }
 
     /**
+     * Id of the current academic year, or 0 when there is none yet (every count is then 0).
+     */
+    private function currentYearId(): int
+    {
+        try {
+            return (int) (model(AcademicYearModel::class, false)->current()['id'] ?? 0);
+        } catch (Throwable) {
+            return 0;
+        }
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     private function registration(): array
@@ -82,11 +95,11 @@ class SetupChecklist
             return [];
         }
 
-        $perm  = 'pengaturan.pendaftaran';
-        $year  = (string) setting('Pendaftaran.academicYear');
-        $today = date('Y-m-d');
-        $waves = $this->count('waves', ['academic_year' => $year, 'deleted_at' => null]);
-        $open  = $this->count('waves', ['academic_year' => $year, 'deleted_at' => null, 'is_active' => 1, 'ends_on >=' => $today]);
+        $perm   = 'pengaturan.pendaftaran';
+        $year   = AcademicYearModel::currentCode();
+        $yearId = $this->currentYearId();
+        $waves  = $this->count('registration_waves', ['academic_year_id' => $yearId, 'deleted_at' => null]);
+        $open   = $this->count('registration_waves', ['academic_year_id' => $yearId, 'deleted_at' => null, 'is_active' => 1, 'closes_at >=' => date('Y-m-d H:i:s')]);
 
         $steps = [
             $this->step('reg-year', 'Pendaftaran', 'Periksa tahun ajaran', 'Tahun ajaran sekarang: ' . ($year !== '' ? $year : '(kosong)') . '. Nomor pendaftaran dimulai lagi setiap tahun ajaran.', 'admin/pengaturan/pendaftaran', $perm, $year !== ''),
@@ -96,7 +109,7 @@ class SetupChecklist
         ];
 
         if ($this->enabled('Berkas')) {
-            $steps[] = $this->step('reg-documents', 'Pendaftaran', 'Atur daftar berkas', 'Pilih berkas yang wajib diunggah dan yang boleh menyusul.', 'admin/pengaturan/berkas', $perm, $this->count('document_types', ['is_active' => 1, 'deleted_at' => null]) > 0);
+            $steps[] = $this->step('reg-documents', 'Pendaftaran', 'Atur daftar berkas', 'Pilih berkas yang diunggah di formulir dan berkas kertas yang diserahkan ke sekolah.', 'admin/pengaturan/berkas', $perm, $this->count('document_types', ['is_active' => 1, 'deleted_at' => null]) > 0);
         }
 
         return $steps;
@@ -111,11 +124,11 @@ class SetupChecklist
             return [];
         }
 
-        $year = (string) setting('Pendaftaran.academicYear');
+        $yearId = $this->currentYearId();
 
         return [
             $this->step('test-rooms', 'Tes penempatan', 'Tambah ruang tes', 'Isi nama dan kapasitas setiap ruang.', 'admin/tes/ruang', 'tes.atur', $this->count('test_rooms', ['is_active' => 1, 'deleted_at' => null]) > 0),
-            $this->step('test-sessions', 'Tes penempatan', 'Buat sesi tes', 'Sesi tes untuk tahun ajaran ini, bisa dibuat sekaligus dengan pembuat sesi.', 'admin/tes/sesi', 'tes.atur', $this->count('test_sessions', ['academic_year' => $year, 'is_active' => 1, 'deleted_at' => null]) > 0),
+            $this->step('test-sessions', 'Tes penempatan', 'Buat sesi tes', 'Sesi tes untuk tahun ajaran ini, bisa dibuat sekaligus dengan pembuat sesi.', 'admin/tes/sesi', 'tes.atur', $this->count('test_sessions', ['academic_year_id' => $yearId, 'is_active' => 1, 'deleted_at' => null]) > 0),
         ];
     }
 

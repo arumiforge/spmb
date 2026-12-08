@@ -3,18 +3,23 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Exceptions\NumberSequenceFull;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Pendaftaran\Services\RegistrationNumber;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\Pendaftaran\RegistrationFixtures;
 
 /**
- * Registration numbers (FR-REG-03, D-031).
+ * Registration numbers (FR-REG-03, D-031, D-117): tokens for year, wave and class, one counter per
+ * academic year ("year:<id>"), never reused, refused when the sequence is full, warning at 90%.
  *
  * @internal
  */
 final class PendaftaranNumberTest extends CIUnitTestCase
 {
     use FastDatabase;
+    use RegistrationFixtures;
 
     protected $namespace;
     protected $refresh = true;
@@ -31,30 +36,48 @@ final class PendaftaranNumberTest extends CIUnitTestCase
         $this->assertSame('PMB-2027-0001', RegistrationNumber::format('PMB-{YEAR}-{0000}', '2027/2028', 1));
         $this->assertSame('SPMB/27/012', RegistrationNumber::format('SPMB/{YY}/{000}', '2027/2028', 12));
         $this->assertSame('A12345', RegistrationNumber::format('A{000}', '2027/2028', 12345));
-        $this->assertSame('2028.7', RegistrationNumber::format('{YEAR}.{0}', '2028/2029', 7));
+        $this->assertSame('2711001', RegistrationNumber::format('{YY}{G}{K}{NNN}', '2027/2028', 1, 1, 1));
+        $this->assertSame('2832045', RegistrationNumber::format('{YY}{G}{K}{NNN}', '2028/2029', 45, 3, 2));
+        $this->assertSame('28-2-0007', RegistrationNumber::format('{YY}-{G}-{NNNN}', '2028/2029', 7, 2));
     }
 
     public function testFormatValidation(): void
     {
         $this->assertTrue(RegistrationNumber::isValidFormat('PMB-{YEAR}-{0000}'));
+        $this->assertTrue(RegistrationNumber::isValidFormat('{YY}{G}{K}{NNN}'));
         $this->assertTrue(RegistrationNumber::isValidFormat('{0000}'));
-        $this->assertFalse(RegistrationNumber::isValidFormat('PMB-{YEAR}'));
-        $this->assertFalse(RegistrationNumber::isValidFormat('PMB {0000}'));
-        $this->assertFalse(RegistrationNumber::isValidFormat('{0000}{00}'));
+        $this->assertFalse(RegistrationNumber::isValidFormat('PMB-{YEAR}'), 'no sequence');
+        $this->assertFalse(RegistrationNumber::isValidFormat('PMB {0000}'), 'space');
+        $this->assertFalse(RegistrationNumber::isValidFormat('{0000}{NN}'), 'two sequences');
+        $this->assertFalse(RegistrationNumber::isValidFormat('{G}{G}{NNN}'), 'two wave tokens');
+        $this->assertFalse(RegistrationNumber::isValidFormat('{K}{NNN}{K}'), 'two class tokens');
         $this->assertFalse(RegistrationNumber::isValidFormat('<b>{0000}'));
         $this->assertFalse(RegistrationNumber::isValidFormat('{MONTH}-{0000}'));
-        $this->assertFalse(RegistrationNumber::isValidFormat(str_repeat('A', 27) . '{0000}'));
+        $this->assertFalse(RegistrationNumber::isValidFormat(str_repeat('A', 27) . '{0000}'), 'longer than the column');
     }
 
-    public function testSequencePerAcademicYear(): void
+    public function testMaxSequenceFollowsTheTokenLength(): void
     {
-        $numbers = new RegistrationNumber();
+        $this->assertSame(999, RegistrationNumber::maxSequence('{YY}{G}{K}{NNN}'));
+        $this->assertSame(9999, RegistrationNumber::maxSequence('PMB-{YEAR}-{0000}'));
+        $this->assertSame(0, RegistrationNumber::maxSequence('PMB'));
+    }
 
-        $this->assertSame('PMB-2027-0001', $numbers->next('2027/2028'));
-        $this->assertSame('PMB-2027-0002', $numbers->next('2027/2028'));
-        $this->assertSame('PMB-2028-0001', $numbers->next('2028/2029'));
-        $this->assertSame('PMB-2027-0003', $numbers->next('2027/2028'));
-        $this->seeInDatabase('registration_counters', ['scope' => '2027/2028', 'last_number' => 3]);
+    public function testOneCounterPerAcademicYearForAllWavesAndClasses(): void
+    {
+        setting('Pendaftaran.numberFormat', '{YY}{G}{K}{NNN}');
+        $numbers = new RegistrationNumber();
+        $current = model(AcademicYearModel::class, false)->current();
+        $nextId  = $this->makeAcademicYear('2028/2029');
+        $next    = model(AcademicYearModel::class, false)->find($nextId);
+
+        $this->assertSame('2711001', $numbers->next($current, 1, 1));
+        $this->assertSame('2721002', $numbers->next($current, 2, 1), 'the wave changes, the counter goes on');
+        $this->assertSame('2712003', $numbers->next($current, 1, 2), 'one counter for all classes');
+        $this->assertSame('2811001', $numbers->next($next, 1, 1), 'a new academic year starts again');
+
+        $this->seeInDatabase('registration_counters', ['scope' => 'year:' . $current['id'], 'last_number' => 3]);
+        $this->seeInDatabase('registration_counters', ['scope' => 'year:' . $nextId, 'last_number' => 1]);
     }
 
     public function testOneEndlessSequence(): void
@@ -62,63 +85,85 @@ final class PendaftaranNumberTest extends CIUnitTestCase
         setting('Pendaftaran.numberScope', 'never');
         setting('Pendaftaran.numberFormat', 'NO-{0000}');
         $numbers = new RegistrationNumber();
+        $current = model(AcademicYearModel::class, false)->current();
+        $next    = model(AcademicYearModel::class, false)->find($this->makeAcademicYear('2028/2029'));
 
-        $this->assertSame('NO-0001', $numbers->next('2027/2028'));
-        $this->assertSame('NO-0002', $numbers->next('2028/2029'));
+        $this->assertSame('NO-0001', $numbers->next($current, 1, 1));
+        $this->assertSame('NO-0002', $numbers->next($next, 1, 1));
         $this->seeInDatabase('registration_counters', ['scope' => 'all', 'last_number' => 2]);
     }
 
     public function testNumberIsNeverReused(): void
     {
         $numbers = new RegistrationNumber();
-        $model   = model(ApplicantModel::class);
-        $first   = $numbers->next('2027/2028');
-        $id      = $model->insert([
-            'registration_number' => $first, 'academic_year' => '2027/2028', 'method' => 'online',
-            'full_name'           => 'Ahmad', 'name_key' => 'ahmad', 'gender' => 'L', 'birth_place' => 'Kudus',
-            'birth_date'          => '2015-01-01', 'parent_phone' => '081234567890', 'registered_at' => date('Y-m-d H:i:s'),
-        ]);
-        $model->delete($id);
+        $year    = model(AcademicYearModel::class, false)->current();
+        $first   = $numbers->next($year, 1, 1);
+        $row     = $this->makeRegistration(['registration_number' => $first]);
+        model(RegistrationModel::class, false)->delete((int) $row['id']);
 
-        $this->assertSame('PMB-2027-0002', $numbers->next('2027/2028'));
+        $this->assertSame('PMB-2027-0002', $numbers->next($year, 1, 1));
 
         // Even when the counter is reset by hand, existing (also deleted) numbers are skipped.
         db_connect()->table('registration_counters')->update(['last_number' => 0]);
-        $this->assertSame('PMB-2027-0002', $numbers->next('2027/2028'));
-        $model->insert([
-            'registration_number' => 'PMB-2027-0003', 'academic_year' => '2027/2028', 'method' => 'online',
-            'full_name'           => 'Budi', 'name_key' => 'budi', 'gender' => 'L', 'birth_place' => 'Kudus',
-            'birth_date'          => '2015-01-01', 'parent_phone' => '081234567890', 'registered_at' => date('Y-m-d H:i:s'),
-        ]);
-        $this->assertSame('PMB-2027-0004', $numbers->next('2027/2028'));
+        $this->assertSame('PMB-2027-0002', $numbers->next($year, 1, 1));
+        $this->makeRegistration(['registration_number' => 'PMB-2027-0003']);
+        $this->assertSame('PMB-2027-0004', $numbers->next($year, 1, 1));
+    }
+
+    public function testFullSequenceIsRefusedAndWarnedBefore(): void
+    {
+        setting('Pendaftaran.numberFormat', '{YY}{G}{K}{N}');
+        $numbers = new RegistrationNumber();
+        $year    = model(AcademicYearModel::class, false)->current();
+
+        for ($i = 1; $i <= 8; $i++) {
+            $numbers->next($year, 1, 1);
+        }
+
+        $usage = $numbers->usage((int) $year['id']);
+        $this->assertSame([8, 9, false, false], [$usage['used'], $usage['max'], $usage['warning'], $usage['full']]);
+
+        $this->assertSame('27119', $numbers->next($year, 1, 1));
+        $usage = $numbers->usage((int) $year['id']);
+        $this->assertTrue($usage['warning']);
+        $this->assertTrue($usage['full']);
+
+        try {
+            $numbers->next($year, 1, 1);
+            $this->fail('The tenth number must be refused.');
+        } catch (NumberSequenceFull $e) {
+            $this->assertSame(9, $e->max);
+        }
+
+        $this->seeInDatabase('registration_counters', ['scope' => 'year:' . $year['id'], 'last_number' => 9]);
     }
 
     public function testInvalidStoredFormatFallsBackToDefault(): void
     {
         setting('Pendaftaran.numberFormat', 'tanpa-urutan');
 
-        $this->assertSame('PMB-2027-0001', (new RegistrationNumber())->next('2027/2028'));
+        $this->assertSame('PMB-2027-0001', (new RegistrationNumber())->next(model(AcademicYearModel::class, false)->current(), 1, 1));
     }
 
     public function testRollbackOfOuterTransactionReleasesNothing(): void
     {
-        $db = db_connect();
+        $year = model(AcademicYearModel::class, false)->current();
+        $db   = db_connect();
         $db->transBegin();
-        (new RegistrationNumber())->next('2027/2028');
+        (new RegistrationNumber())->next($year, 1, 1);
         $db->transRollback();
 
-        $this->dontSeeInDatabase('registration_counters', ['scope' => '2027/2028', 'last_number' => 1]);
-        $this->assertSame('PMB-2027-0001', (new RegistrationNumber())->next('2027/2028'));
+        $this->dontSeeInDatabase('registration_counters', ['scope' => 'year:' . $year['id'], 'last_number' => 1]);
+        $this->assertSame('PMB-2027-0001', (new RegistrationNumber())->next($year, 1, 1));
     }
 
     public function testRandomSuffix(): void
     {
         $fixed = static fn (int $n): string => substr('ABCDE', 0, $n);
 
-        $this->assertSame('PMB-2027-0012-ABC', RegistrationNumber::format('PMB-{YEAR}-{0000}-{ACAK:3}', '2027/2028', 12, $fixed));
-        $this->assertSame('PMB-2027-0012-ABCD', RegistrationNumber::format('PMB-{YEAR}-{0000}-{ACAK}', '2027/2028', 12, $fixed));
+        $this->assertSame('PMB-2027-0012-ABC', RegistrationNumber::format('PMB-{YEAR}-{0000}-{ACAK:3}', '2027/2028', 12, 1, 1, $fixed));
+        $this->assertSame('PMB-2027-0012-ABCD', RegistrationNumber::format('PMB-{YEAR}-{0000}-{ACAK}', '2027/2028', 12, 1, 1, $fixed));
         $this->assertTrue(RegistrationNumber::isValidFormat('PMB-{YEAR}-{0000}-{ACAK:5}'));
-        $this->assertTrue(RegistrationNumber::isValidFormat('PMB-{YEAR}-{0000}'));
         $this->assertFalse(RegistrationNumber::isValidFormat('PMB-{YEAR}-{0000}-{ACAK:6}'));
         $this->assertFalse(RegistrationNumber::isValidFormat('{ACAK:2}-{0000}-{ACAK:2}'));
 
@@ -127,8 +172,8 @@ final class PendaftaranNumberTest extends CIUnitTestCase
         }
 
         setting('Pendaftaran.numberFormat', 'PMB-{YEAR}-{0000}-{ACAK:5}');
-        $number = (new RegistrationNumber())->next('2027/2028');
+        $number = (new RegistrationNumber())->next(model(AcademicYearModel::class, false)->current(), 1, 1);
         $this->assertMatchesRegularExpression('/\APMB-2027-0001-[A-Z2-9]{5}\z/', $number);
-        $this->assertDoesNotMatchRegularExpression('/[OIL01]\z/', substr($number, -5));
+        $this->assertDoesNotMatchRegularExpression('/[OIL01]/', substr($number, -5));
     }
 }

@@ -88,7 +88,7 @@ final class KartuTest extends CIUnitTestCase
 
         $result->assertRedirect();
         $result->assertSessionHas('error');
-        $this->dontSeeInDatabase('card_tokens', ['applicant_id' => $applicant['id']]);
+        $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
     }
 
     public function testUnknownApplicantIsNotFound(): void
@@ -122,7 +122,7 @@ final class KartuTest extends CIUnitTestCase
         }
 
         $this->actingAs($this->makeUser('panitia'))->get('admin/pengaturan/kartu')->assertRedirectTo(site_url('admin/akses-ditolak'));
-        $this->dontSeeInDatabase('card_tokens', ['applicant_id' => $applicant['id']]);
+        $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
     }
 
     public function testGuestIsSentToSignIn(): void
@@ -196,7 +196,7 @@ final class KartuTest extends CIUnitTestCase
         $result->assertOK();
         $result->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $result->response()->getBody());
-        $this->seeInDatabase('card_tokens', ['applicant_id' => $applicant['id'], 'created_by' => null]);
+        $this->seeInDatabase('card_tokens', ['registration_id' => $applicant['id'], 'created_by' => null]);
     }
 
     public function testDownloadNeedsAStatusCheck(): void
@@ -214,7 +214,7 @@ final class KartuTest extends CIUnitTestCase
         $result = $this->grant((int) $waiting['id'])->get('cek-status/kartu');
         $result->assertOK();
         $result->assertSee('Kartu belum bisa diunduh');
-        $this->dontSeeInDatabase('card_tokens', ['applicant_id' => $waiting['id']]);
+        $this->dontSeeInDatabase('card_tokens', ['registration_id' => $waiting['id']]);
 
         $this->grant((int) $verified['id'])->get('cek-status/kartu')->assertHeader('Content-Type', 'application/pdf');
     }
@@ -224,7 +224,7 @@ final class KartuTest extends CIUnitTestCase
         $applicant = $this->makeApplicant(['status' => 'cancelled']);
 
         $this->grant((int) $applicant['id'])->get('cek-status/kartu')->assertSee('Pendaftaran dibatalkan');
-        $this->dontSeeInDatabase('card_tokens', ['applicant_id' => $applicant['id']]);
+        $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
     }
 
     public function testLookupByNumberUrlAndRevokedCode(): void
@@ -271,42 +271,5 @@ final class KartuTest extends CIUnitTestCase
 
         $this->actingAs($admin)->post('admin/pengaturan/kartu', ['availableWhen' => 'kapan-saja', 'headerText' => ''])->assertSessionHas('errors');
         $this->assertSame('verified', setting('Kartu.availableWhen'));
-    }
-
-    public function testAdminPanel(): void
-    {
-        $applicant = $this->makeApplicant();
-
-        $this->actingAs($this->viewer('lihat'));
-        $this->assertSame('', $this->panel('applicant_admin', $applicant));
-
-        $_SESSION = [];
-        $this->resetServices();
-        $this->actingAs($this->makeUser('panitia'));
-        $html = view('Modules\Kartu\Views\panels\applicant_admin', ['applicant' => $applicant], ['saveData' => false]);
-        $this->assertStringContainsString('Cetak Kartu', $html);
-        $this->assertStringContainsString('belum pernah dicetak', $html);
-        $this->assertStringNotContainsString('Buat Kartu Baru', $html);
-
-        (new CardTokenService())->tokenFor((int) $applicant['id']);
-        $html = view('Modules\Kartu\Views\panels\applicant_admin', ['applicant' => $applicant], ['saveData' => false]);
-        $this->assertStringContainsString('Buat Kartu Baru', $html);
-        $this->assertStringContainsString('Kartu aktif', $html);
-    }
-
-    public function testPublicPanel(): void
-    {
-        $applicant = $this->makeApplicant();
-
-        $html = view('Modules\Kartu\Views\panels\applicant_public', ['applicant' => $applicant], ['saveData' => false]);
-        $this->assertStringContainsString('Unduh Kartu', $html);
-        $this->assertStringContainsString(site_url('cek-status/kartu'), $html);
-
-        setting('Kartu.availableWhen', 'verified');
-        $html = view('Modules\Kartu\Views\panels\applicant_public', ['applicant' => $applicant], ['saveData' => false]);
-        $this->assertStringNotContainsString('Unduh Kartu', $html);
-        $this->assertStringContainsString('setelah berkas diperiksa panitia', $html);
-
-        $this->assertSame('', $this->panel('applicant_public', []));
     }
 }

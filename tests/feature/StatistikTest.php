@@ -5,7 +5,6 @@ declare(strict_types=1);
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use Config\Database;
 use Modules\Statistik\Libraries\Angka;
 use Modules\Statistik\Libraries\StatistikFilter;
 use Modules\Statistik\Libraries\StatistikQuery;
@@ -48,27 +47,26 @@ final class StatistikTest extends CIUnitTestCase
     }
 
     /**
-     * Inserts one applicant straight into the table (only what the statistics read).
+     * One registration with its student, from old applicant-style columns (see makeFromApplicantColumns()).
      *
      * @param array<string, mixed> $overrides
      */
     private function applicant(array $overrides = []): void
     {
-        $n = ++$this->sequence;
-        db_connect()->table('applicants')->insert($overrides + [
-            'registration_number' => 'TES-' . $n,
-            'academic_year'       => (string) setting('Pendaftaran.academicYear'),
-            'method'              => 'online',
-            'status'              => 'registered',
-            'document_status'     => 'incomplete',
-            'full_name'           => 'Calon ' . $n,
-            'name_key'            => 'calon ' . $n,
-            'gender'              => 'L',
-            'birth_place'         => 'Kudus',
-            'birth_date'          => '2015-03-01',
-            'parent_phone'        => '081234567890',
-            'registered_at'       => '2026-11-10 09:00:00',
+        $n       = ++$this->sequence;
+        $deleted = $overrides['deleted_at'] ?? null;
+        unset($overrides['deleted_at']);
+
+        $row = $this->makeFromApplicantColumns($overrides + [
+            'full_name'     => 'Calon ' . $n,
+            'name_key'      => 'calon ' . $n,
+            'birth_date'    => '2015-03-01',
+            'registered_at' => '2026-11-10 09:00:00',
         ]);
+
+        if ($deleted !== null) {
+            db_connect()->table('registrations')->where('id', $row['id'])->update(['deleted_at' => $deleted]);
+        }
     }
 
     /**
@@ -144,34 +142,18 @@ final class StatistikTest extends CIUnitTestCase
         $this->assertSame('regency', $unknown['level'], 'a stale drill-down value falls back to the top level');
     }
 
-    public function testLocationUsesRegionCodesWhenTheColumnExists(): void
+    public function testLocationUsesRegionCodes(): void
     {
-        // The region list (D-111) adds the code columns; add one here only when it is missing.
-        $forge = Database::forge();
-        $added = ! db_connect()->fieldExists('regency_code', 'applicants');
+        $this->applicant(['regency' => 'KABUPATEN KUDUS', 'regency_code' => '33.19']);
+        $this->applicant(['regency' => 'Kudus', 'regency_code' => '33.19']);
+        $this->applicant(['regency' => 'Kudus']);
 
-        if ($added) {
-            $forge->addColumn('applicants', ['regency_code' => ['type' => 'VARCHAR', 'constraint' => 13, 'null' => true]]);
-            db_connect()->resetDataCache();
-        }
+        $rows = $this->query()->location()['rows'];
 
-        try {
-            $this->applicant(['regency' => 'KABUPATEN KUDUS', 'regency_code' => '33.19']);
-            $this->applicant(['regency' => 'Kudus', 'regency_code' => '33.19']);
-            $this->applicant(['regency' => 'Kudus']);
-
-            $rows = $this->query()->location()['rows'];
-
-            $this->assertSame([2, 1], array_column($rows, 'count'));
-            $this->assertSame('33.19', $rows[0]['key']);
-            $this->assertSame('t:kudus', $rows[1]['key'], 'rows without a code keep the text grouping');
-            $this->assertSame('district', $this->query(['kab' => '33.19'])->location()['level']);
-        } finally {
-            if ($added) {
-                $forge->dropColumn('applicants', 'regency_code');
-                db_connect()->resetDataCache();
-            }
-        }
+        $this->assertSame([2, 1], array_column($rows, 'count'));
+        $this->assertSame('33.19', $rows[0]['key']);
+        $this->assertSame('t:kudus', $rows[1]['key'], 'rows without a code keep the text grouping');
+        $this->assertSame('district', $this->query(['kab' => '33.19'])->location()['level']);
     }
 
     public function testOriginSchoolsByDistrictRegencyAndSchool(): void
@@ -204,55 +186,32 @@ final class StatistikTest extends CIUnitTestCase
         $this->assertSame(['negeri' => 3, 'swasta' => 1, 'lain' => 2, '?' => 1, '' => 1], array_column($query->schoolOwnership(), 'count', 'key'));
     }
 
-    public function testIncomeFollowsTheListOrder(): void
+    public function testIncomeAndOccupationAreNotStored(): void
     {
-        setting('Pendaftaran.incomeOptions', ['Kecil', 'Sedang', 'Besar']);
+        // The new schema keeps no income or occupation (D-126): the cards show "not filled in" only.
+        $this->applicant();
+        $this->applicant();
 
-        foreach (['Besar', 'Besar', 'besar ', 'Sedang', 'Kecil', 'Lama', null] as $income) {
-            $this->applicant(['father_income' => $income]);
-        }
-
-        $this->assertSame(['Kecil' => 1, 'Sedang' => 1, 'Besar' => 3, 'Lama' => 1, '' => 1], self::counts($this->query()->incomeCounts('father_income')));
-    }
-
-    public function testCrossTabsOfIncome(): void
-    {
-        setting('Pendaftaran.incomeOptions', ['Kecil', 'Besar']);
-        $first  = $this->makeWave(['name' => 'Gelombang 1', 'starts_on' => '2026-11-01', 'ends_on' => '2026-11-30']);
-        $second = $this->makeWave(['name' => 'Gelombang 2', 'starts_on' => '2026-12-01', 'ends_on' => '2026-12-31']);
-
-        foreach ([[$second, 'Besar', 'Jati'], [$first, 'Kecil', 'Jati'], [$first, 'Kecil', 'Bae'], [$first, 'Besar', 'Bae'], [null, null, 'Gebog'], [$second, 'Kecil', 'Dawe']] as [$wave, $income, $district]) {
-            $this->applicant(['wave_id' => $wave, 'father_income' => $income, 'regency' => 'Kudus', 'district' => $district]);
-        }
-
-        $byWave = $this->query()->incomeByWave('father_income');
-        $this->assertSame(['Gelombang 1', 'Gelombang 2', ''], array_column($byWave['groups'], 'label'), 'waves by start date, no wave last');
-        $this->assertSame(['kecil', 'besar', ''], array_column($byWave['income'], 'key'));
-        $this->assertSame(['besar' => 1, 'kecil' => 2], self::sorted($byWave['cells'][(string) $first]));
-        $this->assertSame(['' => 1], $byWave['cells']['0']);
-
-        $byDistrict = $this->query()->incomeByDistrict('father_income', 2);
-        $this->assertSame(['Bae', 'Jati', ''], array_column($byDistrict['groups'], 'label'), 'the two biggest districts, the rest folded');
-        $this->assertSame('lain', $byDistrict['groups'][2]['key']);
-        $this->assertSame(2, $byDistrict['groups'][2]['count']);
-        $this->assertSame(['' => 1, 'kecil' => 1], self::sorted($byDistrict['cells']['lain']));
+        $this->assertSame(['' => 2], array_column($this->query()->incomeCounts('father_income'), 'count', 'key'));
+        $this->assertSame([''], array_column($this->query()->incomeByWave('mother_income')['income'], 'key'));
     }
 
     public function testFiltersByYearWaveAndStatus(): void
     {
-        $wave = $this->makeWave();
+        $wave  = $this->makeWave();
+        $other = $this->makeWave();
         $this->applicant(['wave_id' => $wave]);
         $this->applicant(['wave_id' => $wave, 'status' => 'verified', 'method' => 'offline', 'document_status' => 'complete']);
-        $this->applicant(['status' => 'cancelled']);
+        $this->applicant(['wave_id' => $other, 'status' => 'cancelled']);
         $this->applicant(['academic_year' => '2026/2027']);
-        $this->applicant(['deleted_at' => '2026-11-11 10:00:00']);
+        $this->applicant(['wave_id' => $other, 'deleted_at' => '2026-11-11 10:00:00']);
 
         $this->assertSame(['total' => 2, 'online' => 1, 'offline' => 1, 'complete' => 1], $this->query()->totals(), 'cancelled, other years and deleted rows left out');
         $this->assertSame(3, $this->query(['status' => 'semua'])->totals()['total']);
         $this->assertSame(1, $this->query(['status' => 'cancelled'])->totals()['total']);
         $this->assertSame(1, $this->query(['status' => 'verified'])->totals()['total']);
         $this->assertSame(2, $this->query(['gelombang' => (string) $wave])->totals()['total']);
-        $this->assertSame(0, $this->query(['gelombang' => 'tanpa'])->totals()['total']);
+        $this->assertSame(0, $this->query(['gelombang' => 'tanpa'])->totals()['total'], 'every registration has a wave');
         $this->assertSame(1, $this->query(['tahun' => '2026/2027'])->totals()['total']);
         $this->assertSame(2, $this->query(['tahun' => '1999/2000', 'gelombang' => '999', 'status' => 'x'])->totals()['total'], 'unknown values fall back to the defaults');
     }

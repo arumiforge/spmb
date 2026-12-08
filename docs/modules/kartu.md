@@ -1,5 +1,7 @@
 # Kartu (registration card)
 
+> **Overhaul (D-144):** stage 3 points `card_tokens` at `registrations` (`registration_id`, audit subject `registrations`); the card adds the masked NISN, the class and the pending test schedule line.
+
 Printable registration card with a QR code, a public card check page and a staff
 lookup. Requirements FR-CARD-01…04; decisions D-030 (FPDF), D-034 (applicant access),
 D-035 (availability). Requires the Pendaftaran module.

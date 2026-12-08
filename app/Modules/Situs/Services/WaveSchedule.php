@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\Situs\Services;
 
 use CodeIgniter\I18n\Time;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 
 /**
- * Waves of the configured academic year as the public sees them: open,
- * upcoming or closed today (dates inclusive), and whether the online form is open.
+ * Waves of the current academic year as the public sees them: open, upcoming or closed at a moment
+ * (waves open and close at a time, D-121), and whether the online form is open. Each wave row also
+ * carries starts_on / ends_on (the dates of opens_at / closes_at) for the pages.
  */
 class WaveSchedule
 {
@@ -18,39 +20,59 @@ class WaveSchedule
     public const CLOSED   = 'closed';
 
     /**
-     * Active waves of the year in date order, each with a 'state'.
+     * Active waves of the year (code; default the current year) in time order, each with a 'state'.
+     * $today is a moment ("Y-m-d H:i:s") or a day ("Y-m-d", read as midday); default now.
      *
      * @return list<array<string, mixed>>
      */
     public static function forYear(?string $academicYear = null, ?string $today = null): array
     {
-        $academicYear ??= (string) setting('Pendaftaran.academicYear');
-        $today ??= Time::today()->toDateString();
+        $year = $academicYear === null
+            ? model(AcademicYearModel::class, false)->current()
+            : model(AcademicYearModel::class, false)->byCode($academicYear);
 
-        $waves = model(WaveModel::class)
-            ->where('academic_year', $academicYear)
+        if ($year === null) {
+            return [];
+        }
+
+        $now   = self::moment($today);
+        $waves = model(RegistrationWaveModel::class, false)
+            ->where('academic_year_id', (int) $year['id'])
             ->where('is_active', 1)
-            ->orderBy('starts_on', 'ASC')
+            ->orderBy('opens_at', 'ASC')
             ->orderBy('id', 'ASC')
             ->findAll();
 
         foreach ($waves as &$wave) {
-            $wave['state'] = self::state($wave, $today);
+            $wave['starts_on'] = substr((string) $wave['opens_at'], 0, 10);
+            $wave['ends_on']   = substr((string) $wave['closes_at'], 0, 10);
+            $wave['state']     = self::state($wave, $now);
         }
 
         return $waves;
     }
 
     /**
-     * @param array<string, mixed> $wave
+     * @param array<string, mixed> $wave registration_waves row
      */
-    public static function state(array $wave, string $today): string
+    public static function state(array $wave, string $now): string
     {
-        if ($today < (string) $wave['starts_on']) {
+        $now = self::moment($now);
+
+        if ($now < (string) $wave['opens_at']) {
             return self::UPCOMING;
         }
 
-        return $today > (string) $wave['ends_on'] ? self::CLOSED : self::OPEN;
+        return $now > (string) $wave['closes_at'] ? self::CLOSED : self::OPEN;
+    }
+
+    private static function moment(?string $value): string
+    {
+        if ($value === null) {
+            return Time::now()->toDateTimeString();
+        }
+
+        return strlen($value) === 10 ? $value . ' 12:00:00' : $value;
     }
 
     /**

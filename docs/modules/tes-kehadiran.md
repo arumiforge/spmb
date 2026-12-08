@@ -1,5 +1,7 @@
 # Tes — package C: Kehadiran (attendance, scanning, attendance sheet, dashboard)
 
+> **Overhaul (D-144):** stage 3 points seats at `registrations` (`registration_id`, audit subject `registrations`) and adds the status `finished`; the attendance pages below show "sedang diperbarui" until their React stage.
+
 Part of the [Tes module](tes.md); plan in `docs/phase-3-plan.md` (section C).
 Requirement FR-TEST-03, decision D-061. Permission: `tes.kehadiran` for every route
 (Super Admin, Admin Sekolah, Panitia; roles per D-063).

@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Support\Berkas;
 
-use App\Libraries\ApplicantAccess;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use Modules\Berkas\Database\Seeds\InstallSeeder;
-use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Berkas\Services\TemplateStorage;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Tests\Support\Pendaftaran\RegistrationFixtures;
 
 /**
- * Shared set-up for Berkas tests: default document types, applicants inserted
- * through ApplicantModel, staff users, uploaded-file simulation and clean-up of
- * stored files.
+ * Shared set-up for Berkas tests: default document types, registrations (RegistrationFixtures), staff
+ * users, uploaded-file simulation and clean-up of stored files.
  */
 trait BerkasTestHelpers
 {
+    use RegistrationFixtures;
+
     /**
      * @var list<string> temporary copies handed to the upload code
      */
@@ -86,35 +85,6 @@ trait BerkasTestHelpers
         return model(DocumentTypeModel::class, false)->where('code', $code)->first();
     }
 
-    /**
-     * @param array<string, mixed> $overrides
-     *
-     * @return array<string, mixed>
-     */
-    protected function makeApplicant(array $overrides = []): array
-    {
-        static $n = 0;
-        $n++;
-        $model = model(ApplicantModel::class, false);
-        $id    = $model->insert($overrides + [
-            'registration_number' => sprintf('PMB-2027-%04d', $n + random_int(0, 9000)),
-            'academic_year'       => '2027/2028',
-            'method'              => 'online',
-            'status'              => 'registered',
-            'document_status'     => 'incomplete',
-            'full_name'           => 'Ahmad Fauzi ' . $n,
-            'name_key'            => 'ahmad fauzi ' . $n,
-            'gender'              => 'L',
-            'birth_place'         => 'Kudus',
-            'birth_date'          => '2014-05-17',
-            'parent_phone'        => '081234567890',
-            'father_name'         => 'Bapak Fauzi',
-            'registered_at'       => date('Y-m-d H:i:s', time() - 3600 + $n),
-        ]);
-
-        return $model->find($id);
-    }
-
     protected function makeUser(string $username, string $group): User
     {
         $users = model(UserModel::class, false);
@@ -126,16 +96,6 @@ trait BerkasTestHelpers
         return $user;
     }
 
-    /**
-     * Session data granting access to one applicant (as after "Cek Status").
-     *
-     * @return array<string, mixed>
-     */
-    protected function grantSession(int $applicantId): array
-    {
-        return [ApplicantAccess::SESSION_KEY => ['id' => $applicantId, 'expires' => time() + 600]];
-    }
-
     protected function removeStoredFiles(): void
     {
         foreach ($this->tmpFiles as $tmp) {
@@ -144,14 +104,12 @@ trait BerkasTestHelpers
 
         $this->tmpFiles = [];
 
-        if (! db_connect()->tableExists('applicant_documents')) {
-            return;
-        }
-
-        $rows = model(ApplicantDocumentModel::class, false)->withDeleted()->where('file_path IS NOT NULL')->findAll();
-
-        foreach ($rows as $row) {
-            @unlink(WRITEPATH . 'uploads/berkas/' . $row['file_path']);
+        foreach (['student_document_versions', 'upload_drafts'] as $table) {
+            if (db_connect()->tableExists($table)) {
+                foreach (db_connect()->table($table)->select('file_path')->get()->getResultArray() as $row) {
+                    @unlink(WRITEPATH . 'uploads/berkas/' . $row['file_path']);
+                }
+            }
         }
 
         // Example files of the test's document types only (the folder is shared with the dev app).

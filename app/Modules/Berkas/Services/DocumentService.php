@@ -4,25 +4,34 @@ declare(strict_types=1);
 
 namespace Modules\Berkas\Services;
 
-use Modules\Berkas\Models\ApplicantDocumentModel;
+use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Models\StudentDocumentModel;
+use Modules\Berkas\Models\StudentDocumentVersionModel;
 use Throwable;
 
 /**
- * Document actions for applicants and staff: upload (or replace), mark as
- * "menyusul" and verify. Every change goes through ApplicantDocumentModel and is
- * recorded in the audit log with one event per action (document_uploaded,
- * document_replaced, document_verified); applicants.document_status is
- * recomputed afterwards (DocumentStatus::refresh).
+ * Document actions for applicants and staff (D-118): upload (or replace) a file, check it, and record
+ * that a paper document was received. Every change is audited on student_documents (document_uploaded,
+ * document_verified, document_received) and the registration's document status is recomputed
+ * afterwards (DocumentStatus::refresh).
  */
 class DocumentService
 {
-    private readonly ApplicantDocumentModel $documents;
+    /**
+     * Results of a check by the committee.
+     */
+    public const VERDICTS = ['diterima', 'ditolak', 'perlu_diperbaiki'];
+
+    private readonly StudentDocumentModel $documents;
+    private readonly StudentDocumentVersionModel $versions;
 
     public function __construct(
         private readonly DocumentStorage $storage = new DocumentStorage(),
-        ?ApplicantDocumentModel $documents = null,
+        ?StudentDocumentModel $documents = null,
+        ?StudentDocumentVersionModel $versions = null,
     ) {
-        $this->documents = $documents ?? model(ApplicantDocumentModel::class, false);
+        $this->documents = $documents ?? model(StudentDocumentModel::class, false);
+        $this->versions  = $versions ?? model(StudentDocumentVersionModel::class, false);
     }
 
     public function storage(): DocumentStorage
@@ -31,118 +40,63 @@ class DocumentService
     }
 
     /**
-     * Stores a file for one document type and makes it the current document
-     * (status pending). An earlier document of that type is soft-deleted.
+     * Stores a file for one document type as the new current version (status diunggah).
      *
-     * @param array<string, mixed> $applicant applicants row
-     * @param array<string, mixed> $type      document_types row
-     * @param int|null             $staffId   staff user, or null for the applicant
+     * @param array<string, mixed> $registration registrations row (id, student_id, status, registration_number)
+     * @param array<string, mixed> $type         document_types row
+     * @param int|null             $staffId      staff user, or null for the applicant
      *
-     * @return array<string, mixed> the new applicant_documents row
+     * @return array<string, mixed> the student document with its current file
      *
      * @throws UploadRejected
      */
-    public function upload(array $applicant, array $type, string $tmpPath, string $clientName, ?int $staffId): array
+    public function upload(array $registration, array $type, string $tmpPath, string $clientName, ?int $staffId): array
     {
-        $applicantId = (int) $applicant['id'];
-        $current     = $this->documents->currentOf($applicantId, (int) $type['id']);
+        $current = $this->documents->of((int) $registration['id'], (int) $type['id']);
 
         if ($staffId === null) {
-            $this->assertApplicantMayChange($applicant, $current);
+            $this->assertApplicantMayChange($registration, $current);
         }
 
         $stored = $this->storage->store($tmpPath, $clientName, $type);
 
-        $row = $stored + [
-            'applicant_id'     => $applicantId,
-            'document_type_id' => (int) $type['id'],
-            'status'           => 'pending',
-            'uploaded_by'      => $staffId,
-        ];
-
-        $db = $this->documents->db;
-        $db->transStart();
-
         try {
-            $this->retire($current);
-            $id = (int) $this->documents->allowCallbacks(false)->insert($row);
-            service('audit')->log('document_uploaded', 'applicant_documents', $id, null, $row, $this->describe($applicant, $type), $staffId);
+            $id = $this->addVersion($registration, $type, $current, $stored, $staffId);
         } catch (Throwable $e) {
-            $db->transRollback();
             $this->storage->delete($stored['file_path']);
 
             throw $e;
         }
 
-        $db->transComplete();
+        DocumentStatus::refresh((int) $registration['id']);
 
-        if (! $db->transStatus()) {
-            $this->storage->delete($stored['file_path']);
-
-            throw new UploadRejected(lang('Berkas.errUploadFailed'));
-        }
-
-        DocumentStatus::refresh($applicantId);
-
-        return $this->documents->find($id) ?? $row;
+        return $this->documents->findWithFile($id) ?? [];
     }
 
     /**
-     * Records that a document will be handed in later ("menyusul"), when the
-     * type allows it and nothing usable is there yet.
+     * Makes an already stored file (an upload draft) the current version of a document.
      *
-     * @param array<string, mixed> $applicant
-     * @param array<string, mixed> $type
+     * @param array<string, mixed>                                                           $registration
+     * @param array<string, mixed>                                                           $type
+     * @param array{file_path: string, original_name: string, mime: string, size_bytes: int} $stored
      *
      * @return array<string, mixed>
-     *
-     * @throws UploadRejected
      */
-    public function markToFollow(array $applicant, array $type, ?int $staffId): array
+    public function adopt(array $registration, array $type, array $stored, ?int $staffId): array
     {
-        if (! (bool) $type['may_follow']) {
-            throw new UploadRejected(lang('Berkas.errCannotFollow'));
-        }
+        $current = $this->documents->of((int) $registration['id'], (int) $type['id']);
+        $id      = $this->addVersion($registration, $type, $current, $stored, $staffId);
 
-        $applicantId = (int) $applicant['id'];
-        $current     = $this->documents->currentOf($applicantId, (int) $type['id']);
+        DocumentStatus::refresh((int) $registration['id']);
 
-        if ($staffId === null) {
-            $this->assertApplicantMayChange($applicant, $current);
-        }
-
-        if ($current !== null && $current['status'] === 'to_follow') {
-            return $current;
-        }
-
-        if ($current !== null && $current['status'] !== 'invalid') {
-            throw new UploadRejected(lang('Berkas.errAlreadyUploaded'));
-        }
-
-        $row = [
-            'applicant_id'     => $applicantId,
-            'document_type_id' => (int) $type['id'],
-            'status'           => 'to_follow',
-            'uploaded_by'      => $staffId,
-        ];
-
-        $db = $this->documents->db;
-        $db->transStart();
-        $this->retire($current);
-        $id = (int) $this->documents->allowCallbacks(false)->insert($row);
-        service('audit')->log('document_to_follow', 'applicant_documents', $id, null, $row, $this->describe($applicant, $type), $staffId);
-        $db->transComplete();
-
-        DocumentStatus::refresh($applicantId);
-
-        return $this->documents->find($id) ?? $row;
+        return $this->documents->findWithFile($id) ?? [];
     }
 
     /**
-     * The committee's check of one document: valid, or invalid with a note
-     * telling the applicant what to fix.
+     * The committee's check of an uploaded document: diterima, ditolak or perlu_diperbaiki (the last
+     * two need a note telling the applicant what to do).
      *
-     * @param array<string, mixed> $document applicant_documents row
+     * @param array<string, mixed> $document student_documents row
      *
      * @return array<string, mixed>
      *
@@ -152,11 +106,11 @@ class DocumentService
     {
         $note = trim($note);
 
-        if (! in_array($status, ['valid', 'invalid'], true) || $document['file_path'] === null) {
+        if (! in_array($status, self::VERDICTS, true) || $document['current_version_id'] === null) {
             throw new UploadRejected(lang('Berkas.errCannotVerify'));
         }
 
-        if ($status === 'invalid' && $note === '') {
+        if ($status !== 'diterima' && $note === '') {
             throw new UploadRejected(lang('Berkas.errNoteRequired'));
         }
 
@@ -167,58 +121,155 @@ class DocumentService
             'verified_at' => date('Y-m-d H:i:s'),
         ];
 
-        $this->documents->allowCallbacks(false)->update((int) $document['id'], $changes);
-        [$old, $new] = service('audit')->diff($document, $changes);
-        service('audit')->log('document_verified', 'applicant_documents', (int) $document['id'], $old, $new, lang('Status.document.' . $status), $staffId);
+        $this->save((int) $document['id'], $document, $changes, 'document_verified', lang('Status.document.' . $status), $staffId);
+        DocumentStatus::refresh((int) $document['registration_id']);
 
-        DocumentStatus::refresh((int) $document['applicant_id']);
-
-        return $this->documents->find((int) $document['id']) ?? ($changes + $document);
+        return $this->documents->findWithFile((int) $document['id']) ?? ($changes + $document);
     }
 
     /**
-     * Applicants may not change a document the committee already accepted,
-     * nor anything once their registration is cancelled.
+     * Records that the school received a paper document (date, officer, note). Nothing changes when
+     * it was already received.
      *
-     * @param array<string, mixed>      $applicant
+     * @param array<string, mixed> $registration
+     * @param array<string, mixed> $type
+     *
+     * @return array<string, mixed>
+     *
+     * @throws UploadRejected
+     */
+    public function receivePaper(array $registration, array $type, int $staffId, ?string $note = null, ?string $receivedAt = null): array
+    {
+        if (! DocumentTypeModel::isPaper($type)) {
+            throw new UploadRejected(lang('Berkas.errNotPaper'));
+        }
+
+        $document = $this->ensure($registration, $type);
+
+        if ($document['received_at'] !== null) {
+            return $document;
+        }
+
+        $now     = date('Y-m-d H:i:s');
+        $note    = trim((string) $note);
+        $changes = [
+            'status'       => 'diterima',
+            'received_at'  => $receivedAt ?? $now,
+            'received_by'  => $staffId,
+            'receipt_note' => $note === '' ? null : mb_substr($note, 0, 255),
+            'verified_by'  => $staffId,
+            'verified_at'  => $now,
+        ];
+
+        $this->save((int) $document['id'], $document, $changes, 'document_received', $this->describe($registration, $type), $staffId);
+        DocumentStatus::refresh((int) $registration['id']);
+
+        return $this->documents->findWithFile((int) $document['id']) ?? ($changes + $document);
+    }
+
+    /**
+     * The document row of a registration and type, created (status belum) when missing.
+     *
+     * @param array<string, mixed> $registration
+     * @param array<string, mixed> $type
+     *
+     * @return array<string, mixed>
+     */
+    public function ensure(array $registration, array $type): array
+    {
+        $current = $this->documents->of((int) $registration['id'], (int) $type['id']);
+
+        if ($current !== null) {
+            return $current;
+        }
+
+        $this->documents->allowCallbacks(false)->insert([
+            'registration_id'  => (int) $registration['id'],
+            'student_id'       => (int) $registration['student_id'],
+            'document_type_id' => (int) $type['id'],
+            'status'           => 'belum',
+        ]);
+
+        return $this->documents->of((int) $registration['id'], (int) $type['id']) ?? [];
+    }
+
+    /**
+     * @param array<string, mixed>                                                           $registration
+     * @param array<string, mixed>                                                           $type
+     * @param array<string, mixed>|null                                                      $current
+     * @param array{file_path: string, original_name: string, mime: string, size_bytes: int} $stored
+     */
+    private function addVersion(array $registration, array $type, ?array $current, array $stored, ?int $staffId): int
+    {
+        $db = $this->documents->db;
+        $db->transException(true)->transStart();
+
+        $document = $current ?? $this->ensure($registration, $type);
+        $id       = (int) $document['id'];
+        $full     = $this->storage->root() . $stored['file_path'];
+
+        $this->versions->insert([
+            'student_document_id' => $id,
+            'file_path'           => $stored['file_path'],
+            'original_name'       => mb_substr($stored['original_name'], 0, 200),
+            'mime'                => $stored['mime'],
+            'size_bytes'          => $stored['size_bytes'],
+            'sha256'              => is_file($full) ? hash_file('sha256', $full) : null,
+            'uploaded_by'         => $staffId,
+        ]);
+
+        $changes = [
+            'status'             => 'diunggah',
+            'current_version_id' => (int) $this->versions->getInsertID(),
+            'note'               => null,
+            'verified_by'        => null,
+            'verified_at'        => null,
+        ];
+        $this->save($id, $document, $changes, $current !== null && $current['current_version_id'] !== null ? 'document_replaced' : 'document_uploaded', $this->describe($registration, $type), $staffId);
+
+        $db->transComplete();
+        $db->transException(false);
+
+        return $id;
+    }
+
+    /**
+     * @param array<string, mixed> $before
+     * @param array<string, mixed> $changes
+     */
+    private function save(int $id, array $before, array $changes, string $event, string $description, ?int $staffId): void
+    {
+        $this->documents->allowCallbacks(false)->update($id, $changes);
+        [$old, $new] = service('audit')->diff($before, $changes);
+        service('audit')->log($event, 'student_documents', $id, $old, $new, $description, $staffId);
+    }
+
+    /**
+     * Applicants may not change a document the committee already accepted, nor anything once their
+     * registration is cancelled.
+     *
+     * @param array<string, mixed>      $registration
      * @param array<string, mixed>|null $current
      *
      * @throws UploadRejected
      */
-    private function assertApplicantMayChange(array $applicant, ?array $current): void
+    private function assertApplicantMayChange(array $registration, ?array $current): void
     {
-        if (($applicant['status'] ?? '') === 'cancelled') {
+        if (($registration['status'] ?? '') === 'cancelled') {
             throw new UploadRejected(lang('Berkas.errCancelled'));
         }
 
-        if ($current !== null && $current['status'] === 'valid') {
+        if ($current !== null && $current['status'] === 'diterima') {
             throw new UploadRejected(lang('Berkas.errAlreadyValid'));
         }
     }
 
     /**
-     * Soft-deletes the current document (its file stays for the record).
-     *
-     * @param array<string, mixed>|null $current
-     */
-    private function retire(?array $current): void
-    {
-        if ($current === null) {
-            return;
-        }
-
-        $this->documents->allowCallbacks(false)->delete((int) $current['id']);
-        service('audit')->log('document_replaced', 'applicant_documents', (int) $current['id'], array_intersect_key($current, array_flip([
-            'applicant_id', 'document_type_id', 'file_path', 'original_name', 'status', 'note',
-        ])), null);
-    }
-
-    /**
-     * @param array<string, mixed> $applicant
+     * @param array<string, mixed> $registration
      * @param array<string, mixed> $type
      */
-    private function describe(array $applicant, array $type): string
+    private function describe(array $registration, array $type): string
     {
-        return $type['name'] . ' — ' . ($applicant['registration_number'] ?? ('#' . $applicant['id']));
+        return $type['name'] . ' — ' . ($registration['registration_number'] ?? ('#' . $registration['id']));
     }
 }

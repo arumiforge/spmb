@@ -6,7 +6,7 @@ namespace Modules\Kartu\Services;
 
 use CodeIgniter\Database\BaseConnection;
 use Modules\Kartu\Models\CardTokenModel;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use RuntimeException;
 
 /**
@@ -32,9 +32,9 @@ class CardTokenService
      * The applicant's active token, or a new one when they have none yet
      * (first print or download). Reprinting reuses the same token.
      */
-    public function tokenFor(int $applicantId, ?int $staffId = null): string
+    public function tokenFor(int $registrationId, ?int $staffId = null): string
     {
-        $active = $this->tokens->activeFor($applicantId);
+        $active = $this->tokens->activeFor($registrationId);
 
         if ($active !== null) {
             return (string) $active['token'];
@@ -44,9 +44,9 @@ class CardTokenService
 
         try {
             // Serialise concurrent first prints of the same applicant.
-            $this->lockApplicant($applicantId);
-            $active = $this->tokens->activeFor($applicantId);
-            $token  = $active !== null ? (string) $active['token'] : $this->issue($applicantId, $staffId);
+            $this->lockApplicant($registrationId);
+            $active = $this->tokens->activeFor($registrationId);
+            $token  = $active !== null ? (string) $active['token'] : $this->issue($registrationId, $staffId);
             $this->db->transComplete();
         } finally {
             $this->db->transException(false);
@@ -58,20 +58,20 @@ class CardTokenService
     /**
      * Revokes the current token (a lost or misused card) and issues a new one.
      */
-    public function renew(int $applicantId, int $staffId): string
+    public function renew(int $registrationId, int $staffId): string
     {
         $this->db->transException(true)->transStart();
 
         try {
-            $this->lockApplicant($applicantId);
-            $active = $this->tokens->activeFor($applicantId);
+            $this->lockApplicant($registrationId);
+            $active = $this->tokens->activeFor($registrationId);
 
             if ($active !== null) {
                 $this->tokens->allowCallbacks(false)->update($active['id'], ['revoked_at' => date('Y-m-d H:i:s')]);
-                service('audit')->log('card_revoked', 'applicants', $applicantId, null, ['card' => (int) $active['id']], 'Kartu lama tidak berlaku lagi', $staffId);
+                service('audit')->log('card_revoked', 'registrations', $registrationId, null, ['card' => (int) $active['id']], 'Kartu lama tidak berlaku lagi', $staffId);
             }
 
-            $token = $this->issue($applicantId, $staffId);
+            $token = $this->issue($registrationId, $staffId);
             $this->db->transComplete();
         } finally {
             $this->db->transException(false);
@@ -94,7 +94,7 @@ class CardTokenService
             return null;
         }
 
-        $applicant = model(ApplicantModel::class)->find((int) $row['applicant_id']);
+        $applicant = model(RegistrationModel::class, false)->withStudent((int) $row['registration_id']);
 
         if ($applicant === null) {
             return null;
@@ -123,29 +123,29 @@ class CardTokenService
         return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     }
 
-    private function issue(int $applicantId, ?int $staffId): string
+    private function issue(int $registrationId, ?int $staffId): string
     {
         $token = self::generate();
         $id    = $this->tokens->allowCallbacks(false)->insert([
-            'applicant_id' => $applicantId,
-            'token'        => $token,
-            'created_by'   => $staffId,
+            'registration_id' => $registrationId,
+            'token'           => $token,
+            'created_by'      => $staffId,
         ]);
 
         if ($id === false) {
             throw new RuntimeException('Card token could not be saved.');
         }
 
-        service('audit')->log('card_issued', 'applicants', $applicantId, null, ['card' => (int) $id], 'Kartu pendaftaran dibuat', $staffId);
+        service('audit')->log('card_issued', 'registrations', $registrationId, null, ['card' => (int) $id], 'Kartu pendaftaran dibuat', $staffId);
 
         return $token;
     }
 
-    private function lockApplicant(int $applicantId): void
+    private function lockApplicant(int $registrationId): void
     {
         $exists = $this->db->query(
-            'SELECT id FROM ' . $this->db->protectIdentifiers('applicants', true) . ' WHERE id = ? FOR UPDATE',
-            [$applicantId],
+            'SELECT id FROM ' . $this->db->protectIdentifiers('registrations', true) . ' WHERE id = ? FOR UPDATE',
+            [$registrationId],
         )->getRowArray();
 
         if ($exists === null) {

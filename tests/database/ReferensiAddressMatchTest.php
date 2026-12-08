@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\StudentModel;
 use Modules\Referensi\Libraries\AddressBackfill;
 use Modules\Referensi\Libraries\RegionMatcher;
 use Tests\Support\Database\FastDatabase;
@@ -12,7 +12,7 @@ use Tests\Support\Referensi\RegionFixtures;
 
 /**
  * Matching typed addresses to the region list (D-111): RegionMatcher examples
- * and the one-time backfill of earlier applicants (AddressBackfill).
+ * and the one-time backfill of earlier students (AddressBackfill).
  *
  * @internal
  */
@@ -114,24 +114,24 @@ final class ReferensiAddressMatchTest extends CIUnitTestCase
 
     public function testBackfillPreviewsThenSavesAndIsSafeToRepeat(): void
     {
-        $full    = $this->makeApplicant(['village' => 'Ds. Getas Pejaten', 'district' => 'Kec. Jati', 'regency' => 'Kudus', 'province' => 'Jateng']);
-        $partial = $this->makeApplicant(['village' => 'Desa Contoh', 'district' => 'Bae', 'regency' => 'Kudus', 'province' => 'Jawa Tengah']);
-        $none    = $this->makeApplicant(['village' => 'Antah', 'district' => 'Berantah', 'regency' => 'Entah', 'province' => 'Tidak Tahu']);
-        $empty   = $this->makeApplicant(['village' => null, 'district' => null, 'regency' => null, 'province' => null]);
+        $full    = $this->makeStudentAt(['village' => 'Ds. Getas Pejaten', 'district' => 'Kec. Jati', 'regency' => 'Kudus', 'province' => 'Jateng']);
+        $partial = $this->makeStudentAt(['village' => 'Desa Contoh', 'district' => 'Bae', 'regency' => 'Kudus', 'province' => 'Jawa Tengah']);
+        $none    = $this->makeStudentAt(['village' => 'Antah', 'district' => 'Berantah', 'regency' => 'Entah', 'province' => 'Tidak Tahu']);
+        $empty   = $this->makeStudentAt(['village' => null, 'district' => null, 'regency' => null, 'province' => null]);
 
         $backfill = new AddressBackfill();
-        $this->assertSame(3, $backfill->pendingCount(), 'the applicant without any address text is left out');
+        $this->assertSame(3, $backfill->pendingCount(), 'the student without any address text is left out');
 
         $preview = $backfill->run(true);
         $this->assertSame([3, 1, 1, 1, 2], [$preview['checked'], $preview['full'], $preview['partial'], $preview['none'], $preview['changed']]);
-        $this->assertNull(model(ApplicantModel::class, false)->find($full)['village_code'], 'a preview writes nothing');
+        $this->assertNull(model(StudentModel::class, false)->find($full)['village_code'], 'a preview writes nothing');
         $this->assertSame('Ds. Getas Pejaten, Kec. Jati, Kudus, Jateng', $preview['rows'][0]['typed']);
         $this->assertSame('Getaspejaten, Jati, Kab. Kudus, Jawa Tengah', $preview['rows'][0]['result']);
 
         $saved = $backfill->run(false);
         $this->assertSame(2, $saved['changed']);
 
-        $model = model(ApplicantModel::class, false);
+        $model = model(StudentModel::class, false);
         $row   = $model->find($full);
         $this->assertSame(['33', '33.19', '33.19.03', '33.19.03.2008'], [$row['province_code'], $row['regency_code'], $row['district_code'], $row['village_code']]);
         $this->assertSame(['Jawa Tengah', 'Kab. Kudus', 'Jati', 'Getaspejaten'], [$row['province'], $row['regency'], $row['district'], $row['village']]);
@@ -144,7 +144,7 @@ final class ReferensiAddressMatchTest extends CIUnitTestCase
         $this->assertNull($model->find($empty)['province_code']);
 
         // Each change is in the audit log, plus one summary.
-        $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'applicants', 'subject_id' => (string) $full]);
+        $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'students', 'subject_id' => (string) $full]);
         $this->seeInDatabase('audit_logs', ['event' => 'addresses_matched']);
 
         // Again: the complete row is skipped, the others are checked but nothing changes.

@@ -6,37 +6,44 @@ file with the prompt for the next stage before it ends (D-138).
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 
-Stage: overhaul 3 — schema (docs/overhaul-plan.md section 4, row 3).
+Stage: overhaul 4 — settings and users (docs/overhaul-plan.md section 4, row 4).
 
-Base: stage 2 is PR #69 (`claude/overhaul-2-shells` → `react`). If it is merged, cut your branch from `origin/react`;
-if it is still open, cut it from `origin/claude/overhaul-2-shells`. Push after the first commit and open the PR into
-`react` right away.
+Base: stage 3 is PR #70 (`pw/inspiring-allen-lnfkmk` → `react`). If it is merged, cut your branch from
+`origin/react`; if it is still open, cut it from `origin/pw/inspiring-allen-lnfkmk`. Push after the first commit
+and open the PR into `react` right away.
 
-Read first: docs/overhaul-plan.md sections 2 (all of it: 2.1–2.10) and 3; docs/data-dictionary.md (every table and
-column, old → new mapping); D-115…D-130 (features behind the tables), D-133, D-139, D-142, D-143 in docs/decisions.md;
-docs/coordination.md; tests/unit/MigrationTimestampsTest.php; tests/_support (FastDatabase); app/Database/Migrations
-and the module migrations (app/Modules/*/Database/Migrations); the current models of Pendaftaran, Berkas, Kartu, Tes;
-app/Config/AuthGroups.php + tests/unit/AuthGroupsTest.php; the `spmb-module` skill.
+Read first: docs/overhaul-plan.md section 3 (page → block mapping for the settings, users and profile pages) and
+section 4 row 4; docs/data-dictionary.md sections 1–3; D-115…D-121, D-130, D-133, D-142, D-143 and D-144 in
+docs/decisions.md; docs/coordination.md; the React kits (resources/js: layouts, DataTable + TableParams, form kit,
+FileDrop, ConfirmDialog, StatusBadge) and their Vitest tests; the current PHP settings pages (app/Modules/Pengaturan,
+the Pengaturan controllers of Berkas, Kartu and Tes, Fitur, Kondisi Server), Pengguna and Profil with 2FA and their
+feature tests; app/Config/AuthGroups.php (roles of D-130); the stage 3 services the forms must use:
+RegistrationNumber (isValidFormat, format, usage), WaveRules, WaveResolver, ClassStatementModel (version bump),
+DocumentTypeModel (KINDS, DUE); app/Modules/Pendaftaran/Config/Routes.php (the `gelombang` and
+`pengaturan.pendaftaran` routes still show the "sedang diperbarui" page); the `spmb-ui`, `spmb-copy` and
+`bahasa-indonesia-plain` skills.
 
 Scope:
-1. Coordinator first: AuthGroups per plan 2.10 (superadmin, admin, panitia, bendahara, pimpinan,
-   petugas_perlengkapan, petugas_tes; `wawancara.view`/`wawancara.edit` in no role) with tests; hand out migration
-   timestamps; write the core migrations of 2.2 (academic_years, class_types, class_statements, registration_waves,
-   students, guardians, registrations with the status areas of D-127, registration_history, consent_records).
-2. Then up to 2 sub-agents with separate file lists: (a) documents 2.3 (document_types columns, student_documents,
-   student_document_versions, upload_drafts + `spmb:bersihkan-draf`) and their models; (b) tests 2.4 repoint
-   (test_sessions, test_assignments, test_schedule_changes) and registration_counters scope `year:<id>`.
-   Tables of 2.4 for scores/results and 2.5–2.8 come in their own stages (12–17) unless the data dictionary needs them now.
-3. In-place data move (2.9 steps 1–7, the drop of old tables in a separate last migration with a down() that
-   recreates them empty); same ids for registrations; demo data must move (`php spark spmb:install --demo`, then migrate).
-4. Models and services: number generator tokens `{YY}{G}{K}{NNN}` + `{ACAK}` (D-117, row-locked counter per year,
-   refusal at the end, warning at 90%), wave resolver from time, overlap check, status areas, registration history.
-5. Delete the old Pendaftaran/Berkas/Kartu/Tes controllers, views and view tests that the schema breaks (replaced by
-   the React pages in stages 5–9, not skipped); keep the public site and dashboard routes working where they still can,
-   or answer a friendly "sedang diperbarui" page.
+1. Coordinator first: routes, menu entries and shared props for the new pages; hand out file lists; shared files
+   (AuthGroups, language files, CHANGELOG, decisions) stay with the coordinator.
+2. Up to 3 sub-agents with separate file lists:
+   (a) school identity, security (2FA policy), features (module on/off), server page; Pengguna with several
+       roles per user and the per-user interview permission (`wawancara.view`/`wawancara.edit`); Profil + 2FA.
+   (b) registration settings: academic years (status, make current), classes + statements (required flag,
+       text versions per D-116), waves with times (WaveRules: number 1–9, no overlap, re-registration order,
+       quota modes; status from WaveResolver), registration (number format with {YY} {G} {K} {NNN} {ACAK},
+       live preview, usage and the 90% warning, restart per year or never, online switch, fields of D-120 as
+       required / optional / staff only / hidden).
+   (c) document types (kind upload/paper, in form, due for self-registered and assisted, show on card, sizes,
+       extensions, example templates), card settings, tes settings.
+   Each React page replaces its PHP page in the same PR; delete the old views and their view tests (replaced, not
+   skipped). Plain friendly Indonesian on every page (Super Admin pages may use technical words).
+3. `php spark spmb:install --demo` seeds the new settings (classes, statements, waves with times, document kinds)
+   so every settings page has data to show.
 
-Done when: `php spark migrate` on a copy of the demo database moves everything (test proves counts and ids);
-composer test, composer lint, npm run build, typecheck, lint:js and test:js are green; docs (data-dictionary.md if
-names changed, CHANGELOG.md, decisions for any deviation) updated; PR into `react` open; docs/progress.md updated;
-this file replaced with the prompt for stage 4 (settings and users). Then stop.
+Done when: every settings, users and profile page works in React with feature tests (Inertia assertions) and Vitest
+tests for the form logic; the demo install seeds the new settings; composer test, composer lint, npm run build,
+typecheck, lint:js and test:js are green; docs (CHANGELOG.md, decisions for any deviation, guides under /panduan
+that name the settings pages) updated; PR into `react` open; docs/progress.md updated; this file replaced with
+the prompt for stage 5 (public registration). Then stop.
 ```

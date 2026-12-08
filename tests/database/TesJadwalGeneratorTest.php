@@ -82,7 +82,7 @@ final class TesJadwalGeneratorTest extends CIUnitTestCase
         $rows = model(TestSessionModel::class)->orderBy('starts_at')->findAll();
         $this->assertSame(['2027-06-12', '2027-06-12'], array_column($rows, 'test_date'));
         $this->assertSame([(string) $wave, (string) $wave], array_map('strval', array_column($rows, 'wave_id')));
-        $this->assertSame('2027/2028', $rows[0]['academic_year']);
+        $this->assertSame($this->currentYearId(), (int) $rows[0]['academic_year_id']);
         $this->seeInDatabase('audit_logs', ['event' => 'sessions_generated', 'subject_type' => 'test_sessions', 'user_id' => $staff->id]);
         $this->dontSeeInDatabase('audit_logs', ['event' => 'created', 'subject_type' => 'test_sessions']);
 

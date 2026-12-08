@@ -1,5 +1,7 @@
 # Module: Berkas
 
+> **Overhaul (D-144):** stage 3 replaced `applicant_documents` with `student_documents` + `student_document_versions` + `upload_drafts` (D-118, `DocumentService`); the queue, review and upload pages below return in React in a later stage.
+
 Applicant documents (FR-DOC-01…04, D-036): which documents are required, upload
 by applicants or staff, safe storage, the committee's check, and the overall
 document status of each applicant. Requires the Pendaftaran module.

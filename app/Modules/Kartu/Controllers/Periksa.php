@@ -8,7 +8,7 @@ use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Kartu\Models\CardTokenModel;
 use Modules\Kartu\Services\CardPdf;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 
 /**
  * Card checks: the public page a QR code opens (/kartu/<token>, minimal data,
@@ -36,7 +36,7 @@ class Periksa extends BaseController
 
         $tokens    = model(CardTokenModel::class);
         $row       = $tokens->findByToken($token);
-        $applicant = $row === null ? null : model(ApplicantModel::class)->find((int) $row['applicant_id']);
+        $applicant = $row === null ? null : model(RegistrationModel::class, false)->withStudent((int) $row['registration_id']);
         $state     = 'invalid';
 
         if ($row !== null && $row['revoked_at'] === null && $applicant !== null) {
@@ -102,14 +102,14 @@ class Periksa extends BaseController
         $row       = preg_match('/\A[A-Za-z0-9_-]{20,64}\z/', $code) === 1 ? $tokens->findByToken($code) : null;
 
         if ($row !== null) {
-            $applicant = model(ApplicantModel::class)->find((int) $row['applicant_id']);
+            $applicant = model(RegistrationModel::class, false)->withStudent((int) $row['registration_id']);
             $card      = $row['revoked_at'] === null ? 'valid' : 'revoked';
 
             if ($card === 'valid') {
                 $tokens->touch((int) $row['id']);
             }
         } else {
-            $applicant = model(ApplicantModel::class)->where('registration_number', mb_substr($query, 0, 30))->first();
+            $applicant = model(RegistrationModel::class, false)->findByNumber(mb_substr($query, 0, 30));
             $row       = $applicant === null ? null : $tokens->activeFor((int) $applicant['id']);
             $card      = $row === null ? 'none' : 'valid';
         }

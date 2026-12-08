@@ -1,5 +1,7 @@
 # Module: Referensi
 
+> **Overhaul (D-144):** stage 3 moved the school choice to `registrations.origin_school_*` and the address codes to `students`; Sekolah Lain and Alamat pendaftar update those tables.
+
 Previous schools (SD, MI, SDLB, SLB) that applicants choose on the registration
 form (FR-REG-06, D-012), plus the school part of the import requirement (FR-RPT-04).
 Table `ref_sekolah` (foundation migration), model `Modules\Referensi\Models\SchoolModel`.

@@ -34,8 +34,28 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   sorting, search, filters), form kit (react-hook-form + zod, Indonesian messages, server errors on the fields),
   FileDrop, ConfirmDialog/useConfirm, Toaster for flash messages, EmptyState, Art with `--art-*` tokens,
   StatusBadge; shadcn/ui sidebar, breadcrumb, alert-dialog, form, pagination, progress and sonner primitives.
+- Overhaul stage 3, schema (D-144): the ERD core tables (`academic_years`, `class_types`, `class_statements`,
+  `registration_waves`, `students`, `guardians`, `registrations`, `registration_history`, `consent_records`), the
+  interview lists and tables, `student_documents` with `student_document_versions`, paper receipt and
+  `upload_drafts` (`php spark spmb:bersihkan-draf`), and the roles of D-130 (Bendahara, Pimpinan, Petugas
+  Perlengkapan, Petugas Tes). New services: `RegistrationService` (number, wave from the time of saving,
+  required statements, guardians, class and wave changes with a reason), number tokens `{YY}`, `{G}`, `{K}`,
+  `{NNN}` and `{ACAK}` with a 90% warning and a refusal when the sequence is full (D-117), `WaveResolver` and
+  `WaveRules` (times, status, no overlap, D-121), `RegistrationStatus` and `RegistrationHistory` for the status
+  areas (D-127), `DocumentService` for uploads, checks and paper receipt (D-118), and `RegistrationStats`.
+- The page "Halaman ini sedang diperbarui" (`App/Updating`) for the pages the new schema replaced until their
+  React page arrives; the routes keep their names and permission filters.
 
 ### Changed
+- In-place data move (stage 3): every applicant becomes a student and a registration with the same id; waves,
+  documents (with their ids), test sessions, seats, schedule changes, card tokens, counters (`year:<id>`) and
+  audit entries move to the new tables; the old `applicants`, `waves` and `applicant_documents` tables are
+  dropped last. The card shows the NISN (masked), the class and "jadwal tes akan diinformasikan" until a seat is
+  given. The dashboard counts "Daftar sendiri" and "Dibantu di sekolah"; Statistik, the public schedule, Sekolah
+  Lain and Alamat pendaftar read the new tables. Document statuses are belum, diunggah, diterima, ditolak and
+  perlu diperbaiki; test status adds "selesai". The old PHP pages for registration, cek-status, the private link,
+  the applicant list, waves, document checks, attendance and participants are removed with their tests; they
+  return in React in their stage (D-144).
 - Shared props gain `languages` and `urls`; the theme choice is remembered per browser (`spmb-theme`, light by
   default). `npm run build` also writes `build/ssr/ssr.js`; `npm run ssr` runs it. Vite assets use the `/build/`
   base. New frontend libraries (MIT): react-hook-form, @hookform/resolvers, zod, @tanstack/react-table, sonner.

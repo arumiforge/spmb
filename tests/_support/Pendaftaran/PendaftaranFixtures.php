@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support\Pendaftaran;
 
-use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use Config\Services;
-use Modules\Pendaftaran\Models\WaveModel;
 
 /**
- * Shared helpers for the Pendaftaran tests: staff users, waves and a valid
- * applicant form submission.
+ * Shared helpers for tests written before the overhaul schema: staff users, waves with the old date
+ * columns and registrations from old applicant-style columns, on top of RegistrationFixtures.
  */
 trait PendaftaranFixtures
 {
+    use RegistrationFixtures;
+
     /**
      * Pendaftaran.* settings the tests may change; forgotten in tearDown.
      *
@@ -45,29 +45,19 @@ trait PendaftaranFixtures
 
     protected function makeUser(string $group): User
     {
-        $users = model(UserModel::class, false);
-        $name  = 'u' . str_replace('-', '', $group) . bin2hex(random_bytes(3));
-        $users->save(new User(['username' => $name, 'email' => $name . '@example.test', 'password' => 'Rahasia-Kuat-2027', 'full_name' => 'Petugas ' . $group]));
-        $user = $users->findById($users->getInsertID());
-        $user->addGroup($group);
-
-        return $user;
+        return $this->makeStaff($group);
     }
 
     /**
-     * A wave of the configured academic year; open today unless dates are given.
+     * A registration from old applicant-style columns (see makeFromApplicantColumns()).
      *
-     * @param array<string, mixed> $overrides
+     * @param array<string, mixed> $data
+     *
+     * @return int the registration id
      */
-    protected function makeWave(array $overrides = []): int
+    protected function makeApplicant(array $data = []): int
     {
-        return (int) model(WaveModel::class)->insert($overrides + [
-            'academic_year' => (string) setting('Pendaftaran.academicYear'),
-            'name'          => 'Gelombang 1',
-            'starts_on'     => date('Y-m-d', strtotime('-10 days')),
-            'ends_on'       => date('Y-m-d', strtotime('+10 days')),
-            'is_active'     => 1,
-        ]);
+        return (int) $this->makeFromApplicantColumns($data)['id'];
     }
 
     /**

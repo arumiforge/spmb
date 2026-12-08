@@ -6,37 +6,37 @@ namespace Modules\Referensi\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\RedirectResponse;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Referensi\Models\SchoolModel;
 
 /**
- * Schools typed by applicants because they were not in the list ("Sekolah lain").
+ * Schools typed during registration because they were not in the list ("Sekolah lain").
  * Staff map each typed name to a list entry (or add it to the list); the
- * applicants are updated through ApplicantModel, so every change is audited.
+ * registrations are updated through RegistrationModel, so every change is audited.
  */
 class SekolahLain extends BaseController
 {
     private const PER_PAGE = 25;
 
     /**
-     * Number of applicants still waiting for a mapping (0 when Pendaftaran has no table yet).
+     * Number of registrations still waiting for a mapping (0 when Pendaftaran has no table yet).
      */
     public static function unmappedCount(): int
     {
         $db = db_connect();
 
-        if (! $db->tableExists('applicants')) {
+        if (! $db->tableExists('registrations')) {
             return 0;
         }
 
-        return self::unmapped($db->table('applicants'))->countAllResults();
+        return self::unmapped($db->table('registrations'))->countAllResults();
     }
 
     public function index(): string
     {
-        $builder = self::unmapped(db_connect()->table('applicants'))
-            ->select('MIN(TRIM(previous_school_name)) AS name, COUNT(*) AS total')
-            ->groupBy('TRIM(previous_school_name)')
+        $builder = self::unmapped(db_connect()->table('registrations'))
+            ->select('MIN(TRIM(origin_school_name)) AS name, COUNT(*) AS total')
+            ->groupBy('TRIM(origin_school_name)')
             ->orderBy('total', 'DESC')
             ->orderBy('name', 'ASC');
 
@@ -66,7 +66,7 @@ class SekolahLain extends BaseController
             return redirect()->route('referensi.lain');
         }
 
-        $count = count($this->applicantIds($name));
+        $count = count($this->registrationIds($name));
 
         if ($count === 0) {
             return redirect()->route('referensi.lain')->with('warning', lang('Referensi.mapNothing'));
@@ -127,27 +127,27 @@ class SekolahLain extends BaseController
     }
 
     /**
-     * Points every unmapped applicant who typed $name to $school.
+     * Points every unmapped registration that typed $name to $school.
      *
      * @param array<string, mixed> $school
      */
     private function mapTo(string $name, array $school): RedirectResponse
     {
-        $ids = $this->applicantIds($name);
+        $ids = $this->registrationIds($name);
 
         if ($ids === []) {
             return redirect()->route('referensi.lain')->with('warning', lang('Referensi.mapNothing'));
         }
 
-        $applicants = model(ApplicantModel::class);
+        $registrations = model(RegistrationModel::class);
 
         foreach ($ids as $id) {
-            $applicants->update($id, ['previous_school_id' => (int) $school['id']]);
+            $registrations->update($id, ['origin_school_id' => (int) $school['id']]);
         }
 
-        service('audit')->log('school_mapped', 'ref_sekolah', (int) $school['id'], ['previous_school_name' => $name], [
-            'previous_school_id' => (int) $school['id'],
-            'applicants'         => count($ids),
+        service('audit')->log('school_mapped', 'ref_sekolah', (int) $school['id'], ['origin_school_name' => $name], [
+            'origin_school_id' => (int) $school['id'],
+            'registrations'    => count($ids),
         ], $name . ' → ' . $school['name']);
 
         return redirect()->route('referensi.lain')
@@ -157,11 +157,11 @@ class SekolahLain extends BaseController
     /**
      * @return list<int>
      */
-    private function applicantIds(string $name): array
+    private function registrationIds(string $name): array
     {
-        $rows = self::unmapped(db_connect()->table('applicants'))
+        $rows = self::unmapped(db_connect()->table('registrations'))
             ->select('id')
-            ->where('TRIM(previous_school_name)', $name)
+            ->where('TRIM(origin_school_name)', $name)
             ->get()->getResultArray();
 
         return array_map('intval', array_column($rows, 'id'));
@@ -181,9 +181,9 @@ class SekolahLain extends BaseController
      */
     private static function unmapped($builder)
     {
-        return $builder->where('previous_school_id', null)
-            ->where('previous_school_name IS NOT NULL')
-            ->where("TRIM(previous_school_name) != ''")
+        return $builder->where('origin_school_id', null)
+            ->where('origin_school_name IS NOT NULL')
+            ->where("TRIM(origin_school_name) != ''")
             ->where('deleted_at', null);
     }
 }

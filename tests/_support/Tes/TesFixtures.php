@@ -4,52 +4,36 @@ declare(strict_types=1);
 
 namespace Tests\Support\Tes;
 
-use App\Models\UserModel;
-use CodeIgniter\Shield\Entities\User;
-use Modules\Pendaftaran\Models\ApplicantModel;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestRoomModel;
 use Modules\Tes\Models\TestSessionModel;
+use Tests\Support\Pendaftaran\RegistrationFixtures;
 
 /**
- * Waves, applicants, rooms, sessions, assignments and staff for Tes tests,
- * inserted through the shared models (phase 3 foundation). Shared by all
- * phase 3 work packages: add new helpers in your own trait, do not change these.
+ * Registrations, rooms, sessions, assignments and staff for Tes tests (waves and staff come from
+ * RegistrationFixtures).
  */
 trait TesFixtures
 {
+    use RegistrationFixtures;
+
     private int $tesSequence = 0;
 
     /**
-     * @param array<string, mixed> $overrides
-     */
-    protected function makeWave(array $overrides = []): int
-    {
-        return (int) model(WaveModel::class, false)->insert($overrides + [
-            'academic_year' => '2027/2028',
-            'name'          => 'Gelombang 1',
-            'starts_on'     => '2027-01-04',
-            'ends_on'       => '2027-02-27',
-            'is_active'     => 1,
-        ]);
-    }
-
-    /**
-     * Applicant of 2027/2028; numbers PMB-2027-0001, -0002, ... in insert order.
+     * Registration of the current year (2027/2028 in tests); numbers PMB-2027-0001, -0002, ... in
+     * insert order. Takes the old applicants-style columns (makeFromApplicantColumns).
      *
      * @param array<string, mixed> $overrides
      *
-     * @return array<string, mixed> applicants row
+     * @return array<string, mixed> RegistrationModel::withStudent() row
      */
     protected function makeApplicant(array $overrides = []): array
     {
         $this->tesSequence++;
 
-        $id = model(ApplicantModel::class, false)->insert($overrides + [
+        return $this->makeFromApplicantColumns($overrides + [
             'registration_number'  => sprintf('PMB-2027-%04d', $this->tesSequence),
-            'academic_year'        => '2027/2028',
-            'wave_id'              => null,
             'method'               => $this->tesSequence % 2 === 0 ? 'offline' : 'online',
             'full_name'            => 'Siti Aminah ' . $this->tesSequence,
             'name_key'             => 'siti aminah ' . $this->tesSequence,
@@ -61,8 +45,6 @@ trait TesFixtures
             'previous_school_name' => 'SD Negeri 1 Contoh',
             'registered_at'        => '2027-01-05 08:00:00',
         ]);
-
-        return model(ApplicantModel::class, false)->find($id);
     }
 
     /**
@@ -88,15 +70,20 @@ trait TesFixtures
     {
         $overrides['room_id'] ??= $this->makeRoom();
 
+        if (array_key_exists('academic_year', $overrides)) {
+            $overrides['academic_year_id'] = (int) (model(AcademicYearModel::class, false)->byCode((string) $overrides['academic_year'])['id'] ?? $this->makeAcademicYear((string) $overrides['academic_year'], ['status' => 'draft']));
+            unset($overrides['academic_year']);
+        }
+
         return (int) model(TestSessionModel::class, false)->insert($overrides + [
-            'academic_year' => '2027/2028',
-            'wave_id'       => null,
-            'test_date'     => '2027-06-12',
-            'starts_at'     => '07:30:00',
-            'ends_at'       => '09:30:00',
-            'quota'         => 20,
-            'label'         => 'Sesi 1',
-            'is_active'     => 1,
+            'academic_year_id' => $this->currentYearId(),
+            'wave_id'          => null,
+            'test_date'        => '2027-06-12',
+            'starts_at'        => '07:30:00',
+            'ends_at'          => '09:30:00',
+            'quota'            => 20,
+            'label'            => 'Sesi 1',
+            'is_active'        => 1,
         ]);
     }
 
@@ -106,22 +93,12 @@ trait TesFixtures
      *
      * @param array<string, mixed> $overrides
      */
-    protected function makeAssignment(int $applicantId, int $sessionId, array $overrides = []): int
+    protected function makeAssignment(int $registrationId, int $sessionId, array $overrides = []): int
     {
         return (int) model(TestAssignmentModel::class, false)->insert($overrides + [
-            'applicant_id' => $applicantId,
-            'session_id'   => $sessionId,
-            'status'       => TestAssignmentModel::PENDING,
+            'registration_id' => $registrationId,
+            'session_id'      => $sessionId,
+            'status'          => TestAssignmentModel::PENDING,
         ]);
-    }
-
-    protected function makeStaff(string $group): User
-    {
-        $users = model(UserModel::class, false);
-        $users->save(new User(['username' => 'tes' . str_replace('-', '', $group), 'email' => 'tes-' . $group . '@example.test', 'password' => 'Rahasia-Kuat-2027']));
-        $user = $users->findById($users->getInsertID());
-        $user->addGroup($group);
-
-        return $user;
     }
 }

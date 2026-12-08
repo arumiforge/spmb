@@ -4,50 +4,41 @@ declare(strict_types=1);
 
 namespace Modules\Berkas\Services;
 
-use DateTimeImmutable;
-use Modules\Berkas\Models\ApplicantDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Models\StudentDocumentModel;
 
 /**
- * Data for the applicant panels and the review screen: one row per active
- * document type with the applicant's current document.
+ * Data for the document panels of a registration: one row per active document type with the
+ * registration's document (and its current file), when it is due and who checked it.
  */
 final class PanelData
 {
     /**
-     * @return list<array{type: array<string, mixed>, doc: array<string, mixed>|null, verifier: string|null}>
+     * @param array<string, mixed> $registration registrations row (id, student_id, method)
+     *
+     * @return list<array{type: array<string, mixed>, doc: array<string, mixed>|null, due: string, accepted_before: bool, verifier: string|null}>
      */
-    public static function rows(int $applicantId): array
+    public static function rows(array $registration): array
     {
-        $types = model(DocumentTypeModel::class, false)->active();
-        $docs  = model(ApplicantDocumentModel::class, false)->currentFor($applicantId);
-        $names = self::staffNames(array_column($docs, 'verified_by'));
-        $rows  = [];
+        $documents = model(StudentDocumentModel::class, false);
+        $types     = model(DocumentTypeModel::class, false)->active();
+        $docs      = $documents->forRegistration((int) $registration['id']);
+        $accepted  = $documents->acceptedTypesOfStudent((int) $registration['student_id']);
+        $names     = self::staffNames([...array_column($docs, 'verified_by'), ...array_column($docs, 'received_by')]);
+        $rows      = [];
 
         foreach ($types as $type) {
             $doc    = $docs[(int) $type['id']] ?? null;
             $rows[] = [
-                'type'     => $type,
-                'doc'      => $doc,
-                'verifier' => $doc !== null && $doc['verified_by'] !== null ? ($names[(int) $doc['verified_by']] ?? null) : null,
+                'type'            => $type,
+                'doc'             => $doc,
+                'due'             => DocumentTypeModel::dueFor($type, (string) ($registration['method'] ?? 'mandiri')),
+                'accepted_before' => ($doc['status'] ?? null) !== 'diterima' && in_array((int) $type['id'], $accepted, true),
+                'verifier'        => $doc !== null && $doc['verified_by'] !== null ? ($names[(int) $doc['verified_by']] ?? null) : null,
             ];
         }
 
         return $rows;
-    }
-
-    /**
-     * Deadline for "menyusul" documents as an Indonesian date, or null.
-     */
-    public static function deadline(): ?string
-    {
-        $value = (string) setting('Berkas.deadline');
-
-        if ($value === '' || DateTimeImmutable::createFromFormat('!Y-m-d', $value) === false) {
-            return null;
-        }
-
-        return tanggal_indo($value);
     }
 
     /**

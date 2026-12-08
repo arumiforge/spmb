@@ -6,23 +6,25 @@ namespace Modules\Pendaftaran\Database\Seeds;
 
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Database\Seeder;
-use Modules\Berkas\Models\ApplicantDocumentModel;
+use DateTimeImmutable;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Models\StudentDocumentModel;
 use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Services\UploadRejected;
-use Modules\Pendaftaran\Libraries\ApplicantForm;
-use Modules\Pendaftaran\Models\ApplicantModel;
-use Modules\Pendaftaran\Models\WaveModel;
-use Modules\Pendaftaran\Services\ApplicantService;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\ClassStatementModel;
+use Modules\Pendaftaran\Models\ClassTypeModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
+use Modules\Pendaftaran\Services\RegistrationService;
 
 /**
- * Development data (php spark spmb:install --demo): three waves for the
- * configured academic year, the first open today, about 30 applicants
- * registered through ApplicantService, and one "complete example" applicant
- * with every field filled in, a guardian, a school from the list and (when the
- * Berkas module is on) every document uploaded and checked, so staff can see
- * what a complete record looks like. Idempotent: waves and the 30 applicants
- * only for a year without any, the example only when it does not exist yet.
+ * Development data (php spark spmb:install --demo): a Tahfidz class with its extra statement beside the
+ * regular class, three waves with times for the current academic year (the first open now), about 30
+ * registrations made through RegistrationService in both classes, and one "complete example" with every
+ * field filled in, a guardian, a school from the list and (when the Berkas module is on) every document
+ * uploaded and checked, so staff can see what a complete record looks like. Idempotent: the class, waves
+ * and the 30 registrations only when missing, the example only when it does not exist yet.
  */
 class DemoSeeder extends Seeder
 {
@@ -89,35 +91,62 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        $year  = (string) setting('Pendaftaran.academicYear');
-        $waves = model(WaveModel::class);
+        $year   = model(AcademicYearModel::class, false)->currentOrFail();
+        $waves  = model(RegistrationWaveModel::class, false);
+        $yearId = (int) $year['id'];
 
-        if ($waves->forYear($year) === []) {
-            $day = static fn (int $offset): string => date('Y-m-d', strtotime(($offset >= 0 ? '+' : '') . $offset . ' days'));
-            $waves->insert(['academic_year' => $year, 'name' => 'Gelombang 1', 'starts_on' => $day(-20), 'ends_on' => $day(25), 'quota' => 120, 'is_active' => 1, 'description' => 'Gelombang pertama (data contoh).']);
-            $waves->insert(['academic_year' => $year, 'name' => 'Gelombang 2', 'starts_on' => $day(26), 'ends_on' => $day(70), 'quota' => 80, 'is_active' => 1]);
-            $waves->insert(['academic_year' => $year, 'name' => 'Gelombang 3', 'starts_on' => $day(71), 'ends_on' => $day(110), 'quota' => null, 'is_active' => 1]);
+        $this->seedTahfidz();
+
+        if ($waves->withDeleted()->where('academic_year_id', $yearId)->countAllResults() === 0) {
+            $at = static fn (int $days, string $time): string => date('Y-m-d', strtotime(($days >= 0 ? '+' : '') . $days . ' days')) . ' ' . $time;
+            $waves->insert(['academic_year_id' => $yearId, 'number' => 1, 'name' => 'Gelombang 1', 'opens_at' => $at(-20, '08:00:00'), 'closes_at' => $at(25, '23:59:59'), 'quota' => 120, 'quota_mode' => 'close', 'announcement_at' => $at(40, '09:00:00'), 'is_active' => 1, 'description' => 'Gelombang pertama (data contoh).']);
+            $waves->insert(['academic_year_id' => $yearId, 'number' => 2, 'name' => 'Gelombang 2', 'opens_at' => $at(26, '08:00:00'), 'closes_at' => $at(70, '23:59:59'), 'quota' => 80, 'quota_mode' => 'close', 'test_schedule_pending' => 1, 'is_active' => 1]);
+            $waves->insert(['academic_year_id' => $yearId, 'number' => 3, 'name' => 'Gelombang 3', 'opens_at' => $at(71, '08:00:00'), 'closes_at' => $at(110, '23:59:59'), 'is_active' => 1]);
         }
 
-        if (model(ApplicantModel::class)->withDeleted()->where('academic_year', $year)->countAllResults() === 0) {
-            $this->seedApplicants($waves);
+        if (model(RegistrationModel::class, false)->withDeleted()->where('academic_year_id', $yearId)->countAllResults() === 0) {
+            $this->seedRegistrations($yearId);
         }
 
-        $this->example = $this->seedCompleteExample($year);
+        $this->example = $this->seedCompleteExample($yearId);
         $this->report();
     }
 
     /**
-     * About 30 applicants with a mix of methods and statuses, and two possible duplicates.
+     * The demo's second class (D-115) and its extra statement (D-116). A real school's classes come from
+     * its branding pack.
      */
-    private function seedApplicants(WaveModel $waves): void
+    private function seedTahfidz(): void
     {
-        $schoolIds = $this->db->tableExists('ref_sekolah')
-            ? array_map('intval', array_column($this->db->table('ref_sekolah')->select('id')->where('is_active', 1)->limit(20)->get()->getResultArray(), 'id'))
+        $classes = model(ClassTypeModel::class, false);
+
+        if ($classes->withDeleted()->where('code', 2)->countAllResults() > 0) {
+            return;
+        }
+
+        $id = (int) $classes->insert([
+            'code'        => 2, 'name' => 'Kelas Tahfidz', 'name_en' => "Qur'an memorisation class", 'name_ar' => 'فصل تحفيظ القرآن',
+            'description' => "Kelas dengan program hafalan Al-Qur'an dan asrama (data contoh).", 'is_active' => 1, 'sort_order' => 2,
+        ]);
+        model(ClassStatementModel::class, false)->insert([
+            'class_type_id' => $id, 'code' => 'siap_mondok', 'text' => 'Saya siap dan bersedia untuk mondok.',
+            'text_en'       => 'I am ready and willing to live at the boarding school.', 'text_ar' => 'أنا مستعد وراغب في الإقامة في المعهد.',
+            'is_required'   => 1, 'is_active' => 1, 'sort_order' => 1,
+        ]);
+    }
+
+    /**
+     * About 30 registrations with a mix of classes, methods and statuses, and two possible duplicates.
+     */
+    private function seedRegistrations(int $yearId): void
+    {
+        $schools = $this->db->tableExists('ref_sekolah')
+            ? $this->db->table('ref_sekolah')->select('id, npsn, level')->where('is_active', 1)->limit(20)->get()->getResultArray()
             : [];
-        $service = new ApplicantService();
-        $model   = model(ApplicantModel::class);
-        $online  = (bool) setting('Pendaftaran.onlineOpen') && $waves->current() !== null;
+        $service = new RegistrationService();
+        $classes = model(ClassTypeModel::class, false)->active();
+        $waves   = model(RegistrationWaveModel::class, false)->forYear($yearId);
+        $staff   = $this->db->table('users')->select('id')->orderBy('id', 'ASC')->get(1)->getRowArray();
         mt_srand(2027);
 
         for ($i = 0; $i < 30; $i++) {
@@ -125,23 +154,35 @@ class DemoSeeder extends Seeder
             $last   = self::LAST_NAMES[($i * 7) % count(self::LAST_NAMES)];
             $gender = in_array($first, ['Siti', 'Nur', 'Aisyah', 'Dewi', 'Putri', 'Laila', 'Zahra', 'Nabila', 'Salsabila', 'Kirana'], true) ? 'P' : 'L';
             $birth  = sprintf('%d-%02d-%02d', (int) date('Y') - 12 + ($i % 2), 1 + ($i * 5) % 12, 1 + ($i * 11) % 28);
+            $school = $schools !== [] && $i % 4 !== 0 ? $schools[$i % count($schools)] : null;
+            $class  = $classes[$i % 3 === 2 && count($classes) > 1 ? 1 : 0];
             $data   = [
-                'full_name'   => $first . ' ' . $last,
-                'gender'      => $gender,
-                'birth_place' => self::PLACES[$i % count(self::PLACES)],
-                'birth_date'  => $birth,
-                'nisn'        => sprintf('01%08d', 12345 + $i * 97),
-                'nik'         => $i % 3 === 0 ? null : sprintf('331901%010d', 4400000 + $i * 131),
-                'religion'    => 'Islam',
-                'address'     => 'Jl. Contoh No. ' . ($i + 1) . ', RT 0' . (1 + $i % 5) . '/RW 0' . (1 + $i % 3),
+                'class_type_id' => (int) $class['id'],
+                'method'        => $i % 3 === 1 ? 'dibantu' : 'mandiri',
+                'full_name'     => $first . ' ' . $last,
+                'gender'        => $gender,
+                'birth_place'   => self::PLACES[$i % count(self::PLACES)],
+                'birth_date'    => $birth,
+                'nisn'          => sprintf('01%08d', 12345 + $i * 97),
+                'nik'           => $i % 3 === 0 ? null : sprintf('331901%010d', 4400000 + $i * 131),
+                'religion'      => 'Islam',
+                'address'       => 'Jl. Contoh No. ' . ($i + 1),
+                'rt'            => '00' . (1 + $i % 5),
+                'rw'            => '00' . (1 + $i % 3),
                 ...($i % 10 === 9 ? self::TYPED_ADDRESSES[intdiv($i, 10)] : self::region(self::VILLAGES[$i % count(self::VILLAGES)])),
-                'father_name'          => 'Bapak ' . $last,
-                'mother_name'          => 'Ibu ' . $last,
-                'has_guardian'         => '0',
-                'parent_phone'         => sprintf('0812%08d', 30000000 + $i * 1717),
-                'previous_school_id'   => $schoolIds !== [] && $i % 4 !== 0 ? $schoolIds[$i % count($schoolIds)] : null,
-                'previous_school_name' => $schoolIds !== [] && $i % 4 !== 0 ? null : self::SCHOOLS[$i % count(self::SCHOOLS)],
-                'graduation_year'      => (int) date('Y') + 1,
+                'guardians' => [
+                    'father' => ['name' => 'Bapak ' . $last],
+                    'mother' => ['name' => 'Ibu ' . $last],
+                ],
+                'has_guardian'        => 0,
+                'contact_phone'       => sprintf('0812%08d', 30000000 + $i * 1717),
+                'contact_phone_owner' => $i % 2 === 0 ? 'mother' : 'father',
+                'origin_school_id'    => $school === null ? null : (int) $school['id'],
+                'origin_school_npsn'  => $school['npsn'] ?? null,
+                'origin_school_type'  => $school === null ? null : (in_array($school['level'], ['SD', 'MI'], true) ? $school['level'] : 'other'),
+                'origin_school_name'  => $school === null ? self::SCHOOLS[$i % count(self::SCHOOLS)] : null,
+                'graduation_year'     => (int) date('Y') + 1,
+                'statements'          => array_column(model(ClassStatementModel::class, false)->forClass((int) $class['id']), 'id'),
             ];
 
             // Two possible duplicates for the committee to review (same NISN / same name + birth date).
@@ -154,12 +195,19 @@ class DemoSeeder extends Seeder
                 $data['nisn']       = null;
             }
 
-            $method = $online && $i % 3 !== 1 ? 'online' : 'offline';
-            $row    = $service->register($data, $method)['applicant'];
+            // Spread registration times over the days the first wave has been open; a few on the backup form.
+            $at      = min(time(), (int) strtotime('-' . (int) floor((29 - $i) * 0.6) . ' days ' . (8 + $i % 9) . ':' . sprintf('%02d', ($i * 13) % 60)));
+            $backup  = $i % 7 === 3;
+            $options = ['at' => new DateTimeImmutable(date('Y-m-d H:i:s', max($at, strtotime((string) $waves[0]['opens_at']))))];
 
-            // Spread registration times over the days the first wave has been open.
-            $at = strtotime('-' . (int) floor((29 - $i) * 0.6) . ' days ' . (8 + $i % 9) . ':' . sprintf('%02d', ($i * 13) % 60));
-            $model->update((int) $row['id'], ['registered_at' => date('Y-m-d H:i:s', min(time(), (int) $at))]);
+            if ($backup) {
+                $options += ['channel' => 'admin', 'staff_id' => $staff === null ? null : (int) $staff['id'], 'wave_id' => (int) $waves[0]['id']];
+                $data['notes'] = 'Didaftarkan lewat formulir cadangan (data contoh).';
+            } elseif (! (bool) setting('Pendaftaran.onlineOpen')) {
+                $options += ['channel' => 'admin', 'wave_id' => (int) $waves[0]['id']];
+            }
+
+            $row = $service->register($data, $options)['registration'];
 
             if ($i % 5 === 0) {
                 $service->changeStatus((int) $row['id'], 'verified', 'Data contoh');
@@ -170,73 +218,77 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * One applicant with every field filled in (all optional fields too), a guardian,
-     * a school from the list, verified, with every document uploaded and valid.
+     * One registration with every field filled in (all optional fields too), a guardian, a school from
+     * the list, verified, with every document uploaded and accepted.
      *
      * @return array{applicant: array<string, mixed>, token: string|null, created: bool}
      */
-    private function seedCompleteExample(string $year): array
+    private function seedCompleteExample(int $yearId): array
     {
-        $model    = model(ApplicantModel::class);
-        $existing = $model->withDeleted()->where('academic_year', $year)->where('full_name', self::EXAMPLE_NAME)->first();
+        $model    = model(RegistrationModel::class, false);
+        $existing = $model->listing(true)->where('r.academic_year_id', $yearId)->where('s.full_name', self::EXAMPLE_NAME)->get(1)->getRowArray();
 
         if ($existing !== null) {
             return ['applicant' => $existing, 'token' => null, 'created' => false];
         }
 
-        $pick = static function (string $field, string $preferred, int $fallback): ?string {
-            $options = ApplicantForm::options($field) ?? [];
-
-            return in_array($preferred, $options, true) ? $preferred : ($options[min($fallback, count($options) - 1)] ?? null);
-        };
         $school = $this->db->tableExists('ref_sekolah')
-            ? $this->db->table('ref_sekolah')->select('id')->where('is_active', 1)->whereIn('level', ['SD', 'MI'])
+            ? $this->db->table('ref_sekolah')->select('id, npsn, level')->where('is_active', 1)->whereIn('level', ['SD', 'MI'])
                 ->orderBy("CASE WHEN regency LIKE '%Kudus%' THEN 0 ELSE 1 END", '', false)
                 ->orderBy("CASE WHEN name = 'MI NU MIFTAHUL HUDA' THEN 0 ELSE 1 END", '', false)->orderBy('id', 'ASC')->get(1)->getRowArray()
             : null;
+        $class = model(ClassTypeModel::class, false)->byCode(2) ?? model(ClassTypeModel::class, false)->active()[0];
 
         $data = [
-            'full_name'   => self::EXAMPLE_NAME,
-            'gender'      => 'P',
-            'birth_place' => 'Kudus',
-            'birth_date'  => ((int) date('Y') - 12) . '-03-14',
-            'nisn'        => '0129876543',
-            'nik'         => '3319015403140002',
-            'kk_number'   => '3319010101140009',
-            'religion'    => 'Islam',
-            'phone'       => '085712345678',
-            'address'     => 'Jl. Sunan Muria No. 17, RT 03/RW 05',
+            'class_type_id'  => (int) $class['id'],
+            'method'         => 'mandiri',
+            'full_name'      => self::EXAMPLE_NAME,
+            'gender'         => 'P',
+            'birth_place'    => 'Kudus',
+            'birth_date'     => ((int) date('Y') - 12) . '-03-14',
+            'nisn'           => '0129876543',
+            'nik'            => '3319015403140002',
+            'kk_number'      => '3319010101140009',
+            'religion'       => 'Islam',
+            'phone'          => '085712345678',
+            'address'        => 'Jl. Sunan Muria No. 17',
+            'rt'             => '003',
+            'rw'             => '005',
+            'postal_code'    => '59321',
+            'child_order'    => 2,
+            'siblings_count' => 3,
+            'achievements'   => "Juara 1 lomba tartil tingkat kecamatan (data contoh).\nHafal juz 30.",
             ...self::region(self::VILLAGES[1]),
-            'father_name'          => 'Ahmad Fauzan Ramadhan',
-            'father_occupation'    => $pick('father_occupation', 'Wiraswasta', 8),
-            'father_income'        => $pick('father_income', 'Rp2.000.000 – Rp4.999.999', 4),
-            'mother_name'          => 'Siti Nurhaliza',
-            'mother_occupation'    => $pick('mother_occupation', 'PNS/TNI/Polri', 4),
-            'mother_income'        => $pick('mother_income', 'Rp2.000.000 – Rp4.999.999', 4),
-            'has_guardian'         => '1',
-            'guardian_name'        => 'Khadijah Umar',
-            'guardian_relation'    => 'Nenek',
-            'guardian_occupation'  => $pick('guardian_occupation', 'Pensiunan', 11),
-            'guardian_income'      => $pick('guardian_income', 'Rp1.000.000 – Rp1.999.999', 3),
-            'parent_phone'         => '081234567801',
-            'parent_email'         => 'contoh.lengkap@example.com',
-            'previous_school_id'   => $school === null ? null : (int) $school['id'],
-            'previous_school_name' => $school === null ? 'MI NU Miftahul Huda' : null,
-            'graduation_year'      => (int) date('Y') + 1,
-            'notes'                => 'Data contoh: semua isian terisi, ada wali, dan semua berkas sudah diperiksa.',
+            'guardians' => [
+                'father'   => ['name' => 'Ahmad Fauzan Ramadhan', 'is_alive' => 1, 'phone' => '081234567801'],
+                'mother'   => ['name' => 'Siti Nurhaliza', 'is_alive' => 1, 'phone' => '081234567802'],
+                'guardian' => ['name' => 'Khadijah Umar', 'guardian_relation' => 'Nenek', 'phone' => '081234567803'],
+            ],
+            'has_guardian'        => 1,
+            'contact_phone'       => '081234567801',
+            'contact_phone_owner' => 'father',
+            'alt_phone'           => '081234567802',
+            'contact_email'       => 'contoh.lengkap@example.com',
+            'origin_school_id'    => $school === null ? null : (int) $school['id'],
+            'origin_school_npsn'  => $school['npsn'] ?? null,
+            'origin_school_type'  => $school['level'] ?? null,
+            'origin_school_name'  => $school === null ? 'MI NU Miftahul Huda' : null,
+            'graduation_year'     => (int) date('Y') + 1,
+            'statements'          => array_column(model(ClassStatementModel::class, false)->forClass((int) $class['id']), 'id'),
+            'notes'               => 'Data contoh: semua isian terisi, ada wali, dan semua berkas sudah diperiksa.',
         ];
 
-        $service = new ApplicantService();
-        $online  = $service->onlineClosedReason() === null;
-        $result  = $service->register($data, $online ? 'online' : 'offline');
-        $id      = (int) $result['applicant']['id'];
+        $service = new RegistrationService();
+        $options = $service->publicClosedReason() === null ? [] : ['channel' => 'admin'];
+        $result  = $service->register($data, $options);
+        $id      = (int) $result['registration']['id'];
 
-        // Online registrations carry no staff note; the example shows one anyway.
+        // Public registrations carry no staff note; the example shows one anyway.
         $model->update($id, ['notes' => $data['notes']]);
-        $this->attachDocuments($model->find($id));
+        $this->attachDocuments($model->withStudent($id));
         $service->changeStatus($id, 'verified', 'Data contoh lengkap');
 
-        return ['applicant' => $model->find($id), 'token' => $result['token'], 'created' => true];
+        return ['applicant' => $model->withStudent($id), 'token' => $result['token'], 'created' => true];
     }
 
     /**
@@ -263,18 +315,18 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Every active document type uploaded (generated sample images, a portrait for the photo)
-     * and marked valid, when the Berkas module is on.
+     * Every active upload document type uploaded (generated sample images, a portrait for the photo)
+     * and accepted, and every paper document recorded as received, when the Berkas module is on.
      *
-     * @param array<string, mixed> $applicant
+     * @param array<string, mixed> $applicant RegistrationModel::withStudent() row
      */
     private function attachDocuments(array $applicant): void
     {
-        if (! extension_loaded('gd') || ! class_exists(DocumentService::class) || ! service('modules')->isEnabled('Berkas') || ! $this->db->tableExists('applicant_documents')) {
+        if (! extension_loaded('gd') || ! class_exists(DocumentService::class) || ! service('modules')->isEnabled('Berkas') || ! $this->db->tableExists('student_documents')) {
             return;
         }
 
-        if (model(ApplicantDocumentModel::class, false)->withDeleted()->where('applicant_id', $applicant['id'])->countAllResults() > 0) {
+        if (model(StudentDocumentModel::class, false)->where('registration_id', $applicant['id'])->countAllResults() > 0) {
             return;
         }
 
@@ -282,13 +334,21 @@ class DemoSeeder extends Seeder
         $service = new DocumentService();
 
         foreach (model(DocumentTypeModel::class, false)->active() as $type) {
+            if (($type['kind'] ?? 'upload') === 'paper') {
+                if ($staff !== null) {
+                    $service->receivePaper($applicant, $type, (int) $staff['id'], 'Data contoh: dokumen asli sudah dilihat.');
+                }
+
+                continue;
+            }
+
             $tmp = $this->sampleDocument((string) $type['name'], (string) $applicant['full_name'], (string) $type['code'] === 'foto');
 
             try {
                 $document = $service->upload($applicant, $type, $tmp, 'contoh-' . $type['code'] . '.jpg', null);
 
                 if ($staff !== null) {
-                    $service->verify($document, 'valid', '', (int) $staff['id']);
+                    $service->verify($document, 'diterima', '', (int) $staff['id']);
                 }
             } catch (UploadRejected) {
                 // A type that does not take JPEG files stays empty.

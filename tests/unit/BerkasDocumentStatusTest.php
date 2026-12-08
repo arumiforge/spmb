@@ -6,21 +6,26 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Modules\Berkas\Services\DocumentStatus;
 
 /**
- * Overall document status of an applicant (FR-DOC-04, D-036).
+ * Document area of a registration (D-118, D-127): only required types due for the registration's
+ * method count; types due at re-registration leave it "to_follow".
  *
  * @internal
  */
 final class BerkasDocumentStatusTest extends CIUnitTestCase
 {
     /**
+     * Type 1: photo (upload, due at registration); 2: KK (paper, at re-registration when self-registered);
+     * 3: optional; 4: not asked when self-registered.
+     *
      * @return list<array<string, mixed>>
      */
     private function types(): array
     {
         return [
-            ['id' => 1, 'is_required' => 1, 'may_follow' => 0],
-            ['id' => 2, 'is_required' => 1, 'may_follow' => 1],
-            ['id' => 3, 'is_required' => 0, 'may_follow' => 0],
+            ['id' => 1, 'is_required' => 1, 'due_self' => 'registration', 'due_assisted' => 'registration'],
+            ['id' => 2, 'is_required' => 1, 'due_self' => 'reregistration', 'due_assisted' => 'registration'],
+            ['id' => 3, 'is_required' => 0, 'due_self' => 'registration', 'due_assisted' => 'registration'],
+            ['id' => 4, 'is_required' => 1, 'due_self' => 'none', 'due_assisted' => 'registration'],
         ];
     }
 
@@ -40,45 +45,42 @@ final class BerkasDocumentStatusTest extends CIUnitTestCase
         return $docs;
     }
 
-    public function testNothingUploadedIsIncomplete(): void
+    public function testNothingHandedInIsIncomplete(): void
     {
-        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), []));
+        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), [], 'mandiri'));
     }
 
-    public function testMissingRequiredDocumentIsIncompleteEvenWithPendingOnes(): void
+    public function testSelfRegisteredWithAcceptedPhotoWaitsForPapersAtReregistration(): void
     {
-        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'pending'])));
+        $this->assertSame('to_follow', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima']), 'mandiri'));
     }
 
-    public function testInvalidRequiredDocumentIsIncomplete(): void
+    public function testAssistedNeedsThePapersNow(): void
     {
-        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'invalid', 2 => 'valid'])));
+        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima']), 'dibantu'));
+        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima', 2 => 'diterima', 4 => 'diterima']), 'dibantu'));
     }
 
-    public function testSomethingWaitingForACheckIsPending(): void
+    public function testUploadWaitingForACheckIsPending(): void
     {
-        $this->assertSame('pending', DocumentStatus::compute($this->types(), $this->docs([1 => 'valid', 2 => 'pending'])));
-        $this->assertSame('pending', DocumentStatus::compute($this->types(), $this->docs([1 => 'valid', 2 => 'to_follow', 3 => 'pending'])));
+        $this->assertSame('pending', DocumentStatus::compute($this->types(), $this->docs([1 => 'diunggah']), 'mandiri'));
+        $this->assertSame('pending', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima', 2 => 'diterima', 3 => 'diunggah']), 'mandiri'));
     }
 
-    public function testOnlyToFollowLeft(): void
+    public function testRejectedOrNeedsFixingIsIncomplete(): void
     {
-        $this->assertSame('to_follow', DocumentStatus::compute($this->types(), $this->docs([1 => 'valid', 2 => 'to_follow'])));
+        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'perlu_diperbaiki']), 'mandiri'));
+        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'ditolak']), 'mandiri'));
     }
 
-    public function testToFollowOnATypeThatNoLongerAllowsItIsIncomplete(): void
+    public function testAllAcceptedIsComplete(): void
     {
-        $this->assertSame('incomplete', DocumentStatus::compute($this->types(), $this->docs([1 => 'to_follow', 2 => 'valid'])));
+        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima', 2 => 'diterima']), 'mandiri'));
     }
 
-    public function testAllRequiredValidIsCompleteRegardlessOfOptionalOnes(): void
+    public function testPaperAcceptedInAnEarlierRegistrationIsNotAskedAgain(): void
     {
-        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'valid', 2 => 'valid'])));
-        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'valid', 2 => 'valid', 3 => 'invalid'])));
-    }
-
-    public function testNoRequiredTypesIsComplete(): void
-    {
-        $this->assertSame('complete', DocumentStatus::compute([['id' => 3, 'is_required' => 0, 'may_follow' => 0]], []));
+        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima']), 'mandiri', [2]));
+        $this->assertSame('complete', DocumentStatus::compute($this->types(), $this->docs([1 => 'diterima']), 'dibantu', [2, 4]));
     }
 }

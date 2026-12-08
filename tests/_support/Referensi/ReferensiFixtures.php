@@ -6,16 +6,16 @@ namespace Tests\Support\Referensi;
 
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
-use Modules\Pendaftaran\Models\ApplicantModel;
 use Modules\Referensi\Models\SchoolModel;
+use Tests\Support\Pendaftaran\RegistrationFixtures;
 
 /**
- * Helpers for the Referensi tests: staff accounts, schools and applicants
+ * Helpers for the Referensi tests: staff accounts, schools and registrations
  * written through the shared models.
  */
 trait ReferensiFixtures
 {
-    private int $applicantSeq = 0;
+    use RegistrationFixtures;
 
     /**
      * Forgets the signed-in user of a previous test (the session outlives the database refresh).
@@ -55,23 +55,26 @@ trait ReferensiFixtures
     }
 
     /**
+     * A registration (old applicants-style columns are accepted, see makeFromApplicantColumns()).
+     *
      * @param array<string, mixed> $data
+     *
+     * @return int the registration id
      */
     protected function makeApplicant(array $data = []): int
     {
-        $n = ++$this->applicantSeq;
+        return (int) $this->makeFromApplicantColumns($data)['id'];
+    }
 
-        return (int) model(ApplicantModel::class, false)->insert($data + [
-            'registration_number' => sprintf('PMB-2027-%04d', $n),
-            'academic_year'       => '2027/2028',
-            'method'              => 'online',
-            'full_name'           => 'Anak Uji ' . $n,
-            'name_key'            => 'anak uji ' . $n,
-            'gender'              => 'L',
-            'birth_place'         => 'Kudus',
-            'birth_date'          => '2015-05-17',
-            'parent_phone'        => '0812345678' . str_pad((string) $n, 2, '0', STR_PAD_LEFT),
-            'registered_at'       => '2027-01-05 08:00:00',
-        ]);
+    /**
+     * A registration whose student has the given address columns.
+     *
+     * @param array<string, mixed> $address
+     *
+     * @return int the student id
+     */
+    protected function makeStudentAt(array $address): int
+    {
+        return (int) $this->makeRegistration($address)['student_id'];
     }
 }

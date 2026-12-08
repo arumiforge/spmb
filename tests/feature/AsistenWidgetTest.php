@@ -105,7 +105,7 @@ final class AsistenWidgetTest extends CIUnitTestCase
     {
         $this->enableWidget();
 
-        foreach (['/', 'jadwal', 'cek-status'] as $path) {
+        foreach (['/', 'jadwal', 'persyaratan'] as $path) {
             $body = (string) $this->get($path)->response()->getBody();
             $this->assertStringContainsString('data-asisten ', $body, $path);
         }

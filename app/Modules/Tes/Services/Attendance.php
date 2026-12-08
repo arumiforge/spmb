@@ -7,7 +7,8 @@ namespace Modules\Tes\Services;
 use CodeIgniter\Database\BaseConnection;
 use DomainException;
 use Modules\Kartu\Services\CardTokenService;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
+use Modules\Pendaftaran\Services\RegistrationStatus;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestSessionModel;
@@ -18,7 +19,8 @@ use Modules\Tes\Models\TestSessionModel;
  *
  * The only writer of test_assignments.status besides Scheduler (package B).
  * Writes skip the model's generic audit callbacks and log one meaningful
- * event per applicant instead (test_attendance, old → new status, D-042).
+ * event per registration instead (test_attendance, old → new status, D-042), and
+ * registrations.test_status follows (D-127; "finished" from D-123).
  * Refusals throw DomainException with a friendly Indonesian message.
  */
 class Attendance
@@ -28,7 +30,18 @@ class Attendance
      *
      * @var list<string>
      */
-    public const RECORDABLE = [TestAssignmentModel::PRESENT, TestAssignmentModel::ABSENT, TestAssignmentModel::PENDING];
+    public const RECORDABLE = [TestAssignmentModel::PRESENT, TestAssignmentModel::ABSENT, TestAssignmentModel::FINISHED, TestAssignmentModel::PENDING];
+
+    /**
+     * Seat status → registrations.test_status.
+     */
+    public const AREA = [
+        TestAssignmentModel::PENDING     => 'scheduled',
+        TestAssignmentModel::RESCHEDULED => 'scheduled',
+        TestAssignmentModel::PRESENT     => 'present',
+        TestAssignmentModel::ABSENT      => 'absent',
+        TestAssignmentModel::FINISHED    => 'finished',
+    ];
 
     private readonly TestAssignmentModel $assignments;
     private readonly BaseConnection $db;
@@ -42,7 +55,7 @@ class Attendance
     /**
      * The applicant behind a card URL (…/kartu/<token>), a bare card code or a
      * registration number (exact, any letter case), with their current
-     * schedule (TestSchedule::forApplicant, null when not scheduled).
+     * schedule (TestSchedule::forRegistration, null when not scheduled).
      * Returns null when nothing matches; throws for a revoked card.
      *
      * @return array{applicant: array<string, mixed>, schedule: array<string, mixed>|null}|null
@@ -73,7 +86,7 @@ class Attendance
 
         if ($applicant === null && ! $isUrl && mb_strlen($input) <= 30) {
             // The column collation is case-insensitive: "pmb-2027-0001" finds PMB-2027-0001.
-            $applicant = model(ApplicantModel::class)->where('registration_number', $input)->first();
+            $applicant = model(RegistrationModel::class, false)->findByNumber($input);
         }
 
         if ($applicant === null) {
@@ -82,7 +95,7 @@ class Attendance
 
         return [
             'applicant' => $applicant,
-            'schedule'  => (new TestSchedule())->forApplicant((int) $applicant['id']),
+            'schedule'  => (new TestSchedule())->forRegistration((int) $applicant['id']),
         ];
     }
 
@@ -96,13 +109,13 @@ class Attendance
      *
      * @throws DomainException unknown status, unknown or cancelled applicant, not scheduled
      */
-    public function record(int $applicantId, string $status, int $staffId): array
+    public function record(int $registrationId, string $status, int $staffId): array
     {
         if (! in_array($status, self::RECORDABLE, true)) {
             throw new DomainException(lang('TesKehadiran.badStatus'));
         }
 
-        $applicant = model(ApplicantModel::class)->find($applicantId);
+        $applicant = model(RegistrationModel::class, false)->find($registrationId);
 
         if ($applicant === null) {
             throw new DomainException(lang('TesKehadiran.notApplicant'));
@@ -116,7 +129,7 @@ class Attendance
 
         try {
             // Serialise two staff phones scanning the same card at once.
-            $row = $this->db->query('SELECT * FROM ' . $this->db->protectIdentifiers('test_assignments', true) . ' WHERE applicant_id = ? FOR UPDATE', [$applicantId])->getRowArray();
+            $row = $this->db->query('SELECT * FROM ' . $this->db->protectIdentifiers('test_assignments', true) . ' WHERE registration_id = ? FOR UPDATE', [$registrationId])->getRowArray();
 
             if ($row === null) {
                 throw new DomainException(lang('TesKehadiran.notScheduled'));
@@ -138,6 +151,7 @@ class Attendance
 
             $this->assignments->allowCallbacks(false)->update((int) $row['id'], $changes);
             $this->audit($applicant, (int) $row['session_id'], $previous, $status, $staffId);
+            (new RegistrationStatus())->change($registrationId, 'test_status', self::AREA[$status], null, $staffId);
             $this->db->transComplete();
         } finally {
             $this->db->transException(false);
@@ -181,7 +195,8 @@ class Attendance
                     ->update();
 
                 foreach ($remaining as $row) {
-                    $this->audit($row, $sessionId, (string) $row['status'], TestAssignmentModel::ABSENT, $staffId, (int) $row['applicant_id']);
+                    $this->audit($row, $sessionId, (string) $row['status'], TestAssignmentModel::ABSENT, $staffId, (int) $row['registration_id']);
+                    (new RegistrationStatus())->change((int) $row['registration_id'], 'test_status', 'absent', null, $staffId);
                 }
             }
 
@@ -224,8 +239,8 @@ class Attendance
     private function lockedParticipants(int $sessionId): array
     {
         $sql = $this->db->table('test_assignments a')
-            ->select('a.id, a.applicant_id, a.status, ap.registration_number')
-            ->join('applicants ap', 'ap.id = a.applicant_id')
+            ->select('a.id, a.registration_id, a.status, ap.registration_number')
+            ->join('registrations ap', 'ap.id = a.registration_id')
             ->where('a.session_id', $sessionId)
             ->where('ap.deleted_at', null)
             ->where('ap.status <>', 'cancelled')
@@ -236,14 +251,14 @@ class Attendance
     }
 
     /**
-     * @param array<string, mixed> $applicant row with registration_number (and id unless $applicantId is given)
+     * @param array<string, mixed> $applicant row with registration_number (and id unless $registrationId is given)
      */
-    private function audit(array $applicant, int $sessionId, string $from, string $to, int $staffId, ?int $applicantId = null): void
+    private function audit(array $applicant, int $sessionId, string $from, string $to, int $staffId, ?int $registrationId = null): void
     {
         service('audit')->log(
             'test_attendance',
-            'applicants',
-            $applicantId ?? (int) $applicant['id'],
+            'registrations',
+            $registrationId ?? (int) $applicant['id'],
             ['status' => $from],
             ['status' => $to, 'session_id' => $sessionId],
             lang('TesKehadiran.auditPresent', [

@@ -7,7 +7,8 @@ namespace Modules\Tes\Controllers;
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\RedirectResponse;
 use InvalidArgumentException;
-use Modules\Pendaftaran\Models\WaveModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Tes\Libraries\SessionGenerator;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestRoomModel;
@@ -42,7 +43,7 @@ class Sesi extends BaseController
 
     public function index(): string
     {
-        $year    = (string) setting('Pendaftaran.academicYear');
+        $year    = model(AcademicYearModel::class, false)->currentId();
         $today   = date('Y-m-d');
         $get     = $this->request->getGet();
         $date    = (string) ($get['tanggal'] ?? '');
@@ -50,7 +51,7 @@ class Sesi extends BaseController
         $room    = (string) ($get['ruang'] ?? '');
         $active  = (string) ($get['status'] ?? '');
         $past    = ($get['lewat'] ?? '') === '1';
-        $filters = ['academic_year' => $year];
+        $filters = ['academic_year_id' => $year];
 
         if (TestSessionModel::isDate($date)) {
             $filters['date'] = $date;
@@ -76,7 +77,7 @@ class Sesi extends BaseController
 
         $rows     = $this->sessions->withStats($filters);
         $filtered = $date !== '' || isset($filters['wave_id']) || isset($filters['room_id']) || isset($filters['active']);
-        $all      = $filtered    || $past ? null : $this->sessions->where('academic_year', $year)->countAllResults();
+        $all      = $filtered    || $past ? null : $this->sessions->where('academic_year_id', $year)->countAllResults();
 
         return view('Modules\Tes\Views\sesi\index', [
             'title'       => lang('TesJadwal.sessionsTitle'),
@@ -260,7 +261,7 @@ class Sesi extends BaseController
      */
     private function generatorPage(array $form, ?array $preview, array $errors): string
     {
-        $year = (string) setting('Pendaftaran.academicYear');
+        $year = model(AcademicYearModel::class, false)->currentId();
 
         // Times are shown as HH:MM in the form.
         $form['slots'] = array_map(static fn (array $s): array => ['start' => substr($s['start'], 0, 5), 'end' => substr($s['end'], 0, 5)], $form['slots'] ?: [['start' => '', 'end' => '']]);
@@ -320,11 +321,11 @@ class Sesi extends BaseController
      *
      * @return array<int, string>
      */
-    private function waveOptions(string $year): array
+    private function waveOptions(int $year): array
     {
         $options = [];
 
-        foreach (model(WaveModel::class)->forYear($year) as $wave) {
+        foreach (model(RegistrationWaveModel::class, false)->forYear($year) as $wave) {
             $options[(int) $wave['id']] = (string) $wave['name'];
         }
 
@@ -352,7 +353,7 @@ class Sesi extends BaseController
 
         return view('Modules\Tes\Views\sesi\form', [
             'title'       => lang($session === null ? 'TesJadwal.sessionAddTitle' : 'TesJadwal.sessionEditTitle'),
-            'subtitle'    => $session === null ? lang('TesJadwal.yearLabel', [setting('Pendaftaran.academicYear')]) : $this->label($session),
+            'subtitle'    => $session === null ? lang('TesJadwal.yearLabel', [model(AcademicYearModel::class, false)->current()['code'] ?? '']) : $this->label($session),
             'breadcrumbs' => [
                 ['label' => 'Dasbor', 'url' => 'admin'],
                 ['label' => lang('TesJadwal.sessionsTitle'), 'url' => 'admin/tes/sesi'],
@@ -361,7 +362,7 @@ class Sesi extends BaseController
             'session' => $session,
             'values'  => $values,
             'rooms'   => $rooms,
-            'waves'   => $this->waveOptions((string) ($session['academic_year'] ?? setting('Pendaftaran.academicYear'))),
+            'waves'   => $this->waveOptions((int) ($session['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId())),
             'filled'  => $stats['filled'] ?? 0,
             'confirm' => session('confirmChange'),
         ]);
@@ -377,16 +378,16 @@ class Sesi extends BaseController
         $room   = model(TestRoomModel::class)->find($roomId);
         $quota  = trim((string) ($post['quota'] ?? ''));
         $data   = [
-            'academic_year' => $session['academic_year'] ?? (string) setting('Pendaftaran.academicYear'),
-            'wave_id'       => ($post['wave_id'] ?? '') === '' ? null : (int) $post['wave_id'],
-            'test_date'     => trim((string) ($post['test_date'] ?? '')),
-            'starts_at'     => trim((string) ($post['starts_at'] ?? '')),
-            'ends_at'       => trim((string) ($post['ends_at'] ?? '')),
-            'room_id'       => $roomId,
-            'quota'         => $quota === '' && $room !== null ? min((int) $room['capacity'], TestSessionModel::QUOTA_MAX) : $quota,
-            'label'         => mb_substr(trim((string) ($post['label'] ?? '')), 0, 60) ?: null,
-            'is_active'     => ($post['is_active'] ?? '') === '1' ? 1 : 0,
-            'notes'         => mb_substr(trim((string) ($post['notes'] ?? '')), 0, 255) ?: null,
+            'academic_year_id' => (int) ($session['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId()),
+            'wave_id'          => ($post['wave_id'] ?? '') === '' ? null : (int) $post['wave_id'],
+            'test_date'        => trim((string) ($post['test_date'] ?? '')),
+            'starts_at'        => trim((string) ($post['starts_at'] ?? '')),
+            'ends_at'          => trim((string) ($post['ends_at'] ?? '')),
+            'room_id'          => $roomId,
+            'quota'            => $quota === '' && $room !== null ? min((int) $room['capacity'], TestSessionModel::QUOTA_MAX) : $quota,
+            'label'            => mb_substr(trim((string) ($post['label'] ?? '')), 0, 60) ?: null,
+            'is_active'        => ($post['is_active'] ?? '') === '1' ? 1 : 0,
+            'notes'            => mb_substr(trim((string) ($post['notes'] ?? '')), 0, 255) ?: null,
         ];
 
         $errors = $this->sessions->validateSession($data, $session);

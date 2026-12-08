@@ -6,6 +6,7 @@ namespace Modules\Tes\Libraries;
 
 use App\Controllers\Branding;
 use FPDF;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Throwable;
 
 /**
@@ -127,7 +128,7 @@ class AttendanceSheetPdf
         $pdf->SetFont('Helvetica', 'B', 11);
         $pdf->Cell($width, 6, $this->latin(lang('TesKehadiran.pdfHeading')), 0, 2, 'L');
         $pdf->SetFont('Helvetica', '', 9);
-        $pdf->Cell($width, 5, $this->latin(lang('TesKehadiran.pdfYear', [(string) $session['academic_year']])), 0, 2, 'L');
+        $pdf->Cell($width, 5, $this->latin(lang('TesKehadiran.pdfYear', [(string) (model(AcademicYearModel::class, false)->find((int) $session['academic_year_id'])['code'] ?? '')])), 0, 2, 'L');
 
         $pdf->SetLineWidth(0.4);
         $pdf->Line(self::LEFT, 36, self::LEFT + self::WIDTH, 36);

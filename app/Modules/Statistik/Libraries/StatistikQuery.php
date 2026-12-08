@@ -10,9 +10,10 @@ use CodeIgniter\I18n\Time;
 
 /**
  * Aggregates for the Statistik page (D-111). Every number comes from one
- * GROUP BY query over `applicants` (never a loop over applicants in PHP),
+ * GROUP BY query over registrations joined with students (a derived table
+ * with the column names this class was written for; never a loop in PHP),
  * limited by the filters: academic year, wave and status; soft-deleted
- * applicants never count.
+ * registrations never count.
  *
  * Places are grouped by the text columns, trimmed and case-insensitive. When
  * the address has region codes (`regency_code`, `district_code`,
@@ -26,10 +27,43 @@ use CodeIgniter\I18n\Time;
  */
 final class StatistikQuery
 {
+    // ------------------------------------------------------------------
+    // Building blocks
+    // ------------------------------------------------------------------
+
     /**
-     * @var array<string, true>|null
+     * Columns of the derived table "a" (registrations + students + academic year) under the names the
+     * page was built on, until the page is rebuilt on the new schema (overhaul stage 10). Economic data
+     * stays in the interview (D-126), so occupation and income are empty here.
      */
-    private ?array $fields = null;
+    private const COLUMNS = [
+        'id'                   => 'r.id',
+        'deleted_at'           => 'r.deleted_at',
+        'status'               => 'r.status',
+        'wave_id'              => 'r.wave_id',
+        'academic_year'        => 'y.code',
+        'method'               => 'r.method',
+        'document_status'      => 'r.document_status',
+        'has_guardian'         => 'r.has_guardian',
+        'registered_at'        => 'r.registered_at',
+        'previous_school_id'   => 'r.origin_school_id',
+        'previous_school_name' => 'r.origin_school_name',
+        'gender'               => 's.gender',
+        'birth_date'           => 's.birth_date',
+        'religion'             => 's.religion',
+        'village'              => 's.village',
+        'district'             => 's.district',
+        'regency'              => 's.regency',
+        'province'             => 's.province',
+        'village_code'         => 's.village_code',
+        'district_code'        => 's.district_code',
+        'regency_code'         => 's.regency_code',
+        'province_code'        => 's.province_code',
+        'father_occupation'    => 'NULL',
+        'mother_occupation'    => 'NULL',
+        'father_income'        => 'NULL',
+        'mother_income'        => 'NULL',
+    ];
 
     public function __construct(private readonly StatistikFilter $filter, private ?BaseConnection $db = null)
     {
@@ -45,7 +79,7 @@ final class StatistikQuery
     public function totals(): array
     {
         $row = $this->base()->select(
-            "COUNT(*) AS total, SUM(a.method = 'online') AS online, SUM(a.method = 'offline') AS offline, SUM(a.document_status = 'complete') AS complete",
+            "COUNT(*) AS total, SUM(a.method = 'mandiri') AS online, SUM(a.method = 'dibantu') AS offline, SUM(a.document_status = 'complete') AS complete",
             false,
         )->get()->getRowArray() ?? [];
 
@@ -287,8 +321,8 @@ final class StatistikQuery
     public function waves(): array
     {
         $rows = $this->base()
-            ->select('COALESCE(a.wave_id, 0) AS k, MIN(w.name) AS label, MIN(w.starts_on) AS starts_on, COUNT(*) AS n', false)
-            ->join('waves w', 'w.id = a.wave_id', 'left')
+            ->select('COALESCE(a.wave_id, 0) AS k, MIN(w.name) AS label, MIN(w.opens_at) AS starts_on, COUNT(*) AS n', false)
+            ->join('registration_waves w', 'w.id = a.wave_id', 'left')
             ->groupBy('k', false)
             ->get()->getResultArray();
 
@@ -352,8 +386,8 @@ final class StatistikQuery
     public function incomeByWave(string $column): array
     {
         $rows = $this->base()
-            ->select('COALESCE(a.wave_id, 0) AS g, MIN(w.name) AS glabel, MIN(w.starts_on) AS gsort, ' . self::norm('a.' . $column) . ' AS i, MIN(TRIM(a.' . $column . ')) AS ilabel, COUNT(*) AS n', false)
-            ->join('waves w', 'w.id = a.wave_id', 'left')
+            ->select('COALESCE(a.wave_id, 0) AS g, MIN(w.name) AS glabel, MIN(w.opens_at) AS gsort, ' . self::norm('a.' . $column) . ' AS i, MIN(TRIM(a.' . $column . ')) AS ilabel, COUNT(*) AS n', false)
+            ->join('registration_waves w', 'w.id = a.wave_id', 'left')
             ->groupBy('g, i', false)
             ->get()->getResultArray();
 
@@ -436,16 +470,17 @@ final class StatistikQuery
         return ['groups' => $groups, 'income' => $income, 'cells' => $cells];
     }
 
-    // ------------------------------------------------------------------
-    // Building blocks
-    // ------------------------------------------------------------------
-
     /**
-     * Applicants in the filter: academic year, wave, status; never soft-deleted.
+     * Registrations in the filter: academic year, wave, status; never soft-deleted.
      */
     private function base(): BaseBuilder
     {
-        $builder = $this->db()->table('applicants a')
+        $select = implode(', ', array_map(static fn (string $alias, string $sql): string => "{$sql} AS {$alias}", array_keys(self::COLUMNS), self::COLUMNS));
+        $source = $this->db()->table('registrations r')
+            ->select($select, false)
+            ->join('students s', 's.id = r.student_id')
+            ->join('academic_years y', 'y.id = r.academic_year_id');
+        $builder = $this->db()->newQuery()->fromSubquery($source, 'a')
             ->where('a.deleted_at', null)
             ->where('a.academic_year', $this->filter->year);
 
@@ -572,11 +607,7 @@ final class StatistikQuery
 
     private function hasField(string $field): bool
     {
-        if ($this->fields === null) {
-            $this->fields = array_fill_keys($this->db()->getFieldNames('applicants'), true);
-        }
-
-        return isset($this->fields[$field]);
+        return isset(self::COLUMNS[$field]) && self::COLUMNS[$field] !== 'NULL';
     }
 
     private function db(): BaseConnection

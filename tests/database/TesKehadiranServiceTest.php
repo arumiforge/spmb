@@ -33,7 +33,7 @@ final class TesKehadiranServiceTest extends CIUnitTestCase
 
     private function assignment(int $applicantId): array
     {
-        return db_connect()->table('test_assignments')->where('applicant_id', $applicantId)->get()->getRowArray();
+        return db_connect()->table('test_assignments')->where('registration_id', $applicantId)->get()->getRowArray();
     }
 
     public function testResolvesNumbersInAnyCase(): void

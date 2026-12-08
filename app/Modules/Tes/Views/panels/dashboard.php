@@ -1,11 +1,12 @@
 <?php
 /**
  * Today's test sessions on the staff dashboard (slot dashboard), for staff
- * with tes.kehadiran; with tes.atur also the number of applicants without a seat.
+ * with tes.kehadiran; with tes.atur also the number of registrations without a seat.
  *
  * @var CodeIgniter\Shield\Entities\User $user
  */
 
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestSessionModel;
 
@@ -17,9 +18,11 @@ $sessions    = model(TestSessionModel::class)->withStats(['date' => date('Y-m-d'
 $unscheduled = null;
 
 if ($user->can('tes.atur')) {
-    $unscheduled = db_connect()->table('applicants ap')
-        ->join('test_assignments a', 'a.applicant_id = ap.id', 'left')
-        ->where('ap.academic_year', (string) setting('Pendaftaran.academicYear'))
+    // Read the year first: another query in the middle would reset the builder's table aliases.
+    $yearId      = model(AcademicYearModel::class, false)->currentId();
+    $unscheduled = db_connect()->table('registrations ap')
+        ->join('test_assignments a', 'a.registration_id = ap.id', 'left')
+        ->where('ap.academic_year_id', $yearId)
         ->where('ap.deleted_at', null)
         ->where('ap.status <>', 'cancelled')
         ->where('a.id', null)

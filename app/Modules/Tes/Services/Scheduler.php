@@ -8,6 +8,8 @@ use App\Models\UserModel;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseConnection;
 use DateTimeImmutable;
+use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Services\RegistrationStatus;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestScheduleChangeModel;
@@ -19,7 +21,8 @@ use Throwable;
  * Every change runs in one transaction with the target sessions locked
  * (SELECT … FOR UPDATE), adds a test_schedule_changes row (FR-TEST-04) and one
  * semantic audit event (model callbacks off, like D-042): test_allocated (one
- * per run), test_assigned, test_moved, test_removed — subject: the applicant.
+ * per run), test_assigned, test_moved, test_removed — subject: the registration.
+ * registrations.test_status follows (scheduled / unscheduled) through RegistrationStatus.
  *
  * Seats taken = assignments of applicants that are not cancelled and not
  * deleted; a cancelled applicant frees the seat but keeps the row.
@@ -40,7 +43,7 @@ class Scheduler
      * Places eligible applicants without a seat into active sessions from
      * from_date in time order, in registration order. Never moves anyone.
      *
-     * Options: academic_year (default setting), wave_id (null = all waves),
+     * Options: academic_year_id (default the current year), wave_id (null = all waves),
      * from_date (Y-m-d, default tomorrow), staff_id (who runs it, for the
      * audit event; default the signed-in user). The seats themselves are
      * logged as automatic (assigned_by and changed_by null).
@@ -51,7 +54,7 @@ class Scheduler
      */
     public function allocate(array $options, bool $dryRun = false): array
     {
-        $year     = (string) ($options['academic_year'] ?? setting('Pendaftaran.academicYear'));
+        $year     = (int) ($options['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId());
         $waveId   = isset($options['wave_id']) && $options['wave_id'] !== '' ? (int) $options['wave_id'] : null;
         $fromDate = self::validDate($options['from_date'] ?? null) ?? self::tomorrow();
 
@@ -65,16 +68,20 @@ class Scheduler
             $plan = $this->plan($year, $waveId, $fromDate, true);
             $this->writePlan($plan['placements']);
 
+            foreach ($plan['placements'] as $placement) {
+                $this->syncTestStatus((int) $placement['registration_id'], 'scheduled', null);
+            }
+
             $report = $plan['report'];
 
             if ($report['placed'] > 0) {
                 service('audit')->log('test_allocated', 'test_sessions', null, null, [
-                    'academic_year' => $year,
-                    'wave_id'       => $waveId,
-                    'from_date'     => $fromDate,
-                    'placed'        => $report['placed'],
-                    'unplaced'      => $report['unplaced'],
-                    'sessions'      => count($report['sessions']),
+                    'academic_year_id' => $year,
+                    'wave_id'          => $waveId,
+                    'from_date'        => $fromDate,
+                    'placed'           => $report['placed'],
+                    'unplaced'         => $report['unplaced'],
+                    'sessions'         => count($report['sessions']),
                 ], lang('TesPenjadwalan.auditAllocated', [$report['placed']]), isset($options['staff_id']) ? (int) $options['staff_id'] : self::userId());
             }
 
@@ -93,17 +100,17 @@ class Scheduler
      * status pending). $allowOverQuota: staff confirmed a full session (used
      * for walk-ins on the attendance page).
      *
-     * @return array<string, mixed> the assignment with its session (TestAssignmentModel::forApplicant)
+     * @return array<string, mixed> the assignment with its session (TestAssignmentModel::forRegistration)
      *
      * @throws SchedulerException
      */
-    public function assign(int $applicantId, int $sessionId, int $staffId, ?string $reason = null, bool $allowOverQuota = false): array
+    public function assign(int $registrationId, int $sessionId, int $staffId, ?string $reason = null, bool $allowOverQuota = false): array
     {
         $reason = self::cleanReason($reason);
 
-        return $this->inTransaction(function () use ($applicantId, $sessionId, $staffId, $reason, $allowOverQuota): void {
-            $applicant = $this->lockApplicant($applicantId);
-            $current   = $this->lockAssignment($applicantId);
+        return $this->inTransaction(function () use ($registrationId, $sessionId, $staffId, $reason, $allowOverQuota): void {
+            $applicant = $this->lockApplicant($registrationId);
+            $current   = $this->lockAssignment($registrationId);
 
             if ($current !== null) {
                 throw new SchedulerException(lang('TesPenjadwalan.err.alreadyScheduled'));
@@ -117,20 +124,21 @@ class Scheduler
             }
 
             $row = [
-                'applicant_id' => $applicantId,
-                'session_id'   => $sessionId,
-                'seat_number'  => $this->nextSeat($sessionId),
-                'status'       => TestAssignmentModel::PENDING,
-                'assigned_by'  => $staffId,
+                'registration_id' => $registrationId,
+                'session_id'      => $sessionId,
+                'seat_number'     => $this->nextSeat($sessionId),
+                'status'          => TestAssignmentModel::PENDING,
+                'assigned_by'     => $staffId,
             ];
             model(TestAssignmentModel::class, false)->allowCallbacks(false)->insert($row);
-            $this->logChange($applicantId, null, $sessionId, TestScheduleChangeModel::ASSIGNED, $reason, $staffId);
-            service('audit')->log('test_assigned', 'applicants', $applicantId, null, [
+            $this->logChange($registrationId, null, $sessionId, TestScheduleChangeModel::ASSIGNED, $reason, $staffId);
+            service('audit')->log('test_assigned', 'registrations', $registrationId, null, [
                 'session_id'  => $sessionId,
                 'seat_number' => $row['seat_number'],
                 'status'      => $row['status'],
             ], self::describe($applicant, null, $session, $reason), $staffId);
-        }, $applicantId);
+            $this->syncTestStatus($registrationId, 'scheduled', $staffId);
+        }, $registrationId);
     }
 
     /**
@@ -139,17 +147,17 @@ class Scheduler
      * $allowOverQuota (staff confirmed). A session in the past is allowed
      * only for staff with tes.atur.
      *
-     * @return array<string, mixed> the assignment with its session (TestAssignmentModel::forApplicant)
+     * @return array<string, mixed> the assignment with its session (TestAssignmentModel::forRegistration)
      *
      * @throws SchedulerException
      */
-    public function move(int $applicantId, int $sessionId, int $staffId, string $reason, bool $allowOverQuota = false): array
+    public function move(int $registrationId, int $sessionId, int $staffId, string $reason, bool $allowOverQuota = false): array
     {
         $reason = self::requireReason($reason);
 
-        return $this->inTransaction(function () use ($applicantId, $sessionId, $staffId, $reason, $allowOverQuota): void {
-            $applicant = $this->lockApplicant($applicantId);
-            $current   = $this->lockAssignment($applicantId);
+        return $this->inTransaction(function () use ($registrationId, $sessionId, $staffId, $reason, $allowOverQuota): void {
+            $applicant = $this->lockApplicant($registrationId);
+            $current   = $this->lockAssignment($registrationId);
 
             if ($current === null) {
                 throw new SchedulerException(lang('TesPenjadwalan.err.notScheduled'));
@@ -175,19 +183,20 @@ class Scheduler
                 'assigned_by' => $staffId,
             ];
             model(TestAssignmentModel::class, false)->allowCallbacks(false)->update((int) $current['id'], $changes);
-            $this->logChange($applicantId, (int) $current['session_id'], $sessionId, TestScheduleChangeModel::MOVED, $reason, $staffId);
+            $this->logChange($registrationId, (int) $current['session_id'], $sessionId, TestScheduleChangeModel::MOVED, $reason, $staffId);
 
             $keys = ['session_id', 'seat_number', 'status', 'attended_at'];
             service('audit')->log(
                 'test_moved',
-                'applicants',
-                $applicantId,
+                'registrations',
+                $registrationId,
                 array_intersect_key($current, array_flip($keys)),
                 array_intersect_key($changes, array_flip($keys)),
                 self::describe($applicant, $this->sessionRow((int) $current['session_id']), $session, $reason),
                 $staffId,
             );
-        }, $applicantId);
+            $this->syncTestStatus($registrationId, 'scheduled', $staffId);
+        }, $registrationId);
     }
 
     /**
@@ -196,13 +205,13 @@ class Scheduler
      *
      * @throws SchedulerException
      */
-    public function remove(int $applicantId, int $staffId, string $reason): void
+    public function remove(int $registrationId, int $staffId, string $reason): void
     {
         $reason = self::requireReason($reason);
 
-        $this->inTransaction(function () use ($applicantId, $staffId, $reason): void {
-            $applicant = $this->lockApplicant($applicantId, true);
-            $current   = $this->lockAssignment($applicantId);
+        $this->inTransaction(function () use ($registrationId, $staffId, $reason): void {
+            $applicant = $this->lockApplicant($registrationId, true);
+            $current   = $this->lockAssignment($registrationId);
 
             if ($current === null) {
                 throw new SchedulerException(lang('TesPenjadwalan.err.notScheduled'));
@@ -213,16 +222,17 @@ class Scheduler
             }
 
             model(TestAssignmentModel::class, false)->allowCallbacks(false)->delete((int) $current['id']);
-            $this->logChange($applicantId, (int) $current['session_id'], null, TestScheduleChangeModel::REMOVED, $reason, $staffId);
+            $this->logChange($registrationId, (int) $current['session_id'], null, TestScheduleChangeModel::REMOVED, $reason, $staffId);
             service('audit')->log(
                 'test_removed',
-                'applicants',
-                $applicantId,
+                'registrations',
+                $registrationId,
                 array_intersect_key($current, array_flip(['session_id', 'seat_number', 'status'])),
                 null,
                 self::describe($applicant, $this->sessionRow((int) $current['session_id']), null, $reason),
                 $staffId,
             );
+            $this->syncTestStatus($registrationId, 'unscheduled', $staffId);
         }, null);
     }
 
@@ -232,9 +242,9 @@ class Scheduler
      *
      * @return array<string, int>
      */
-    public function eligibleCounts(?string $academicYear = null): array
+    public function eligibleCounts(?int $academicYearId = null): array
     {
-        $rows = $this->eligibleBuilder($academicYear ?? (string) setting('Pendaftaran.academicYear'), null)
+        $rows = $this->eligibleBuilder($academicYearId ?? model(AcademicYearModel::class, false)->currentId(), null)
             ->select('ap.wave_id, COUNT(*) AS total')
             ->groupBy('ap.wave_id')
             ->get()
@@ -254,14 +264,14 @@ class Scheduler
      *
      * @return list<array<string, mixed>>
      */
-    public function openSessions(string $academicYear, ?int $waveId, string $fromDate, bool $lock = false): array
+    public function openSessions(int $academicYearId, ?int $waveId, string $fromDate, bool $lock = false): array
     {
         $builder = $this->db->table('test_sessions s')
             ->select('s.*, r.name AS room_name, r.location AS room_location')
             ->join('test_rooms r', 'r.id = s.room_id')
             ->where('s.deleted_at', null)
             ->where('s.is_active', 1)
-            ->where('s.academic_year', $academicYear)
+            ->where('s.academic_year_id', $academicYearId)
             ->where('s.test_date >=', $fromDate)
             ->where('s.test_date NOT IN (SELECT h.date FROM ' . $this->db->prefixTable('test_holidays') . ' h)', null, false)
             ->orderBy('s.test_date', 'ASC')
@@ -298,14 +308,14 @@ class Scheduler
      * staff with tes.atur) of their year that accept their wave, except their
      * current one. Full sessions are included (free = 0).
      *
-     * @param array<string, mixed> $applicant applicants row
+     * @param array<string, mixed> $applicant registrations row
      *
      * @return list<array<string, mixed>>
      */
     public function choicesFor(array $applicant, ?int $exceptSessionId = null, bool $includePast = false): array
     {
         $waveId   = $applicant['wave_id'] === null ? null : (int) $applicant['wave_id'];
-        $sessions = $this->openSessions((string) $applicant['academic_year'], $waveId, $includePast ? '1000-01-01' : date('Y-m-d'));
+        $sessions = $this->openSessions((int) $applicant['academic_year_id'], $waveId, $includePast ? '1000-01-01' : date('Y-m-d'));
 
         return array_values(array_filter($sessions, static function (array $s) use ($waveId, $exceptSessionId): bool {
             if ($exceptSessionId !== null && (int) $s['id'] === $exceptSessionId) {
@@ -322,7 +332,7 @@ class Scheduler
     /**
      * @return array{placements: list<array<string, mixed>>, report: array<string, mixed>}
      */
-    private function plan(string $year, ?int $waveId, string $fromDate, bool $lock): array
+    private function plan(int $year, ?int $waveId, string $fromDate, bool $lock): array
     {
         // Lock the sessions first so the applicants read next are current.
         $sessions = $this->openSessions($year, $waveId, $fromDate, $lock);
@@ -354,9 +364,9 @@ class Scheduler
                 $session['max_seat']++;
                 $sessionId    = (int) $session['id'];
                 $placements[] = [
-                    'applicant_id' => (int) $applicant['id'],
-                    'session_id'   => $sessionId,
-                    'seat_number'  => $session['max_seat'],
+                    'registration_id' => (int) $applicant['id'],
+                    'session_id'      => $sessionId,
+                    'seat_number'     => $session['max_seat'],
                 ];
 
                 $perSession[$sessionId] ??= [
@@ -421,7 +431,7 @@ class Scheduler
             ], $chunk));
 
             $this->db->table('test_schedule_changes')->insertBatch(array_map(static fn (array $p): array => [
-                'applicant_id'    => $p['applicant_id'],
+                'registration_id' => $p['registration_id'],
                 'from_session_id' => null,
                 'to_session_id'   => $p['session_id'],
                 'kind'            => TestScheduleChangeModel::ALLOCATED,
@@ -435,14 +445,14 @@ class Scheduler
     /**
      * Applicants of the year that may get a seat automatically and have none.
      */
-    private function eligibleBuilder(string $year, ?int $waveId): BaseBuilder
+    private function eligibleBuilder(int $year, ?int $waveId): BaseBuilder
     {
         $statuses = array_values(array_diff((array) setting('Tes.eligibleStatuses'), ['cancelled']));
-        $builder  = $this->db->table('applicants ap')
-            ->where('ap.academic_year', $year)
+        $builder  = $this->db->table('registrations ap')
+            ->where('ap.academic_year_id', $year)
             ->where('ap.deleted_at', null)
             ->whereIn('ap.status', $statuses === [] ? [''] : $statuses)
-            ->where('NOT EXISTS (SELECT 1 FROM ' . $this->db->prefixTable('test_assignments') . ' ta WHERE ta.applicant_id = ap.id)', null, false);
+            ->where('NOT EXISTS (SELECT 1 FROM ' . $this->db->prefixTable('test_assignments') . ' ta WHERE ta.registration_id = ap.id)', null, false);
 
         if ($waveId !== null) {
             $builder->where('ap.wave_id', $waveId);
@@ -466,7 +476,7 @@ class Scheduler
     {
         $rows = $this->db->table('test_assignments a')
             ->select("a.session_id, SUM(ap.id IS NOT NULL AND ap.deleted_at IS NULL AND ap.status <> 'cancelled') AS taken, COALESCE(MAX(a.seat_number), 0) AS max_seat", false)
-            ->join('applicants ap', 'ap.id = a.applicant_id', 'left')
+            ->join('registrations ap', 'ap.id = a.registration_id', 'left')
             ->whereIn('a.session_id', $sessionIds)
             ->groupBy('a.session_id')
             ->get()
@@ -495,7 +505,7 @@ class Scheduler
      *
      * @return array<string, mixed>
      */
-    private function inTransaction(callable $work, ?int $applicantId): array
+    private function inTransaction(callable $work, ?int $registrationId): array
     {
         $this->db->transBegin();
 
@@ -508,15 +518,15 @@ class Scheduler
             throw $e;
         }
 
-        return $applicantId === null ? [] : (model(TestAssignmentModel::class, false)->forApplicant($applicantId) ?? []);
+        return $registrationId === null ? [] : (model(TestAssignmentModel::class, false)->forRegistration($registrationId) ?? []);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function lockApplicant(int $applicantId, bool $allowCancelled = false): array
+    private function lockApplicant(int $registrationId, bool $allowCancelled = false): array
     {
-        $applicant = $this->db->query('SELECT * FROM ' . $this->db->prefixTable('applicants') . ' WHERE id = ? FOR UPDATE', [$applicantId])->getRowArray();
+        $applicant = $this->db->query('SELECT * FROM ' . $this->db->prefixTable('registrations') . ' WHERE id = ? FOR UPDATE', [$registrationId])->getRowArray();
 
         if ($applicant === null || $applicant['deleted_at'] !== null) {
             throw new SchedulerException(lang('TesPenjadwalan.err.applicantMissing'));
@@ -532,9 +542,9 @@ class Scheduler
     /**
      * @return array<string, mixed>|null
      */
-    private function lockAssignment(int $applicantId): ?array
+    private function lockAssignment(int $registrationId): ?array
     {
-        return $this->db->query('SELECT * FROM ' . $this->db->prefixTable('test_assignments') . ' WHERE applicant_id = ? FOR UPDATE', [$applicantId])->getRowArray();
+        return $this->db->query('SELECT * FROM ' . $this->db->prefixTable('test_assignments') . ' WHERE registration_id = ? FOR UPDATE', [$registrationId])->getRowArray();
     }
 
     /**
@@ -580,7 +590,7 @@ class Scheduler
             throw new SchedulerException(lang('TesPenjadwalan.err.sessionInactive'));
         }
 
-        if ((string) $session['academic_year'] !== (string) $applicant['academic_year']) {
+        if ((int) $session['academic_year_id'] !== (int) $applicant['academic_year_id']) {
             throw new SchedulerException(lang('TesPenjadwalan.err.otherYear'));
         }
 
@@ -597,10 +607,25 @@ class Scheduler
         }
     }
 
-    private function logChange(int $applicantId, ?int $from, ?int $to, string $kind, ?string $reason, ?int $staffId): void
+    /**
+     * Keeps registrations.test_status in step with the seat (D-127). An area already past
+     * "scheduled" (present, absent, finished) is left alone when a seat is given.
+     */
+    private function syncTestStatus(int $registrationId, string $status, ?int $staffId): void
+    {
+        $current = $this->db->table('registrations')->select('test_status')->where('id', $registrationId)->get()->getRow('test_status');
+
+        if ($status === 'scheduled' && in_array($current, ['present', 'absent', 'finished'], true)) {
+            return;
+        }
+
+        (new RegistrationStatus())->change($registrationId, 'test_status', $status, null, $staffId);
+    }
+
+    private function logChange(int $registrationId, ?int $from, ?int $to, string $kind, ?string $reason, ?int $staffId): void
     {
         $this->db->table('test_schedule_changes')->insert([
-            'applicant_id'    => $applicantId,
+            'registration_id' => $registrationId,
             'from_session_id' => $from,
             'to_session_id'   => $to,
             'kind'            => $kind,

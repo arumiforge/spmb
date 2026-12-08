@@ -8,24 +8,22 @@ use DateTimeImmutable;
 use Modules\Tes\Models\TestAssignmentModel;
 
 /**
- * Read side of an applicant's test schedule, for other modules (Kartu card
- * and lookup, Pendaftaran panels) and for the Tes packages. Never writes.
- * Shared interface of the phase 3 foundation (docs/phase-3-plan.md);
- * signatures must not change.
+ * Read side of a registration's test schedule, for other modules (Kartu card and lookup, the status
+ * pages) and for the Tes services. Never writes.
  */
 class TestSchedule
 {
     /**
-     * The applicant's schedule, or null when not scheduled:
+     * The registration's schedule, or null when not scheduled:
      * ['assignment_id', 'session_id', 'status', 'status_label', 'date' (Y-m-d),
      *  'day' ("Sabtu, 12 Juni 2027"), 'time' ("07.30–09.30 WIB"), 'room', 'location',
      *  'session_label', 'label' (one line, see sessionLabel)].
      *
      * @return array<string, mixed>|null
      */
-    public function forApplicant(int $applicantId): ?array
+    public function forRegistration(int $registrationId): ?array
     {
-        $row = model(TestAssignmentModel::class)->forApplicant($applicantId);
+        $row = model(TestAssignmentModel::class)->forRegistration($registrationId);
 
         if ($row === null) {
             return null;
@@ -55,14 +53,19 @@ class TestSchedule
     }
 
     /**
-     * The "Jadwal Tes" line of the card: the session label, or "Belum
-     * dijadwalkan" when there is none or the schedule is not shown yet.
+     * The "Jadwal Tes" line of the card: the session label; without one (or while the schedule is not
+     * shown yet) the wave's "akan diinformasikan" text when its test schedule is pending (D-121),
+     * otherwise "Belum dijadwalkan".
      */
-    public function cardLine(int $applicantId): string
+    public function cardLine(int $registrationId, bool $schedulePending = false): string
     {
-        $schedule = $this->isVisibleToApplicants() ? $this->forApplicant($applicantId) : null;
+        $schedule = $this->isVisibleToApplicants() ? $this->forRegistration($registrationId) : null;
 
-        return $schedule === null ? lang('Status.test.unscheduled') : $schedule['label'];
+        if ($schedule !== null) {
+            return $schedule['label'];
+        }
+
+        return $schedulePending ? lang('Tes.schedulePending') : lang('Status.test.unscheduled');
     }
 
     /**

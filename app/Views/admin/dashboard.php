@@ -6,7 +6,7 @@
  * @var CodeIgniter\Shield\Entities\User $user
  * @var list<string>                     $roles
  * @var bool                             $twoFactorOn
- * @var array<string, mixed>|null        $stats       see Modules\Pendaftaran\Services\ApplicantStats::summary()
+ * @var array<string, mixed>|null        $stats       see Modules\Pendaftaran\Services\RegistrationStats::summary()
  * @var bool                             $canViewList
  * @var list<array<string, mixed>>       $setup       see App\Libraries\SetupChecklist::steps()
  */
@@ -84,14 +84,14 @@ $tiles = $stats === null ? [] : [
                     $methodChart = [
                         'chart'  => ['type' => 'donut', 'height' => 280],
                         'series' => [(int) $stats['online'], (int) $stats['offline']],
-                        'labels' => ['Online', 'Di sekolah'],
+                        'labels' => ['Daftar sendiri', 'Dibantu di sekolah'],
                         'plotOptions' => ['pie' => ['donut' => ['labels' => ['total' => ['label' => 'Semua']]]]],
                     ];
                     ?>
-                    <div class="min-h-[280px] min-w-0" data-chart="<?= esc(json_encode($methodChart, JSON_THROW_ON_ERROR), 'attr') ?>" role="img" aria-label="<?= esc('Online ' . $num($stats['online']) . ', di sekolah ' . $num($stats['offline']), 'attr') ?>"></div>
+                    <div class="min-h-[280px] min-w-0" data-chart="<?= esc(json_encode($methodChart, JSON_THROW_ON_ERROR), 'attr') ?>" role="img" aria-label="<?= esc('Daftar sendiri ' . $num($stats['online']) . ', dibantu di sekolah ' . $num($stats['offline']), 'attr') ?>"></div>
                     <dl class="grid grid-cols-2 gap-4 @lg:grid-cols-1">
-                        <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700"><dt class="text-sm text-gray-500 dark:text-gray-400">Online</dt><dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><?= $num($stats['online']) ?></dd></div>
-                        <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700"><dt class="text-sm text-gray-500 dark:text-gray-400">Di sekolah</dt><dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><?= $num($stats['offline']) ?></dd></div>
+                        <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700"><dt class="text-sm text-gray-500 dark:text-gray-400">Daftar sendiri</dt><dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><?= $num($stats['online']) ?></dd></div>
+                        <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700"><dt class="text-sm text-gray-500 dark:text-gray-400">Dibantu di sekolah</dt><dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><?= $num($stats['offline']) ?></dd></div>
                     </dl>
                 </div></div>
             <?= lipatan_tutup() ?>

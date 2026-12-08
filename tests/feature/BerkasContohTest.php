@@ -9,7 +9,9 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Database\Migrations\AddSkAktifDocumentType;
 use Modules\Berkas\Database\Seeds\InstallSeeder;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Services\TemplateStorage;
+use Modules\Berkas\Services\UploadRejected;
 use Tests\Support\Berkas\BerkasTestHelpers;
 
 /**
@@ -63,7 +65,9 @@ final class BerkasContohTest extends CIUnitTestCase
         $this->assertSame(['kk', 'akta', 'foto', 'sk-aktif', 'rapor-skl'], array_column($active, 'code'));
 
         $sk = $this->type('sk-aktif');
-        $this->assertSame(['Surat Keterangan Aktif dari SD/MI', '1', '1', '2048', 'jpg,jpeg,png,pdf'], [$sk['name'], (string) $sk['is_required'], (string) $sk['may_follow'], (string) $sk['max_size_kb'], $sk['extensions']]);
+        $this->assertSame(['Surat Keterangan Aktif dari SD/MI', '1', '5120', 'jpg,jpeg,png,pdf', 'upload', '1'], [$sk['name'], (string) $sk['is_required'], (string) $sk['max_size_kb'], $sk['extensions'], $sk['kind'], (string) $sk['in_form']]);
+        $this->assertSame(['paper', 'reregistration', 'registration'], [$this->type('kk')['kind'], $this->type('kk')['due_self'], $this->type('kk')['due_assisted']]);
+        $this->assertSame('1', (string) $this->type('foto')['show_on_card']);
         $this->assertStringContainsString('kepala SD/MI', (string) $sk['description']);
         $this->assertSame('0', (string) $sk['template_enabled']);
     }
@@ -74,10 +78,14 @@ final class BerkasContohTest extends CIUnitTestCase
         $this->assertSame(['image/jpeg', 'image/png'], DocumentTypeModel::mimesOf($foto));
         $this->assertStringContainsString('latar polos', (string) $foto['description']);
 
-        $applicant = $this->makeApplicant();
-        $this->fakeUpload('sample.pdf', 'foto.pdf');
-        $this->withSession($this->grantSession((int) $applicant['id']))->post("cek-status/berkas/{$foto['id']}")
-            ->assertSessionHas('berkas_error', [(int) $foto['id'] => lang('Berkas.errWrongFormat', ['JPG atau PNG'])]);
+        $registration = $this->makeRegistration();
+
+        try {
+            (new DocumentService())->upload($registration, $foto, $this->tmpCopy('sample.pdf'), 'foto.pdf', null);
+            $this->fail('A PDF was accepted as photo.');
+        } catch (UploadRejected $e) {
+            $this->assertSame(lang('Berkas.errWrongFormat', ['JPG atau PNG']), $e->getMessage());
+        }
     }
 
     public function testMigrationAddsSkAktifToOlderInstallationsOnce(): void
@@ -96,7 +104,8 @@ final class BerkasContohTest extends CIUnitTestCase
         // The migration's frozen copy matches the seeder's default.
         $sk = $this->type('sk-aktif');
 
-        foreach ($this->defaultSkAktif() as $key => $value) {
+        // Size, kind and due fields are set by the later migration AddKindToDocumentTypes (D-118).
+        foreach (array_diff_key($this->defaultSkAktif(), array_flip(['max_size_kb', 'may_follow', 'kind', 'in_form', 'due_self', 'due_assisted', 'show_on_card'])) as $key => $value) {
             $this->assertSame($value, (string) $sk[$key], $key);
         }
     }
@@ -303,12 +312,9 @@ final class BerkasContohTest extends CIUnitTestCase
     public function testLinksShowOnlyWhenTheTemplateIsOn(): void
     {
         $this->loadRoutes();
-        $link      = site_url('berkas/contoh/sk-aktif');
-        $applicant = $this->makeApplicant();
-        $session   = $this->grantSession((int) $applicant['id']);
+        $link = site_url('berkas/contoh/sk-aktif');
 
         $this->assertStringNotContainsString($link, (string) $this->get('persyaratan')->response()->getBody());
-        $this->assertStringNotContainsString($link, (string) $this->withSession($session)->get('cek-status/data')->response()->getBody());
 
         $this->withTemplate('sk-aktif', enabled: false);
         $this->assertStringNotContainsString($link, (string) $this->get('persyaratan')->response()->getBody());
@@ -317,7 +323,6 @@ final class BerkasContohTest extends CIUnitTestCase
         $page = $this->get('persyaratan');
         $page->assertSee(lang('Berkas.templateDefaultLabel'));
         $this->assertStringContainsString($link, (string) $page->response()->getBody());
-        $this->assertStringContainsString($link, (string) $this->withSession($session)->get('cek-status/data')->response()->getBody());
 
         // Only that type gets a link.
         $this->assertSame(1, substr_count((string) $page->response()->getBody(), 'berkas/contoh/'));

@@ -131,6 +131,7 @@ return [
     'errUnreadable'      => 'File tidak bisa dibaca. Pastikan file tidak rusak, lalu coba lagi.',
     'errImageTooBig'     => 'Foto terlalu besar untuk diproses. Kecilkan resolusi kamera, lalu foto ulang.',
     'errCannotFollow'    => 'Berkas ini tidak bisa dikirim menyusul.',
+    'errNotPaper'        => 'Berkas ini diunggah, bukan diserahkan dalam bentuk kertas.',
     'errAlreadyUploaded' => 'Berkas ini sudah dikirim, jadi tidak perlu ditandai menyusul.',
     'errAlreadyValid'    => 'Berkas ini sudah diperiksa dan sesuai, jadi tidak perlu diganti. Jika memang perlu diganti, hubungi panitia.',
     'errCancelled'       => 'Pendaftaran ini dibatalkan, jadi berkas tidak bisa diubah lagi.',

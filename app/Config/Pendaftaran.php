@@ -19,9 +19,12 @@ class Pendaftaran extends BaseConfig
     public string $academicYear = '2027/2028';
 
     /**
-     * Registration number format (FR-REG-03). Tokens: {YEAR} first year of the
-     * academic year (2027), {YY} its last two digits, {0000} the sequence
-     * zero-padded to the number of zeros (at least one).
+     * Registration number format (FR-REG-03, D-117). Tokens: {YEAR} first year
+     * of the academic year (2027), {YY} its last two digits, {G} the initial
+     * wave number, {K} the initial class code, {NNN} or {0000} the sequence
+     * zero-padded to the number of letters/zeros, {ACAK} or {ACAK:n} random
+     * characters. The first client uses {YY}{G}{K}{NNN} (2711001), set in
+     * Pengaturan; the default stays generic (white label).
      */
     public string $numberFormat = 'PMB-{YEAR}-{0000}';
 
@@ -38,7 +41,7 @@ class Pendaftaran extends BaseConfig
 
     /**
      * Optional applicant fields the school wants required, and fields hidden
-     * from the form altogether (keys = applicants columns). KK number,
+     * from the form altogether (keys = students / registrations columns). KK number,
      * occupations and income are optional by default (D-048).
      *
      * @var list<string>

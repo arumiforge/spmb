@@ -201,11 +201,11 @@ class SchoolModel extends Model
     }
 
     /**
-     * Turns the two fields posted by the school picker into what an applicant
-     * row stores: a list entry, or the free text when the school is not in the
+     * Turns the two fields posted by the school picker into what a
+     * registration stores: a list entry, or the free text when the school is not in the
      * list (admins map it later on /admin/referensi/sekolah-lain).
      *
-     * @return array{previous_school_id: int|null, previous_school_name: string|null}
+     * @return array{origin_school_id: int|null, origin_school_name: string|null}
      */
     public function fromPicker(mixed $id, mixed $name): array
     {
@@ -216,22 +216,22 @@ class SchoolModel extends Model
             $school = $this->where('is_active', 1)->find($id);
 
             if ($school !== null && ($name === '' || in_array(mb_strtolower($name), [mb_strtolower($school['name']), mb_strtolower(self::formatLabel($school))], true))) {
-                return ['previous_school_id' => (int) $school['id'], 'previous_school_name' => null];
+                return ['origin_school_id' => (int) $school['id'], 'origin_school_name' => null];
             }
         }
 
         if ($name === '') {
-            return ['previous_school_id' => null, 'previous_school_name' => null];
+            return ['origin_school_id' => null, 'origin_school_name' => null];
         }
 
         // The exact name of exactly one active school counts as choosing it.
         $matches = $this->where('is_active', 1)->where('name', self::normaliseName($name))->findAll(2);
 
         if (count($matches) === 1) {
-            return ['previous_school_id' => (int) $matches[0]['id'], 'previous_school_name' => null];
+            return ['origin_school_id' => (int) $matches[0]['id'], 'origin_school_name' => null];
         }
 
-        return ['previous_school_id' => null, 'previous_school_name' => mb_substr($name, 0, 150)];
+        return ['origin_school_id' => null, 'origin_school_name' => mb_substr($name, 0, 150)];
     }
 
     /**

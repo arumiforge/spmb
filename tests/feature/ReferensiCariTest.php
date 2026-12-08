@@ -78,8 +78,8 @@ final class ReferensiCariTest extends CIUnitTestCase
         $html = view('Modules\Referensi\Views\partials\school_picker', ['picker' => ['id' => null, 'name' => 'SD Swasta Pati', 'error' => null, 'required' => true]]);
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
 
-        $this->assertStringContainsString('name="previous_school_name" value="SD Swasta Pati"', $html);
-        $this->assertStringContainsString('name="previous_school_id" value=""', $html);
+        $this->assertStringContainsString('name="origin_school_name" value="SD Swasta Pati"', $html);
+        $this->assertStringContainsString('name="origin_school_id" value=""', $html);
         $this->assertStringContainsString('role="combobox"', $html);
         $this->assertStringContainsString(' required', $html);
         $this->assertStringContainsString(lang('Referensi.pickerNotListed'), $html);
@@ -93,12 +93,12 @@ final class ReferensiCariTest extends CIUnitTestCase
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
 
         $this->assertStringContainsString('value="SD NEGERI 1 JATI KULON — Kec. Jati, Kab. Kudus"', $html);
-        $this->assertStringContainsString('name="previous_school_id" value="' . $id . '"', $html);
+        $this->assertStringContainsString('name="origin_school_id" value="' . $id . '"', $html);
         $this->assertStringContainsString('aria-invalid="true"', $html);
         $this->assertStringContainsString('Sekolah asal wajib diisi.', $html);
         $this->assertStringContainsString(lang('App.optional'), $html);
 
         $unknown = view('Modules\Referensi\Views\partials\school_picker', ['picker' => ['id' => 999, 'name' => 'Ketikan', 'required' => false]]);
-        $this->assertStringContainsString('name="previous_school_id" value=""', $unknown);
+        $this->assertStringContainsString('name="origin_school_id" value=""', $unknown);
     }
 }

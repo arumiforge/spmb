@@ -4,6 +4,10 @@
 > the current migrations; the school's own data dictionary is not in the repository. If it arrives, stage 3 aligns
 > names with it where that does not break the conventions below. Stage 3 (schema) builds exactly this; a change
 > to a table later updates this file in the same PR.
+>
+> Built in stage 3 (D-144): sections 1–3, the changed Tes and Kartu tables of section 4, the interview tables and
+> lists of section 5 (they receive the old occupation and income answers) and the move of section 9. The other
+> tables of sections 4–8 come with the stage that uses them.
 
 ## Conventions
 
@@ -25,8 +29,9 @@ Unchanged: `users` and Shield's `auth_*` tables, `settings`, `user_two_factor`, 
 `ref_wilayah`, `analytics_daily`, `analytics_daily_pages`, `analytics_visitors`, `asisten_providers`,
 `asisten_questions`, `asisten_usage`, `site_questions`, `site_news`, `test_rooms`, `test_holidays`.
 
-`registration_counters` (kept): `scope` VARCHAR(40) unique (e.g. `reg:<academic_year_id>`, `receipt:<year_id>`,
-`proof:<year_id>`, `invoice:<year_id>`), `last_number` INT UNSIGNED, `updated_at`. Read and incremented with
+`registration_counters` (kept): `scope` VARCHAR(40) unique (registration numbers `year:<academic_year_id>`, or
+`all` when numbers never restart; later `receipt:<year_id>`, `proof:<year_id>`, `invoice:<year_id>`), `last_number`
+INT UNSIGNED, `updated_at`. Read and incremented with
 `SELECT … FOR UPDATE` inside the transaction that issues the number.
 
 ## 2. Registration core
@@ -229,7 +234,7 @@ template_path, template_name, template_enabled, template_label (+en, ar), sort_o
 | original_name | VARCHAR(200) | no | | |
 | mime | VARCHAR(100) | no | | |
 | size_bytes | INT UNSIGNED | no | | |
-| sha256 | CHAR(64) | no | | |
+| sha256 | CHAR(64) | yes | | NULL only for files moved from `applicant_documents` that could not be read |
 | uploaded_by | INT UNSIGNED | yes | | → users, SET NULL; NULL = applicant |
 
 ### `upload_drafts` (C)
@@ -497,5 +502,7 @@ DATETIME (webhook log).
 | `applicants.method` online/offline | `registrations.channel` public/admin; `method` = mandiri (online) or dibantu (offline) |
 | `applicants` rest | `registrations` (same id) |
 | `waves` | `registration_waves` (dates → 00:00 / 23:59 WIB) |
-| `applicant_documents` | `student_documents` + one `student_document_versions` row each |
+| `applicant_documents` | `student_documents` (one per child and type, with the id of its current row) + one `student_document_versions` row per stored file; status pending → diunggah, valid → diterima, invalid → perlu_diperbaiki, to_follow → belum |
+| `registration_counters.scope` = year code | `year:<academic_year_id>` (`all` unchanged) |
+| `audit_logs.subject_type` applicants, applicant_documents, waves | registrations, student_documents, registration_waves (ids unchanged) |
 | setting `Pendaftaran.academicYear`, `*.academic_year` strings | `academic_years` |

@@ -722,3 +722,37 @@ whitelists (`App\Libraries\DataTable\TableParams`); search matches `%`/`_` liter
 pages are indexable with hreflang links; every other Inertia page stays `noindex`. Vite's `base` is `/build/`.
 Consequences: Stage 4 onwards builds settings and lists on these kits; texts of the kits can be translated with a
 `Kit` language file when a public page needs them in English or Arabic.
+
+## D-144 — Stage 3 schema choices: in-place move, placeholder pages, counter scope (2026-12-08)
+Status: accepted (overhaul stage 3; refines `docs/overhaul-plan.md` 2.2–2.10 and `docs/data-dictionary.md`)
+Context: Stage 3 replaces `applicants`, `waves` and `applicant_documents` in place. The old PHP pages for those
+tables cannot run on the new schema, and their React pages come in later stages.
+Decision:
+- The interview lists and tables (`occupations`, `education_levels`, `income_bands`, `interviews`,
+  `interview_guardians`) are created now, because the move needs a place for the old occupation and income
+  answers (D-126). Their pages come with the re-registration stage.
+- Registration numbers count per `year:<academic_year_id>` (`all` when numbers never restart). The data
+  dictionary's `reg:` example is dropped.
+- Every registration has a wave. A moved applicant without one gets the wave that covers their registration time,
+  then the latest earlier wave, then the first wave of the year. If the year has no wave, the move creates an
+  inactive "Gelombang 1" over the year's registration dates. The Statistik filter "tanpa gelombang" stays but
+  matches nothing.
+- `student_document_versions.sha256` may be NULL, but only for moved files that could not be read.
+- The old pages are removed, not ported: the registration form, cek-status and the private link, the staff
+  list, detail and add pages, waves and registration settings, the Berkas queue, review and upload panels, the Tes
+  attendance, participant and per-applicant seat pages, and the Kartu and Tes panels on applicant pages. Their
+  routes keep their names and permission filters and show the React page `App/Updating` ("Halaman ini sedang
+  diperbarui") until their stage in `docs/overhaul-plan.md` section 4. The public site, dashboard, Statistik,
+  Referensi, Tes scheduling and sessions, card printing and download keep working on the new tables.
+- Statistik reads registrations through a derived table that uses the old column names. Income and occupation are
+  empty there until the interview stage gives Statistik the moved answers.
+- The default number format stays the generic `PMB-{YEAR}-{0000}` (white label). The first client's
+  `{YY}{G}{K}{NNN}` is set in Pengaturan (stage 4).
+- Document types follow D-118. `foto` (2 MB) and `sk-aktif` (5 MB) are uploads inside the form; `foto` prints on
+  the card and `sk-aktif` may not follow. All other types are paper, due at re-registration for self-registered
+  children and at registration for assisted ones.
+- The stage was built without sub-agents. The schema steps depend on each other, so splitting them would not
+  save time.
+Consequences: Rolling back the stage brings back the old tables empty, so restore the backup taken before the
+deploy (`docs/deployment.md`). `PendaftaranMoveMigrationTest` checks a copy of the old demo database, and
+`DiperbaruiTest` checks the placeholder routes.

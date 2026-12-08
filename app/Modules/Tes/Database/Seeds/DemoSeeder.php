@@ -6,6 +6,7 @@ namespace Modules\Tes\Database\Seeds;
 
 use CodeIgniter\Database\Seeder;
 use DateTimeImmutable;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Tes\Libraries\SessionGenerator;
 use Modules\Tes\Models\TestHolidayModel;
 use Modules\Tes\Models\TestRoomModel;
@@ -53,19 +54,19 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $year = (string) setting('Pendaftaran.academicYear');
+        $year = model(AcademicYearModel::class, false)->currentId();
 
-        if (model(TestSessionModel::class)->where('academic_year', $year)->countAllResults() === 0) {
+        if (model(TestSessionModel::class)->where('academic_year_id', $year)->countAllResults() === 0) {
             $staff = $this->db->table('users')->select('id')->orderBy('id', 'ASC')->get(1)->getRowArray();
             (new SessionGenerator())->create([
-                'academic_year' => $year,
-                'date_from'     => $days[0],
-                'date_to'       => end($days),
-                'weekdays'      => SessionGenerator::DEFAULT_WEEKDAYS,
-                'slots'         => [['start' => '07:30', 'end' => '09:30'], ['start' => '10:00', 'end' => '12:00']],
-                'rooms'         => array_map('intval', array_column($rooms->active(), 'id')),
-                'wave_id'       => null,
-                'label'         => SessionGenerator::DEFAULT_LABEL,
+                'academic_year_id' => $year,
+                'date_from'        => $days[0],
+                'date_to'          => end($days),
+                'weekdays'         => SessionGenerator::DEFAULT_WEEKDAYS,
+                'slots'            => [['start' => '07:30', 'end' => '09:30'], ['start' => '10:00', 'end' => '12:00']],
+                'rooms'            => array_map('intval', array_column($rooms->active(), 'id')),
+                'wave_id'          => null,
+                'label'            => SessionGenerator::DEFAULT_LABEL,
             ], (int) ($staff['id'] ?? 0));
         }
 

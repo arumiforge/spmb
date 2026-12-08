@@ -106,13 +106,13 @@ final class ReferensiSchoolModelTest extends CIUnitTestCase
         $closed = $this->makeSchool(['name' => 'SD NEGERI 9 TUTUP', 'is_active' => 0]);
         $label  = 'SD NEGERI 1 JATI KULON — Kec. Jati, Kab. Kudus';
 
-        $this->assertSame(['previous_school_id' => $id, 'previous_school_name' => null], $this->schools->fromPicker((string) $id, $label));
-        $this->assertSame(['previous_school_id' => $id, 'previous_school_name' => null], $this->schools->fromPicker($id, ''));
-        $this->assertSame(['previous_school_id' => $id, 'previous_school_name' => null], $this->schools->fromPicker('', 'sd negeri 1 jati kulon'), 'exact name');
-        $this->assertSame(['previous_school_id' => null, 'previous_school_name' => 'SD Lain di Pati'], $this->schools->fromPicker($id, ' SD Lain  di Pati '), 'text changed after choosing');
-        $this->assertSame(['previous_school_id' => null, 'previous_school_name' => 'SD NEGERI 9 TUTUP'], $this->schools->fromPicker($closed, 'SD NEGERI 9 TUTUP'), 'inactive school');
-        $this->assertSame(['previous_school_id' => null, 'previous_school_name' => null], $this->schools->fromPicker(null, '   '));
-        $this->assertSame(150, mb_strlen((string) $this->schools->fromPicker(null, str_repeat('a', 200))['previous_school_name']));
+        $this->assertSame(['origin_school_id' => $id, 'origin_school_name' => null], $this->schools->fromPicker((string) $id, $label));
+        $this->assertSame(['origin_school_id' => $id, 'origin_school_name' => null], $this->schools->fromPicker($id, ''));
+        $this->assertSame(['origin_school_id' => $id, 'origin_school_name' => null], $this->schools->fromPicker('', 'sd negeri 1 jati kulon'), 'exact name');
+        $this->assertSame(['origin_school_id' => null, 'origin_school_name' => 'SD Lain di Pati'], $this->schools->fromPicker($id, ' SD Lain  di Pati '), 'text changed after choosing');
+        $this->assertSame(['origin_school_id' => null, 'origin_school_name' => 'SD NEGERI 9 TUTUP'], $this->schools->fromPicker($closed, 'SD NEGERI 9 TUTUP'), 'inactive school');
+        $this->assertSame(['origin_school_id' => null, 'origin_school_name' => null], $this->schools->fromPicker(null, '   '));
+        $this->assertSame(150, mb_strlen((string) $this->schools->fromPicker(null, str_repeat('a', 200))['origin_school_name']));
     }
 
     public function testModelValidationUsesFriendlyMessages(): void

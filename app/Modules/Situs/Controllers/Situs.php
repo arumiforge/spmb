@@ -9,6 +9,7 @@ use App\Libraries\Inertia\Inertia;
 use App\Libraries\Inertia\PublicProps;
 use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Situs\Libraries\AnswerRenderer;
 use Modules\Situs\Models\SiteQuestionModel;
 use Modules\Situs\Services\WaveSchedule;
@@ -31,7 +32,7 @@ class Situs extends BaseController
                 'berkasOn'     => $modules->isEnabled('Berkas'),
                 'kartuOn'      => $modules->isEnabled('Kartu'),
                 'onlineOpen'   => WaveSchedule::onlineOpen(),
-                'academicYear' => (string) setting('Pendaftaran.academicYear'),
+                'academicYear' => AcademicYearModel::currentCode(),
             ],
         ]);
     }
@@ -44,7 +45,7 @@ class Situs extends BaseController
             'page'        => [
                 'waves'        => WaveSchedule::forYear(),
                 'banner'       => WaveSchedule::banner(),
-                'academicYear' => (string) setting('Pendaftaran.academicYear'),
+                'academicYear' => AcademicYearModel::currentCode(),
             ],
         ]);
     }

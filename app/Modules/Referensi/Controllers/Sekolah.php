@@ -136,8 +136,8 @@ class Sekolah extends BaseController
     {
         $usedBy = 0;
 
-        if ($school !== null && db_connect()->tableExists('applicants')) {
-            $usedBy = db_connect()->table('applicants')->where('previous_school_id', $school['id'])->where('deleted_at', null)->countAllResults();
+        if ($school !== null && db_connect()->tableExists('registrations')) {
+            $usedBy = db_connect()->table('registrations')->where('origin_school_id', $school['id'])->where('deleted_at', null)->countAllResults();
         }
 
         return view('Modules\Referensi\Views\sekolah\form', [

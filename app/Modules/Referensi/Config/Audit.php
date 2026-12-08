@@ -37,7 +37,7 @@ return [
         'unchanged'      => 'Tidak berubah',
         'failed'         => 'Dilewati',
         'file'           => 'Berkas',
-        'applicants'     => 'Jumlah pendaftar',
+        'registrations'  => 'Jumlah pendaftar',
         'version'        => 'Versi',
         'removed'        => 'Dihapus',
         'checked'        => 'Diperiksa',

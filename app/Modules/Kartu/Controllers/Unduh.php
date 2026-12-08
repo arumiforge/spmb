@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Kartu\Services\CardAvailability;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Kartu\Services\CardTokenService;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
 
 /**
  * The applicant downloads their own card (after the status check or private
@@ -21,7 +21,7 @@ class Unduh extends BaseController
     public function index(): ResponseInterface|string
     {
         $id        = service('applicantAccess')->id();
-        $applicant = $id === null ? null : model(ApplicantModel::class)->find($id);
+        $applicant = $id === null ? null : model(RegistrationModel::class, false)->withStudent($id);
 
         if ($applicant === null) {
             return redirect()->to(site_url('cek-status'))->with('warning', lang('Kartu.needCheck'));

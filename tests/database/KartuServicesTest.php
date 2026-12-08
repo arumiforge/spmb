@@ -6,7 +6,8 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Modules\Kartu\Services\CardAvailability;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Kartu\Services\CardTokenService;
-use Modules\Pendaftaran\Models\ApplicantModel;
+use Modules\Pendaftaran\Models\RegistrationModel;
+use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\Kartu\KartuFixtures;
 
@@ -79,7 +80,7 @@ final class KartuServicesTest extends CIUnitTestCase
         (new CardTokenService())->renew((int) $applicant['id'], (int) $staff->id);
 
         $this->dontSeeInDatabase('audit_logs', ['event' => 'card_revoked']);
-        $this->seeInDatabase('card_tokens', ['applicant_id' => $applicant['id'], 'revoked_at' => null, 'created_by' => $staff->id]);
+        $this->seeInDatabase('card_tokens', ['registration_id' => $applicant['id'], 'revoked_at' => null, 'created_by' => $staff->id]);
     }
 
     public function testResolveRecordsScanAndRejectsUnknownOrDeleted(): void
@@ -93,7 +94,7 @@ final class KartuServicesTest extends CIUnitTestCase
         $this->assertSame($applicant['registration_number'], $service->resolve($token)['registration_number']);
         $this->assertNotNull(db_connect()->table('card_tokens')->get()->getRowArray()['last_seen_at']);
 
-        model(ApplicantModel::class)->delete($applicant['id']);
+        model(RegistrationModel::class)->delete($applicant['id']);
         $this->assertNull($service->resolve($token));
     }
 
@@ -140,11 +141,15 @@ final class KartuServicesTest extends CIUnitTestCase
         $this->assertSame($withList['registration_number'], $details['number']);
         $this->assertStringStartsWith('SD Negeri', $details['school']);
         $this->assertStringStartsWith('Gelombang Uji', $details['wave']);
-        $this->assertSame('Di sekolah', $details['method']);
+        $this->assertSame('Dibantu di sekolah', $details['method']);
         $this->assertSame('Belum dijadwalkan', $details['testStatus']);
+        $this->assertSame(['Kelas Reguler', '••••••4567'], [$details['className'], $details['nisn']]);
 
         $details = CardPdf::details($freeText);
         $this->assertSame('MI Contoh', $details['school']);
-        $this->assertSame('-', $details['wave']);
+
+        // A wave whose test schedule is still pending prints the "akan diinformasikan" line (D-121).
+        model(RegistrationWaveModel::class)->update((int) $withList['wave_id'], ['test_schedule_pending' => 1]);
+        $this->assertSame(lang('Tes.schedulePending'), CardPdf::details($withList)['testStatus']);
     }
 }
