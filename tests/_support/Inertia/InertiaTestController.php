@@ -40,6 +40,8 @@ class InertiaTestController extends BaseController
 
     public function save(): ResponseInterface
     {
+        self::$calls['post'] = $this->request->getPost();
+
         return redirect()->to('inertia-test/page')->with('message', 'Tersimpan.');
     }
 

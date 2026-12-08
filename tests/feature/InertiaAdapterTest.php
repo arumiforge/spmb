@@ -167,6 +167,19 @@ final class InertiaAdapterTest extends CIUnitTestCase
         $this->withHeaders($this->inertiaHeaders())->post('inertia-test/save')->assertStatus(302);
     }
 
+    public function testJsonBodyOfAnInertiaVisitArrivesAsFormValues(): void
+    {
+        $this->withHeaders($this->inertiaHeaders(['Content-Type' => 'application/json']))
+            ->withBodyFormat('json')
+            ->post('inertia-test/save', ['nama' => 'Kelas Reguler', 'kode' => 1, 'aktif' => true, 'wajib' => false, 'catatan' => null, 'isian' => ['nisn' => 'required']])
+            ->assertStatus(302);
+
+        $this->assertSame(
+            ['nama' => 'Kelas Reguler', 'kode' => '1', 'aktif' => '1', 'wajib' => '0', 'catatan' => '', 'isian' => ['nisn' => 'required']],
+            InertiaTestController::$calls['post'],
+        );
+    }
+
     public function testRedirectWithoutInertiaStays302(): void
     {
         $this->put('inertia-test/save')->assertStatus(302);
