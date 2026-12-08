@@ -18,14 +18,15 @@ return [
         'complete'   => 'Lengkap',
     ],
     'document' => [
-        'pending'   => 'Menunggu diperiksa',
-        'valid'     => 'Sesuai',
-        'invalid'   => 'Perlu diganti',
-        'to_follow' => 'Menyusul',
+        'belum'            => 'Belum diserahkan',
+        'diunggah'         => 'Menunggu diperiksa',
+        'diterima'         => 'Diterima',
+        'ditolak'          => 'Ditolak',
+        'perlu_diperbaiki' => 'Perlu diperbaiki',
     ],
     'method' => [
-        'online'  => 'Online',
-        'offline' => 'Di sekolah',
+        'mandiri' => 'Daftar sendiri',
+        'dibantu' => 'Dibantu di sekolah',
     ],
     'test' => [
         'unscheduled' => 'Belum dijadwalkan',

@@ -14,14 +14,15 @@ return [
         'complete'   => 'مكتملة',
     ],
     'document' => [
-        'pending'   => 'بانتظار المراجعة',
-        'valid'     => 'مقبولة',
-        'invalid'   => 'تحتاج إلى استبدال',
-        'to_follow' => 'تُسلَّم لاحقًا',
+        'belum'            => 'لم تُسلَّم بعد',
+        'diunggah'         => 'بانتظار المراجعة',
+        'diterima'         => 'مقبولة',
+        'ditolak'          => 'مرفوضة',
+        'perlu_diperbaiki' => 'تحتاج إلى تصحيح',
     ],
     'method' => [
-        'online'  => 'عبر الإنترنت',
-        'offline' => 'في المدرسة',
+        'mandiri' => 'سجّل بنفسه',
+        'dibantu' => 'بمساعدة المدرسة',
     ],
     'test' => [
         'unscheduled' => 'لم يُحدَّد موعده بعد',

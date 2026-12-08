@@ -38,14 +38,46 @@ class DocumentTypeModel extends Model
     protected $useSoftDeletes = true;
     protected $useTimestamps  = true;
     protected $allowedFields  = [
-        'code', 'name', 'description', 'is_required', 'may_follow', 'max_size_kb', 'extensions', 'sort_order', 'is_active',
+        'code', 'kind', 'in_form', 'due_self', 'due_assisted', 'show_on_card', 'name', 'description', 'is_required', 'may_follow', 'max_size_kb', 'extensions', 'sort_order', 'is_active',
         'template_path', 'template_name', 'template_enabled', 'template_label',
         'name_en', 'name_ar', 'description_en', 'description_ar', 'template_label_en', 'template_label_ar',
     ];
 
+    public const KINDS = ['upload', 'paper'];
+
+    /** When a document is due (D-118), per registration method. */
+    public const DUE = ['registration', 'reregistration', 'none'];
+
     protected function initialize(): void
     {
         $this->registerAuditCallbacks();
+    }
+
+    /**
+     * When a type is due for a registration method (mandiri → due_self, dibantu → due_assisted).
+     *
+     * @param array<string, mixed> $type
+     */
+    public static function dueFor(array $type, string $method): string
+    {
+        $due = (string) ($method === 'dibantu' ? ($type['due_assisted'] ?? 'registration') : ($type['due_self'] ?? 'registration'));
+
+        return in_array($due, self::DUE, true) ? $due : 'registration';
+    }
+
+    public static function isPaper(array $type): bool
+    {
+        return ($type['kind'] ?? 'upload') === 'paper';
+    }
+
+    /**
+     * The active type whose photo prints on the card, or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function cardPhoto(): ?array
+    {
+        return $this->where('is_active', 1)->where('show_on_card', 1)->orderBy('sort_order', 'ASC')->first();
     }
 
     /**

@@ -6,7 +6,7 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Berkas\Database\Seeds\InstallSeeder;
-use Modules\Berkas\Models\ApplicantDocumentModel;
+use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Tests\Support\Berkas\BerkasTestHelpers;
 use Tests\Support\Database\FastDatabase;
@@ -120,8 +120,7 @@ final class BerkasPengaturanTest extends CIUnitTestCase
         $admin = $this->makeUser('admin1', 'admin');
         $kk    = $this->type('kk');
         $akta  = $this->type('akta');
-        $app   = $this->makeApplicant();
-        model(ApplicantDocumentModel::class)->insert(['applicant_id' => $app['id'], 'document_type_id' => $kk['id'], 'status' => 'to_follow']);
+        (new DocumentService())->ensure($this->makeRegistration(), $kk);
 
         $this->actingAs($admin)->post("admin/pengaturan/berkas/{$kk['id']}/hapus")->assertSessionHas('error', lang('Berkas.deleteInUse'));
         $this->assertNotNull(model(DocumentTypeModel::class)->find($kk['id']));

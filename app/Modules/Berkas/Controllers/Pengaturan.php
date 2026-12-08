@@ -9,7 +9,7 @@ use App\Libraries\TranslationInput;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
-use Modules\Berkas\Models\ApplicantDocumentModel;
+use Modules\Berkas\Models\StudentDocumentModel;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Berkas\Services\TemplateStorage;
 use Modules\Berkas\Services\UploadInput;
@@ -222,7 +222,7 @@ class Pengaturan extends BaseController
             return redirect()->route('berkas.pengaturan')->with('error', lang('Berkas.typeNotFound'));
         }
 
-        $used = model(ApplicantDocumentModel::class)->withDeleted()->where('document_type_id', $id)->countAllResults();
+        $used = model(StudentDocumentModel::class)->where('document_type_id', $id)->countAllResults();
 
         if ($used > 0) {
             return redirect()->route('berkas.pengaturan')->with('error', lang('Berkas.deleteInUse'));
