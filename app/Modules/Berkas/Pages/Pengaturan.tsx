@@ -242,7 +242,7 @@ export default function Pengaturan() {
                     ) : (
                         <>
                             <div>{addButton}</div>
-                            <ol className="divide-y border-y">
+                            <ol className="divide-y border-y" aria-label={t('Berkas.typesHeading')}>
                                 {types.map((type, index) => (
                                     <TypeRow
                                         key={type.id}
