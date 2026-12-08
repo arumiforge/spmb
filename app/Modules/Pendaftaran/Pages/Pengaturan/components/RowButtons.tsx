@@ -18,7 +18,8 @@ export function MoveButtons({
     last: boolean;
 }) {
     const t = useT();
-    const move = (direction: 'up' | 'down') => router.post(url, { direction }, { preserveScroll: true });
+    const move = (direction: 'up' | 'down') =>
+        router.post(url, { direction }, { preserveScroll: true, forceFormData: true });
 
     return (
         <div className="flex gap-1">
@@ -74,7 +75,7 @@ export function EditDeleteButtons({
             tone: 'destructive',
         });
         if (ok) {
-            router.post(deleteUrl, {}, { preserveScroll: true });
+            router.post(deleteUrl, {}, { preserveScroll: true, forceFormData: true });
         }
     };
 

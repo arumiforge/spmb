@@ -67,7 +67,7 @@ export default function TahunAjaran() {
             cancelLabel: t('Pendaftaran.cancel'),
         });
         if (ok) {
-            router.post(year.current_url, {}, { preserveScroll: true });
+            router.post(year.current_url, {}, { preserveScroll: true, forceFormData: true });
         }
     };
 
@@ -229,7 +229,13 @@ function YearForm({ year, action, onDone }: { year: YearRow | null; action: stri
     }, [form, nameTemplate]);
 
     return (
-        <SpmbForm form={form} action={action} onSuccess={onDone} className="grid gap-5">
+        <SpmbForm
+            form={form}
+            action={action}
+            visitOptions={{ forceFormData: true }}
+            onSuccess={onDone}
+            className="grid gap-5"
+        >
             <div className="grid gap-5 sm:grid-cols-2">
                 <InputField
                     name="code"

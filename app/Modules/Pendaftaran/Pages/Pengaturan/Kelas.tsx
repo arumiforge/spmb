@@ -370,7 +370,13 @@ function ClassForm({ row, action, onDone }: { row: ClassRow | null; action: stri
     });
 
     return (
-        <SpmbForm form={form} action={action} onSuccess={onDone} className="grid gap-5">
+        <SpmbForm
+            form={form}
+            action={action}
+            visitOptions={{ forceFormData: true }}
+            onSuccess={onDone}
+            className="grid gap-5"
+        >
             <div className="grid gap-5 sm:grid-cols-[8rem_1fr]">
                 <InputField
                     name="code"
@@ -435,7 +441,13 @@ function StatementForm({ row, action, onDone }: { row: StatementRow | null; acti
     });
 
     return (
-        <SpmbForm form={form} action={action} onSuccess={onDone} className="grid gap-5">
+        <SpmbForm
+            form={form}
+            action={action}
+            visitOptions={{ forceFormData: true }}
+            onSuccess={onDone}
+            className="grid gap-5"
+        >
             <div className="grid gap-5 sm:grid-cols-2">
                 <SelectField
                     name="class_type_id"

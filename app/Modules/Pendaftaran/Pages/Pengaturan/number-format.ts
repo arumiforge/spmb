@@ -10,6 +10,9 @@
 /** Characters of the random part: no look-alikes (O, I, L, 0, 1). */
 export const RANDOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
+/** Token buttons on the settings page; their text is in Pendaftaran.registrationSettings.tokens. */
+export const TOKENS = ['YEAR', 'YY', 'G', 'K', 'NNN', 'ACAK:3'] as const;
+
 /** Length of {ACAK} without a number. */
 export const RANDOM_DEFAULT_LENGTH = 4;
 

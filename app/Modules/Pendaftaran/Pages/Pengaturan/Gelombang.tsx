@@ -270,7 +270,13 @@ function WaveForm({ row, action, onDone }: { row: WaveRow | null; action: string
     }, [form, nameTemplate]);
 
     return (
-        <SpmbForm form={form} action={action} onSuccess={onDone} className="grid gap-6">
+        <SpmbForm
+            form={form}
+            action={action}
+            visitOptions={{ forceFormData: true }}
+            onSuccess={onDone}
+            className="grid gap-6"
+        >
             <div className="grid gap-5 sm:grid-cols-[10rem_1fr]">
                 <InputField
                     name="number"
