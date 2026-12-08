@@ -62,7 +62,6 @@ return [
     'partnerNameHelp'           => 'Contoh: LP Ma\'arif NU. Kosongkan jika tidak ada.',
     'sectionImages'             => 'Logo dan Gambar',
     'illustrationAccent'        => 'Warna aksen gambar ilustrasi',
-    'illustrationAccentOptions' => ['' => 'Biru (bawaan)', 'hijau' => 'Hijau'],
     'illustrationAccentHelp'    => 'Pilih yang paling serasi dengan warna utama sekolah.',
     'sectionImagesIntro'        => 'Semua gambar boleh dikosongkan. Gambar yang terlalu besar akan diperkecil otomatis.',
     'currentImage'              => '{0} sekarang',
@@ -121,4 +120,17 @@ return [
     'languageEnHelp'        => 'Alamatnya diawali /en/, misalnya /en/jadwal. Jika dimatikan, pengunjung diarahkan ke halaman bahasa Indonesia.',
     'languageAr'            => 'Tampilkan versi bahasa Arab (العربية)',
     'languageArHelp'        => 'Alamatnya diawali /ar/ dan halaman dibaca dari kanan ke kiri. Jika dimatikan, pengunjung diarahkan ke halaman bahasa Indonesia.',
+
+    // React settings pages (overhaul stage 4).
+    'sectionIdentityIntro' => 'Nama dan slogan sekolah seperti yang tampil di website, kartu, dan dokumen.',
+    'sectionContactIntro'  => 'Cara orang tua menghubungi sekolah. Tampil di website dan di kartu pendaftaran.',
+    'sectionLookIntro'     => 'Warna, zona waktu, dan tulisan di bagian bawah website.',
+    'sectionSlidesShort'   => 'Gambar halaman depan',
+    'mapPreview'           => 'Peta yang tampil sekarang',
+    'colorPicker'          => 'Pilih warna utama',
+    'phoneInvalid'         => 'Nomor hanya boleh berisi angka, spasi, dan tanda + ( ) . -',
+    'socialPlaceholder'    => 'https://{0}',
+    'timezoneOptions'      => ['WIB' => 'WIB (Waktu Indonesia Barat)', 'WITA' => 'WITA (Waktu Indonesia Tengah)', 'WIT' => 'WIT (Waktu Indonesia Timur)'],
+    'accentDefault'        => 'Biru (bawaan)',
+    'accentGreen'          => 'Hijau',
 ];

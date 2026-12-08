@@ -15,6 +15,7 @@ use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Models\SiteQuestionModel;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -29,6 +30,7 @@ final class BahasaWebsiteTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use PendaftaranFixtures;
 
     protected $namespace;
@@ -286,8 +288,10 @@ final class BahasaWebsiteTest extends CIUnitTestCase
     public function testAdminSwitchesALanguageOff(): void
     {
         $admin = $this->makeAdmin();
-        $form  = $this->actingAs($admin)->get('admin/pengaturan/sekolah');
-        $form->assertSee('Bahasa website');
+        $this->assertInertia($this->actingAs($admin)->get('admin/pengaturan/sekolah'), 'Pengaturan/Sekolah', function (array $props): void {
+            $this->assertSame('Bahasa website', $props['t']['Pengaturan']['sectionLanguages']);
+            $this->assertSame(['en', 'ar'], $props['translations']);
+        });
 
         $this->actingAs($admin)->post('admin/pengaturan/sekolah', [
             'name'          => 'SMP Contoh',
