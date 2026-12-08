@@ -6,7 +6,17 @@ import { Icon } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
 
 /** Up/down buttons that post `direction` to the row's move address. */
-export function MoveButtons({ url, label, first, last }: { url: string; label: string; first: boolean; last: boolean }) {
+export function MoveButtons({
+    url,
+    label,
+    first,
+    last,
+}: {
+    url: string;
+    label: string;
+    first: boolean;
+    last: boolean;
+}) {
     const t = useT();
     const move = (direction: 'up' | 'down') => router.post(url, { direction }, { preserveScroll: true });
 

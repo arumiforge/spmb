@@ -42,7 +42,10 @@ describe('waveProblems', () => {
     });
 
     it('wants the re-registration end after its start', () => {
-        const wave = valid({ reregistration_starts_at: '2027-03-10T08:00', reregistration_ends_at: '2027-03-01T08:00' });
+        const wave = valid({
+            reregistration_starts_at: '2027-03-10T08:00',
+            reregistration_ends_at: '2027-03-01T08:00',
+        });
 
         expect(waveProblems(wave).reregistration_ends_at).toBe('waveRules.reregistrationOrder');
         expect(waveProblems({ ...wave, reregistration_ends_at: '' })).toEqual({});

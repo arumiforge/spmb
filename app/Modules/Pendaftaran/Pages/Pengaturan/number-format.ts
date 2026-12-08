@@ -86,7 +86,12 @@ export function isValidFormat(format: string): boolean {
 }
 
 /** Inserts a token at the cursor (or replaces the selection); returns the new value and cursor position. */
-export function insertToken(value: string, token: string, start: number, end = start): { value: string; cursor: number } {
+export function insertToken(
+    value: string,
+    token: string,
+    start: number,
+    end = start,
+): { value: string; cursor: number } {
     const from = Math.max(0, Math.min(start, value.length));
     const to = Math.max(from, Math.min(end, value.length));
 

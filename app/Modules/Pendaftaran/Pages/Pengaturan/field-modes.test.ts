@@ -44,12 +44,12 @@ describe('initialModes', () => {
 
 describe('parentNameMissing', () => {
     it('is true only when no name stays on the public form', () => {
-        expect(parentNameMissing({ father_name: 'staff', mother_name: 'hidden', guardian_name: 'staff' }, parents)).toBe(
-            true,
-        );
-        expect(parentNameMissing({ father_name: 'hidden', mother_name: 'required', guardian_name: 'hidden' }, parents)).toBe(
-            false,
-        );
+        expect(
+            parentNameMissing({ father_name: 'staff', mother_name: 'hidden', guardian_name: 'staff' }, parents),
+        ).toBe(true);
+        expect(
+            parentNameMissing({ father_name: 'hidden', mother_name: 'required', guardian_name: 'hidden' }, parents),
+        ).toBe(false);
         expect(parentNameMissing({ father_name: 'optional' }, parents)).toBe(false);
     });
 });

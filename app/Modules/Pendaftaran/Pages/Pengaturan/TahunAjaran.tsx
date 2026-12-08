@@ -239,7 +239,11 @@ function YearForm({ year, action, onDone }: { year: YearRow | null; action: stri
                     inputMode="numeric"
                     placeholder="2027/2028"
                 />
-                <InputField name="name" label={t('Pendaftaran.years.name')} description={t('Pendaftaran.years.nameHelp')} />
+                <InputField
+                    name="name"
+                    label={t('Pendaftaran.years.name')}
+                    description={t('Pendaftaran.years.nameHelp')}
+                />
                 <InputField name="starts_on" type="date" label={t('Pendaftaran.years.startsOn')} />
                 <InputField name="ends_on" type="date" label={t('Pendaftaran.years.endsOn')} />
             </div>
