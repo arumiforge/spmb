@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Modules\Kartu\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Kartu\Services\CardAvailability;
 
 /**
- * Card settings (setting('Kartu.*')): availability rule (D-035), header and footer text.
+ * Card settings (setting('Kartu.*')): availability rule (D-035), header and footer text. React page
+ * Kartu/Pengaturan; the client rules are in Pages/settings-schema.ts (same limits as below).
  */
 class Pengaturan extends BaseController
 {
@@ -18,7 +21,11 @@ class Pengaturan extends BaseController
      */
     public const FIELDS = ['availableWhen', 'headerText', 'footerNote'];
 
-    public function index(): string
+    public const HEADER_MAX = 80;
+
+    public const FOOTER_MAX = 150;
+
+    public function index(): ResponseInterface
     {
         $values = [];
 
@@ -26,20 +33,23 @@ class Pengaturan extends BaseController
             $values[$field] = (string) setting('Kartu.' . $field);
         }
 
-        return view('Modules\Kartu\Views\admin\settings', [
+        return Inertia::render('Kartu/Pengaturan', [
             'title'       => lang('Kartu.settingsTitle'),
-            'subtitle'    => lang('Kartu.settingsIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengaturan'], ['label' => lang('Kartu.settingsTitle')]],
-            'settings'    => ['values' => $values],
-        ]);
+            'description' => lang('Kartu.settingsIntro'),
+            'breadcrumbs' => [['label' => lang('App.dashboard'), 'url' => site_url('admin')], ['label' => 'Pengaturan'], ['label' => lang('Kartu.settingsTitle')]],
+            'values'      => $values,
+            'options'     => CardAvailability::OPTIONS,
+            'limits'      => ['headerText' => self::HEADER_MAX, 'footerNote' => self::FOOTER_MAX],
+            'action'      => url_to('kartu.pengaturan'),
+        ], lang: ['Kartu', 'App']);
     }
 
     public function update(): RedirectResponse
     {
         $rules = [
-            'availableWhen' => ['label' => lang('Kartu.availableWhen'), 'rules' => 'required|in_list[' . implode(',', CardAvailability::OPTIONS) . ']'],
-            'headerText'    => ['label' => lang('Kartu.headerText'), 'rules' => 'required|max_length[80]'],
-            'footerNote'    => ['label' => lang('Kartu.footerNote'), 'rules' => 'permit_empty|max_length[150]'],
+            'availableWhen' => ['label' => lang('Kartu.availableWhen'), 'rules' => 'required|in_list[' . implode(',', CardAvailability::OPTIONS) . ']', 'errors' => ['required' => lang('Kartu.availableWhenError'), 'in_list' => lang('Kartu.availableWhenError')]],
+            'headerText'    => ['label' => lang('Kartu.headerText'), 'rules' => 'required|max_length[' . self::HEADER_MAX . ']', 'errors' => ['required' => lang('Kartu.headerTextRequired'), 'max_length' => lang('Kartu.tooLong', [self::HEADER_MAX])]],
+            'footerNote'    => ['label' => lang('Kartu.footerNote'), 'rules' => 'permit_empty|max_length[' . self::FOOTER_MAX . ']', 'errors' => ['max_length' => lang('Kartu.tooLong', [self::FOOTER_MAX])]],
         ];
 
         if (! $this->validate($rules)) {
