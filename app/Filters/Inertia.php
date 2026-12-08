@@ -96,12 +96,12 @@ class Inertia implements FilterInterface
     private static function formValues(array $values): array
     {
         return array_map(static fn (mixed $value): mixed => match (true) {
-            is_array($value) => self::formValues($value),
-            $value === true  => '1',
-            $value === false => '0',
-            $value === null  => '',
+            is_array($value)  => self::formValues($value),
+            $value === true   => '1',
+            $value === false  => '0',
+            $value === null   => '',
             is_scalar($value) => (string) $value,
-            default          => '',
+            default           => '',
         }, $values);
     }
 }
