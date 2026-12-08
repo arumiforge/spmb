@@ -95,8 +95,11 @@ return [
     'featureAlwaysOn'   => 'Selalu menyala',
     'featureToggle'     => 'Nyalakan {0}',
     'featuresSave'      => 'Simpan Perubahan',
-    'featuresConfirm'   => 'Simpan perubahan fitur? Fitur yang dimatikan langsung hilang dari menu semua petugas.',
     'featuresSaved'     => 'Pilihan fitur berhasil disimpan.',
+    'featuresNeeds'     => 'Membutuhkan fitur {0}.',
+    'featuresWaiting'   => 'Bisa dinyalakan setelah fitur {0} menyala.',
+    'featuresConfirmTitle' => 'Simpan perubahan fitur?',
+    'featuresConfirmText'  => 'Fitur yang dimatikan langsung hilang dari menu semua petugas. Datanya tetap tersimpan.',
     'featuresUnchanged' => 'Tidak ada fitur yang berubah.',
 
     'serverTitle'     => 'Kondisi server',
