@@ -6,7 +6,7 @@ return [
     'or'    => 'atau',
 
     // Settings page (/admin/pengaturan/berkas, React page Berkas/Pengaturan)
-    'settingsTitle'     => 'Berkas Wajib',
+    'settingsTitle'     => 'Daftar Berkas',
     'settingsIntro'     => 'Atur berkas yang diminta dari calon murid: diunggah lewat website atau diserahkan kertasnya ke sekolah.',
     'typesHeading'      => 'Daftar berkas',
     'typesHelp'         => 'Urutan di sini sama dengan urutan yang dilihat calon murid. Pakai tombol panah untuk memindahkan.',

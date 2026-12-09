@@ -5,7 +5,7 @@ Daftar berkas menentukan apa yang diminta dari calon murid. Ada dua cara menyera
 - **Diunggah**: calon murid mengirim foto atau scan lewat website.
 - **Diserahkan kertasnya**: calon murid membawa kertasnya ke sekolah, lalu panitia mencatat saat menerimanya.
 
-1. Di menu kiri, pilih **Berkas Wajib**.
+1. Di menu kiri, pilih **Daftar Berkas**.
 2. Tekan **Tambah berkas** untuk menambah, atau **Ubah** untuk mengubah berkas yang ada.
 3. Isi nama berkas, kode singkat, dan keterangan untuk calon murid.
 4. Pilih **Cara menyerahkan**. Untuk berkas yang diunggah, nyalakan **Diminta di formulir pendaftaran** bila berkas ini harus diunggah saat mengisi formulir.
@@ -25,7 +25,7 @@ Atur urutan dengan tombol panah naik dan turun di daftar. Urutan ini sama dengan
 
 Untuk berkas yang dibuat oleh sekolah asal, misalnya **Surat Keterangan Aktif dari SD/MI**, Anda bisa memberi contoh atau format suratnya. Pendaftar bisa mengunduhnya tanpa nomor pendaftaran, lalu membawanya ke SD/MI untuk diisi.
 
-1. Di menu kiri, pilih **Berkas Wajib**, lalu tekan **Ubah** pada berkas yang ingin diberi contoh.
+1. Di menu kiri, pilih **Daftar Berkas**, lalu tekan **Ubah** pada berkas yang ingin diberi contoh.
 2. Di bagian **Contoh berkas untuk pendaftar**, tarik file ke kotak **File contoh** atau tekan kotak itu untuk memilih file contoh (PDF, Word, JPG, atau PNG, paling besar 5 MB).
 3. Nyalakan **Tampilkan contoh untuk pendaftar**.
 4. Jika perlu, isi **Tulisan tautan unduhan**, misalnya "Unduh contoh surat". Jika dikosongkan, tulisannya "Unduh contoh".
@@ -42,7 +42,7 @@ Tautan **Unduh contoh** lalu tampil di halaman **Persyaratan** dan di bagian **B
 
 ## Ukuran foto dan batas waktu berkas menyusul
 
-1. Di halaman **Berkas Wajib**, gulir ke bagian **Ukuran foto dan batas waktu**.
+1. Di halaman **Daftar Berkas**, gulir ke bagian **Ukuran foto dan batas waktu**.
 2. Atur **sisi foto terpanjang** (disarankan 1600 piksel) dan **kualitas foto** (disarankan 80).
 3. Isi **batas akhir berkas menyusul** jika sudah ditentukan, atau kosongkan.
 4. Tekan **Simpan pengaturan**.

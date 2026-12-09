@@ -190,7 +190,7 @@ function ImageSettingsForm({ settings, action }: { settings: BerkasPengaturanPro
 }
 
 /**
- * Pengaturan → Berkas Wajib: the document types (order, kind, due moments, badges; add, edit, delete) and
+ * Pengaturan → Daftar Berkas: the document types (order, kind, due moments, badges; add, edit, delete) and
  * the photo settings. The add/edit form is its own page (Berkas/JenisBerkas).
  */
 export default function Pengaturan() {

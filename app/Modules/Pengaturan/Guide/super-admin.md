@@ -32,6 +32,6 @@ Halaman ini membantu memeriksa apakah server siap dipakai, misalnya apakah foto 
 2. Lihat kotak di atas: hijau berarti aman, kuning perlu diperhatikan, merah ada masalah.
 3. Lihat baris yang berwarna kuning atau merah. Bagian **Ekstensi PHP** tertutup jika semuanya aman; tekan judulnya untuk membukanya. Keterangan kecil di bawah nama baris menjelaskan apa yang perlu dilakukan.
 
-Angka **Berkas terbesar yang bisa diunggah sekarang** harus sama atau lebih besar dari batas berkas terbesar di **Berkas Wajib**. Batas PHP diatur di `docker/php/spmb.ini`, batas Nginx di `docker/nginx/spmb.conf`; setelah mengubahnya jalankan `spmb deploy staging`, periksa, lalu `spmb deploy production`.
+Angka **Berkas terbesar yang bisa diunggah sekarang** harus sama atau lebih besar dari batas berkas terbesar di **Daftar Berkas**. Batas PHP diatur di `docker/php/spmb.ini`, batas Nginx di `docker/nginx/spmb.conf`; setelah mengubahnya jalankan `spmb deploy staging`, periksa, lalu `spmb deploy production`.
 
 > **Tips:** Halaman ini hanya membaca. Tidak ada pengaturan yang berubah saat halaman dibuka.

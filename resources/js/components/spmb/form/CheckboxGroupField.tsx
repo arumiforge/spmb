@@ -21,8 +21,8 @@ export interface CheckboxGroupFieldProps<T extends FieldValues> {
 }
 
 /**
- * Several checkboxes for one list value (string[]), e.g. allowed file formats or statuses. The form kit has
- * no group field yet (stage 4 candidate for `@/components/spmb`); the value keeps the options' order.
+ * Several checkboxes for one list value (string[]), e.g. allowed file formats or statuses; the value keeps
+ * the options' order.
  */
 export function CheckboxGroupField<T extends FieldValues>({
     name,

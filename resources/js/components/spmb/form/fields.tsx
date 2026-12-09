@@ -39,9 +39,9 @@ function RequiredMark() {
     );
 }
 
-function FieldLabel({ label, required }: { label: ReactNode; required?: boolean }) {
+function FieldLabel({ label, required, id }: { label: ReactNode; required?: boolean; id?: string }) {
     return (
-        <FormLabel>
+        <FormLabel id={id}>
             <span>{label}</span>
             {required && <RequiredMark />}
         </FormLabel>
@@ -219,10 +219,11 @@ export function RadioGroupField<T extends FieldValues>({
             name={name}
             render={({ field }) => (
                 <FormItem className={className}>
-                    <FieldLabel label={label} required={required} />
+                    <FieldLabel id={`${field.name}-label`} label={label} required={required} />
                     {description && <FormDescription>{description}</FormDescription>}
                     <FormControl>
                         <RadioGroup
+                            aria-labelledby={`${field.name}-label`}
                             ref={field.ref}
                             name={field.name}
                             value={field.value ?? ''}

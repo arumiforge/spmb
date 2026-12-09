@@ -154,6 +154,7 @@ describe('RadioGroupField', () => {
         const user = userEvent.setup();
         render(<Modes />);
 
+        expect(screen.getByRole('radiogroup', { name: 'NISN' })).toBeInTheDocument();
         expect(screen.getByRole('radio', { name: /Boleh kosong/ })).toBeChecked();
         expect(screen.getByText('Orang tua boleh melewati.')).toBeInTheDocument();
 

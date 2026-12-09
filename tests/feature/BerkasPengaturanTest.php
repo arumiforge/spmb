@@ -92,7 +92,7 @@ final class BerkasPengaturanTest extends CIUnitTestCase
         $admin = $this->makeUser('admin1', 'admin');
 
         $this->assertInertia($this->actingAs($admin)->get('admin/pengaturan/berkas'), 'Berkas/Pengaturan', function (array $props): void {
-            $this->assertSame('Berkas Wajib', $props['title']);
+            $this->assertSame('Daftar Berkas', $props['title']);
             $this->assertSame(['imageMaxEdge' => 1600, 'imageQuality' => 80, 'deadline' => ''], $props['settings']);
             $this->assertSame(site_url('admin/pengaturan/berkas/tambah'), $props['links']['add']);
             $this->assertSame(['kk', 'akta', 'foto', 'sk-aktif', 'rapor-skl'], array_column($props['types'], 'code'));

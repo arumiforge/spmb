@@ -42,7 +42,7 @@ Website sekolah bisa dibaca dalam tiga bahasa: Bahasa Indonesia, bahasa Inggris 
 
 Tulisan bawaan website, seperti menu, formulir, dan panduan, sudah diterjemahkan. Teks yang Anda ketik sendiri bisa diberi terjemahan:
 
-1. Buka halaman yang berisi teks itu, misalnya **Identitas Sekolah**, **Tanya jawab**, **Berita singkat**, **Popup beranda**, **Tautan bawah website**, **Berkas Wajib**, atau **Gelombang Pendaftaran**.
+1. Buka halaman yang berisi teks itu, misalnya **Identitas Sekolah**, **Tanya jawab**, **Berita singkat**, **Popup beranda**, **Tautan bawah website**, **Daftar Berkas**, atau **Gelombang**.
 2. Di bawah kotak bahasa Indonesia, buka bagian **Terjemahan (tidak wajib)**.
 3. Isi kotak **English** dan **العربية (Arab)**. Boleh hanya salah satu.
 4. Tekan tombol simpan di halaman itu.

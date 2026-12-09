@@ -22,7 +22,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 import type { PageProps } from '@/types';
 
-import { CheckboxGroupField } from './components/CheckboxGroupField';
+import { CheckboxGroupField } from '@/components/spmb';
 import {
     canShowOnCard,
     documentTypePayload,

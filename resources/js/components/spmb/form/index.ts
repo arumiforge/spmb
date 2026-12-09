@@ -1,3 +1,4 @@
+export { CheckboxGroupField, type CheckboxGroupFieldProps, type CheckboxOption } from './CheckboxGroupField';
 export { useSpmbFormStatus, type SpmbFormStatus } from './form-context';
 export {
     CheckboxField,

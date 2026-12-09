@@ -6,7 +6,7 @@ import { InputField, SpmbForm, SubmitButton, SwitchField, TextareaField, useSpmb
 import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
-import { CheckboxGroupField } from '@modules/Berkas/Pages/components/CheckboxGroupField';
+import { CheckboxGroupField } from '@/components/spmb';
 import type { PageProps } from '@/types';
 
 import { testSettingsSchema, type TesLimits } from './settings-schema';
