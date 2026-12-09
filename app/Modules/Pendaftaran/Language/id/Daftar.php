@@ -1,0 +1,265 @@
+<?php
+
+/**
+ * Public registration form /daftar and its success page /daftar/selesai (overhaul stage 5, D-115…D-121).
+ * Keep the keys in step with en/Daftar.php and ar/Daftar.php (the public site has three languages, D-109).
+ */
+return [
+    'title'        => 'Formulir Pendaftaran',
+    'crumb'        => 'Daftar',
+    'intro'        => 'Isi formulir ini untuk mendaftarkan calon murid tahun ajaran {0}. Siapkan surat keterangan dari SD/MI dan foto terbaru calon murid.',
+    'waveOpen'     => '{name} dibuka sampai {date}.',
+    'requiredNote' => 'Kotak bertanda * wajib diisi.',
+
+    // Registration closed (D-121, D-117)
+    'closed' => [
+        'title'         => 'Pendaftaran online belum bisa dipakai',
+        'switched_off'  => 'Pendaftaran online sedang ditutup oleh sekolah.',
+        'no_wave'       => 'Saat ini belum ada gelombang pendaftaran yang dibuka.',
+        'full'          => 'Kuota gelombang ini sudah penuh, jadi pendaftaran online ditutup.',
+        'sequence_full' => 'Nomor pendaftaran tahun ini sudah habis, jadi pendaftaran online ditutup.',
+        'next'          => '{name} dibuka {date}.',
+        'help'          => 'Untuk bantuan, silakan hubungi panitia di sekolah.',
+        'schedule'      => 'Lihat jadwal pendaftaran',
+        'home'          => 'Kembali ke beranda',
+    ],
+
+    // Class choice before the form (D-115) and the method question (D-119)
+    'class' => [
+        'title'    => 'Pilih kelas',
+        'intro'    => 'Pilih kelas yang ingin diikuti calon murid. Pilihan ini menentukan pernyataan di langkah terakhir.',
+        'choose'   => 'Pilih kelas ini',
+        'chosen'   => 'Kelas dipilih',
+        'change'   => 'Ganti kelas',
+        'label'    => 'Kelas',
+        'required' => 'Pilih kelas terlebih dahulu.',
+    ],
+    'method' => [
+        'label'    => 'Siapa yang mengisi formulir ini?',
+        'help'     => 'Pilihan ini hanya untuk catatan sekolah.',
+        'options'  => ['mandiri' => 'Saya mengisi sendiri', 'dibantu' => 'Dibantu petugas di sekolah'],
+        'required' => 'Pilih siapa yang mengisi formulir ini.',
+    ],
+    'start' => 'Mulai isi formulir',
+
+    // Steps
+    'steps' => [
+        'identitas'  => 'Data calon murid',
+        'sekolah'    => 'Sekolah asal',
+        'ortu'       => 'Orang tua atau wali',
+        'berkas'     => 'Berkas',
+        'konfirmasi' => 'Periksa dan kirim',
+    ],
+    'stepsLabel' => 'Langkah pengisian formulir',
+    'stepOf'     => 'Langkah {current} dari {total}',
+    'back'       => 'Kembali',
+    'next'       => 'Lanjut',
+    'submit'     => 'Kirim Pendaftaran',
+    'submitting' => 'Mengirim…',
+    'stepErrors' => 'Ada isian yang perlu diperbaiki di langkah ini.',
+
+    // Groups inside the steps
+    'groups' => [
+        'student'  => 'Data calon murid',
+        'address'  => 'Alamat tempat tinggal',
+        'father'   => 'Ayah',
+        'mother'   => 'Ibu',
+        'guardian' => 'Wali',
+        'contact'  => 'Nomor yang bisa dihubungi',
+    ],
+
+    // Field labels (FormFields keys) and short help
+    'fields' => [
+        'full_name'           => 'Nama lengkap',
+        'gender'              => 'Jenis kelamin',
+        'birth_place'         => 'Tempat lahir',
+        'birth_date'          => 'Tanggal lahir',
+        'nisn'                => 'NISN',
+        'nik'                 => 'NIK',
+        'kk_number'           => 'Nomor Kartu Keluarga',
+        'religion'            => 'Agama',
+        'child_order'         => 'Anak ke-',
+        'siblings_count'      => 'Jumlah saudara kandung',
+        'phone'               => 'Nomor HP calon murid',
+        'achievements'        => 'Prestasi',
+        'address'             => 'Alamat (jalan, dusun, nomor rumah)',
+        'rt'                  => 'RT',
+        'rw'                  => 'RW',
+        'province'            => 'Provinsi',
+        'regency'             => 'Kabupaten/Kota',
+        'district'            => 'Kecamatan',
+        'village'             => 'Desa/Kelurahan',
+        'postal_code'         => 'Kode pos',
+        'father_name'         => 'Nama ayah',
+        'father_nik'          => 'NIK ayah',
+        'father_phone'        => 'Nomor HP ayah',
+        'mother_name'         => 'Nama ibu',
+        'mother_nik'          => 'NIK ibu',
+        'mother_phone'        => 'Nomor HP ibu',
+        'guardian_name'       => 'Nama wali',
+        'guardian_relation'   => 'Hubungan wali dengan calon murid',
+        'guardian_nik'        => 'NIK wali',
+        'guardian_phone'      => 'Nomor HP wali',
+        'contact_phone'       => 'Nomor WhatsApp utama',
+        'contact_phone_owner' => 'Nomor WhatsApp ini milik',
+        'alt_phone'           => 'Nomor HP lain',
+        'contact_email'       => 'Email orang tua atau wali',
+        'origin_school_name'  => 'Sekolah asal',
+        'graduation_year'     => 'Tahun lulus',
+        'has_guardian'        => 'Wali',
+        'class_type_id'       => 'Kelas',
+        'method'              => 'Cara mendaftar',
+    ],
+    'help' => [
+        'full_name'         => 'Tulis sesuai akta kelahiran.',
+        'birth_date'        => 'Dipakai bersama nomor pendaftaran untuk cek status.',
+        'nisn'              => '10 angka. Bisa ditanyakan ke sekolah asal.',
+        'nik'               => '16 angka, ada di Kartu Keluarga.',
+        'kk_number'         => '16 angka di bagian atas Kartu Keluarga.',
+        'achievements'      => 'Misalnya juara lomba atau hafalan Al-Qur\'an. Boleh dikosongkan.',
+        'contact_phone'     => 'Nomor yang aktif di WhatsApp. Informasi pendaftaran dikirim ke nomor ini.',
+        'graduation_year'   => 'Tahun lulus atau perkiraan tahun lulus.',
+        'guardian_relation' => 'Misalnya kakek, nenek, paman, atau bibi.',
+    ],
+    'placeholders' => [
+        'birth_place'   => 'Misalnya Kudus',
+        'contact_phone' => '08…',
+        'phone'         => '08…',
+        'alt_phone'     => '08…',
+    ],
+    'genderOptions'   => ['L' => 'Laki-laki', 'P' => 'Perempuan'],
+    'religionOptions' => ['Islam' => 'Islam', 'Kristen' => 'Kristen', 'Katolik' => 'Katolik', 'Hindu' => 'Hindu', 'Buddha' => 'Buddha', 'Konghucu' => 'Konghucu'],
+    'ownerOptions'    => ['father' => 'Ayah', 'mother' => 'Ibu', 'guardian' => 'Wali', 'other' => 'Lainnya'],
+
+    // Region picker (D-111)
+    'region' => [
+        'choose'  => 'Pilih {0}',
+        'first'   => 'Pilih {0} terlebih dahulu',
+        'loading' => 'Memuat…',
+        'failed'  => 'Daftar wilayah belum bisa dimuat. Coba lagi sebentar lagi.',
+        'invalid' => 'Pilihan wilayah belum sesuai. Pilih ulang dari daftar.',
+    ],
+
+    // Previous school (SD/MI list or free text)
+    'school' => [
+        'searchLabel' => 'Cari SD/MI asal',
+        'placeholder' => 'Ketik nama sekolah atau NPSN',
+        'help'        => 'Ketik paling sedikit 2 huruf, lalu pilih sekolah dari daftar.',
+        'searching'   => 'Mencari…',
+        'noResult'    => 'Tidak ada sekolah yang cocok.',
+        'tooMany'     => 'Terlalu banyak pencarian. Tunggu sebentar lalu coba lagi.',
+        'failed'      => 'Pencarian belum berhasil. Coba lagi sebentar lagi.',
+        'manual'      => 'Sekolah tidak ada di daftar? Tulis namanya sendiri',
+        'manualLabel' => 'Nama sekolah asal',
+        'manualHelp'  => 'Tulis nama lengkap sekolah, misalnya SD Negeri 1 Kudus.',
+        'backToList'  => 'Cari dari daftar sekolah',
+        'picked'      => 'Sekolah yang dipilih',
+        'change'      => 'Ganti sekolah',
+        'npsn'        => 'NPSN {0}',
+    ],
+
+    // Guardian question (D-107)
+    'guardian' => [
+        'question'   => 'Apakah calon murid tinggal bersama atau diasuh oleh wali?',
+        'help'       => 'Wali adalah orang dewasa selain ayah atau ibu kandung yang mengasuh calon murid, misalnya kakek, nenek, paman, atau bibi.',
+        'options'    => ['0' => 'Tidak ada wali', '1' => 'Ada wali'],
+        'optionHelp' => [
+            '0' => 'Calon murid tinggal bersama ayah atau ibu kandung.',
+            '1' => 'Calon murid diasuh oleh orang lain, misalnya kakek, nenek, atau paman.',
+        ],
+        'parentNote' => 'Isi nama salah satu: ayah, ibu, atau wali.',
+    ],
+
+    // Documents step (D-118)
+    'documents' => [
+        'intro'        => 'Unggah berkas di bawah ini. Berkas lain, seperti Kartu Keluarga dan akta kelahiran, dibawa ke sekolah sesuai jadwal.',
+        'template'     => 'Unduh contoh surat',
+        'ownFormat'    => 'Surat dengan format dari SD/MI juga diterima.',
+        'formats'      => 'Jenis berkas: {formats}. Ukuran paling besar {size}.',
+        'optional'     => 'Tidak wajib',
+        'uploaded'     => 'Sudah diunggah',
+        'replace'      => 'Ganti berkas',
+        'remove'       => 'Hapus berkas',
+        'removed'      => 'Berkas sudah dihapus.',
+        'uploading'    => 'Mengunggah…',
+        'failed'       => 'Berkas belum berhasil diunggah. Coba lagi.',
+        'missing'      => '{0} belum diunggah.',
+        'kept'         => 'Berkas yang sudah diunggah disimpan sampai formulir dikirim, paling lama 24 jam.',
+        'none'         => 'Tidak ada berkas yang perlu diunggah di formulir ini.',
+        'requirements' => 'Lihat semua persyaratan',
+    ],
+
+    // Confirmation step and statements (D-116)
+    'review' => [
+        'intro'    => 'Periksa kembali data di bawah ini. Tekan "Ubah" jika ada yang perlu diperbaiki.',
+        'edit'     => 'Ubah',
+        'editStep' => 'Ubah bagian {0}',
+        'empty'    => 'Belum diisi',
+        'file'     => 'Berkas',
+    ],
+    'statements' => [
+        'title'    => 'Pernyataan',
+        'intro'    => 'Centang semua pernyataan di bawah ini sebelum mengirim.',
+        'reset'    => 'Centang dihapus karena ada data yang diubah. Periksa kembali, lalu centang lagi.',
+        'needed'   => 'Centang semua pernyataan yang wajib terlebih dahulu.',
+        'privacy'  => 'Data ini hanya dipakai sekolah untuk penerimaan murid baru.',
+        'whatsapp' => 'Informasi pendaftaran akan dikirim ke nomor WhatsApp utama.',
+    ],
+
+    // Draft of typed values kept in this browser (not the files)
+    'draft' => [
+        'restored'     => 'Isian yang belum dikirim dipulihkan dari perangkat ini.',
+        'note'         => 'Isian disimpan sementara di perangkat ini sampai dikirim.',
+        'clear'        => 'Kosongkan formulir',
+        'cleared'      => 'Formulir sudah dikosongkan.',
+        'confirmTitle' => 'Kosongkan formulir?',
+        'confirmText'  => 'Semua isian di perangkat ini dihapus. Berkas yang sudah diunggah tetap tersimpan.',
+    ],
+
+    // Server messages
+    'errors' => [
+        'required'       => '{0} wajib diisi.',
+        'choose'         => 'Pilih {0}.',
+        'maxLength'      => '{0} paling panjang {1} huruf.',
+        'digits'         => '{0} harus {1} angka.',
+        'number'         => '{0} hanya boleh berisi angka.',
+        'phone'          => '{0} hanya boleh berisi angka, diawali 08 atau +62, 10 sampai 15 angka.',
+        'email'          => 'Email belum sesuai. Contoh: nama@contoh.com.',
+        'fullName'       => '{0} hanya boleh berisi huruf, spasi, titik, koma, tanda petik, atau tanda minus.',
+        'birthDate'      => 'Tanggal lahir belum sesuai. Periksa kembali tanggalnya.',
+        'graduationYear' => 'Tahun lulus belum sesuai.',
+        'parentName'     => 'Isi nama salah satu: ayah, ibu, atau wali.',
+        'guardianName'   => 'Nama wali wajib diisi jika ada wali.',
+        'school'         => 'Pilih sekolah dari daftar atau tulis namanya sendiri.',
+        'statements'     => 'Centang semua pernyataan yang wajib sebelum mengirim.',
+        'documents'      => 'Ada berkas wajib yang belum diunggah.',
+        'tooMany'        => 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
+        'closed'         => 'Maaf, pendaftaran online baru saja ditutup.',
+        'failed'         => 'Pendaftaran belum berhasil dikirim. Coba lagi sebentar lagi.',
+        'expired'        => 'Halaman ini sudah terlalu lama dibuka. Muat ulang halaman, lalu kirim lagi.',
+    ],
+
+    // Success page /daftar/selesai
+    'done' => [
+        'title'       => 'Pendaftaran berhasil',
+        'crumb'       => 'Selesai',
+        'lead'        => 'Terima kasih. Data {0} sudah kami terima.',
+        'number'      => 'Nomor pendaftaran',
+        'numberHelp'  => 'Simpan nomor ini. Nomor ini dipakai bersama tanggal lahir untuk cek status.',
+        'class'       => 'Kelas',
+        'wave'        => 'Gelombang',
+        'copy'        => 'Salin',
+        'copied'      => 'Sudah disalin',
+        'link'        => 'Tautan pribadi',
+        'linkHelp'    => 'Buka tautan ini untuk melihat status tanpa mengetik nomor. Jangan bagikan ke orang lain.',
+        'print'       => 'Cetak halaman ini',
+        'nextTitle'   => 'Langkah berikutnya',
+        'nextStatus'  => 'Cek status pendaftaran secara berkala lewat menu Cek Status atau tautan pribadi di atas.',
+        'nextPaper'   => 'Bawa berkas berikut ke sekolah {0}:',
+        'due'         => ['registration' => 'secepatnya', 'reregistration' => 'saat daftar ulang'],
+        'nextTest'    => 'Jadwal tes pemetaan akan diinformasikan melalui website resmi SPMB dan WhatsApp yang terdaftar.',
+        'nextContact' => 'Jika ada data yang salah, hubungi panitia di sekolah.',
+        'status'      => 'Cek status pendaftaran',
+        'home'        => 'Kembali ke beranda',
+    ],
+];

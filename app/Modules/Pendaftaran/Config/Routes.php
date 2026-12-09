@@ -7,7 +7,7 @@ use CodeIgniter\Router\RouteCollection;
  *
  * Overhaul stage 3: the old PHP pages are gone with the old tables. The routes keep their names (links
  * and menus still work) and show the "sedang diperbarui" page until the React pages arrive (the settings
- * came back in stage 4): /daftar in stage 5, /cek-status and the private link in stage 6,
+ * came back in stage 4, /daftar in stage 5): /cek-status and the private link in stage 6,
  * the staff pages in stage 8 (docs/overhaul-plan.md section 4).
  *
  * @var RouteCollection $routes
@@ -51,8 +51,15 @@ $routes->group('admin/pendaftar', static function (RouteCollection $routes) use 
     $routes->get('(:num)', $updating, ['as' => 'pendaftar.detail', 'filter' => 'permission:pendaftar.view']);
 });
 
-$routes->get('daftar', $updating, ['as' => 'daftar']);
-$routes->get('daftar/selesai', $updating, ['as' => 'daftar.selesai']);
+// Public registration (overhaul stage 5): React page, server-rendered. Files of the documents step are
+// uploaded one by one as upload drafts of this visitor's form (D-118) before the form is sent.
+$routes->group('daftar', ['namespace' => 'Modules\Pendaftaran\Controllers'], static function (RouteCollection $routes): void {
+    $routes->get('/', 'Daftar::index', ['as' => 'daftar']);
+    $routes->post('/', 'Daftar::submit');
+    $routes->post('berkas', 'Daftar::upload', ['as' => 'daftar.berkas']);
+    $routes->post('berkas/hapus', 'Daftar::removeUpload', ['as' => 'daftar.berkas.hapus']);
+    $routes->get('selesai', 'Daftar::done', ['as' => 'daftar.selesai']);
+});
 $routes->get('cek-status', $updating, ['as' => 'cek-status']);
 $routes->get('cek-status/data', $updating, ['as' => 'cek-status.data']);
 $routes->get('tautan/(:segment)', $updating, ['as' => 'tautan']);
