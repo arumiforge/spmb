@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pendaftaran\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Factory;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\Inertia\PublicProps;
 use App\Libraries\Locales;
@@ -479,7 +480,11 @@ class Daftar extends BaseController
      */
     private function json(int $status, array $body): ResponseInterface
     {
-        return $this->response->setStatusCode($status)->setJSON($body);
+        $response = $this->response->setStatusCode($status)->setJSON($body);
+        // The CSRF token regenerates after every POST; the next upload needs the fresh one.
+        Factory::setXsrfCookie($response);
+
+        return $response;
     }
 
     private static function text(mixed $value): string

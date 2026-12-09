@@ -121,6 +121,8 @@ final class DaftarTest extends CIUnitTestCase
 
         $data = $this->upload((int) $foto['id'], 'camera-rotated.jpg', 'foto saya.jpg');
         $data->assertStatus(200);
+        // The CSRF token regenerates after every POST: the answer carries the fresh one for the next upload.
+        $data->assertCookie('XSRF-TOKEN');
         $this->assertSame(['documentTypeId' => (int) $foto['id'], 'name' => 'foto saya.jpg'], array_intersect_key(json_decode($data->getJSON(), true)['upload'], ['documentTypeId' => 1, 'name' => 1]));
 
         $this->upload((int) $this->type('sk-aktif')['id'], 'sample.pdf', 'surat.pdf')->assertStatus(200);

@@ -119,7 +119,7 @@ class Factory
         $page     = $this->page($request, $component, $props, $lang);
 
         $response->setHeader('Vary', 'X-Inertia');
-        $this->setXsrfCookie($response);
+        self::setXsrfCookie($response);
 
         if (self::isInertiaRequest($request)) {
             return $response
@@ -268,9 +268,10 @@ class Factory
 
     /**
      * CSRF for the Inertia client (plan 1.2): CI4 keeps its session token; this readable cookie mirrors it
-     * and the client sends it back as X-XSRF-TOKEN (Config\Security::$headerName).
+     * and the client sends it back as X-XSRF-TOKEN (Config\Security::$headerName). Public for JSON endpoints
+     * that pages call with fetch: the token regenerates after every POST, so their answers must refresh it too.
      */
-    private function setXsrfCookie(ResponseInterface $response): void
+    public static function setXsrfCookie(ResponseInterface $response): void
     {
         $security = config('Security');
 
