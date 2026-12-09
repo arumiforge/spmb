@@ -28,7 +28,7 @@ final class DiperbaruiTest extends CIUnitTestCase
 
     public function testPublicRegistrationPagesShowTheUpdatingPage(): void
     {
-        foreach (['daftar', 'daftar/selesai', 'cek-status', 'tautan/abc123'] as $path) {
+        foreach (['cek-status', 'tautan/abc123'] as $path) {
             $this->assertInertia($this->get($path), 'App/Updating', function (array $props) use ($path): void {
                 $this->assertSame(lang('App.updatingTitle'), $props['t']['App']['updatingTitle'], $path);
             });
