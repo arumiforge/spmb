@@ -1,0 +1,193 @@
+/** Test data for the registration pages (tests only). */
+import { siteChrome } from '@/components/public/fixtures';
+import { sharedProps } from '@/components/admin/test-props';
+
+import type { DaftarProps, DaftarSelesaiProps } from './types';
+
+/** A part of Daftar.php, enough for the tests to read real sentences. */
+export const daftarText = {
+    title: 'Formulir Pendaftaran',
+    crumb: 'Daftar',
+    intro: 'Tahun ajaran {0}.',
+    waveOpen: '{name} dibuka sampai {date}.',
+    closed: {
+        title: 'Pendaftaran online belum bisa dipakai',
+        no_wave: 'Saat ini belum ada gelombang pendaftaran yang dibuka.',
+        full: 'Kuota gelombang ini sudah penuh, jadi pendaftaran online ditutup.',
+        next: '{name} dibuka {date}.',
+        help: 'Untuk bantuan, silakan hubungi panitia di sekolah.',
+        schedule: 'Lihat jadwal pendaftaran',
+        home: 'Kembali ke beranda',
+    },
+    class: {
+        title: 'Pilih kelas',
+        choose: 'Pilih kelas ini',
+        chosen: 'Kelas dipilih',
+        change: 'Ganti kelas',
+        label: 'Kelas',
+        required: 'Pilih kelas terlebih dahulu.',
+    },
+    method: {
+        label: 'Siapa yang mengisi formulir ini?',
+        options: { mandiri: 'Saya mengisi sendiri', dibantu: 'Dibantu petugas di sekolah' },
+        required: 'Pilih siapa yang mengisi formulir ini.',
+    },
+    start: 'Mulai isi formulir',
+    steps: {
+        identitas: 'Data calon murid',
+        sekolah: 'Sekolah asal',
+        ortu: 'Orang tua atau wali',
+        berkas: 'Berkas',
+        konfirmasi: 'Periksa dan kirim',
+    },
+    stepOf: 'Langkah {current} dari {total}',
+    next: 'Lanjut',
+    back: 'Kembali',
+    submit: 'Kirim Pendaftaran',
+    stepErrors: 'Ada isian yang perlu diperbaiki di langkah ini.',
+    groups: { student: 'Data calon murid', address: 'Alamat tempat tinggal' },
+    fields: {
+        full_name: 'Nama lengkap',
+        gender: 'Jenis kelamin',
+        birth_place: 'Tempat lahir',
+        birth_date: 'Tanggal lahir',
+        nisn: 'NISN',
+        nik: 'NIK',
+        address: 'Alamat',
+        province: 'Provinsi',
+        father_name: 'Nama ayah',
+        mother_name: 'Nama ibu',
+        guardian_name: 'Nama wali',
+        guardian_relation: 'Hubungan wali',
+        contact_phone: 'Nomor WhatsApp utama',
+        contact_phone_owner: 'Nomor WhatsApp ini milik',
+        contact_email: 'Email orang tua atau wali',
+        origin_school_name: 'Sekolah asal',
+        graduation_year: 'Tahun lulus',
+        has_guardian: 'Wali',
+        rt: 'RT',
+        child_order: 'Anak ke-',
+        postal_code: 'Kode pos',
+    },
+    help: { nisn: '10 angka. Bisa ditanyakan ke sekolah asal.' },
+    genderOptions: { L: 'Laki-laki', P: 'Perempuan' },
+    ownerOptions: { father: 'Ayah', mother: 'Ibu', guardian: 'Wali', other: 'Lainnya' },
+    guardian: { options: { '0': 'Tidak ada wali', '1': 'Ada wali' } },
+    documents: {
+        formats: 'Jenis berkas: {formats}. Ukuran paling besar {size}.',
+        missing: '{0} belum diunggah.',
+        none: 'Tidak ada berkas yang perlu diunggah di formulir ini.',
+        uploaded: 'Sudah diunggah',
+    },
+    review: { empty: 'Belum diisi', edit: 'Ubah', editStep: 'Ubah bagian {0}' },
+    statements: {
+        title: 'Pernyataan',
+        reset: 'Centang dihapus karena ada data yang diubah.',
+        needed: 'Centang semua pernyataan yang wajib terlebih dahulu.',
+    },
+    draft: { restored: 'Isian yang belum dikirim dipulihkan dari perangkat ini.', clear: 'Kosongkan formulir' },
+    errors: {
+        required: '{0} wajib diisi.',
+        choose: 'Pilih {0}.',
+        maxLength: '{0} paling panjang {1} huruf.',
+        digits: '{0} harus {1} angka.',
+        number: '{0} hanya boleh berisi angka.',
+        phone: '{0} hanya boleh berisi angka, diawali 08 atau +62, 10 sampai 15 angka.',
+        email: 'Email belum sesuai. Contoh: nama@contoh.com.',
+        fullName: '{0} hanya boleh berisi huruf, spasi, titik, koma, tanda petik, atau tanda minus.',
+        birthDate: 'Tanggal lahir belum sesuai. Periksa kembali tanggalnya.',
+        graduationYear: 'Tahun lulus belum sesuai.',
+        parentName: 'Isi nama salah satu: ayah, ibu, atau wali.',
+        guardianName: 'Nama wali wajib diisi jika ada wali.',
+        school: 'Pilih sekolah dari daftar atau tulis namanya sendiri.',
+    },
+    done: {
+        title: 'Pendaftaran berhasil',
+        lead: 'Terima kasih. Data {0} sudah kami terima.',
+        number: 'Nomor pendaftaran',
+        copy: 'Salin',
+        copied: 'Sudah disalin',
+        nextPaper: 'Bawa berkas berikut ke sekolah {0}:',
+        due: { registration: 'secepatnya', reregistration: 'saat daftar ulang' },
+        nextTest: 'Jadwal tes pemetaan akan diinformasikan.',
+    },
+};
+
+export const translations = { App: { home: 'Beranda' }, Daftar: daftarText };
+
+export function daftarProps(overrides: Partial<DaftarProps> = {}): DaftarProps {
+    return {
+        ...sharedProps({ t: translations, auth: { user: null } }),
+        site: siteChrome(),
+        closed: null,
+        academicYear: '2027/2028',
+        wave: { name: 'Gelombang 1', closesAt: '2027-03-31T23:59:59+07:00', closesAtLabel: '31 Maret 2027' },
+        classes: [
+            { id: 1, code: 1, name: 'Kelas Reguler', description: 'Kelas umum.' },
+            { id: 2, code: 2, name: 'Kelas Tahfidz', description: "Kelas hafalan Al-Qur'an." },
+        ],
+        statements: [
+            {
+                id: 10,
+                classTypeId: null,
+                code: 'data_benar',
+                text: 'Data yang saya isi benar.',
+                version: 1,
+                required: true,
+            },
+            { id: 11, classTypeId: 2, code: 'siap_mondok', text: 'Siap mondok.', version: 1, required: true },
+            { id: 12, classTypeId: null, code: 'info', text: 'Boleh dihubungi.', version: 1, required: false },
+        ],
+        fields: {
+            full_name: 'required',
+            gender: 'required',
+            birth_place: 'required',
+            birth_date: 'required',
+            nisn: 'optional',
+            address: 'required',
+            father_name: 'optional',
+            mother_name: 'optional',
+            guardian_name: 'optional',
+            contact_phone: 'required',
+            contact_phone_owner: 'required',
+            origin_school_name: 'required',
+        },
+        documents: [],
+        uploads: [],
+        links: {
+            submit: '/daftar',
+            upload: '/daftar/berkas',
+            removeUpload: '/daftar/berkas/hapus',
+            schoolSearch: '/daftar/sekolah',
+            regionChildren: null,
+            requirements: '/persyaratan',
+            schedule: '/jadwal',
+            status: '/cek-status',
+            home: '/',
+        },
+        ...overrides,
+    } as DaftarProps;
+}
+
+export function selesaiProps(overrides: Partial<DaftarSelesaiProps> = {}): DaftarSelesaiProps {
+    return {
+        ...sharedProps({ t: translations, auth: { user: null } }),
+        site: siteChrome(),
+        done: {
+            number: 'SPMB-2027-1-0001',
+            name: 'Ahmad Fauzi',
+            className: 'Kelas Reguler',
+            waveName: 'Gelombang 1',
+            link: 'https://spmb.test/status/abc123',
+            method: 'mandiri',
+        },
+        paperDocuments: [
+            { name: 'Kartu Keluarga', due: 'reregistration' },
+            { name: 'Akta kelahiran', due: 'reregistration' },
+            { name: 'Rapor', due: 'registration' },
+        ],
+        testPending: true,
+        links: { status: '/cek-status', home: '/' },
+        ...overrides,
+    } as DaftarSelesaiProps;
+}
