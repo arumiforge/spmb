@@ -787,3 +787,24 @@ Decision:
   page turns back into empty before sending.
 Consequences: Stage 5 builds the public form from `FormFields` and the settings above. Pages from stage 4 still
 pass `forceFormData` in places; it is harmless and can go when a page is next touched.
+
+## D-146 — Stage 5 choices for the public form: session-only tokens, drafts in the transaction, closed when numbers run out (2026-12-09)
+Context: Stage 5 rebuilt `/daftar` in React (D-115…D-121). A few points were not fixed by earlier decisions.
+Decision:
+- The upload draft token lives only in the PHP session (`daftar_draft_token`), never in the page; it is made on the
+  first visit or upload and removed after a successful registration. Drafts are kept for 24 hours (D-118).
+- Upload drafts are moved to the child's documents inside the same transaction as the number, the consent records
+  and the history (`register(..., ['draft_token' => …])`), so a failure rolls all of them back and no number is used.
+- The success page data is a one-time session key, not flashdata: it survives an asset-version reload and is not
+  sent in the shared `flash` prop. Reloading `/daftar/selesai` afterwards leads to Cek Status.
+- Online registration is also closed when the current year's number sequence is full (`sequence_full`), so the
+  page and the submit agree; the closed page names the reason and, with no open wave, when the next one opens.
+- The "who fills in the form" question (D-119) sits on the class choice screen, before the five steps.
+- Server checks beyond the field modes: religion is one of the six listed options; child order and number of
+  siblings are 0–20; a school picked from the list copies its name, NPSN and level into the registration. Form
+  posts are limited to 5 a minute per IP and uploads to 20.
+- Consent records store the Indonesian statement text and its version, also when the visitor read it in English or
+  Arabic (the Indonesian text is the binding one).
+- End-to-end tests use Playwright from the container (not a package dependency) with Node's test runner
+  (`npm run test:e2e`) against a demo install, and stable `data-testid` hooks (`daftar-*`) on the form.
+Consequences: Stage 6 (Cek Status, private link, card) reads the access grant made at the end of registration.
