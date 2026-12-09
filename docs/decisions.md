@@ -807,4 +807,6 @@ Decision:
   Arabic (the Indonesian text is the binding one).
 - End-to-end tests use Playwright from the container (not a package dependency) with Node's test runner
   (`npm run test:e2e`) against a demo install, and stable `data-testid` hooks (`daftar-*`) on the form.
+- CSRF tokens regenerate after every POST, so JSON endpoints that pages call with `fetch` refresh the readable
+  `XSRF-TOKEN` cookie on their answer (`Factory::setXsrfCookie`, public for this); otherwise a second upload fails.
 Consequences: Stage 6 (Cek Status, private link, card) reads the access grant made at the end of registration.

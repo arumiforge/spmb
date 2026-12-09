@@ -77,6 +77,8 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   `/daftar/selesai`.
 - Tests: `App\\` classes load only through CodeIgniter's autoloader (removed from Composer's `psr-4`), which
   stops a "Cannot redeclare class" crash when commands are discovered again after `Services::reset()`.
+- Inertia: JSON answers of `/daftar/berkas` refresh the `XSRF-TOKEN` cookie, so a second upload in the same form
+  is accepted (the token regenerates after every POST).
 - Stage 4: the old PHP views of Identitas Sekolah, Keamanan, Fitur, Kondisi server, Pengguna, Profil, two-step
   verification, backup codes, Berkas Wajib, card and test settings are deleted with their view tests (Inertia
   assertions instead). Form field modes are one setting (`Pendaftaran.formFields`, carried over from the old
