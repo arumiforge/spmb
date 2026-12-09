@@ -5,7 +5,8 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * Routes of the Berkas module. Indonesian slugs; every admin route carries a
  * permission filter. The URLs are listed in docs/phase-2-plan.md.
- * /berkas/contoh/<code> (example files) is open to everyone.
+ * /berkas/contoh/<code> (example files) is open to everyone. The settings pages (list, add and edit
+ * forms) are React pages (Berkas/Pengaturan, Berkas/JenisBerkas); moves and deletes post here too.
  *
  * @var RouteCollection $routes
  */
