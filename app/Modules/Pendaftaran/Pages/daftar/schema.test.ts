@@ -36,7 +36,7 @@ describe('checkField', () => {
         expect(check('postal_code', '59311')).toBeNull();
         expect(check('rt', '1234')).toBe('RT paling panjang 3 huruf.');
         expect(check('rt', 'a1')).toBe('RT hanya boleh berisi angka.');
-        expect(check('child_order', '21')).toBe('Anak ke- hanya boleh berisi angka.');
+        expect(check('child_order', '21')).toBe('Anak ke- diisi angka 0 sampai 20.');
         expect(check('child_order', '0')).toBeNull();
         expect(check('graduation_year', '27')).toBe('Tahun lulus belum sesuai.');
         expect(check('contact_email', 'bukan-email')).toBe('Email belum sesuai. Contoh: nama@contoh.com.');

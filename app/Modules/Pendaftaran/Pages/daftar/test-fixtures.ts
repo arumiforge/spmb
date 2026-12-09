@@ -92,6 +92,7 @@ export const daftarText = {
         maxLength: '{0} paling panjang {1} huruf.',
         digits: '{0} harus {1} angka.',
         number: '{0} hanya boleh berisi angka.',
+        range: '{0} diisi angka {1} sampai {2}.',
         phone: '{0} hanya boleh berisi angka, diawali 08 atau +62, 10 sampai 15 angka.',
         email: 'Email belum sesuai. Contoh: nama@contoh.com.',
         fullName: '{0} hanya boleh berisi huruf, spasi, titik, koma, tanda petik, atau tanda minus.',

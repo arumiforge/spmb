@@ -138,7 +138,7 @@ export function checkField(
         }
     }
     if (SMALL_COUNTS.has(key) && (!/^\d{1,2}$/.test(value) || Number(value) > 20)) {
-        return t('Daftar.errors.number', [label]);
+        return t('Daftar.errors.range', [label, '0', '20']);
     }
     if (key === 'graduation_year' && !/^\d{4}$/.test(value)) {
         return t('Daftar.errors.graduationYear');
