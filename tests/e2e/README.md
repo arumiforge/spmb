@@ -1,0 +1,33 @@
+# End-to-end tests (Playwright)
+
+Browser tests that drive the real app. `daftar.e2e.test.mjs` registers one child in Kelas Reguler (at 1280×900 and
+390×844) and one in Kelas Tahfidz (1280×900) through `/daftar` and checks the success page `/daftar/selesai`
+(number and private link). The Tahfidz test also checks the statements rule of D-116: the send button stays off until
+every required statement is ticked and turns off again after a value is changed.
+
+Playwright is installed globally on the development and CI machines, not in `package.json`; the tests load it with
+`createRequire` (`NODE_PATH` must point at the global modules, check with `node -e "require('playwright')"`). They use
+node's own test runner.
+
+## Run locally
+
+1. Demo data on the database the app uses (a scratch database or the development one):
+   `php spark spmb:install --demo`. The tests need the demo classes (Reguler code 1, Tahfidz code 2 with the
+   `siap_mondok` statement), an open wave and the in-form documents `foto` and `sk-aktif`.
+2. Start the app: `php spark serve --port 8080`.
+3. In another terminal: `npm run test:e2e`, or `node --test 'tests/e2e/*.test.mjs'`.
+   Another address: `BASE_URL=http://localhost:8093 npm run test:e2e`.
+
+Every run registers new children with unique names, so it can run again on the same database. When a test fails it
+prints the page address, failed server answers and browser errors, and saves a screenshot to `tests/e2e/output/`
+(not committed).
+
+## CI
+
+The CI job of overhaul stage 18 runs these tests against a fresh demo install.
+
+## Files
+
+- `daftar.e2e.test.mjs` — the registration scenarios.
+- `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
+- `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step.

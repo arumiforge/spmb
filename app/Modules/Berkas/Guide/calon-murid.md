@@ -1,29 +1,42 @@
-## Mengunggah berkas pendaftaran
+## Berkas yang diunggah dan berkas yang dibawa
 
-Berkas dikirim dari halaman status pendaftaran Anda. Foto dari kamera HP bisa langsung diunggah; ukurannya akan diperkecil otomatis.
+Ada dua macam berkas pendaftaran:
 
-1. Buka **Cek Status**, lalu masukkan nomor pendaftaran dan tanggal lahir calon murid (atau buka tautan pribadi yang Anda terima setelah mendaftar).
-2. Gulir ke bagian **Berkas Pendaftaran**.
-3. Pada berkas yang ingin dikirim, tekan **Pilih file**. Di HP, Anda bisa memotret langsung atau memilih foto dari galeri.
-4. Tekan **Unggah**. Tunggu sampai muncul pesan bahwa berkas sudah terkirim.
-5. Ulangi untuk berkas lainnya.
+- berkas yang diunggah di formulir pendaftaran, yaitu surat keterangan dari SD/MI dan foto terbaru calon murid. Caranya ada di bagian **Mengunggah surat dan foto**.
+- berkas kertas, misalnya Kartu Keluarga, akta kelahiran, dan rapor. Berkas ini tidak diunggah, tetapi dibawa ke sekolah.
 
-> **Tips:** Foto dokumen di tempat yang terang, letakkan di atas meja, dan pastikan semua tulisan terbaca. Jangan sampai ada bagian yang terpotong.
+Daftar lengkapnya ada di halaman [Persyaratan](/persyaratan). Setelah pendaftaran terkirim, halaman **Pendaftaran berhasil** menampilkan berkas kertas yang perlu dibawa dan kapan waktunya.
 
-## Mengunduh contoh berkas
+> **Catatan:** Panitia mencatat setiap berkas kertas yang sudah diterima. Berkas yang sudah diterima tidak diminta lagi.
 
-Untuk beberapa berkas, sekolah menyediakan contoh atau format surat. Contohnya Surat Keterangan Aktif yang perlu diisi dan ditandatangani kepala SD/MI.
+## Mengunduh contoh surat dari SD/MI
 
-1. Cari tautan **Unduh contoh** di bawah nama berkas, di halaman **Persyaratan** atau di bagian **Berkas Pendaftaran**.
-2. Tekan tautan itu. File contoh tersimpan di HP atau komputer Anda.
+Untuk surat keterangan dari SD/MI, sekolah bisa menyediakan contoh surat. Surat ini diisi dan ditandatangani kepala SD/MI. Surat dengan format dari SD/MI juga diterima.
+
+1. Tekan **Unduh contoh surat** di langkah **Berkas** pada formulir pendaftaran, atau tautan **Unduh contoh** di halaman [Persyaratan](/persyaratan).
+2. File contoh tersimpan di ponsel atau komputer Anda.
 3. Cetak contohnya dan bawa ke SD/MI asal untuk diisi, dicap, dan ditandatangani.
-4. Foto atau scan surat yang sudah jadi, lalu unggah seperti berkas lainnya.
+4. Foto atau pindai surat yang sudah jadi, lalu unggah di langkah **Berkas**.
 
 > **Catatan:** Tautan ini hanya ada jika sekolah menyediakan contohnya. Contoh bisa diunduh siapa saja, tanpa nomor pendaftaran.
 
+## Mengunggah ulang berkas
+
+Panitia memeriksa surat dan foto yang Anda unggah. Jika ada yang perlu diganti, Anda mengunggah berkas baru dari halaman status pendaftaran.
+
+1. Buka **Cek Status**, lalu masukkan nomor pendaftaran dan tanggal lahir calon murid. Anda juga bisa membuka tautan pribadi yang Anda terima setelah mendaftar.
+2. Gulir ke bagian **Berkas Pendaftaran**.
+3. Pada berkas bertanda **Perlu diganti**, baca catatan panitia.
+4. Tekan **Unggah Ulang**, lalu pilih file yang benar. Di ponsel, Anda bisa memotret langsung atau memilih foto dari galeri.
+5. Tunggu sampai muncul pesan bahwa berkas sudah terkirim.
+
+Jika sekolah meminta berkas lain diunggah setelah mendaftar, berkas itu juga muncul di bagian **Berkas Pendaftaran** dan diunggah dengan cara yang sama.
+
+> **Tips:** Foto dokumen di tempat yang terang, letakkan di atas meja, dan pastikan semua tulisan terbaca. Jangan sampai ada bagian yang terpotong.
+
 ## Berkas yang dikirim menyusul
 
-Beberapa berkas, misalnya Surat Keterangan Aktif, rapor, atau Surat Keterangan Lulus, boleh dikirim belakangan.
+Surat dan foto di formulir pendaftaran harus diunggah sebelum formulir dikirim. Untuk berkas lain yang diunggah setelah mendaftar, sekolah bisa membolehkan berkas itu dikirim belakangan.
 
 1. Pada berkas yang belum Anda miliki, tekan **Kirim Menyusul**.
 2. Jika berkasnya sudah ada, kembali ke halaman status dan unggah seperti biasa.
