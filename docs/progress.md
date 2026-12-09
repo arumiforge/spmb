@@ -7,12 +7,13 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-144)**: stages 0–2 merged into `react` (#64–#69). **Stage 3 (schema) done** on
-`pw/inspiring-allen-lnfkmk`, PR #70 into `react`: ERD core tables, interview tables, student documents with versions,
-paper receipt and upload drafts, roles of D-130; in-place move of the demo data (same ids; tested on a copy of the old
-demo database, `PendaftaranMoveMigrationTest`); RegistrationService, number tokens with the 90% warning, wave resolver
-and rules, status areas with history, DocumentService. The old registration, document, attendance and participant
-pages show "sedang diperbarui" until their stage (D-144). Next: stage 4, settings and users (`docs/next-session.md`).
+**Overhaul (D-115…D-145)**: stages 0–3 merged into `react` (#64–#70). **Stage 4 (settings and users) done** on
+`pw/affectionate-babbage-aykkmg`, PR #71 into `react`, built by three sub-agents: every settings, user and profile page
+is React (Identitas Sekolah, Keamanan, Fitur, Kondisi server, Tahun Ajaran, Kelas dan Pernyataan, Gelombang with
+times, Formulir dan Nomor with the number preview and field modes, Daftar Berkas with the D-118 document form, card
+and test settings, Pengguna with several roles and the interview permission, Profil + 2FA + backup codes); old views
+and their view tests deleted; field registry `FormFields` ready for stage 5; JSON bodies of Inertia visits reach
+`getPost()` (D-145). 704 PHP + 188 Vitest tests green. Next: stage 5, public registration (`docs/next-session.md`).
 
 **Admin round (D-098…D-109)** on `igi/gifted-davinci-j917i9`: document examples + SK Aktif, setup checklist, server page,
 folding cards, one-column settings with "Isi halaman" rail, wider sidebar, news ticker, home popup, editable footer
@@ -61,7 +62,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/affectionate-babbage-aykkmg` | session overhaul-4 (coordinator) | Overhaul stage 4: settings, users and profile in React (3 sub-agents) | in progress, PR into `react` |
+| `pw/affectionate-babbage-aykkmg` | session overhaul-4 (coordinator) | Overhaul stage 4: settings, users and profile in React (3 sub-agents, D-145) | done, PR #71 into `react` |
 | `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver, D-144) | merged into `react` (#70) |
 | `claude/overhaul-2-shells` | session overhaul-2 | Overhaul stage 2: admin/public/auth shells, login + 2FA + password in React, error pages, kits, SSR (D-142, D-143) | merged into `react` (#69) |
 | `claude/overhaul-1-foundation` | session overhaul-1 | Overhaul stage 1: toolchain, Inertia adapter, Hugeicons, `/admin/baru`, CI, isometric briefs (D-140, D-141) | merged into `react` (#67) |
@@ -92,10 +93,15 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–2 done; next stage 3 (schema) from `origin/react` once PR #69 is merged (else from `claude/overhaul-2-shells`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–4 done; next stage 5 (public registration) from `origin/react` once PR #71 is merged (else from `pw/affectionate-babbage-aykkmg`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 1 follow-ups: the `spmb-ai-image` skill still describes paintings (rewrite when isometric art arrives, D-141);
    Codex can start the isometric queue in `ai/README.md` (batch `iso-ikon` first, PRs into `react`); `/admin/baru`
    is temporary (removed in stage 8); the Docker image now also copies `vite.config.ts` and `tsconfig.json`.
+   Stage 4 follow-ups: some stage 4 pages still pass `forceFormData` (harmless since D-145; drop when touched);
+   `Pengaturan/Pages/components/CheckboxListField` could use the kit's `CheckboxGroupField`; StatusBadge could gain
+   the groups `user`, `twoFactor` and `server` (pages pass tone and label today); no Playwright screenshots of the
+   stage 4 pages were taken (only Vitest render tests): check them at 360/1280 px on staging; the occupation and
+   income lists come back as interview lists in stage 15.
    Stage 2 follow-ups: `/baru` moves to `/` in stage 7 (old home + its tests deleted then); the `spmb-ssr` image and
    the `ssr` service are not built or run yet (no Docker in the session): first `spmb deploy staging origin/react`
    must check them (`docker compose ps`, `curl` a public page for `data-server-rendered`); add `Kit` and `Status`
@@ -192,6 +198,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
 - 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.
 - 2026-12-07 · session overhaul-1 · `claude/overhaul-1-foundation` — stage 1: Vite/React/TS/Tailwind toolchain beside the old build, shadcn/ui primitives, Hugeicons compiler, Inertia adapter (v3 protocol, D-140) with 30 PHPUnit tests + `InertiaAssertions`, `/admin/baru` checked in Chromium (HTML + JSON), CI frontend job; art sub-agent: isometric style guide, briefs 100–185, checker (D-141). Next: stage 2, shells and kits.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — overhaul stage 0: `docs/overhaul-plan.md` (Inertia adapter design, React source layout, ERD schema + in-place move, page inventory mapped to shadcn studio blocks, 19 stages with dates, isometric style guide outline + brief groups 100–185, risks, go/no-go 20 Dec, fallback). Next: stage 1, foundation.
@@ -201,4 +208,3 @@ when the container idles).
 - 2026-12-02 · session parallel-agents · `nty/admiring-clarke-3c0shp` — audit + D-113/D-114: FastDatabase (migrate once, reset touched tables), parallel runner with one DB and cache prefix per worker, per-test service reset (fixed order-dependent tests), CI on tmpfs MySQL, session MySQL tuning, agent worktree + CI wait scripts, `docs/coordination.md` rewritten, CLAUDE.md 60 lines. Suite 969 s → 72 s. Merged (#61), CI green on `main`. Next: owner sets required checks.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — PR #59 merged; first `check.sh` on `spmb-prod` (S9); shared repo created (interview F-001…F-008) and SPMB points to it from `CLAUDE.md`. Next: rename to `fondasi`, switch SPMB's data/scripts to Fondasi.
 - 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — D-112: read-only `check.sh` (states S0…S9 + next command), `setup.sh` for servers already running Docker/other services (keeps packages, merges daemon.json, no restart while containers run, `ALLOW_PORTS`/`FIREWALL`, marker file), `spmb up` and `spmb check`, `docs/server-playbook.md`, `deploy/templates/app.compose.yaml`. Next: merge, run `spmb check` on `spmb-prod`.
-- 2026-11-25 · session admin-site · `igi/gifted-davinci-j917i9` — PR #56 merged (CI green); round two with workers F (region list + address picker), G (Tanya Asisten), H (Statistik, also fixed switched-off module routes); Codex briefs 073–079. Next: PR for round two, deploy, one-time address matching, AI connection setup.

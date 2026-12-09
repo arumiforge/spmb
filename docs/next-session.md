@@ -6,44 +6,42 @@ file with the prompt for the next stage before it ends (D-138).
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 
-Stage: overhaul 4 — settings and users (docs/overhaul-plan.md section 4, row 4).
+Stage: overhaul 5 — public registration `/daftar` (docs/overhaul-plan.md section 4, row 5).
 
-Base: stage 3 is PR #70 (`pw/inspiring-allen-lnfkmk` → `react`). If it is merged, cut your branch from
-`origin/react`; if it is still open, cut it from `origin/pw/inspiring-allen-lnfkmk`. Push after the first commit
-and open the PR into `react` right away.
+Base: stage 4 is PR #71 (`pw/affectionate-babbage-aykkmg` → `react`). If it is merged, cut your branch from
+`origin/react`; if it is still open, cut it from `origin/pw/affectionate-babbage-aykkmg`. Push after the first
+commit and open the PR into `react` right away.
 
-Read first: docs/overhaul-plan.md section 3 (page → block mapping for the settings, users and profile pages) and
-section 4 row 4; docs/data-dictionary.md sections 1–3; D-115…D-121, D-130, D-133, D-142, D-143 and D-144 in
-docs/decisions.md; docs/coordination.md; the React kits (resources/js: layouts, DataTable + TableParams, form kit,
-FileDrop, ConfirmDialog, StatusBadge) and their Vitest tests; the current PHP settings pages (app/Modules/Pengaturan,
-the Pengaturan controllers of Berkas, Kartu and Tes, Fitur, Kondisi Server), Pengguna and Profil with 2FA and their
-feature tests; app/Config/AuthGroups.php (roles of D-130); the stage 3 services the forms must use:
-RegistrationNumber (isValidFormat, format, usage), WaveRules, WaveResolver, ClassStatementModel (version bump),
-DocumentTypeModel (KINDS, DUE); app/Modules/Pendaftaran/Config/Routes.php (the `gelombang` and
-`pengaturan.pendaftaran` routes still show the "sedang diperbarui" page); the `spmb-ui`, `spmb-copy` and
-`bahasa-indonesia-plain` skills.
+Read first: docs/overhaul-plan.md sections 1.2–1.6, 3.1 (`/daftar`, `/daftar/selesai`) and section 4 row 5;
+docs/data-dictionary.md sections 2–3; D-107, D-115…D-121, D-126, D-142, D-143, D-144 and D-145 in docs/decisions.md;
+docs/coordination.md; the React kits (resources/js: PublicLayout, form kit incl. RadioGroupField and
+CheckboxGroupField, FileDrop, ConfirmDialog) and their Vitest tests; the stage 3/4 code the form must use:
+RegistrationService (number, wave from the time of saving, required statements, guardians), FormFields (field
+modes from `Pendaftaran.formFields`), ClassTypeModel/ClassStatementModel (statements per class, versions),
+WaveResolver (open wave, "opens on …"), RegistrationNumber (NumberSequenceFull), DocumentService and upload drafts
+(D-118, `upload_drafts`, `spmb:bersihkan-draf`), DocumentTypeModel (in_form, due); the Referensi region picker and
+SD/MI search; the old form for reference (`git show 812e767c^:app/Modules/Pendaftaran/Controllers/Daftar.php`,
+Views/daftar*, the old wizard); app/Modules/Pendaftaran/Config/Routes.php (`daftar`, `daftar.selesai` still show
+"sedang diperbarui"); the `spmb-ui`, `spmb-copy` and `bahasa-indonesia-plain` skills.
 
-Scope:
-1. Coordinator first: routes, menu entries and shared props for the new pages; hand out file lists; shared files
-   (AuthGroups, language files, CHANGELOG, decisions) stay with the coordinator.
-2. Up to 3 sub-agents with separate file lists:
-   (a) school identity, security (2FA policy), features (module on/off), server page; Pengguna with several
-       roles per user and the per-user interview permission (`wawancara.view`/`wawancara.edit`); Profil + 2FA.
-   (b) registration settings: academic years (status, make current), classes + statements (required flag,
-       text versions per D-116), waves with times (WaveRules: number 1–9, no overlap, re-registration order,
-       quota modes; status from WaveResolver), registration (number format with {YY} {G} {K} {NNN} {ACAK},
-       live preview, usage and the 90% warning, restart per year or never, online switch, fields of D-120 as
-       required / optional / staff only / hidden).
-   (c) document types (kind upload/paper, in form, due for self-registered and assisted, show on card, sizes,
-       extensions, example templates), card settings, tes settings.
-   Each React page replaces its PHP page in the same PR; delete the old views and their view tests (replaced, not
-   skipped). Plain friendly Indonesian on every page (Super Admin pages may use technical words).
-3. `php spark spmb:install --demo` seeds the new settings (classes, statements, waves with times, document kinds)
-   so every settings page has data to show.
+Scope (coordinator first: routes, shared props, language keys, hand out file lists; up to 3 sub-agents):
+1. `/daftar` (SSR, PublicLayout, ID/EN/AR): class choice first (D-115), then 5 steps — identity, previous school
+   (SD/MI list or free text), parents/guardian (D-107 guardian question), documents (the in-form uploads of
+   D-118 as upload drafts, template download + "format dari SD/MI juga diterima" notice), confirmation with the
+   statements (D-116: all unticked, button off until every required one is ticked, ticks reset when class or
+   data change; server checks the same and refuses without issuing a number). Method question mandiri/dibantu
+   (D-119, information only). Fields and modes from FormFields (required / optional / hidden; staff-only not
+   shown); D-120 fields. Closed states: online switch off, no open wave (show when the next one opens), wave
+   full, number sequence full. Browser-side draft of typed values (not files).
+2. Saving: RegistrationService issues the number (D-117), wave from the server time (D-121), consent records,
+   upload drafts moved to student documents; `/daftar/selesai` shows the number, the private link and next steps.
+3. Tests: feature tests (Inertia + POST: missing ticks, missing files, closed wave, full sequence, success),
+   Vitest for the step and statements logic, Playwright: one Reguler and one Tahfidz registration end to end.
+   Delete the "sedang diperbarui" handling for these two routes and keep DiperbaruiTest green.
 
-Done when: every settings, users and profile page works in React with feature tests (Inertia assertions) and Vitest
-tests for the form logic; the demo install seeds the new settings; composer test, composer lint, npm run build,
-typecheck, lint:js and test:js are green; docs (CHANGELOG.md, decisions for any deviation, guides under /panduan
-that name the settings pages) updated; PR into `react` open; docs/progress.md updated; this file replaced with
-the prompt for stage 5 (public registration). Then stop.
+Done when: both classes register end to end (Playwright); the server refuses missing ticks or files without
+issuing a number; composer test, composer lint, npm run build, typecheck, lint:js and test:js green; docs
+(CHANGELOG.md, decisions for any deviation, `/panduan/calon-murid` in three languages, module docs) updated; PR into
+`react` open; docs/progress.md updated; this file replaced with the prompt for stage 6 (applicant access and
+card). Tell the user to run `spmb deploy staging origin/react` afterwards. Then stop.
 ```

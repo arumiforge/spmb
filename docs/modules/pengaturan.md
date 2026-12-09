@@ -2,6 +2,8 @@
 
 School settings. Core module.
 
+> **Stage 4 (D-145):** React pages `Pengaturan/Sekolah`, `Keamanan` (every role of D-130), `Fitur` and `Server`, built on `SettingsSections`.
+
 | Route | Permission | Purpose |
 | --- | --- | --- |
 | `GET/POST /admin/pengaturan/sekolah` | `pengaturan.sekolah` | Name, short name, tagline, address, phone, WhatsApp, email, website, brand colour, time zone label, footer text, logo, favicon |

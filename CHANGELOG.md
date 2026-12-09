@@ -45,8 +45,27 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   areas (D-127), `DocumentService` for uploads, checks and paper receipt (D-118), and `RegistrationStats`.
 - The page "Halaman ini sedang diperbarui" (`App/Updating`) for the pages the new schema replaced until their
   React page arrives; the routes keep their names and permission filters.
+- Overhaul stage 4, settings, users and profile in React (D-145): new pages Tahun Ajaran (make current, draft and
+  archived years), Kelas dan Pernyataan (class codes for `{K}`, statements per class with text versions, up/down
+  order) and Gelombang (open and close times in WIB, announcement and re-registration dates, quota modes, status
+  from the wave resolver); Formulir dan Nomor with a live preview of the registration number, the use of the
+  current year's numbers with the 90% warning, restart per year or never, the online switch and a mode per form
+  field (required, optional, staff only, hidden; field registry `FormFields` for stage 5); Pengguna with several
+  roles per user, the interview permission per user (none, view, view and fill in) and confirm dialogs; Profil,
+  two-step verification and backup codes (shown once, not cached); Identitas Sekolah, Keamanan (every role of
+  D-130), Fitur and Kondisi server; Daftar Berkas with the document type form of D-118 (uploaded or on paper,
+  inside the form, due per method, photo on the card, size in KB or MB, example file); card and test settings.
+  Shared kits: `SettingsSection`/`SettingsSections` (account-settings layout with the "Isi halaman" rail),
+  `RadioGroupField` and `CheckboxGroupField`. Demo data adds next year's academic year as a draft.
 
 ### Changed
+- Stage 4: the old PHP views of Identitas Sekolah, Keamanan, Fitur, Kondisi server, Pengguna, Profil, two-step
+  verification, backup codes, Berkas Wajib, card and test settings are deleted with their view tests (Inertia
+  assertions instead). Form field modes are one setting (`Pendaftaran.formFields`, carried over from the old
+  lists); the `Pendaftaran.academicYear` setting is no longer read (the academic years table is the source); the
+  occupation and income lists left the registration settings (interview lists, D-126). "Berkas Wajib" is now
+  "Daftar Berkas"; Pengguna sits next to Fitur in the menu. Inertia visits that send JSON reach `getPost()` as
+  form values. Changing the password returns to Profil Saya.
 - In-place data move (stage 3): every applicant becomes a student and a registration with the same id; waves,
   documents (with their ids), test sessions, seats, schedule changes, card tokens, counters (`year:<id>`) and
   audit entries move to the new tables; the old `applicants`, `waves` and `applicant_documents` tables are

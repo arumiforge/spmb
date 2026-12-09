@@ -1,6 +1,6 @@
 # Pendaftaran (registration)
 
-> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; they return in React in stages 4 (settings, waves), 5 (`/daftar`), 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
+> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; the settings pages came back in React in stage 4 (D-145, routes below); the rest return in stages 5 (`/daftar`), 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
 
 Waves, registration numbers, the online and offline form, duplicate warnings,
 the public status check and the applicant's own page. Requirements FR-REG-01…05,
@@ -25,8 +25,10 @@ FR-REG-07; decisions D-008, D-031, D-032, D-034, D-037.
 | `POST /admin/pendaftar/<id>/data-ganda` | `pendaftar.edit` | Duplicate reviewed (note required) |
 | `POST /admin/pendaftar/<id>/tautan` | `pendaftar.edit` | New private link (old one stops working), shown once to staff with a WhatsApp button |
 | `POST /admin/pendaftar/<id>/hapus` | `pendaftar.delete` | Soft delete; the number is never reused |
-| `/admin/pengaturan/gelombang[/tambah, /<id>/ubah, /<id>, /<id>/hapus]` | `pengaturan.pendaftaran` | Waves of the academic year; no overlapping dates; a wave with applicants cannot be deleted |
-| `GET/POST /admin/pengaturan/pendaftaran` | `pengaturan.pendaftaran` | Academic year, online switch, number format (live example), number scope, field modes |
+| `GET/POST /admin/pengaturan/tahun-ajaran`, `POST …/<id>`, `…/<id>/jadikan-aktif`, `…/<id>/hapus` | `pengaturan.pendaftaran` | React `Pendaftaran/Pengaturan/TahunAjaran`: academic years (draft, active, archived), exactly one current; delete only while unused |
+| `GET/POST /admin/pengaturan/kelas`, `POST …/<id>`, `…/<id>/urutan`, `…/<id>/hapus`; `POST …/kelas/pernyataan[/<id>[/urutan, /hapus]]` | `pengaturan.pendaftaran` | React `Pendaftaran/Pengaturan/Kelas`: classes (code 0–9 = `{K}`) and statements (every class or one; a text change bumps the version, D-116) |
+| `GET/POST /admin/pengaturan/gelombang?tahun=<id>`, `POST …/<id>`, `…/<id>/hapus` | `pengaturan.pendaftaran` | React `Pendaftaran/Pengaturan/Gelombang`: waves with times (WaveRules: number 1–9, no overlap), dates, quota modes, status from WaveResolver; delete only while unused |
+| `GET/POST /admin/pengaturan/pendaftaran` | `pengaturan.pendaftaran` | React `Pendaftaran/Pengaturan/Pendaftaran`: online switch, number format with live preview, usage and the 90% warning, number scope, field modes (`Pendaftaran.formFields`, registry `Libraries/FormFields`) |
 
 Other modules add `admin/pendaftar/<id>/berkas/…` and `admin/pendaftar/<id>/kartu…` in their own route files.
 

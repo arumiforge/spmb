@@ -10,8 +10,8 @@ document status of each applicant. Requires the Pendaftaran module.
 
 | Route | Permission | Purpose |
 | --- | --- | --- |
-| `GET/POST /admin/pengaturan/berkas` | `pengaturan.pendaftaran` | Document types list (order, edit, delete) and image settings `Berkas.imageMaxEdge`, `imageQuality`, `deadline` (audited `settings_updated`) |
-| `GET/POST /admin/pengaturan/berkas/tambah`, `…/{id}/ubah` | `pengaturan.pendaftaran` | Add / edit a document type (name, code, description, required, may follow, max size, formats JPG/PNG/PDF, shown or hidden) and its example file (upload field `template`, `remove_template`, `template_label`, `template_enabled`; form is `multipart/form-data`) |
+| `GET/POST /admin/pengaturan/berkas` | `pengaturan.pendaftaran` | React `Berkas/Pengaturan` ("Daftar Berkas", stage 4): document types list (order, kind and due badges, edit, delete) and image settings `Berkas.imageMaxEdge`, `imageQuality`, `deadline` (audited `settings_updated`) |
+| `GET/POST /admin/pengaturan/berkas/tambah`, `…/{id}/ubah` | `pengaturan.pendaftaran` | React `Berkas/JenisBerkas`: add / edit a document type (name, code, description, kind upload/paper, in the form, due for self-registered and assisted, photo on the card, required, may follow, size `max_size` + `size_unit` KB/MB, formats JPG/PNG/PDF, shown or hidden; D-118, D-145) and its example file (`template`, `remove_template`, `template_label`, `template_enabled`) |
 | `GET /admin/pengaturan/berkas/{id}/contoh` | `pengaturan.pendaftaran` | The type's stored example file, also while it is switched off |
 | `POST /admin/pengaturan/berkas/{id}/pindah` (`arah=naik\|turun`) | `pengaturan.pendaftaran` | Move a type up or down |
 | `POST /admin/pengaturan/berkas/{id}/hapus` | `pengaturan.pendaftaran` | Soft delete; refused when any applicant ever uploaded that type (hide it instead) |
