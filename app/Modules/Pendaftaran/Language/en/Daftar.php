@@ -6,6 +6,7 @@ return [
     'crumb'        => 'Register',
     'intro'        => 'Fill in this form to register a new student for the {0} school year. Have the letter from the primary school (SD/MI) and a recent photo of the child ready.',
     'waveOpen'     => '{name} is open until {date}.',
+    'dateTime'     => '{day}, {date} at {time} {zone}',
     'requiredNote' => 'Boxes marked * must be filled in.',
 
     'closed' => [
@@ -208,6 +209,8 @@ return [
         'maxLength'      => '{0} can be at most {1} characters.',
         'digits'         => '{0} must be {1} digits.',
         'number'         => '{0} may contain digits only.',
+        'digitsMax'      => '{0} may have at most {1} digits.',
+        'range'          => '{0} must be a number from {1} to {2}.',
         'phone'          => '{0} may contain digits only, start with 08 or +62, 10 to 15 digits.',
         'email'          => 'This email does not look right. Example: name@example.com.',
         'fullName'       => '{0} may contain letters, spaces, full stops, commas, apostrophes or hyphens only.',
