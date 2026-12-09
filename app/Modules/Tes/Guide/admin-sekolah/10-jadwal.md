@@ -55,8 +55,8 @@ Cara tercepat untuk menyusun jadwal tes beberapa hari.
 ## Pengaturan tes
 
 1. Di menu kiri bagian Pengaturan, pilih **Tes**.
-2. Hapus centang **Tampilkan jadwal tes kepada pendaftar** selama jadwal masih disusun. Kartu dan halaman pendaftar akan menulis "Belum dijadwalkan".
+2. Matikan **Tampilkan jadwal tes kepada pendaftar** selama jadwal masih disusun. Kartu dan halaman pendaftar akan menulis "Belum dijadwalkan".
 3. Tulis **Pesan untuk peserta tes**, misalnya apa yang harus dibawa.
-4. Centang status pendaftar yang mendapat kursi otomatis, dan pilih apakah berkasnya harus lengkap dulu.
-5. Atur **Lama satu sesi** untuk mengisi jam selesai secara otomatis.
-6. Tekan **Simpan**.
+4. Di bagian **Penjadwalan otomatis**, centang status pendaftar yang mendapat kursi otomatis (paling sedikit satu), dan nyalakan **Hanya pendaftar yang berkasnya lengkap** bila perlu.
+5. Atur **Lama satu sesi** (30 sampai 480 menit) untuk mengisi jam selesai secara otomatis.
+6. Tekan **Simpan pengaturan**.

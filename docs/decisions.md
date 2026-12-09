@@ -756,3 +756,34 @@ Decision:
 Consequences: Rolling back the stage brings back the old tables empty, so restore the backup taken before the
 deploy (`docs/deployment.md`). `PendaftaranMoveMigrationTest` checks a copy of the old demo database, and
 `DiperbaruiTest` checks the placeholder routes.
+
+## D-145 — Stage 4 settings choices: field modes as one map, the years table as the source, deletes and kit conventions (2026-12-09)
+Status: accepted (overhaul stage 4; refines D-037, D-115…D-121, D-126, D-130, D-143)
+Context: Stage 4 rebuilt every settings, user and profile page in React with three sub-agents (D-114). Several
+details were not fixed by earlier decisions.
+Decision:
+- Registration: form field modes are one setting `Pendaftaran.formFields` (field → required, optional, staff,
+  hidden) from the registry `Modules\Pendaftaran\Libraries\FormFields`, which stage 5 uses for the form. The old
+  `requiredFields`/`hiddenFields`/`staffOnlyFields` lists are read once to carry choices over. Core fields are
+  fixed, NPSN and school type follow the school list, one parent or guardian name always stays. The
+  `Pendaftaran.academicYear` setting is retired: `academic_years` is the source of truth (one current year, which
+  cannot be archived). Occupation and income lists are not on the registration page (D-126).
+- An academic year, class, statement or wave is deleted for good only while unused, so its code or number is free
+  again (audit `purged`); in use means any registration or answer, soft-deleted ones included. At least one class
+  stays active. Closing times are saved to the end of the minute (`:59`). The waves page reads the app clock.
+- Documents: a type asked inside the form is due at registration for self-registered children; only one type
+  prints on the card and it must be a JPG/PNG upload (saving one switches the others off, audited); paper types
+  never sit in the form or on the card; size is typed in KB or MB and stored in KB (100 KB–10 MB). The page is
+  called "Daftar Berkas".
+- Users: several roles per user; the interview permission is a per-user Shield permission (none, view, view +
+  edit; edit includes view), audited as `user_permissions_changed`; Super Admin is hidden from people without
+  `pengguna.kelola-admin`; nobody changes their own roles or interview permission; the last active Super Admin
+  cannot be demoted or deactivated. Active/inactive is an action with confirmation, not a form switch.
+- Kits and conventions: settings pages use `SettingsSection`/`SettingsSections`; `RadioGroupField` and
+  `CheckboxGroupField` are in the form kit. Page props with addresses are called `links` or `action`, never
+  `urls` (that would replace the shared prop). Inertia visits that send JSON have the body copied into the POST
+  values by the Inertia filter (true → 1, false → 0, null → empty), so controllers keep using `getPost()`;
+  `forceFormData` is no longer needed. Radix selects that cannot hold an empty value use a stand-in value that the
+  page turns back into empty before sending.
+Consequences: Stage 5 builds the public form from `FormFields` and the settings above. Pages from stage 4 still
+pass `forceFormData` in places; it is harmless and can go when a page is next touched.

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Pengaturan\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 
 /**
  * Switch feature modules on or off (Super Admin, sistem.modul).
@@ -16,7 +18,11 @@ use CodeIgniter\HTTP\RedirectResponse;
  */
 class Fitur extends BaseController
 {
-    public function index(): string
+    /**
+     * React page `Pengaturan/Fitur`: optional modules with a switch, core modules as always on, each with
+     * its label, description, icon and the modules it needs (ModuleRegistry).
+     */
+    public function index(): ResponseInterface
     {
         $registry = service('modules');
         $modules  = array_map($registry->info(...), $registry->all());
@@ -24,12 +30,17 @@ class Fitur extends BaseController
         // Optional features first (they are what this page is for), then core.
         usort($modules, static fn (array $a, array $b): int => [$a['core'], $a['label']] <=> [$b['core'], $b['label']]);
 
-        return view('Modules\Pengaturan\Views\fitur', [
+        return Inertia::render('Pengaturan/Fitur', [
             'title'       => lang('Pengaturan.featuresTitle'),
-            'subtitle'    => lang('Pengaturan.featuresIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengaturan'], ['label' => 'Fitur']],
-            'modules'     => $modules,
-        ]);
+            'description' => lang('Pengaturan.featuresIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('App.navSettings')],
+                ['label' => lang('Pengaturan.featuresTitle')],
+            ],
+            'modules' => $modules,
+            'action'  => url_to('pengaturan.fitur'),
+        ], lang: ['Pengaturan', 'App']);
     }
 
     public function update(): RedirectResponse

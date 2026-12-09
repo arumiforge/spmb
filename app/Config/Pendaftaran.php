@@ -14,7 +14,9 @@ use CodeIgniter\Config\BaseConfig;
 class Pendaftaran extends BaseConfig
 {
     /**
-     * Academic year registrations are taken for, "YYYY/YYYY".
+     * Academic year of installations before the academic_years table (stage 3). Only the migration
+     * that creates the table reads it; since then the table is the source of truth
+     * (Pengaturan → Tahun Ajaran) and this setting is no longer read or written.
      */
     public string $academicYear = '2027/2028';
 
@@ -40,9 +42,17 @@ class Pendaftaran extends BaseConfig
     public bool $onlineOpen = true;
 
     /**
-     * Optional applicant fields the school wants required, and fields hidden
-     * from the form altogether (keys = students / registrations columns). KK number,
-     * occupations and income are optional by default (D-048).
+     * How each form field is asked (D-037, D-120): field => required | optional | staff | hidden,
+     * keys from Modules\Pendaftaran\Libraries\FormFields. Empty: the registry defaults (or the
+     * older lists below, while an installation still has only those saved).
+     *
+     * @var array<string, string>
+     */
+    public array $formFields = [];
+
+    /**
+     * Older lists of required, hidden and staff-only fields (before stage 4). Read only to carry
+     * over an installation's choices until the settings page is saved again (FormFields::savedMap).
      *
      * @var list<string>
      */
@@ -54,16 +64,14 @@ class Pendaftaran extends BaseConfig
     public array $hiddenFields = [];
 
     /**
-     * Fields filled by school staff only: not on the public form, shown on the
-     * staff forms (D-048).
-     *
      * @var list<string>
      */
     public array $staffOnlyFields = [];
 
     /**
-     * Dropdown list for parent/guardian occupation (Dapodik categories by
-     * default; the school may edit the list). Values are stored as written.
+     * Dropdown list for parent/guardian occupation (Dapodik categories). No longer on
+     * the settings page (D-126): the stage 3 migration copied it into the interview
+     * lists, edited with the re-registration interview (overhaul stage 15).
      *
      * @var list<string>
      */
@@ -74,7 +82,8 @@ class Pendaftaran extends BaseConfig
     ];
 
     /**
-     * Dropdown list for parent/guardian monthly income (Dapodik ranges by default).
+     * Dropdown list for parent/guardian monthly income (Dapodik ranges); Statistik still
+     * orders income groups by it. Not on the settings page any more (D-126).
      *
      * @var list<string>
      */

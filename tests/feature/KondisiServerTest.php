@@ -10,6 +10,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Server condition page (Super Admin only, D-101).
@@ -21,6 +22,7 @@ final class KondisiServerTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     protected $namespace;
     protected $refresh = true;
@@ -49,12 +51,17 @@ final class KondisiServerTest extends CIUnitTestCase
         $this->actingAs($admin)->get('admin/pengaturan/kondisi-server')->assertRedirectTo(site_url('admin/akses-ditolak'));
 
         $result = $this->actingAs($super)->get('admin/pengaturan/kondisi-server');
-        $result->assertOK();
-        $result->assertSee('Kondisi server');
-        $result->assertSee('upload_max_filesize');
-        $result->assertSee('post_max_size');
-        $this->assertStringContainsString('data-lipatan="server-upload"', (string) $result->getBody());
-        $result->assertSee(esc(ServerCheck::formatBytes(ServerCheck::maxUploadBytes())));
+        $this->assertInertia($result, 'Pengaturan/Server', function (array $props): void {
+            $this->assertSame('Kondisi server', $props['title']);
+            $this->assertSame('upload', $props['sections'][0]['key']);
+            $labels = array_merge(...array_map(static fn (array $s): array => array_column($s['rows'], 'label'), $props['sections']));
+            $this->assertContains('upload_max_filesize', $labels);
+            $this->assertContains('post_max_size', $labels);
+            $this->assertContains($props['overall'], ['ok', 'warn', 'bad']);
+            $max = ServerCheck::maxUploadBytes();
+            $this->assertSame($max === 0 ? lang('Pengaturan.serverUnlimited') : ServerCheck::formatBytes($max), $props['maxUpload']);
+            $this->assertSame('Aman', $props['t']['Pengaturan']['serverStatus']['ok']);
+        });
     }
 
     public function testSidebarShowsTheEntryOnlyForSuperAdmin(): void

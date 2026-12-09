@@ -6,19 +6,43 @@ use CodeIgniter\Router\RouteCollection;
  * Routes of the Pendaftaran module. Indonesian slugs; every admin route carries a permission filter.
  *
  * Overhaul stage 3: the old PHP pages are gone with the old tables. The routes keep their names (links
- * and menus still work) and show the "sedang diperbarui" page until the React pages arrive: settings,
- * years, classes and waves in stage 4, /daftar in stage 5, /cek-status and the private link in stage 6,
+ * and menus still work) and show the "sedang diperbarui" page until the React pages arrive (the settings
+ * came back in stage 4): /daftar in stage 5, /cek-status and the private link in stage 6,
  * the staff pages in stage 8 (docs/overhaul-plan.md section 4).
  *
  * @var RouteCollection $routes
  */
 $updating = '\App\Controllers\Diperbarui::index';
 
-$routes->group('admin/pengaturan', static function (RouteCollection $routes) use ($updating): void {
+// Registration settings (overhaul stage 4): React pages, one controller each. Saving posts back to the
+// page's own address; rows are changed at <id>, removed at <id>/hapus and moved up or down at <id>/urutan.
+$routes->group('admin/pengaturan', ['namespace' => 'Modules\Pendaftaran\Controllers\Admin'], static function (RouteCollection $routes): void {
     $perm = ['filter' => 'permission:pengaturan.pendaftaran'];
 
-    $routes->get('gelombang', $updating, ['as' => 'gelombang'] + $perm);
-    $routes->get('pendaftaran', $updating, ['as' => 'pengaturan.pendaftaran'] + $perm);
+    $routes->get('tahun-ajaran', 'TahunAjaran::index', ['as' => 'tahun-ajaran'] + $perm);
+    $routes->post('tahun-ajaran', 'TahunAjaran::create', $perm);
+    $routes->post('tahun-ajaran/(:num)', 'TahunAjaran::update/$1', ['as' => 'tahun-ajaran.ubah'] + $perm);
+    $routes->post('tahun-ajaran/(:num)/jadikan-aktif', 'TahunAjaran::makeCurrent/$1', ['as' => 'tahun-ajaran.aktif'] + $perm);
+    $routes->post('tahun-ajaran/(:num)/hapus', 'TahunAjaran::delete/$1', ['as' => 'tahun-ajaran.hapus'] + $perm);
+
+    $routes->get('kelas', 'Kelas::index', ['as' => 'kelas'] + $perm);
+    $routes->post('kelas', 'Kelas::create', $perm);
+    $routes->post('kelas/(:num)', 'Kelas::update/$1', ['as' => 'kelas.ubah'] + $perm);
+    $routes->post('kelas/(:num)/hapus', 'Kelas::delete/$1', ['as' => 'kelas.hapus'] + $perm);
+    $routes->post('kelas/(:num)/urutan', 'Kelas::move/$1', ['as' => 'kelas.urutan'] + $perm);
+    $routes->post('kelas/pernyataan', 'Pernyataan::create', ['as' => 'pernyataan.tambah'] + $perm);
+    $routes->post('kelas/pernyataan/(:num)', 'Pernyataan::update/$1', ['as' => 'pernyataan.ubah'] + $perm);
+    $routes->post('kelas/pernyataan/(:num)/hapus', 'Pernyataan::delete/$1', ['as' => 'pernyataan.hapus'] + $perm);
+    $routes->post('kelas/pernyataan/(:num)/urutan', 'Pernyataan::move/$1', ['as' => 'pernyataan.urutan'] + $perm);
+
+    // ?tahun=<academic_year_id> picks the year; the current year by default.
+    $routes->get('gelombang', 'Gelombang::index', ['as' => 'gelombang'] + $perm);
+    $routes->post('gelombang', 'Gelombang::create', $perm);
+    $routes->post('gelombang/(:num)', 'Gelombang::update/$1', ['as' => 'gelombang.ubah'] + $perm);
+    $routes->post('gelombang/(:num)/hapus', 'Gelombang::delete/$1', ['as' => 'gelombang.hapus'] + $perm);
+
+    $routes->get('pendaftaran', 'Pengaturan::index', ['as' => 'pengaturan.pendaftaran'] + $perm);
+    $routes->post('pendaftaran', 'Pengaturan::update', $perm);
 });
 
 $routes->group('admin/pendaftar', static function (RouteCollection $routes) use ($updating): void {

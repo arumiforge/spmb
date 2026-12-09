@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -38,9 +39,9 @@ function RequiredMark() {
     );
 }
 
-function FieldLabel({ label, required }: { label: ReactNode; required?: boolean }) {
+function FieldLabel({ label, required, id }: { label: ReactNode; required?: boolean; id?: string }) {
     return (
-        <FormLabel>
+        <FormLabel id={id}>
             <span>{label}</span>
             {required && <RequiredMark />}
         </FormLabel>
@@ -182,6 +183,77 @@ export function SelectField<T extends FieldValues>({
                         </SelectContent>
                     </Select>
                     {description && <FormDescription>{description}</FormDescription>}
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+    );
+}
+
+export interface RadioOption extends SelectOption {
+    description?: ReactNode;
+}
+
+export interface RadioGroupFieldProps<T extends FieldValues> extends BaseFieldProps<T> {
+    options: RadioOption[];
+    /** `row` puts the choices side by side from the small breakpoint up (short labels). */
+    orientation?: 'column' | 'row';
+}
+
+/** A few choices that all stay visible (kind upload/paper, required/optional/hidden). Value: string. */
+export function RadioGroupField<T extends FieldValues>({
+    name,
+    label,
+    description,
+    required,
+    disabled,
+    className,
+    options,
+    orientation = 'column',
+}: RadioGroupFieldProps<T>) {
+    const { control } = useFormContext<T>();
+
+    return (
+        <FormField
+            control={control}
+            name={name}
+            render={({ field }) => (
+                <FormItem className={className}>
+                    <FieldLabel id={`${field.name}-label`} label={label} required={required} />
+                    {description && <FormDescription>{description}</FormDescription>}
+                    <FormControl>
+                        <RadioGroup
+                            aria-labelledby={`${field.name}-label`}
+                            ref={field.ref}
+                            name={field.name}
+                            value={field.value ?? ''}
+                            onValueChange={field.onChange}
+                            disabled={disabled}
+                            aria-required={required || undefined}
+                            className={cn(orientation === 'row' && 'sm:flex sm:flex-wrap sm:gap-x-6')}
+                        >
+                            {options.map((option) => {
+                                const id = `${field.name}-${option.value}`;
+
+                                return (
+                                    <div key={option.value} className="flex items-start gap-2">
+                                        <RadioGroupItem
+                                            id={id}
+                                            value={option.value}
+                                            disabled={option.disabled}
+                                            className="mt-0.5"
+                                        />
+                                        <label htmlFor={id} className="grid gap-0.5 text-sm leading-snug">
+                                            <span className="font-medium">{option.label}</span>
+                                            {option.description && (
+                                                <span className="text-muted-foreground">{option.description}</span>
+                                            )}
+                                        </label>
+                                    </div>
+                                );
+                            })}
+                        </RadioGroup>
+                    </FormControl>
                     <FormMessage />
                 </FormItem>
             )}

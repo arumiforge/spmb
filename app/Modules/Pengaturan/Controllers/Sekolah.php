@@ -6,8 +6,11 @@ namespace Modules\Pengaturan\Controllers;
 
 use App\Controllers\BaseController;
 use App\Libraries\BrandingAssets;
+use App\Libraries\Inertia\Inertia;
+use App\Libraries\Locales;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Referensi\Libraries\RegionInput;
 use Modules\Referensi\Models\RegionModel;
 
@@ -56,7 +59,11 @@ class Sekolah extends BaseController
         return $keys;
     }
 
-    public function index(): string
+    /**
+     * React page `Pengaturan/Sekolah`: identity, contact, social links, look, website languages, logos and
+     * home slides in settings sections (D-143).
+     */
+    public function index(): ResponseInterface
     {
         $values = [];
 
@@ -65,21 +72,93 @@ class Sekolah extends BaseController
         }
 
         foreach (self::LANGUAGES as $field) {
-            $values[$field] = (bool) setting('School.' . $field) ? '1' : '0';
+            $values[$field] = (bool) setting('School.' . $field);
         }
 
         // The school's own regency/city from the national region list (D-111), when it is loaded.
         $values['regionCode'] = (string) setting('School.regionCode');
-        $regionOptions        = self::regionsAvailable() ? model(RegionModel::class)->regencyOptions() : null;
 
-        return view('Modules\Pengaturan\Views\sekolah', [
+        return Inertia::render('Pengaturan/Sekolah', [
             'title'       => lang('Pengaturan.schoolTitle'),
-            'subtitle'    => lang('Pengaturan.schoolIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengaturan'], ['label' => 'Identitas Sekolah']],
-            'values'      => $values,
-            'images'      => array_map(static fn (string $key): ?string => BrandingAssets::url($key), array_combine(array_keys(BrandingAssets::ASSETS), array_keys(BrandingAssets::ASSETS))),
-            'regions'     => $regionOptions,
-        ]);
+            'description' => lang('Pengaturan.schoolIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('App.navSettings')],
+                ['label' => lang('Pengaturan.schoolTitle')],
+            ],
+            'values'       => $values,
+            'images'       => self::images(),
+            'regions'      => self::regionsAvailable() ? self::regionGroups() : null,
+            'translations' => array_values(array_diff(Locales::enabled(), [Locales::DEFAULT])),
+            'mapUrl'       => map_embed_url($values['mapEmbed']),
+            'action'       => url_to('pengaturan.sekolah'),
+        ], lang: ['Pengaturan', 'App']);
+    }
+
+    /**
+     * Brand images for the upload fields: accepted types, size limit and the current file.
+     *
+     * @return list<array{key: string, accept: list<string>, maxSize: int, url: string|null, slide: bool}>
+     */
+    private static function images(): array
+    {
+        $images = [];
+
+        foreach (BrandingAssets::ASSETS as $key => $asset) {
+            $accept = [];
+
+            foreach ($asset['ext'] as $ext) {
+                $accept[] = match ($ext) {
+                    'jpg', 'jpeg' => 'image/jpeg',
+                    'ico'         => '.ico',
+                    default       => 'image/' . $ext,
+                };
+            }
+
+            if ($key === 'favicon') {
+                $accept = [...$accept, 'image/x-icon', 'image/vnd.microsoft.icon'];
+            }
+
+            $images[] = [
+                'key'     => $key,
+                'accept'  => array_values(array_unique($accept)),
+                'maxSize' => self::maxKilobytes($key) * 1024,
+                'url'     => BrandingAssets::url($key),
+                'slide'   => in_array($key, BrandingAssets::HERO_SLIDES, true),
+            ];
+        }
+
+        return $images;
+    }
+
+    /**
+     * Largest upload per image in KB (CI4 max_size).
+     */
+    private static function maxKilobytes(string $key): int
+    {
+        return $key === 'favicon' ? 200 : 2048;
+    }
+
+    /**
+     * Regencies and cities grouped by province, for a select with option groups.
+     *
+     * @return list<array{label: string, options: list<array{value: string, label: string}>}>
+     */
+    private static function regionGroups(): array
+    {
+        $groups = [];
+
+        foreach (model(RegionModel::class)->regencyOptions() as $province => $regencies) {
+            $options = [];
+
+            foreach ($regencies as $code => $label) {
+                $options[] = ['value' => (string) $code, 'label' => (string) $label];
+            }
+
+            $groups[] = ['label' => (string) $province, 'options' => $options];
+        }
+
+        return $groups;
     }
 
     public function update(): RedirectResponse
@@ -117,7 +196,7 @@ class Sekolah extends BaseController
             $mimes         = $key === 'favicon' ? 'image/png,image/x-icon,image/vnd.microsoft.icon' : implode(',', array_map(static fn (string $e): string => $e === 'jpg' || $e === 'jpeg' ? 'image/jpeg' : 'image/' . $e, $asset['ext']));
             $rules[$key]   = [
                 'label' => lang('Pengaturan.' . $key),
-                'rules' => "uploaded[{$key}]|mime_in[{$key},{$mimes}]|ext_in[{$key}," . implode(',', $asset['ext']) . "]|max_size[{$key}," . ($key === 'favicon' ? 200 : 2048) . ']',
+                'rules' => "uploaded[{$key}]|mime_in[{$key},{$mimes}]|ext_in[{$key}," . implode(',', $asset['ext']) . "]|max_size[{$key}," . self::maxKilobytes($key) . ']',
             ];
         }
 

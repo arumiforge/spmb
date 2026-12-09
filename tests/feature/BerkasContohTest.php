@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -13,6 +14,7 @@ use Modules\Berkas\Services\DocumentService;
 use Modules\Berkas\Services\TemplateStorage;
 use Modules\Berkas\Services\UploadRejected;
 use Tests\Support\Berkas\BerkasTestHelpers;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Default type "Surat Keterangan Aktif dari SD/MI" and example files per
@@ -27,6 +29,7 @@ final class BerkasContohTest extends CIUnitTestCase
     use BerkasTestHelpers;
     use DatabaseTestTrait;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     protected $namespace;
     protected $refresh = true;
@@ -166,8 +169,12 @@ final class BerkasContohTest extends CIUnitTestCase
         $result->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame(file_get_contents($this->fixture('sample.pdf')), $result->response()->getBody());
 
-        // The admin list shows the badge.
-        $this->actingAs($admin)->get('admin/pengaturan/berkas')->assertSee(lang('Berkas.badgeTemplateOn'));
+        // The admin list shows the badge; the edit page links the stored file.
+        $this->assertSame(['enabled' => true], $this->listItem($admin, 'sk-aktif')['template']);
+        $this->assertInertia($this->actingAs($admin)->get("admin/pengaturan/berkas/{$sk['id']}/ubah"), 'Berkas/JenisBerkas', function (array $props) use ($sk): void {
+            $this->assertSame(['name' => 'Contoh Surat Aktif.pdf', 'url' => site_url("admin/pengaturan/berkas/{$sk['id']}/contoh")], $props['template']);
+            $this->assertSame(['Unduh contoh surat', true], [$props['values']['template_label'], $props['values']['template_enabled']]);
+        });
     }
 
     public function testSwitchedOffTemplateIs404ButTheSchoolCanStillOpenIt(): void
@@ -180,7 +187,8 @@ final class BerkasContohTest extends CIUnitTestCase
         $this->get('berkas/contoh/kk')->assertStatus(404);
 
         $this->actingAs($admin)->get("admin/pengaturan/berkas/{$sk['id']}/contoh")->assertOK();
-        $this->actingAs($admin)->get('admin/pengaturan/berkas')->assertSee(lang('Berkas.badgeTemplateOff'));
+        $this->assertSame(['enabled' => false], $this->listItem($admin, 'sk-aktif')['template']);
+        $this->assertNull($this->listItem($admin, 'kk')['template']);
 
         // Switched on but the type hidden from applicants: still 404.
         model(DocumentTypeModel::class)->update($sk['id'], ['template_enabled' => 1, 'is_active' => 0]);
@@ -287,8 +295,8 @@ final class BerkasContohTest extends CIUnitTestCase
         $this->fakeUpload('transparent.png', 'contoh-foto.png', UPLOAD_ERR_OK, 'template');
 
         $this->actingAs($admin)->post('admin/pengaturan/berkas/tambah', [
-            'name'        => 'Foto Rumah', 'code' => 'rumah', 'max_size_kb' => '1024', 'formats' => ['jpg'],
-            'is_required' => '0', 'is_active' => '1', 'template_enabled' => '1',
+            'name'     => 'Foto Rumah', 'code' => 'rumah', 'kind' => 'upload', 'due_self' => 'registration', 'due_assisted' => 'registration',
+            'max_size' => '1', 'size_unit' => 'MB', 'formats' => ['jpg'], 'is_required' => '0', 'is_active' => '1', 'template_enabled' => '1',
         ])->assertRedirectTo(site_url('admin/pengaturan/berkas'));
 
         $type = $this->type('rumah');
@@ -338,6 +346,24 @@ final class BerkasContohTest extends CIUnitTestCase
 
     // ---------- Helpers ----------
 
+    /**
+     * One row of the list on the React settings page.
+     *
+     * @return array<string, mixed>
+     */
+    private function listItem(User $admin, string $code): array
+    {
+        $page = $this->inertiaPage($this->actingAs($admin)->get('admin/pengaturan/berkas'));
+
+        foreach ($page['props']['types'] as $type) {
+            if ($type['code'] === $code) {
+                return $type;
+            }
+        }
+
+        $this->fail("No type {$code} on the page.");
+    }
+
     private function migration(): AddSkAktifDocumentType
     {
         return new AddSkAktifDocumentType();
@@ -372,7 +398,7 @@ final class BerkasContohTest extends CIUnitTestCase
     }
 
     /**
-     * Type form data as the edit page would post it.
+     * Type form data as the React edit page posts it.
      *
      * @param array<string, mixed> $type
      * @param array<string, mixed> $extra
@@ -385,7 +411,9 @@ final class BerkasContohTest extends CIUnitTestCase
 
         return $extra + [
             'name'             => $type['name'], 'code' => $type['code'], 'description' => (string) $type['description'],
-            'max_size_kb'      => (string) $type['max_size_kb'], 'formats' => $formats,
+            'kind'             => $type['kind'], 'in_form' => (string) $type['in_form'], 'show_on_card' => (string) $type['show_on_card'],
+            'due_self'         => $type['due_self'], 'due_assisted' => $type['due_assisted'],
+            'max_size'         => (string) $type['max_size_kb'], 'size_unit' => 'KB', 'formats' => $formats,
             'is_required'      => (string) $type['is_required'], 'may_follow' => (string) $type['may_follow'], 'is_active' => (string) $type['is_active'],
             'template_enabled' => (string) $type['template_enabled'], 'template_label' => (string) ($type['template_label'] ?? ''),
         ];

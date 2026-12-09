@@ -6,6 +6,7 @@ namespace Modules\Profil\Controllers;
 
 use App\Controllers\BaseController;
 use App\Filters\StaffArea;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\QrCode;
 use App\Libraries\TwoFactor;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -23,16 +24,20 @@ class DuaLangkah extends BaseController
      */
     private const CODES_KEY = 'spmb_recovery_codes';
 
-    public function index(): string
+    /**
+     * React page `Profil/DuaLangkah`: set up with a QR code or the manual key and a code check, or, when on,
+     * the status with new recovery codes and switching off (unless the user's role requires it).
+     */
+    public function index(): ResponseInterface
     {
         $user      = auth()->user();
         $twoFactor = service('twoFactor');
         $enabled   = $twoFactor->isEnabled((int) $user->id);
         $setup     = $enabled ? null : $twoFactor->pendingSetup((int) $user->id, (string) $user->email);
 
-        return view('Modules\Profil\Views\two_factor', [
+        return Inertia::render('Profil/DuaLangkah', [
             'title'       => lang('Akun.tfTitle'),
-            'subtitle'    => lang('Akun.tfIntro'),
+            'description' => lang('Akun.tfIntro'),
             'breadcrumbs' => $this->breadcrumbs(),
             'enabled'     => $enabled,
             'required'    => StaffArea::roleRequiresTwoFactor($user),
@@ -40,7 +45,12 @@ class DuaLangkah extends BaseController
             'total'       => TwoFactor::RECOVERY_CODE_COUNT,
             'secret'      => $setup === null ? null : trim(chunk_split($setup['secret'], 4, ' ')),
             'qr'          => $setup === null ? null : QrCode::svgDataUri($setup['uri']),
-        ]);
+            'links'       => [
+                'enable'     => url_to('profil.dua-langkah.aktifkan'),
+                'disable'    => url_to('profil.dua-langkah.matikan'),
+                'regenerate' => url_to('profil.dua-langkah.kode'),
+            ],
+        ], lang: ['Akun', 'Profil', 'App']);
     }
 
     public function enable(): RedirectResponse
@@ -60,7 +70,7 @@ class DuaLangkah extends BaseController
     /**
      * Shows freshly created recovery codes exactly once.
      */
-    public function codes(): ResponseInterface|string
+    public function codes(): ResponseInterface
     {
         $codes = session(self::CODES_KEY);
         session()->remove(self::CODES_KEY);
@@ -69,14 +79,13 @@ class DuaLangkah extends BaseController
             return redirect()->route('profil.dua-langkah')->with('warning', lang('Akun.tfCodesGone'));
         }
 
-        $this->response->setHeader('Cache-Control', 'no-store');
-
-        return view('Modules\Profil\Views\recovery_codes', [
+        return Inertia::render('Profil/KodeCadangan', [
             'title'       => lang('Akun.tfCodesTitle'),
-            'subtitle'    => lang('Akun.tfCodesIntro'),
-            'breadcrumbs' => [...array_slice($this->breadcrumbs(true), 0, 3), ['label' => 'Kode Cadangan']],
-            'codes'       => $codes,
-        ]);
+            'description' => lang('Akun.tfCodesIntro'),
+            'breadcrumbs' => [...array_slice($this->breadcrumbs(true), 0, 3), ['label' => lang('Profil.codesListLabel')]],
+            'codes'       => array_values(array_map('strval', $codes)),
+            'done'        => url_to('profil.dua-langkah'),
+        ], lang: ['Akun', 'Profil', 'App'])->setHeader('Cache-Control', 'no-store');
     }
 
     public function regenerate(): RedirectResponse
@@ -126,12 +135,16 @@ class DuaLangkah extends BaseController
      */
     private function breadcrumbs(bool $linkLast = false): array
     {
-        $last = ['label' => 'Verifikasi Dua Langkah'];
+        $last = ['label' => lang('Akun.tfTitle')];
 
         if ($linkLast) {
-            $last['url'] = 'admin/profil/verifikasi-dua-langkah';
+            $last['url'] = url_to('profil.dua-langkah');
         }
 
-        return [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Profil Saya', 'url' => 'admin/profil'], $last];
+        return [
+            ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+            ['label' => lang('Akun.profileTitle'), 'url' => url_to('profil')],
+            $last,
+        ];
     }
 }

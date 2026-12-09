@@ -9,6 +9,7 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * School identity and security settings.
@@ -20,6 +21,7 @@ final class PengaturanTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     protected $namespace;
     protected $refresh = true;
@@ -91,9 +93,48 @@ final class PengaturanTest extends CIUnitTestCase
         $this->assertNotSame('red;}body{', setting('School.primaryColor'));
     }
 
+    public function testIdentityPageRendersInReact(): void
+    {
+        setting('School.name', 'SMP Contoh Nusantara');
+        setting('School.mapEmbed', 'https://www.google.com/maps/embed?pb=1');
+
+        $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/pengaturan/sekolah'), 'Pengaturan/Sekolah', function (array $props): void {
+            $this->assertSame(lang('Pengaturan.schoolTitle'), $props['title']);
+            $this->assertSame('Identitas Sekolah', $props['breadcrumbs'][2]['label']);
+            $this->assertSame('SMP Contoh Nusantara', $props['values']['name']);
+            $this->assertIsBool($props['values']['languageEn']);
+            $this->assertArrayHasKey('motto_en', $props['values']);
+            $this->assertSame(site_url('admin/pengaturan/sekolah'), $props['action']);
+            $this->assertSame('https://www.google.com/maps/embed?pb=1', $props['mapUrl']);
+            $this->assertSame(array_keys(BrandingAssets::ASSETS), array_column($props['images'], 'key'));
+            $favicon = $props['images'][array_search('favicon', array_column($props['images'], 'key'), true)];
+            $this->assertSame(200 * 1024, $favicon['maxSize']);
+            $this->assertContains('.ico', $favicon['accept']);
+            $this->assertSame('Simpan Pengaturan', $props['t']['Pengaturan']['save']);
+        });
+    }
+
     public function testStaffWithoutPermissionIsTurnedAway(): void
     {
         $this->actingAs($this->makeUser('panitia'))->get('admin/pengaturan/sekolah')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($this->makeUser('bendahara'))->post('admin/pengaturan/sekolah', $this->validPost(['name' => 'Bukan']))->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->assertNotSame('Bukan', setting('School.name'));
+    }
+
+    public function testGuestsAreSentToSignIn(): void
+    {
+        foreach (['sekolah', 'keamanan', 'fitur', 'kondisi-server'] as $page) {
+            $this->get('admin/pengaturan/' . $page)->assertRedirectTo(site_url('masuk'));
+        }
+    }
+
+    public function testValidationErrorsGoBackToTheFields(): void
+    {
+        $result = $this->actingAs($this->makeUser('admin'))->post('admin/pengaturan/sekolah', $this->validPost(['name' => '', 'phone' => 'abc', 'email' => 'bukan-email']));
+
+        $result->assertSessionHas('errors');
+        $this->assertSame(['name', 'phone', 'email'], array_keys($_SESSION['errors']));
+        $this->dontSeeInDatabase('audit_logs', ['event' => 'settings_updated']);
     }
 
     public function testOnlySuperAdminSetsTwoFactorPolicy(): void
@@ -104,11 +145,24 @@ final class PengaturanTest extends CIUnitTestCase
     public function testSuperAdminRequiresTwoFactorForRoles(): void
     {
         $super = $this->makeUser('superadmin');
-        $this->actingAs($super)->get('admin/pengaturan/keamanan')->assertOK();
+        setting('TwoFactor.requiredRoles', ['bendahara']);
 
-        $this->actingAs($super)->post('admin/pengaturan/keamanan', ['roles' => ['admin', 'panitia', 'tidak-ada']])->assertRedirect();
+        $this->assertInertia($this->actingAs($super)->get('admin/pengaturan/keamanan'), 'Pengaturan/Keamanan', function (array $props): void {
+            // Every role of D-130, read from AuthGroups.
+            $this->assertSame(array_keys(config('AuthGroups')->groups), array_column($props['roles'], 'key'));
+            $this->assertContains('petugas_tes', array_column($props['roles'], 'key'));
+            $this->assertSame(['bendahara'], $props['required']);
+            $super = $props['roles'][0];
+            $this->assertSame(['key' => 'superadmin', 'title' => 'Super Admin', 'enabled' => 0, 'total' => 1], array_diff_key($super, ['description' => 1]));
+        });
 
-        $this->assertSame(['admin', 'panitia'], setting('TwoFactor.requiredRoles'));
+        $this->actingAs($super)->post('admin/pengaturan/keamanan', ['roles' => ['admin', 'panitia', 'petugas_tes', 'tidak-ada']])->assertRedirectTo(site_url('admin/pengaturan/keamanan'));
+
+        $this->assertSame(['admin', 'panitia', 'petugas_tes'], setting('TwoFactor.requiredRoles'));
+        $this->seeInDatabase('audit_logs', ['event' => 'settings_updated', 'subject_id' => 'TwoFactor']);
+
+        $this->actingAs($super)->post('admin/pengaturan/keamanan', [])->assertRedirect();
+        $this->assertSame([], setting('TwoFactor.requiredRoles'));
     }
 
     public function testAdminSavesSloganMapAndSocialLinks(): void

@@ -10,6 +10,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Switching feature modules on and off (Pengaturan → Fitur).
@@ -24,6 +25,7 @@ final class FiturTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     protected $namespace;
     protected $refresh = true;
@@ -71,12 +73,29 @@ final class FiturTest extends CIUnitTestCase
     {
         $result = $this->actingAs($this->makeUser('superadmin'))->get('admin/pengaturan/fitur');
 
-        $result->assertOK();
-        $result->assertSee('Contoh Fitur');
-        $result->assertSee('Fitur contoh untuk pengujian.');
-        $result->assertSee('Selalu menyala');
-        $this->assertMatchesRegularExpression('/name="aktif\[\]" value="Contoh"[^>]*checked/', $result->getBody());
-        $this->assertStringNotContainsString('value="Pengaturan"', $result->getBody());
+        $this->assertInertia($result, 'Pengaturan/Fitur', function (array $props): void {
+            $this->assertSame(['Contoh', 'Pengaturan'], array_column($props['modules'], 'name'));
+            [$contoh, $core] = $props['modules'];
+            $this->assertSame('Contoh Fitur', $contoh['label']);
+            $this->assertSame('Fitur contoh untuk pengujian.', $contoh['description']);
+            $this->assertSame('grid', $contoh['icon']);
+            $this->assertFalse($contoh['core']);
+            $this->assertTrue($contoh['enabled']);
+            $this->assertSame([], $contoh['requires']);
+            $this->assertTrue($core['core']);
+            $this->assertSame('Selalu menyala', $props['t']['Pengaturan']['featureAlwaysOn']);
+            $this->assertSame(site_url('admin/pengaturan/fitur'), $props['action']);
+        });
+    }
+
+    public function testSwitchedOffModuleShowsAsOff(): void
+    {
+        setting('Features.disabled', ['Contoh']);
+        $this->useFixtureModules(['Contoh']);
+
+        $this->assertInertia($this->actingAs($this->makeUser('superadmin'))->get('admin/pengaturan/fitur'), 'Pengaturan/Fitur', function (array $props): void {
+            $this->assertFalse($props['modules'][0]['enabled']);
+        });
     }
 
     public function testAdminSekolahIsTurnedAway(): void

@@ -2,6 +2,8 @@
 
 Own account pages for every signed-in staff member (no permission needed). Core module.
 
+> **Stage 4 (D-145):** React pages `Profil/Index`, `Profil/KataSandi`, `Profil/DuaLangkah` and `Profil/KodeCadangan` (codes shown once, `Cache-Control: no-store`).
+
 | Route | Purpose |
 | --- | --- |
 | `GET /admin/profil` | Account data, roles, security status |

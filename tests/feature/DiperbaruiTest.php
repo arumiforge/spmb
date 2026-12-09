@@ -54,7 +54,7 @@ final class DiperbaruiTest extends CIUnitTestCase
 
     public function testNamedRoutesStillResolve(): void
     {
-        foreach (['daftar', 'cek-status', 'pendaftar', 'pendaftar.tambah', 'gelombang', 'pengaturan.pendaftaran', 'berkas.antrean'] as $name) {
+        foreach (['daftar', 'cek-status', 'pendaftar', 'pendaftar.tambah', 'berkas.antrean'] as $name) {
             $this->assertNotSame('', (string) url_to($name), $name);
         }
     }

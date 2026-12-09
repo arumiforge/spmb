@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Profil\Controllers;
 
-use App\Controllers\Auth\LoginController;
 use App\Controllers\BaseController;
 use App\Libraries\Inertia\Inertia;
 use App\Models\UserModel;
@@ -70,7 +69,6 @@ class KataSandi extends BaseController
 
         service('audit')->log('password_changed', 'users', (int) $user->id, null, null, 'Kata sandi diganti oleh pemilik akun');
 
-        // The profile page is still a PHP view: a full page visit for the React form (LoginController::fullVisit).
-        return LoginController::fullVisit(redirect()->route('profil')->with('message', lang('Akun.passwordSaved')));
+        return redirect()->route('profil')->with('message', lang('Akun.passwordSaved'));
     }
 }

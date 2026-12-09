@@ -13,7 +13,7 @@ use Tests\Support\Kartu\KartuFixtures;
 use Tests\Support\ViewerAccounts;
 
 /**
- * Card routes: staff print/renew/lookup/settings, the public QR check page
+ * Card routes: staff print/renew/lookup, the public QR check page
  * and the applicant's own download (FR-CARD-01…04, D-034, D-035).
  *
  * @internal
@@ -121,13 +121,12 @@ final class KartuTest extends CIUnitTestCase
             $this->actingAs($user)->get('admin/kartu')->assertRedirectTo(site_url('admin/akses-ditolak'));
         }
 
-        $this->actingAs($this->makeUser('panitia'))->get('admin/pengaturan/kartu')->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
     }
 
     public function testGuestIsSentToSignIn(): void
     {
-        foreach (['admin/pendaftar/1/kartu', 'admin/kartu', 'admin/pengaturan/kartu'] as $url) {
+        foreach (['admin/pendaftar/1/kartu', 'admin/kartu'] as $url) {
             $this->get($url)->assertRedirectTo(site_url('masuk'));
         }
 
@@ -250,26 +249,5 @@ final class KartuTest extends CIUnitTestCase
         $this->actingAs($panitia)->get('admin/kartu?q=' . $old)->assertSee('sudah tidak berlaku');
 
         $this->actingAs($panitia)->get('admin/kartu?q=PMB-9999-9999')->assertSee('tidak ditemukan');
-    }
-
-    public function testAdminChangesCardSettings(): void
-    {
-        $admin = $this->makeUser('admin');
-
-        $this->actingAs($admin)->get('admin/pengaturan/kartu')->assertOK();
-
-        $result = $this->actingAs($admin)->post('admin/pengaturan/kartu', [
-            'availableWhen' => 'verified',
-            'headerText'    => 'Kartu Peserta PPDB',
-            'footerNote'    => 'Datang 15 menit sebelum tes.',
-        ]);
-
-        $result->assertRedirectTo(site_url('admin/pengaturan/kartu'));
-        $this->assertSame('verified', setting('Kartu.availableWhen'));
-        $this->assertSame('Kartu Peserta PPDB', setting('Kartu.headerText'));
-        $this->seeInDatabase('audit_logs', ['event' => 'settings_updated', 'subject_id' => 'Kartu']);
-
-        $this->actingAs($admin)->post('admin/pengaturan/kartu', ['availableWhen' => 'kapan-saja', 'headerText' => ''])->assertSessionHas('errors');
-        $this->assertSame('verified', setting('Kartu.availableWhen'));
     }
 }

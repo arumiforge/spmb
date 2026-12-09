@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\Pengguna\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\DataTable\TableParams;
+use App\Libraries\Inertia\Inertia;
 use App\Models\UserModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Entities\User;
 
 /**
@@ -25,8 +28,6 @@ class Pengguna extends BaseController
      */
     public const PROTECTED_ROLES = ['superadmin'];
 
-    private const PER_PAGE = 20;
-
     private UserModel $users;
 
     public function __construct()
@@ -34,68 +35,76 @@ class Pengguna extends BaseController
         $this->users = model(UserModel::class);
     }
 
-    public function index(): string
+    /**
+     * React page `Pengguna/Index`: DataTable with search, role and status filters (TableParams), roles as
+     * badges.
+     */
+    public function index(): ResponseInterface
     {
-        $q      = trim((string) $this->request->getGet('q'));
-        $role   = (string) $this->request->getGet('peran');
-        $status = (string) $this->request->getGet('status');
         $groups = config('AuthGroups')->groups;
         $tables = config('Auth')->tables;
+        $table  = TableParams::make()
+            ->sortable(['nama' => 'users.full_name', 'username' => 'users.username', 'terakhir' => 'users.last_active'], default: 'nama')
+            ->searchable(['users.full_name', 'users.username', 'idn.secret'])
+            ->filter('peran', static function ($query, $role) use ($tables): void {
+                $query->whereIn('users.id', static fn ($sub) => $sub->select('user_id')->from($tables['groups_users'])->where('group', $role));
+            }, array_keys($groups))
+            ->filter('status', static function ($query, $status): void {
+                if ($status === 'aktif') {
+                    $query->groupStart()->where('users.status IS NULL')->orWhere('users.status !=', 'banned')->groupEnd();
+                } else {
+                    $query->where('users.status', 'banned');
+                }
+            }, ['aktif', 'nonaktif'])
+            ->tiebreaker('users.id')
+            ->fromRequest($this->request);
 
-        $builder = $this->users
-            ->select('users.*')
-            ->join($tables['identities'] . ' AS idn', "idn.user_id = users.id AND idn.type = 'email_password'", 'left');
+        $me = (int) auth()->id();
 
-        if ($q !== '') {
-            $builder->groupStart()
-                ->like('users.full_name', $q)
-                ->orLike('users.username', $q)
-                ->orLike('idn.secret', $q)
-                ->groupEnd();
-        }
+        return Inertia::render('Pengguna/Index', [
+            'title'       => lang('Pengguna.listTitle'),
+            'description' => lang('Pengguna.listIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Pengguna.listTitle')],
+            ],
+            'users' => function () use ($table, $tables, $groups, $me): array {
+                $builder = $this->users
+                    ->select('users.*')
+                    ->join($tables['identities'] . ' AS idn', "idn.user_id = users.id AND idn.type = 'email_password'", 'left');
+                $result = $table->paginate($builder);
+                $ids    = array_map(static fn (User $u): int => (int) $u->id, $result['data']);
+                $twoFa  = $ids === [] ? [] : array_map('intval', array_column(db_connect()->table('user_two_factor')->select('user_id')
+                    ->whereIn('user_id', $ids)->where('confirmed_at IS NOT NULL')->get()->getResultArray(), 'user_id'));
 
-        if (isset($groups[$role])) {
-            $builder->whereIn('users.id', static fn ($sub) => $sub->select('user_id')->from($tables['groups_users'])->where('group', $role));
-        }
+                $result['data'] = array_map(static fn (User $u): array => [
+                    'id'         => (int) $u->id,
+                    'name'       => $u->full_name ?: $u->username,
+                    'username'   => (string) $u->username,
+                    'email'      => (string) $u->email,
+                    'roles'      => array_map(static fn (string $g): array => ['key' => $g, 'title' => $groups[$g]['title'] ?? $g], $u->getGroups() ?? []),
+                    'active'     => ! $u->isBanned(),
+                    'twoFactor'  => in_array((int) $u->id, $twoFa, true),
+                    'lastActive' => $u->last_active === null ? null : tanggal_indo($u->last_active),
+                    'self'       => (int) $u->id === $me,
+                    'editUrl'    => url_to('pengguna.ubah', $u->id),
+                ], $result['data']);
 
-        if ($status === 'aktif') {
-            $builder->groupStart()->where('users.status IS NULL')->orWhere('users.status !=', 'banned')->groupEnd();
-        } elseif ($status === 'nonaktif') {
-            $builder->where('users.status', 'banned');
-        }
-
-        $rows = $builder->orderBy('users.full_name', 'ASC')->orderBy('users.username', 'ASC')->paginate(self::PER_PAGE);
-
-        $twoFactorIds = $rows === [] ? [] : array_map(
-            'intval',
-            array_column(db_connect()->table('user_two_factor')->select('user_id')
-                ->whereIn('user_id', array_map(static fn (User $u): int => (int) $u->id, $rows))
-                ->where('confirmed_at IS NOT NULL')->get()->getResultArray(), 'user_id'),
-        );
-
-        return view('Modules\Pengguna\Views\index', [
-            'title'        => lang('Pengguna.listTitle'),
-            'subtitle'     => lang('Pengguna.listIntro'),
-            'breadcrumbs'  => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengguna']],
-            'users'        => $rows,
-            'pager'        => $this->users->pager,
-            'groups'       => $groups,
-            'twoFactorIds' => $twoFactorIds,
-            'filters'      => ['q' => $q, 'peran' => $role, 'status' => $status],
-            'canCreate'    => auth()->user()->can('pengguna.create'),
-            'canEdit'      => auth()->user()->can('pengguna.edit'),
-        ]);
+                return $result;
+            },
+            'roles'     => array_map(static fn (string $key, array $group): array => ['value' => $key, 'label' => $group['title']], array_keys($groups), $groups),
+            'canCreate' => auth()->user()->can('pengguna.create'),
+            'canEdit'   => auth()->user()->can('pengguna.edit'),
+            'createUrl' => url_to('pengguna.tambah'),
+        ], lang: ['Pengguna', 'App']);
     }
 
-    public function new(): string
+    /**
+     * React page `Pengguna/Form` for a new account.
+     */
+    public function new(): ResponseInterface
     {
-        return view('Modules\Pengguna\Views\form', [
-            'title'       => lang('Pengguna.addTitle'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengguna', 'url' => 'admin/pengguna'], ['label' => 'Tambah']],
-            'target'      => null,
-            'roleOptions' => $this->roleOptions(),
-            'selected'    => [],
-        ]);
+        return $this->form(null);
     }
 
     public function create(): RedirectResponse
@@ -108,6 +117,12 @@ class Pengguna extends BaseController
 
         if ($roles === null) {
             return redirect()->back()->withInput()->with('errors', ['roles' => lang('Pengguna.rolesRequired')]);
+        }
+
+        $interview = $this->postedInterview();
+
+        if ($interview === false) {
+            return redirect()->back()->withInput()->with('errors', ['wawancara' => lang('Pengguna.interviewInvalid')]);
         }
 
         $password = self::temporaryPassword();
@@ -125,13 +140,17 @@ class Pengguna extends BaseController
         $user->forcePasswordReset();
 
         service('audit')->log('user_roles_changed', 'users', (int) $user->id, ['roles' => []], ['roles' => $roles], 'Peran pengguna baru diatur');
+        $this->saveInterview($user, $interview);
 
         return redirect()->route('pengguna.ubah', [$user->id])
             ->with('message', lang('Pengguna.created', [$user->full_name]))
             ->with('temp_password', $password);
     }
 
-    public function edit(int $id): RedirectResponse|string
+    /**
+     * React page `Pengguna/Form` for an existing account, with its account actions.
+     */
+    public function edit(int $id): RedirectResponse|ResponseInterface
     {
         $target = $this->findManageable($id);
 
@@ -139,16 +158,7 @@ class Pengguna extends BaseController
             return $target;
         }
 
-        return view('Modules\Pengguna\Views\form', [
-            'title'       => lang('Pengguna.editTitle'),
-            'subtitle'    => $target->full_name ?: $target->username,
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pengguna', 'url' => 'admin/pengguna'], ['label' => 'Ubah']],
-            'target'      => $target,
-            'isSelf'      => (int) $target->id === (int) auth()->id(),
-            'twoFactorOn' => service('twoFactor')->isEnabled((int) $target->id),
-            'roleOptions' => $this->roleOptions(),
-            'selected'    => $target->getGroups() ?? [],
-        ]);
+        return $this->form($target);
     }
 
     public function update(int $id): RedirectResponse
@@ -170,6 +180,19 @@ class Pengguna extends BaseController
             return redirect()->back()->withInput()->with('errors', ['roles' => lang('Pengguna.rolesRequired')]);
         }
 
+        $before = $target->getGroups() ?? [];
+
+        // Never leave the system without an active Super Admin.
+        if (in_array('superadmin', $before, true) && ! in_array('superadmin', $roles, true) && self::activeSuperAdmins() <= 1) {
+            return redirect()->back()->withInput()->with('errors', ['roles' => lang('Pengguna.lastSuperAdmin')]);
+        }
+
+        $interview = $isSelf ? null : $this->postedInterview();
+
+        if ($interview === false) {
+            return redirect()->back()->withInput()->with('errors', ['wawancara' => lang('Pengguna.interviewInvalid')]);
+        }
+
         $target->fill([
             'username'  => strtolower(trim((string) $this->request->getPost('username'))),
             'email'     => strtolower(trim((string) $this->request->getPost('email'))),
@@ -178,7 +201,6 @@ class Pengguna extends BaseController
 
         $this->users->save($target);
 
-        $before = $target->getGroups() ?? [];
         sort($before);
         sort($roles);
 
@@ -187,7 +209,121 @@ class Pengguna extends BaseController
             service('audit')->log('user_roles_changed', 'users', (int) $target->id, ['roles' => $before], ['roles' => $roles], 'Peran pengguna diubah');
         }
 
+        if ($interview !== null) {
+            $this->saveInterview($target, $interview);
+        }
+
         return redirect()->route('pengguna.ubah', [$target->id])->with('message', lang('Pengguna.updated'));
+    }
+
+    /**
+     * Props of the add/edit page.
+     */
+    private function form(?User $target): ResponseInterface
+    {
+        $isSelf = $target !== null && (int) $target->id === (int) auth()->id();
+        $name   = $target === null ? '' : ($target->full_name ?: $target->username);
+        $crumbs = [
+            ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+            ['label' => lang('Pengguna.listTitle'), 'url' => url_to('pengguna')],
+            ['label' => $target === null ? lang('Pengguna.addCrumb') : lang('Pengguna.editCrumb')],
+        ];
+
+        return Inertia::render('Pengguna/Form', [
+            'title'       => $target === null ? lang('Pengguna.addTitle') : lang('Pengguna.editTitle'),
+            'description' => $target === null ? lang('Pengguna.addIntro') : $name,
+            'breadcrumbs' => $crumbs,
+            'user'        => $target === null ? null : [
+                'id'        => (int) $target->id,
+                'name'      => $name,
+                'fullName'  => (string) $target->full_name,
+                'username'  => (string) $target->username,
+                'email'     => (string) $target->email,
+                'active'    => ! $target->isBanned(),
+                'twoFactor' => service('twoFactor')->isEnabled((int) $target->id),
+                'self'      => $isSelf,
+            ],
+            // Super Admin is only offered to holders of pengguna.kelola-admin (and shown on accounts that have it).
+            'roleOptions' => array_values(array_filter(
+                $this->roleOptions(),
+                static fn (array $role): bool => ! $role['locked'] || in_array($role['key'], $target?->getGroups() ?? [], true),
+            )),
+            'selected'     => $target?->getGroups() ?? [],
+            'interview'    => $target === null ? '' : self::interviewLevel($target),
+            'tempPassword' => session()->getFlashdata('temp_password'),
+            'links'        => [
+                'save'           => $target === null ? url_to('pengguna.tambah') : url_to('pengguna.ubah', $target->id),
+                'back'           => url_to('pengguna'),
+                'deactivate'     => $target === null ? null : url_to('pengguna.nonaktifkan', $target->id),
+                'activate'       => $target === null ? null : url_to('pengguna.aktifkan', $target->id),
+                'resetPassword'  => $target === null ? null : url_to('pengguna.reset-sandi', $target->id),
+                'resetTwoFactor' => $target === null ? null : url_to('pengguna.reset-dua-langkah', $target->id),
+            ],
+        ], lang: ['Pengguna', 'App']);
+    }
+
+    /**
+     * Interview access of a user (D-126, D-130): '' none, 'view' read only, 'edit' read and fill in.
+     */
+    public static function interviewLevel(User $user): string
+    {
+        $permissions = $user->getPermissions() ?? [];
+
+        return match (true) {
+            in_array('wawancara.edit', $permissions, true) => 'edit',
+            in_array('wawancara.view', $permissions, true) => 'view',
+            default                                        => '',
+        };
+    }
+
+    /**
+     * The interview level from the form: null when not sent, false when not a known level.
+     */
+    private function postedInterview(): false|string|null
+    {
+        $level = $this->request->getPost('wawancara');
+
+        if ($level === null) {
+            return null;
+        }
+
+        return in_array($level, ['', 'view', 'edit'], true) ? $level : false;
+    }
+
+    /**
+     * Grants the interview permission per user, never through a role (AuthGroups::PER_USER_SCOPES):
+     * `edit` always comes with `view`.
+     */
+    private function saveInterview(User $user, ?string $level): void
+    {
+        $before = self::interviewLevel($user);
+
+        if ($level === null || $level === $before) {
+            return;
+        }
+
+        $user->removePermission('wawancara.view', 'wawancara.edit');
+
+        if ($level !== '') {
+            $user->addPermission(...($level === 'edit' ? ['wawancara.view', 'wawancara.edit'] : ['wawancara.view']));
+        }
+
+        service('audit')->log('user_permissions_changed', 'users', (int) $user->id, ['wawancara' => $before], ['wawancara' => $level], 'Izin wawancara pengguna diubah');
+    }
+
+    /**
+     * Super Admin accounts that are not deactivated.
+     */
+    private static function activeSuperAdmins(): int
+    {
+        $tables = config('Auth')->tables;
+
+        return db_connect()->table($tables['groups_users'] . ' AS gu')
+            ->join('users', 'users.id = gu.user_id')
+            ->where('gu.group', 'superadmin')
+            ->where('users.deleted_at IS NULL')
+            ->groupStart()->where('users.status IS NULL')->orWhere('users.status !=', 'banned')->groupEnd()
+            ->countAllResults();
     }
 
     public function deactivate(int $id): RedirectResponse
@@ -196,6 +332,10 @@ class Pengguna extends BaseController
 
         if ($target instanceof RedirectResponse) {
             return $target;
+        }
+
+        if (in_array('superadmin', $target->getGroups() ?? [], true) && ! $target->isBanned() && self::activeSuperAdmins() <= 1) {
+            return redirect()->route('pengguna.ubah', [$target->id])->with('error', lang('Pengguna.lastSuperAdmin'));
         }
 
         $target->ban(lang('Pengguna.bannedMessage'));
@@ -303,14 +443,14 @@ class Pengguna extends BaseController
     }
 
     /**
-     * @return array<string, array{title: string, description: string, locked: bool}>
+     * @return array<string, array{key: string, title: string, description: string, locked: bool}>
      */
     private function roleOptions(): array
     {
         $options = [];
 
         foreach (config('AuthGroups')->groups as $key => $group) {
-            $options[$key] = $group + ['locked' => in_array($key, self::PROTECTED_ROLES, true) && ! $this->canManageAdmins()];
+            $options[$key] = ['key' => $key, 'title' => $group['title'], 'description' => $group['description'], 'locked' => in_array($key, self::PROTECTED_ROLES, true) && ! $this->canManageAdmins()];
         }
 
         return $options;

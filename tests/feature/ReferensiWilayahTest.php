@@ -9,6 +9,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Config\Referensi;
 use Modules\Pendaftaran\Models\StudentModel;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Referensi\ReferensiFixtures;
 use Tests\Support\Referensi\RegionFixtures;
 
@@ -23,6 +24,7 @@ final class ReferensiWilayahTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use ReferensiFixtures;
     use RegionFixtures;
 
@@ -131,9 +133,11 @@ final class ReferensiWilayahTest extends CIUnitTestCase
         $admin = $this->makeStaff('admin1', 'admin');
         $post  = ['name' => 'SMP Contoh', 'shortName' => 'SMP Contoh', 'primaryColor' => '#0E7490', 'timezoneLabel' => 'WIB'];
 
-        $page = $this->actingAs($admin)->get('admin/pengaturan/sekolah');
-        $page->assertSee(lang('Pengaturan.regionCode'));
-        $page->assertSee('<option value="33.19">Kab. Kudus</option>', null, false);
+        $this->assertInertia($this->actingAs($admin)->get('admin/pengaturan/sekolah'), 'Pengaturan/Sekolah', function (array $props): void {
+            $this->assertSame(lang('Pengaturan.regionCode'), $props['t']['Pengaturan']['regionCode']);
+            $options = array_merge(...array_column($props['regions'], 'options'));
+            $this->assertContains(['value' => '33.19', 'label' => 'Kab. Kudus'], $options);
+        });
 
         $this->actingAs($admin)->post('admin/pengaturan/sekolah', $post + ['regionCode' => '33.19.03'])->assertSessionHas('errors');
         $this->assertSame('', (string) setting('School.regionCode'));

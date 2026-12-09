@@ -2,6 +2,8 @@
 
 Staff accounts and roles. Core module.
 
+> **Stage 4 (D-145):** React pages `Pengguna/Index` (DataTable) and `Pengguna/Form`: several roles per user, the interview permission per user (`wawancara.view`/`wawancara.edit` as Shield user permissions), account actions with a confirm dialog.
+
 | Route | Permission | Purpose |
 | --- | --- | --- |
 | `GET /admin/pengguna` | `pengguna.view` | List; filters `q` (name, username, email), `peran`, `status` (`aktif`/`nonaktif`); 20 per page |

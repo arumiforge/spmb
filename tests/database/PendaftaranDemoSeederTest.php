@@ -9,6 +9,7 @@ use Modules\Berkas\Models\StudentDocumentModel;
 use Modules\Berkas\Models\StudentDocumentVersionModel;
 use Modules\Pendaftaran\Database\Seeds\DemoSeeder;
 use Modules\Pendaftaran\Models\AcademicYearModel;
+use Modules\Pendaftaran\Models\ClassStatementModel;
 use Modules\Pendaftaran\Models\ClassTypeModel;
 use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
@@ -42,6 +43,9 @@ final class PendaftaranDemoSeederTest extends CIUnitTestCase
         $this->assertSame([1, 2, 3], array_map('intval', array_column($waves, 'number')));
         $this->assertSame('Gelombang 1', (new WaveResolver())->resolve($yearId)['name'], 'the first wave is open now');
         $this->assertNotNull(model(ClassTypeModel::class, false)->byCode(2), 'the Tahfidz class');
+        $this->assertSame(['data_benar', 'siap_mondok'], array_column(model(ClassStatementModel::class, false)->forClass((int) model(ClassTypeModel::class, false)->byCode(2)['id']), 'code'));
+        $this->assertSame('draft', model(AcademicYearModel::class, false)->byCode('2028/2029')['status'] ?? null, 'the next year as a draft');
+        $this->assertNotNull($waves[0]['announcement_at']);
         $this->assertSame(31, $model->where('academic_year_id', $yearId)->countAllResults());
         $this->assertGreaterThanOrEqual(2, $model->where('possible_duplicate', 1)->countAllResults());
         $this->assertGreaterThan(0, $model->where('method', 'mandiri')->countAllResults());
@@ -57,6 +61,7 @@ final class PendaftaranDemoSeederTest extends CIUnitTestCase
 
         $seeder->run();
         $this->assertCount(3, model(RegistrationWaveModel::class, false)->forYear($yearId));
+        $this->assertSame(2, model(AcademicYearModel::class, false)->countAllResults());
         $this->assertSame(31, $model->where('academic_year_id', $yearId)->countAllResults());
         $this->assertFalse($seeder->example['created']);
     }
