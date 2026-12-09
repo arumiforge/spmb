@@ -2,21 +2,19 @@
 
 - Membaca informasi pendaftaran murid baru {nama_sekolah}.
 - Mendaftar secara online dari ponsel atau komputer, tanpa membuat akun.
-- Mengunggah berkas persyaratan dan mencetak kartu pendaftaran.
+- Mengunggah surat dari SD/MI dan pas foto langsung di formulir.
 - Mengecek status pendaftaran dan jadwal tes.
-
-> **Catatan:** Pendaftaran online belum dibuka. Langkah lengkapnya akan ditambahkan di halaman ini saat pendaftaran dibuka.
 
 ## Persiapan sebelum mendaftar
 
-Siapkan dokumen berikut dalam bentuk foto atau hasil pindai yang jelas:
+Siapkan dua file ini sebelum membuka formulir:
 
-1. Kartu Keluarga (KK).
-2. Akta kelahiran calon murid.
-3. Rapor atau surat keterangan dari sekolah asal.
-4. Pas foto calon murid dengan latar polos.
+1. Surat keterangan dari SD/MI (boleh format dari SD/MI sendiri).
+2. Pas foto calon murid dengan latar polos.
 
-> **Tips:** Foto dokumen di tempat yang terang, letakkan di atas meja, dan pastikan semua tulisan terbaca. Ukuran file yang terlalu besar akan diperkecil otomatis.
+Dokumen lain, seperti Kartu Keluarga dan akta kelahiran, tidak diunggah. Bawa dokumen itu ke sekolah sesuai jadwal. Langkah lengkapnya ada di bagian **Mendaftar online** di halaman ini.
+
+> **Tips:** Foto dokumen di tempat yang terang, letakkan di atas meja, dan pastikan semua tulisan terbaca.
 
 ## Jika mengalami kendala
 
