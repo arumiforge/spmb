@@ -26,13 +26,11 @@ final class DiperbaruiTest extends CIUnitTestCase
     protected $namespace;
     protected $refresh = true;
 
-    public function testPublicRegistrationPagesShowTheUpdatingPage(): void
+    public function testApplicantPagesAreBackInStageSix(): void
     {
-        foreach (['cek-status', 'tautan/abc123'] as $path) {
-            $this->assertInertia($this->get($path), 'App/Updating', function (array $props) use ($path): void {
-                $this->assertSame(lang('App.updatingTitle'), $props['t']['App']['updatingTitle'], $path);
-            });
-        }
+        // /cek-status and the private link left the "sedang diperbarui" page in overhaul stage 6.
+        $this->assertInertia($this->get('cek-status'), 'Pendaftaran/CekStatus');
+        $this->get('tautan/abc123')->assertRedirectTo(site_url('cek-status'));
     }
 
     public function testStaffPagesKeepTheirPermissionFilters(): void

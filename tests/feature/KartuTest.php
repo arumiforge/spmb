@@ -6,9 +6,14 @@ use App\Libraries\ApplicantAccess;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use Modules\Berkas\Database\Seeds\InstallSeeder;
+use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Services\DocumentService;
 use Modules\Kartu\Controllers\Periksa;
+use Modules\Kartu\Services\CardPdf;
 use Modules\Kartu\Services\CardTokenService;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Kartu\KartuFixtures;
 use Tests\Support\ViewerAccounts;
 
@@ -23,6 +28,7 @@ final class KartuTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use KartuFixtures;
     use ViewerAccounts;
 
@@ -151,6 +157,34 @@ final class KartuTest extends CIUnitTestCase
         }
 
         $this->assertNotNull(db_connect()->table('card_tokens')->get()->getRowArray()['last_seen_at']);
+
+        $this->assertInertia($this->get('kartu/' . $token), 'Kartu/Periksa', function (array $props) use ($applicant): void {
+            $this->assertSame('valid', $props['check']['state']);
+            $this->assertSame($applicant['registration_number'], $props['check']['number']);
+            $this->assertSame('Kelas Reguler', $props['check']['className']);
+            $this->assertNull($props['check']['staffLink']);
+            $this->assertSame(['state', 'number', 'name', 'className', 'wave', 'staffLink'], array_keys($props['check']));
+        });
+    }
+
+    public function testCardShowsTheUploadedPhoto(): void
+    {
+        (new InstallSeeder(config('Database')))->run();
+        $applicant = $this->makeApplicant();
+        $empty     = (new CardPdf())->render($applicant, CardTokenService::generate());
+        $this->assertStringNotContainsString('/Subtype /Image', $empty);
+
+        $photo = model(DocumentTypeModel::class, false)->cardPhoto();
+        $this->assertNotNull($photo);
+        $tmp = (string) tempnam(sys_get_temp_dir(), 'kartu');
+        copy(SUPPORTPATH . 'Berkas/camera-rotated.jpg', $tmp);
+        $doc = (new DocumentService())->upload($applicant, $photo, $tmp, 'foto.jpg', null);
+
+        $this->assertNotNull(CardPdf::photoPath($applicant));
+        $this->assertStringContainsString('/Subtype /Image', (new CardPdf())->render($applicant, CardTokenService::generate()));
+
+        @unlink(WRITEPATH . 'uploads/berkas/' . $doc['file_path']);
+        @unlink($tmp);
     }
 
     public function testSignedInStaffGetALinkToTheApplicant(): void
@@ -211,8 +245,8 @@ final class KartuTest extends CIUnitTestCase
         $verified = $this->makeApplicant(['status' => 'verified']);
 
         $result = $this->grant((int) $waiting['id'])->get('cek-status/kartu');
-        $result->assertOK();
-        $result->assertSee('Kartu belum bisa diunduh');
+        $result->assertRedirectTo(site_url('cek-status/data'));
+        $result->assertSessionHas('warning', lang('Kartu.notYetText'));
         $this->dontSeeInDatabase('card_tokens', ['registration_id' => $waiting['id']]);
 
         $this->grant((int) $verified['id'])->get('cek-status/kartu')->assertHeader('Content-Type', 'application/pdf');
@@ -222,7 +256,9 @@ final class KartuTest extends CIUnitTestCase
     {
         $applicant = $this->makeApplicant(['status' => 'cancelled']);
 
-        $this->grant((int) $applicant['id'])->get('cek-status/kartu')->assertSee('Pendaftaran dibatalkan');
+        $result = $this->grant((int) $applicant['id'])->get('cek-status/kartu');
+        $result->assertRedirectTo(site_url('cek-status/data'));
+        $result->assertSessionHas('warning', lang('Kartu.cancelledApplicant'));
         $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
     }
 
