@@ -23,6 +23,9 @@ return [
         'introClosed'  => 'Pendaftaran murid baru belum dibuka. Sambil menunggu, baca persyaratan dan jadwal agar Bapak/Ibu siap saat pendaftaran dibuka.',
         'introGuide'   => 'Baca panduan pendaftaran untuk mengetahui langkah-langkahnya.',
         'slidesLabel'  => 'Foto sekolah',
+        'slidesPause'  => 'Hentikan pergantian foto',
+        'slidesPlay'   => 'Putar pergantian foto',
+        'slideShow'    => 'Tampilkan foto {0}',
 
         'stepsTitle' => 'Cara mendaftar',
         'stepsIntro' => 'Empat langkah saja. Sebagian besar bisa dilakukan dari HP.',

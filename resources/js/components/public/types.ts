@@ -103,6 +103,13 @@ export interface SiteChrome {
     popup: HomePopupData | null;
     suggestion: LanguageSuggestion | null;
     asisten: AsistenWidget | null;
+    /** Visitor numbers for the footer (Analitik, D-106), formatted; null while switched off. */
+    visitors: {
+        today: string;
+        month: string;
+        total: string;
+        labels: { today: string; month: string; total: string };
+    } | null;
 }
 
 /** Props of a page inside PublicLayout. */

@@ -61,9 +61,9 @@ $languages = $public ? Locales::enabled() : [];
 <?php endif ?>
 <?php if (count($languages) > 1) : ?>
 <?php foreach ($languages as $language) : ?>
-    <link rel="alternate" hreflang="<?= esc($language, 'attr') ?>" href="<?= esc(Locales::currentUrlIn($language), 'attr') ?>">
+    <link rel="alternate" hreflang="<?= esc($language) ?>" href="<?= esc(Locales::currentUrlIn($language)) ?>">
 <?php endforeach ?>
-    <link rel="alternate" hreflang="x-default" href="<?= esc(Locales::currentUrlIn(Locales::DEFAULT), 'attr') ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= esc(Locales::currentUrlIn(Locales::DEFAULT)) ?>">
 <?php endif ?>
     <link rel="icon" href="<?= esc(school_favicon_url(), 'attr') ?>">
     <script>try{if(localStorage.getItem('spmb-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>

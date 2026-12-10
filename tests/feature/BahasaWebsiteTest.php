@@ -91,14 +91,15 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         $this->assertStringContainsString('<link rel="alternate" hreflang="ar" href="' . base_url('ar/') . '">', (string) $result->getBody());
         $this->assertStringContainsString('<link rel="alternate" hreflang="x-default" href="' . base_url('/') . '">', (string) $result->getBody());
         $this->assertStringContainsString('<meta property="og:locale" content="en_US">', (string) $result->getBody());
-        // Switcher: links to the same page in the other languages, the current one marked.
-        $this->assertStringContainsString('data-bahasa="ar"', (string) $result->getBody());
-        $this->assertStringContainsString('aria-current="true" lang="en"', (string) $result->getBody());
-        $result->assertSee('New Student Admission System (SPMB)');
-        // Module panels in the footer follow the language too (Analitik visitor line).
-        if ((bool) setting('Analitik.showInFooter') && service('modules')->isEnabled('Analitik')) {
-            $result->assertSee('Visitors today');
-        }
+        $this->assertStringContainsString('<link rel="canonical" href="' . base_url('en/') . '">', (string) $result->getBody());
+        // Switcher (LanguageSwitcher): the same page in every language; the current one is the page's locale.
+        $props = $this->inertiaPage($result)['props'];
+        $this->assertSame('en', $props['locale']);
+        $this->assertSame(['id' => base_url('/'), 'en' => base_url('en/'), 'ar' => base_url('ar/')], array_column($props['languages'], 'url', 'code'));
+        $this->assertSame('New Student Admission System (SPMB)', $props['site']['tagline']);
+        // The footer's visitor line (Analitik) follows the language too.
+        setting('Analitik.showInFooter', true);
+        $this->assertSame('Visitors today', $this->inertiaPage($this->get('en/'))['props']['site']['visitors']['labels']['today']);
     }
 
     public function testSwitcherKeepsThePathAndQuery(): void
@@ -116,15 +117,16 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         $this->get('ar/masuk')->assertRedirectTo(base_url('masuk'));
         $this->get('en/aset/logo')->assertRedirectTo(base_url('aset/logo'));
 
-        $page = $this->get('en/');
-        $body = $page->getBody();
+        $page  = $this->get('en/');
+        $body  = (string) $page->getBody();
+        $props = $this->inertiaPage($page)['props'];
 
         // Built assets and the sign-in link stay unprefixed; page links get the prefix.
-        $this->assertStringContainsString(base_url('build/app.css'), $body);
+        $this->assertStringContainsString(base_url('build/'), $body);
         $this->assertStringNotContainsString('/en/build/', $body);
-        $this->assertStringContainsString(base_url('masuk'), $body);
+        $this->assertSame(base_url('masuk'), $props['urls']['login']);
         $this->assertStringNotContainsString('/en/masuk', $body);
-        $this->assertStringContainsString(base_url('en/cek-status'), $body);
+        $this->assertSame(base_url('en/cek-status'), $props['links']['checkStatus']);
     }
 
     public function testSwitchedOffLanguageRedirectsAndHides(): void
@@ -178,27 +180,27 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         setting('School.motto', 'Berakhlak dan berilmu');
         setting('School.motto_en', 'Good character and knowledge');
 
-        $en = $this->get('en/jadwal');
-        $en->assertSee('Round 1');
-        $en->assertSee('Good character and knowledge');
+        $en = $this->inertiaPage($this->get('en/jadwal'))['props'];
+        $this->assertSame('Round 1', $en['waves'][0]['name']);
+        $this->assertSame('Good character and knowledge', $en['site']['motto']);
 
-        $ar = $this->get('ar/jadwal');
-        $ar->assertSee('Gelombang 1');
-        $ar->assertSee('Berakhlak dan berilmu');
+        $ar = $this->inertiaPage($this->get('ar/jadwal'))['props'];
+        $this->assertSame('Gelombang 1', $ar['waves'][0]['name']);
+        $this->assertSame('Berakhlak dan berilmu', $ar['site']['motto']);
 
         model(SiteQuestionModel::class)->insert(['topic' => 'Biaya', 'question' => 'Apakah gratis?', 'answer' => 'Ya, gratis.', 'question_ar' => 'هل التسجيل مجاني؟', 'answer_ar' => 'نعم، مجاني.', 'topic_ar' => 'الرسوم', 'sort_order' => 1, 'is_published' => 1]);
-        $qa = $this->get('ar/tanya-jawab');
-        $qa->assertSee('هل التسجيل مجاني؟');
-        $qa->assertSee('الرسوم');
-        $this->get('en/tanya-jawab')->assertSee('Apakah gratis?');
+        $qa = $this->inertiaPage($this->get('ar/tanya-jawab'))['props']['topics'][0];
+        $this->assertSame('الرسوم', $qa['topic']);
+        $this->assertSame('هل التسجيل مجاني؟', $qa['items'][0]['question']);
+        $this->assertSame('Apakah gratis?', $this->inertiaPage($this->get('en/tanya-jawab'))['props']['topics'][0]['items'][0]['question']);
 
         setting('Situs.newsEnabled', true);
         model(SiteNewsModel::class)->insert(['text' => 'Tes bulan Januari', 'text_en' => 'Test in January', 'url' => '', 'is_active' => 1, 'sort_order' => 1]);
-        $this->get('en/')->assertSee('Test in January');
-        $this->get('/')->assertSee('Tes bulan Januari');
+        $this->assertSame('Test in January', $this->inertiaPage($this->get('en/'))['props']['site']['ticker']['items'][0]['text']);
+        $this->assertSame('Tes bulan Januari', $this->inertiaPage($this->get('/'))['props']['site']['ticker']['items'][0]['text']);
 
         model(DocumentTypeModel::class)->insert(['code' => 'kk-uji', 'name' => 'Kartu Keluarga', 'name_en' => 'English name of the document', 'is_required' => 1, 'may_follow' => 0, 'max_size_kb' => 1024, 'extensions' => 'pdf', 'sort_order' => 1, 'is_active' => 1]);
-        $this->get('en/persyaratan')->assertSee('English name of the document');
+        $this->assertContains('English name of the document', array_column($this->inertiaPage($this->get('en/persyaratan'))['props']['documents'], 'name'));
     }
 
     public function testDefaultSloganIsTranslated(): void
@@ -236,14 +238,15 @@ final class BahasaWebsiteTest extends CIUnitTestCase
 
     public function testParentGuideIsTranslated(): void
     {
-        $result = $this->get('en/panduan/calon-murid');
+        $titles = fn (string $path): array => array_column($this->inertiaPage($this->get($path))['props']['guide']['sections'], 'title');
 
-        $result->assertOK();
-        $result->assertSee('Registering online');
-        $this->assertStringContainsString('href="' . base_url('en/daftar') . '"', (string) $result->getBody());
+        $en = $this->inertiaPage($this->get('en/panduan/calon-murid'))['props']['guide'];
+        $this->assertContains('Registering online', array_column($en['sections'], 'title'));
+        // Links to pages of the website keep the language.
+        $this->assertStringContainsString('href="' . base_url('en/daftar') . '"', html_entity_decode(implode('', array_column($en['sections'], 'html')), ENT_QUOTES | ENT_HTML5));
 
-        $this->get('ar/panduan/calon-murid')->assertSee('التسجيل عبر الإنترنت');
-        $this->get('panduan/calon-murid')->assertSee('Mendaftar online');
+        $this->assertContains('التسجيل عبر الإنترنت', $titles('ar/panduan/calon-murid'));
+        $this->assertContains('Mendaftar online', $titles('panduan/calon-murid'));
     }
 
     public function testLanguageIsRememberedAndOfferedOnIndonesianEntryPages(): void
@@ -253,15 +256,16 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         service('superglobals')->setCookie(Locales::COOKIE, 'en');
         $entry = $this->get('jadwal');
         $entry->assertOK();
-        $this->assertStringContainsString('data-bahasa-saran', (string) $entry->getBody());
-        $entry->assertSee('Continue in English');
+        $suggestion = $this->inertiaPage($entry)['props']['site']['suggestion'];
+        $this->assertSame('en', $suggestion['code']);
+        $this->assertSame('Continue in English', $suggestion['go']);
         // No redirect: the Indonesian address keeps showing Indonesian.
-        $entry->assertSee('Jadwal Pendaftaran');
+        $this->assertSame('id', $this->inertiaPage($entry)['props']['locale']);
 
         // Moving inside the site (e.g. pressing "ID") changes the remembered language.
         service('superglobals')->setServer('HTTP_REFERER', base_url('en/jadwal'));
         $inside = $this->withHeaders(['Referer' => base_url('en/jadwal')])->get('jadwal');
-        $this->assertStringNotContainsString('data-bahasa-saran', (string) $inside->getBody());
+        $this->assertNull($this->inertiaPage($inside)['props']['site']['suggestion']);
         $inside->assertCookie(Locales::COOKIE, 'id');
     }
 

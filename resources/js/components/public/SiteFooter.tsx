@@ -140,6 +140,25 @@ export function SiteFooter({ site }: { site: SiteChrome }) {
                     </div>
                 )}
             </div>
+            {site.visitors && (
+                <p className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-4 pb-4 text-xs text-muted-foreground sm:px-6">
+                    <Icon name="chart-line-data-01" className="size-3.5 shrink-0" />
+                    <span>
+                        {site.visitors.labels.today}{' '}
+                        <strong className="font-semibold text-foreground tabular-nums">{site.visitors.today}</strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                        {site.visitors.labels.month}{' '}
+                        <strong className="font-semibold text-foreground tabular-nums">{site.visitors.month}</strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                        {site.visitors.labels.total}{' '}
+                        <strong className="font-semibold text-foreground tabular-nums">{site.visitors.total}</strong>
+                    </span>
+                </p>
+            )}
             <Separator />
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-start">
                 <p>{site.footerText || `© ${site.year} ${school.name}. ${t('App.footerRights')}`}</p>

@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 import { nextIndex } from '../situs/logic';
-import { textOr, useReducedMotion } from '../situs/text';
+import { useReducedMotion } from '../situs/text';
 
 /** Milliseconds between two photos. */
 export const SLIDE_INTERVAL = 6000;
@@ -116,9 +116,7 @@ export function HeroSlides({ slides }: { slides: { src: string; alt: string }[] 
                                         i === index ? 'w-5' : 'w-2 opacity-60 group-hover:opacity-90',
                                     )}
                                 />
-                                <span className="sr-only">
-                                    {textOr(t, 'SitusPublik.home.slideShow', 'Tampilkan foto {0}', [i + 1])}
-                                </span>
+                                <span className="sr-only">{t('SitusPublik.home.slideShow', [i + 1])}</span>
                             </button>
                         ))}
                     </div>
@@ -133,9 +131,7 @@ export function HeroSlides({ slides }: { slides: { src: string; alt: string }[] 
                     >
                         {paused ? <PlayGlyph /> : <PauseGlyph />}
                         <span className="sr-only">
-                            {paused
-                                ? textOr(t, 'SitusPublik.home.slidesPlay', 'Putar pergantian foto')
-                                : textOr(t, 'SitusPublik.home.slidesPause', 'Hentikan pergantian foto')}
+                            {paused ? t('SitusPublik.home.slidesPlay') : t('SitusPublik.home.slidesPause')}
                         </span>
                     </Button>
                 </div>

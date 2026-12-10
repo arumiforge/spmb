@@ -10,7 +10,7 @@ import { highlight, queryWords } from '@/lib/page-search';
 import { cn } from '@/lib/utils';
 import { type Crumb, PublicCrumbs } from '@modules/Pendaftaran/Pages/daftar/PublicCrumbs';
 // Shared with Tanya Jawab; a candidate for resources/js/hooks.
-import { useActiveSection } from '@modules/Situs/Pages/tanya-jawab/use-active-section';
+import { useActiveSection } from '@/hooks/use-active-section';
 
 import { filterSections, indexSections, splitAround } from './panduan/filter';
 import { GuideContents } from './panduan/GuideContents';

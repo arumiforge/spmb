@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Situs\Services;
 
-use DateTimeImmutable;
+use CodeIgniter\I18n\Time;
+use DateTimeInterface;
 use Modules\Berkas\Models\DocumentTypeModel;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
@@ -27,8 +28,11 @@ class PublicSite
      *
      * @return list<array<string, mixed>>
      */
-    public static function waves(?DateTimeImmutable $now = null): array
+    public static function waves(?DateTimeInterface $now = null): array
     {
+        // The app clock (Time::setTestNow in tests), as WaveSchedule reads it for the banner.
+        $now ??= Time::now();
+
         $year = model(AcademicYearModel::class, false)->current();
 
         if ($year === null) {

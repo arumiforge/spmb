@@ -14,7 +14,7 @@ import { PublicCrumbs } from '@modules/Pendaftaran/Pages/daftar/PublicCrumbs';
 import type { TanyaJawabProps } from './situs/types';
 import { ContactBlock } from './tanya-jawab/ContactBlock';
 import { filterQuestions, indexQuestions } from './tanya-jawab/filter';
-import { useActiveSection } from './tanya-jawab/use-active-section';
+import { useActiveSection } from '@/hooks/use-active-section';
 
 /** Typography of the answers (safe HTML from Situs AnswerRenderer); logical classes for RTL (D-109). */
 const answerClass =

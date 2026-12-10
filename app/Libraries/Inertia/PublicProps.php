@@ -8,12 +8,14 @@ use App\Filters\WebsiteLanguage;
 use App\Libraries\BrandingAssets;
 use App\Libraries\Locales;
 use CodeIgniter\HTTP\IncomingRequest;
+use Modules\Analitik\Libraries\VisitStats;
 use Modules\Asisten\Libraries\AvatarStorage;
 use Modules\Asisten\Libraries\QuickChoices;
 use Modules\Situs\Libraries\FooterLinks;
 use Modules\Situs\Libraries\SiteLink;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Services\HomePopup;
+use Throwable;
 
 /**
  * The chrome of the public website for React pages (PublicLayout, D-142): menu, top bar, news ticker, home
@@ -120,7 +122,7 @@ final class PublicProps
                 'whatsappUrl' => $whatsapp !== '' ? whatsapp_url($whatsapp) : '',
                 'email'       => (string) setting('School.email'),
             ],
-            'footerLinks' => $situs ? FooterLinks::visible($menu) : [],
+            'footerLinks' => FooterLinks::visible($menu),
             'footerText'  => setting_localized('School.footerText'),
             'year'        => (int) date('Y'),
             'developedBy' => lang('App.developedBy'),
@@ -129,6 +131,37 @@ final class PublicProps
             'popup'       => $situs && $home ? self::popup() : null,
             'suggestion'  => self::languageSuggestion(),
             'asisten'     => self::asisten(),
+            'visitors'    => self::visitors(),
+        ];
+    }
+
+    /**
+     * Visitor line of the footer (Analitik, D-106) while `Analitik.showInFooter` is on; numbers are cached for five
+     * minutes by VisitStats::footer(). Labels are resolved here so pages need not load the Analitik file.
+     *
+     * @return array{today: string, month: string, total: string, labels: array{today: string, month: string, total: string}}|null
+     */
+    private static function visitors(): ?array
+    {
+        if (! service('modules')->isEnabled('Analitik') || ! (bool) setting('Analitik.showInFooter')) {
+            return null;
+        }
+
+        try {
+            $numbers = (new VisitStats())->footer();
+        } catch (Throwable $e) {
+            log_message('error', 'Analitik: footer numbers unavailable: {message}', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $num = static fn (int $n): string => number_format($n, 0, ',', '.');
+
+        return [
+            'today'  => $num((int) $numbers['today']),
+            'month'  => $num((int) $numbers['month']),
+            'total'  => $num((int) $numbers['total']),
+            'labels' => ['today' => lang('Analitik.footerToday'), 'month' => lang('Analitik.footerMonth'), 'total' => lang('Analitik.footerTotal')],
         ];
     }
 

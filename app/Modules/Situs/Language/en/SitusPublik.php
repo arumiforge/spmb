@@ -19,6 +19,9 @@ return [
         'introClosed'  => 'Registration for new students is not open yet. In the meantime, read the requirements and the schedule so you are ready when it opens.',
         'introGuide'   => 'Read the registration guide to learn the steps.',
         'slidesLabel'  => 'Photos of the school',
+        'slidesPause'  => 'Pause the photos',
+        'slidesPlay'   => 'Play the photos',
+        'slideShow'    => 'Show photo {0}',
 
         'stepsTitle' => 'How to register',
         'stepsIntro' => 'Just four steps. Most of them can be done from a phone.',
