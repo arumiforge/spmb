@@ -206,7 +206,8 @@ During the overhaul the React pages live next to the PHP views (plan: `docs/over
   A page sets its layout once: `Page.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>`; admin
   pages pass `title`, `description` and `breadcrumbs` (`[{label, url}]`, the last one without `url`). Public pages
   merge the site chrome with `PublicProps::with([...])` and list `PublicProps::lang()` (namespace `Publik`).
-- Previews until their stage: `/admin/baru` (dashboard) and `/baru`, `/en/baru`, `/ar/baru` (home, SSR).
+- Preview until its stage: `/admin/baru` (dashboard). The public site (`/`, `/persyaratan`, `/jadwal`,
+  `/tanya-jawab`, `/panduan`, `/daftar`, `/cek-status`) is React with SSR since stage 7 (D-149).
   Sign-in (`/masuk`), the two-step code (`/verifikasi`) and the password change (`/admin/profil/kata-sandi`) are
   React now; a redirect from them to a page that is still PHP becomes a full page load
   (`LoginController::fullVisit`). Inertia visits that fail get `App/Error` (403/404/500); normal loads keep the
@@ -215,6 +216,10 @@ During the overhaul the React pages live next to the PHP views (plan: `docs/over
   `build/ssr/ssr.js`), `npm run ssr` (port 13714), and in `.env` `inertia.ssr.enabled = true`,
   `inertia.ssr.url = http://127.0.0.1:13714/render`. Off by default (`Config\Inertia`); failures fall back to the
   browser render. SSR pages are indexable with hreflang links; other Inertia pages stay `noindex`.
+  A public page passes `viewData: PublicProps::seo($title, $description)` for the meta description, canonical,
+  Open Graph and share image. `HtmlMinifier` leaves the server-rendered body alone (React needs its `<!-- -->`
+  text separators to hydrate). `#app` gets `data-ready="true"` once React has taken over (`AppReady`); browser
+  tests wait for it before they click.
 - Forms to CI4 controllers: post with Inertia (`forceFormData: true` when not using the form kit), because CI4's
   `getPost()` does not read JSON bodies.
 - Kits in `resources/js/components/spmb` (barrel `@/components/spmb`):

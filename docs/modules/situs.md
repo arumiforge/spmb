@@ -9,12 +9,19 @@ the home page popup and the footer's "Tautan" column, plus the social media icon
 
 ## Routes
 
-| URL | Content |
-| --- | --- |
-| `/persyaratan` | Active document types in `sort_order` (required / optional, "boleh menyusul", formats, size limit) while the Berkas module is on, then the registration steps (upload and card steps only when Berkas / Kartu are on). Empty state when Berkas is off or no type is active. Uses `DocumentTypeModel::active()` when available, else `is_active = 1` ordered by `sort_order`, `name`. |
-| `/jadwal` | Active waves of `setting('Pendaftaran.academicYear')` with state *Sedang dibuka* / *Akan dibuka* / *Sudah ditutup*, dates, quota and description, plus a banner. Empty state without waves. |
-| `/tanya-jawab` | Published questions grouped by topic (topic chips when there is more than one topic, `<details>` accordion per question, anchors `#<topic-slug>` and `#pertanyaan-<id>`), then a contact block from `School.*` settings (WhatsApp, phone, email, address) and links to Daftar (while online registration is open), Persyaratan, Jadwal and Cek Status. A search box above the topics filters the questions while typing (D-097: all words must appear, matches marked, matching answers open). Empty state with no published question. The public menu link "Tanya Jawab" only appears while a question is published. |
-| `/` (`App\Controllers\Home`, `app/Views/home.php`) | "Daftar Sekarang" while online registration is open, "Cek Status" whenever Pendaftaran is on, "Lihat Persyaratan" when Situs is on, the current/next wave line and the three "Cara mendaftar" steps as a timeline (`<ol class="garis-waktu garis-waktu-mendatar">`: numbered circles joined by a line, horizontal from `md`, a vertical line with the number on the left on phones; the painted scenes and `.kartu-langkah` backgrounds of D-090 stay in the cards). With Pendaftaran off it only points to the guide. |
+Public pages are React pages rendered on the server (stage 7, D-149) in Indonesian, English and Arabic (RTL).
+Props come from `Services/PublicSite` (waves, registration banner, documents, questions, map, links); texts from
+`Language/{id,en,ar}/SitusPublik.php`; each page sets its SEO head with `PublicProps::seo()`.
+
+| URL | Page | Content |
+| --- | --- | --- |
+| `/` (`App\Controllers\Home`) | `Situs/Beranda` | Hero with the school intro, the registration banner (hidden when registration is closed) and the photo slides; "Cara mendaftar" steps; wave timeline; requirement and Tanya Jawab teasers (4 questions); map and contact. The news ticker and popup come from the public layout. |
+| `/persyaratan` | `Situs/Persyaratan` | Active document types (required or optional, upload or paper, inside the form, due date per method, formats, size, sample file) while Berkas is on, then the registration steps. |
+| `/jadwal` | `Situs/Jadwal` | Waves of the current year with status from `WaveResolver` (*Belum dibuka*, *Sedang dibuka*, *Ditutup*, *Selesai*), open and close times, quota, test dates (first to last test session of the wave), announcement and re-registration dates; "akan diinformasikan" while a date is not set or the test schedule is pending (D-121). |
+| `/tanya-jawab` | `Situs/TanyaJawab` | Published questions by topic with a search box (filters while typing, in the browser), anchors `#<topic-slug>` and `#pertanyaan-<id>`, then the contact block. |
+
+Descriptions longer than a few lines fold after hydration ("Selengkapnya"); without JavaScript everything shows.
+The wave clock is the app clock (`Time::now()`), so the status and the test dates agree.
 
 ## Admin: Website → Tanya jawab
 
@@ -75,7 +82,8 @@ limit), `is_active`, `sort_order` (steps of 10, `normalise()`), timestamps, soft
 through `SiteNewsModel` (subject `site_news`). `visible($today)` returns the active items whose dates
 cover today (`Time::today()`), in order.
 
-Front end: panel `Views/panels/public_top.php` in the public layout slot `public_top`, directly
+Front end: `resources/js/components/public/NewsTicker.tsx` in `PublicLayout` (the `site.news` prop) on every React
+public page; the PHP panel `Views/panels/public_top.php` remains for PHP pages (error pages). Directly
 under the sticky header on every public page. Nothing is rendered while the switch is off or no
 item shows today. A slim bar with the megaphone icon and "Info" (icon only on phones), one item at a
 time; `resources/js/berita.js` fades to the next item every `newsInterval` seconds, pauses while the
@@ -105,8 +113,7 @@ line break stays a line break), `popupImage` (jpg/png/webp up to 2 MB, scaled to
 `daily`, `always` = every visit) and `popupVersion`. Files live in `writable/uploads/situs/` under
 random names (`Libraries/PopupFiles`); replacing or removing one deletes the old file.
 
-Front end: panel `Views/panels/public_home.php`, rendered by the public layout only on `/` (slot
-`public_home`); `Services/HomePopup::forPage()` decides whether there is anything to show (on, today
+Front end: `resources/js/components/public/HomePopup.tsx` in `PublicLayout` (the `site.popup` prop, only on `/`); `Services/HomePopup::forPage()` decides whether there is anything to show (on, today
 inside the dates, some content). A native `<dialog>` (title, scrollable body with image and text,
 footer with Tutup, the attachment download and the button) opened by `resources/js/popup.js` 400 ms
 after the page has loaded. `showModal()` keeps focus inside and Esc closes; the close buttons and a
@@ -179,5 +186,8 @@ app timezone):
 
 ## Tests
 
-`tests/feature/SitusTest.php`, `tests/feature/HomeTest.php`, `tests/feature/SitusTanyaJawabTest.php`,
-`tests/feature/SitusWebsiteTest.php` (ticker, popup, footer links and social icons, permissions).
+`tests/feature/SitusTest.php`, `tests/feature/HomeTest.php`, `tests/feature/SitusTanyaJawabTest.php` (Inertia
+component and props), `tests/feature/SitusWebsiteTest.php` (ticker, popup, footer links and social icons as `site`
+props, permissions); Vitest next to the pages (`Pages/*.test.tsx`, `situs/logic.test.ts`, `situs/ssr.test.tsx`);
+`tests/e2e/situs.e2e.test.mjs` (every public page server-rendered in three languages, no-JS reading and clean
+hydration at 390 and 1280 px).

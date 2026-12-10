@@ -10,6 +10,15 @@ browser looks the child up on `/cek-status` with a wrong date (one generic messa
 address on `/cek-status/ubah`, downloads the card PDF, signs out, and opens the private link in another fresh
 browser. It needs the default card rule `Kartu.availableWhen = immediately`.
 
+`situs.e2e.test.mjs` (stage 7) fetches every public page (`/`, `/persyaratan`, `/jadwal`, `/tanya-jawab`,
+`/panduan/calon-murid`, `/daftar`, `/cek-status`) in Indonesian, English and Arabic and checks that it is
+server-rendered (`data-server-rendered`), `lang`/`dir`, one h1, robots and hreflang, plus the SEO head of one page.
+At 390 and 1280 px it opens the first five pages without JavaScript (h1 and footer visible) and with JavaScript
+(no browser errors, nothing wider than the screen) and saves screenshots to `tests/e2e/output/`. It needs SSR on.
+
+Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
+server-rendered page a click before React has taken over is lost.
+
 Playwright is installed globally on the development and CI machines, not in `package.json`; the tests load it with
 `createRequire` (`NODE_PATH` must point at the global modules, check with `node -e "require('playwright')"`). They use
 node's own test runner.
@@ -19,7 +28,9 @@ node's own test runner.
 1. Demo data on the database the app uses (a scratch database or the development one):
    `php spark spmb:install --demo`. The tests need the demo classes (Reguler code 1, Tahfidz code 2 with the
    `siap_mondok` statement), an open wave and the in-form documents `foto` and `sk-aktif`.
-2. Start the app: `php spark serve --port 8080`.
+2. Start the SSR service and the app: `npm run build`, `npm run ssr` (port 13714), then in `.env`
+   `inertia.ssr.enabled = true` and `inertia.ssr.url = http://127.0.0.1:13714/render`, and
+   `php spark serve --port 8080`. Take the two `inertia.ssr.*` lines out again before `composer test`.
 3. In another terminal: `npm run test:e2e`, or `node --test 'tests/e2e/*.test.mjs'`.
    Another address: `BASE_URL=http://localhost:8093 npm run test:e2e`.
 
@@ -37,6 +48,7 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
 
 - `daftar.e2e.test.mjs` — the registration scenarios.
 - `cek-status.e2e.test.mjs` — register → check status → edit → card → private link.
+- `situs.e2e.test.mjs` — every public page server-rendered in ID/EN/AR, no-JS reading and hydration at 390/1280 px.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step.

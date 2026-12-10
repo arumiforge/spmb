@@ -106,8 +106,14 @@ the language files), `avatar`, `retentionDays` (180) — Admin Sekolah; `aiEnabl
 
 ## Widget (front end)
 
-`Views/panels/public_end.php` (layout slot `public_end`), `resources/js/asisten.js` (imported from
-`app.js`), CSS block "Tanya Asisten" at the end of `resources/css/komponen.css`.
+React public pages (stage 7): `resources/js/components/public/AsistenWidget.tsx`, mounted by `PublicLayout` from
+the `site.asisten` prop (`PublicProps::asisten()`: start and ask URLs, storage key, greeting, picture, WhatsApp,
+quick choices, texts; `null` while the module or the widget is off). State lives in `asisten/store.ts`, requests
+in `asisten/api.ts`; nothing touches `window` before an effect runs, so the page renders on the server. It keeps
+the same `sessionStorage` format as the PHP widget, so a conversation survives moving between a React page and a
+PHP page. PHP pages (error pages, applicant pages not yet moved) keep `Views/panels/public_end.php` (layout slot
+`public_end`) with `resources/js/asisten.js` and the CSS block "Tanya Asisten" in `resources/css/komponen.css`.
+The points below hold for both.
 
 - Round button in the inline-end bottom corner (mirrors on Arabic pages), above the mobile bottom bar
   and, on `/daftar`, above the sticky Back/Next bar (`body:has(.is-wizard .wizard-aksi)`).

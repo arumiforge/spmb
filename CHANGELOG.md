@@ -81,8 +81,25 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   card-photo document type; the card check page `/kartu/<token>` is a small React page. Parent guides for status,
   card and documents rewritten in three languages. Vitest tests for the pages and a Playwright flow register →
   check status → edit → download card → private link.
+- Overhaul stage 7, public site (D-149): `/`, `/persyaratan`, `/jadwal`, `/tanya-jawab`, `/panduan` and
+  `/panduan/<halaman>` are React pages rendered on the server in Indonesian, English and Arabic (RTL). Home: hero
+  with the registration banner and photo slides, "Cara mendaftar" steps, wave timeline, requirement and question
+  teasers, map and contact. Jadwal shows the wave status of the wave resolver, open and close times, quota, test
+  dates and the announcement and re-registration dates, or "akan diinformasikan" (D-121). Tanya Jawab and the
+  guides search in the page while typing; guides mark the current section in the contents. The Asisten widget is
+  a React component on every React public page (same stored conversation as the PHP widget). Every public page
+  has a meta description, canonical, hreflang, Open Graph and a share image (`PublicProps::seo()`), also `/daftar`
+  and `/cek-status`; the footer shows the visitor numbers. Lighthouse mobile (gzip as in production): `/` 98,
+  `/daftar` 95 performance, 100 accessibility, best practices and SEO. Playwright check that every public page is
+  server-rendered in three languages, reads without JavaScript and hydrates cleanly at 390 and 1280 px.
 
 ### Changed
+- Stage 7: the preview `/baru` (and `/en/baru`, `/ar/baru`), the PHP home, Persyaratan, Jadwal, Tanya Jawab and
+  public guide views and their tests are removed; the footer links show whether or not Situs is on.
+- The HTML minifier leaves the server-rendered React body alone (it removed React's text separators, so pages
+  failed to hydrate); `#app` gets `data-ready` once React has taken over, and the browser tests wait for it.
+- Module files are named by their `Modules\<Name>` namespace in file discovery (`ModuleFileLocator`), so a
+  module command is no longer loaded twice in one test run.
 - Stage 6: the "being updated" page no longer covers `/cek-status` and `/tautan/<token>`. A card that cannot be
   downloaded yet sends the parent back to the status page with a message instead of a separate page. The private
   link has its own throttle bucket. Status tones know the stage 3 document codes and the test codes
