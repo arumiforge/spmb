@@ -7,8 +7,8 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-148)**: stages 0–5 merged into `react` (#64–#72). **Stage 6 (applicant access and card) done**
-on `claude/overhaul-6-cek-status`, PR #74 into `react`: `/cek-status` (number + birth date, one message for every
+**Overhaul (D-115…D-148)**: stages 0–6 merged into `react` (#64–#74). **Stage 6 (applicant access and card) done**
+on `claude/overhaul-6-cek-status`, merged into `react` (#74): `/cek-status` (number + birth date, one message for every
 miss, throttled) and `/tautan/<token>` open the React status page `/cek-status/data` (areas with placeholders for
 stages 13/16/17, card, test schedule or "akan diinformasikan", documents with a new upload where asked, contact);
 `/cek-status/ubah` corrects address and contact (audited); the card PDF has the photo; `/kartu/<token>` is a React
@@ -64,7 +64,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | PR #74 into `react` |
+| `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | merged into `react` (#74) |
 | `claude/module-routes-tests` | session overhaul-6 | Tests from PR #55 into `react` (D-147); #55 and #58 (old PRs into `main`) closed with comments | merged into `react` (#73) |
 | `claude/overhaul-5-daftar` | session overhaul-5 (coordinator) | Overhaul stage 5: public registration `/daftar` and `/daftar/selesai` in React (3 sub-agents, D-146) | merged into `react` (#72) |
 | `pw/affectionate-babbage-aykkmg` | session overhaul-4 (coordinator) | Overhaul stage 4: settings, users and profile in React (3 sub-agents, D-145) | merged into `react` (#71) |
@@ -98,7 +98,7 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–6 done; next stage 7 (public site) from `origin/react` once PR #74 is merged (else from `claude/overhaul-6-cek-status`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–6 done; next stage 7 (public site) from `origin/react` (#74 merged); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 1 follow-ups: the `spmb-ai-image` skill still describes paintings (rewrite when isometric art arrives, D-141);
    Codex can start the isometric queue in `ai/README.md` (batch `iso-ikon` first, PRs into `react`); `/admin/baru`
    is temporary (removed in stage 8); the Docker image now also copies `vite.config.ts` and `tsconfig.json`.
@@ -214,7 +214,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
-- 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 into `react`. Next: stage 7, public site.
+- 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 merged into `react`. Next: stage 7, public site.
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
 - 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.

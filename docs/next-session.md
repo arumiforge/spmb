@@ -9,8 +9,7 @@ Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 Stage: overhaul 7 — public site (docs/overhaul-plan.md section 4, row 7; section 3.1 rows `/`, `/persyaratan`,
 `/jadwal`, `/tanya-jawab`, `/panduan`, `/panduan/<halaman>` and the Asisten widget).
 
-Base: stage 6 is PR #74 (`claude/overhaul-6-cek-status` → `react`). If it is merged, cut your branch from
-`origin/react`; if it is still open, cut it from `origin/claude/overhaul-6-cek-status`. Push after the first
+Base: stage 6 is merged into `react` (#74); cut your branch from `origin/react`. Push after the first
 commit and open the PR into `react` right away. Check the open PR list once at the start.
 
 Read first: docs/overhaul-plan.md sections 1.2–1.6, 3.1 and section 4 row 7; D-089…D-111 (public site, ticker,
