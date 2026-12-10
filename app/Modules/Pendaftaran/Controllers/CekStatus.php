@@ -100,7 +100,9 @@ class CekStatus extends BaseController
      */
     public function link(string $token): RedirectResponse
     {
-        if (! service('throttler')->check(self::throttleKey((string) $this->request->getIPAddress()), max(1, (int) setting('Pendaftaran.statusCheckAttempts')) * 2, MINUTE)) {
+        // Its own bucket: the token is long and random, so more opens per minute are safe, and a family that looked
+        // up a number a few times on the same network can still use the link (a shared key kept the smaller count).
+        if (! service('throttler')->check('cek-status-tautan-' . md5((string) $this->request->getIPAddress()), max(1, (int) setting('Pendaftaran.statusCheckAttempts')) * 2, MINUTE)) {
             return redirect()->route('cek-status')->with('check_error', lang('CekStatus.throttled'));
         }
 

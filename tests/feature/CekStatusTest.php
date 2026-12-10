@@ -58,6 +58,7 @@ final class CekStatusTest extends CIUnitTestCase
         foreach (['0.0.0.0', '127.0.0.1'] as $ip) {
             $throttler->remove(CekStatus::throttleKey($ip));
             $throttler->remove('cek-status-berkas-' . md5($ip));
+            $throttler->remove('cek-status-tautan-' . md5($ip));
         }
     }
 
@@ -133,6 +134,28 @@ final class CekStatusTest extends CIUnitTestCase
         $this->post('cek-status', ['number' => $row['registration_number'], 'birth_date' => '2015-05-17'])->assertRedirectTo(site_url('cek-status'));
         $this->assertSame(lang('CekStatus.throttled'), session()->getFlashdata('check_error'));
         $this->assertNull($this->grantedId());
+    }
+
+    public function testPrivateLinkHasItsOwnLimit(): void
+    {
+        $row      = $this->makeRegistration(['birth_date' => '2015-05-17']);
+        $token    = (new RegistrationService())->renewPrivateLink((int) $row['id']);
+        $attempts = (int) setting('Pendaftaran.statusCheckAttempts');
+
+        // Used-up lookups on the same network do not block the link.
+        for ($i = 0; $i < $attempts; $i++) {
+            $this->post('cek-status', ['number' => 'SALAH', 'birth_date' => '2015-05-17']);
+        }
+
+        $this->get('tautan/' . $token)->assertRedirectTo(site_url('cek-status/data'));
+
+        // Guessing links is limited too, at twice the lookup count.
+        for ($i = 1; $i < $attempts * 2; $i++) {
+            $this->get('tautan/' . str_repeat('B', 43));
+        }
+
+        $this->get('tautan/' . $token)->assertRedirectTo(site_url('cek-status'));
+        $this->assertSame(lang('CekStatus.throttled'), session()->getFlashdata('check_error'));
     }
 
     public function testPrivateLink(): void
