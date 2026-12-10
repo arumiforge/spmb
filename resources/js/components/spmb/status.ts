@@ -7,9 +7,27 @@ export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export const statusTones: Record<string, Record<string, StatusTone>> = {
     applicant: { registered: 'info', verified: 'success', cancelled: 'danger' },
     documents: { incomplete: 'warning', pending: 'info', to_follow: 'warning', complete: 'success' },
-    document: { pending: 'info', valid: 'success', invalid: 'danger', to_follow: 'warning' },
+    document: {
+        belum: 'neutral',
+        diunggah: 'info',
+        diterima: 'success',
+        ditolak: 'danger',
+        perlu_diperbaiki: 'warning',
+        pending: 'info',
+        valid: 'success',
+        invalid: 'danger',
+        to_follow: 'warning',
+    },
     method: { online: 'neutral', offline: 'neutral' },
-    test: { unscheduled: 'neutral', pending: 'info', present: 'success', absent: 'danger', rescheduled: 'warning' },
+    test: {
+        unscheduled: 'neutral',
+        scheduled: 'info',
+        pending: 'info',
+        present: 'success',
+        absent: 'danger',
+        finished: 'success',
+        rescheduled: 'warning',
+    },
     gender: { L: 'neutral', P: 'neutral' },
 };
 

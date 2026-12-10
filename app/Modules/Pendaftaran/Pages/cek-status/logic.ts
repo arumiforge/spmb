@@ -86,8 +86,3 @@ export function splitFields(fields: string[]): { address: string[]; contact: str
         contact: fields.filter((f) => !ADDRESS_FIELDS.includes(f)),
     };
 }
-
-/** Only the fields that differ from what is saved (trimmed), so an unchanged form says "nothing changed". */
-export function changedFields(saved: Record<string, string>, current: Record<string, string>): string[] {
-    return Object.keys(current).filter((key) => (current[key] ?? '').trim() !== (saved[key] ?? '').trim());
-}
