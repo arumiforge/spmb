@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PublicLayout from '@/layouts/PublicLayout';
 
+import { asistenProps } from './asisten/test-fixtures';
 import { publicPage, siteChrome } from './fixtures';
 import { shouldShowPopup } from './popup-memory';
 import type { SiteChrome } from './types';
@@ -98,5 +99,17 @@ describe('PublicLayout', () => {
         expect(shouldShowPopup(3, 'once')).toBe(false);
         expect(shouldShowPopup(4, 'once')).toBe(true);
         expect(shouldShowPopup(3, 'always')).toBe(true);
+    });
+
+    it('shows the Tanya Asisten button only while the widget is on', async () => {
+        const off = await mount(siteChrome());
+        expect(screen.queryByRole('button', { name: 'Tanya asisten' })).not.toBeInTheDocument();
+        off.unmount();
+
+        await mount(siteChrome({ asisten: asistenProps() }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tanya asisten' }));
+
+        expect(await screen.findByRole('dialog', { name: 'Tanya Asisten' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Biaya' })).toBeInTheDocument();
     });
 });
