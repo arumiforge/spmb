@@ -19,6 +19,7 @@
     "lint:js": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix .",
     "test:js": "vitest run",
+    "test:e2e": "node --test 'tests/e2e/*.test.mjs'",
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {

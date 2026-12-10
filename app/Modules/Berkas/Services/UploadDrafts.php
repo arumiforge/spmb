@@ -85,6 +85,21 @@ class UploadDrafts
     }
 
     /**
+     * Removes the form's draft of one document type (file and row). Returns the number removed.
+     */
+    public function discard(string $token, int $documentTypeId): int
+    {
+        $count = 0;
+
+        foreach ($this->drafts->where('draft_token', self::hash($token))->where('document_type_id', $documentTypeId)->findAll() as $draft) {
+            $this->remove($draft);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /**
      * Ids of the in-form required types the form has no draft for (the registration is refused
      * while this list is not empty).
      *

@@ -8,6 +8,7 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\Model;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Modules\Berkas\Services\UploadDrafts;
 use Modules\Pendaftaran\Exceptions\RegistrationClosed;
 use Modules\Pendaftaran\Exceptions\StatementsMissing;
 use Modules\Pendaftaran\Models\AcademicYearModel;
@@ -65,7 +66,9 @@ class RegistrationService
      * and for the backup form 'notes'.
      *
      * $options: 'channel' public|admin (default public), 'staff_id', 'wave_id' (backup form only; else
-     * the wave open now), 'at' (DateTimeImmutable, tests), 'ip', 'user_agent'.
+     * the wave open now), 'at' (DateTimeImmutable, tests), 'ip', 'user_agent', 'draft_token' (the public
+     * form's upload drafts, D-118: attached as the registration's documents inside the same transaction,
+     * so a failure keeps the drafts and issues no number; only while the Berkas module is on).
      *
      * @param array<string, mixed> $data
      * @param array<string, mixed> $options
@@ -129,6 +132,10 @@ class RegistrationService
             $this->saveGuardians($row['student_id'], (array) ($data['guardians'] ?? []), (bool) $row['has_guardian']);
             $id = $this->insert($this->registrations, $row);
 
+            if (($options['draft_token'] ?? '') !== '' && service('modules')->isEnabled('Berkas')) {
+                (new UploadDrafts())->attach((string) $options['draft_token'], $row + ['id' => $id], $channel === 'admin' ? $staffId : null);
+            }
+
             $this->recordConsent($id, $statements, $options, $at);
             (new RegistrationHistory())->record($id, 'status', null, 'registered', null, $staffId);
             service('audit')->log('registration_created', 'registrations', $id, null, [
@@ -155,7 +162,8 @@ class RegistrationService
 
     /**
      * Why the public form cannot take a registration now, or null when it can: 'switched_off',
-     * 'no_wave' or 'full'.
+     * 'no_wave' (also without a current academic year), 'full' or 'sequence_full' (the year's numbers
+     * are used up, D-117).
      */
     public function publicClosedReason(?DateTimeImmutable $at = null): ?string
     {
@@ -170,7 +178,11 @@ class RegistrationService
             return 'no_wave';
         }
 
-        return $this->waves->isFull($wave) ? 'full' : null;
+        if ($this->waves->isFull($wave)) {
+            return 'full';
+        }
+
+        return (new RegistrationNumber())->usage((int) $year['id'])['full'] ? 'sequence_full' : null;
     }
 
     /**

@@ -57,8 +57,28 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   inside the form, due per method, photo on the card, size in KB or MB, example file); card and test settings.
   Shared kits: `SettingsSection`/`SettingsSections` (account-settings layout with the "Isi halaman" rail),
   `RadioGroupField` and `CheckboxGroupField`. Demo data adds next year's academic year as a draft.
+- Overhaul stage 5, public registration (D-146): `/daftar` in React in Indonesian, English and Arabic. Class
+  choice and the "who fills in the form" question first (D-115, D-119), then five steps (child, previous school
+  from the SD/MI list or typed, parents or guardian with the guardian question of D-107, documents, check and
+  send). Fields follow the modes of `FormFields`; the photo and SD/MI letter are uploaded inside the form as upload
+  drafts with the sample letter and the "own format accepted" note (D-118); statements per class start unticked,
+  the send button waits for every required tick and ticks clear when the class or answers change, and the server
+  checks the same rule (D-116). Typed answers (not files) are kept on the device until sending. Closed pages for
+  online registration switched off, no open wave (with when the next one opens), wave full and all numbers used.
+  Saving issues the number in one transaction with the consent records and moves the upload drafts to the
+  child's documents; `/daftar/selesai` shows the number, the private link and the next steps once. Kit texts in
+  English and Arabic (`Kit` language files). Parent guides (`/panduan/calon-murid`, documents guide) rewritten
+  for the new form in three languages. Playwright end-to-end test for Kelas Reguler and Kelas Tahfidz
+  (`npm run test:e2e`, `tests/e2e/README.md`).
 
 ### Changed
+- Stage 5: online registration also closes when the year's registration numbers are used up
+  (`publicClosedReason()` returns `sequence_full`). The "being updated" page no longer covers `/daftar` and
+  `/daftar/selesai`.
+- Tests: `App\\` classes load only through CodeIgniter's autoloader (removed from Composer's `psr-4`), which
+  stops a "Cannot redeclare class" crash when commands are discovered again after `Services::reset()`.
+- Inertia: JSON answers of `/daftar/berkas` refresh the `XSRF-TOKEN` cookie, so a second upload in the same form
+  is accepted (the token regenerates after every POST).
 - Stage 4: the old PHP views of Identitas Sekolah, Keamanan, Fitur, Kondisi server, Pengguna, Profil, two-step
   verification, backup codes, Berkas Wajib, card and test settings are deleted with their view tests (Inertia
   assertions instead). Form field modes are one setting (`Pendaftaran.formFields`, carried over from the old

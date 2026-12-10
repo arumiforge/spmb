@@ -2,21 +2,19 @@
 
 - Read the new student admission information of {nama_sekolah}.
 - Register online from a phone or computer, without creating an account.
-- Upload the required documents and print the registration card.
+- Upload the letter from the primary school (SD/MI) and a passport photo right in the form.
 - Check the registration status and the test schedule.
-
-> **Note:** Online registration is not open yet. The full steps will be added to this page when registration opens.
 
 ## Before you register
 
-Prepare the following documents as clear photos or scans:
+Have these two files ready before you open the form:
 
-1. The family card (Kartu Keluarga, KK).
-2. The future student's birth certificate.
-3. The school report or a letter from the previous school.
-4. A passport photo of the future student with a plain background.
+1. The letter from the primary school (SD/MI). The school's own format is accepted.
+2. A passport photo of the future student with a plain background.
 
-> **Tip:** Photograph documents in a bright place, lay them flat on a table, and make sure all the writing can be read. Files that are too large are made smaller automatically.
+Other documents, such as the family card and birth certificate, are not uploaded. Bring them to the school as scheduled. The full steps are in the **Registering online** part of this page.
+
+> **Tip:** Photograph documents in a bright place, lay them flat on a table, and make sure all the writing can be read.
 
 ## If something goes wrong
 

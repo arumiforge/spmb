@@ -1,6 +1,6 @@
 # Pendaftaran (registration)
 
-> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; the settings pages came back in React in stage 4 (D-145, routes below); the rest return in stages 5 (`/daftar`), 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
+> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; the settings pages came back in React in stage 4 (D-145, routes below); the public form `/daftar` came back in stage 5 (section "Public form" below); the rest return in stages 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
 
 Waves, registration numbers, the online and offline form, duplicate warnings,
 the public status check and the applicant's own page. Requirements FR-REG-01…05,
@@ -10,8 +10,11 @@ FR-REG-07; decisions D-008, D-031, D-032, D-034, D-037.
 
 | URL | Who | What |
 | --- | --- | --- |
-| `GET/POST /daftar` | public | Online form as a step-by-step wizard (one POST, see below); consent checkbox `agree` required; closed page when `onlineOpen` is off, no wave covers today or the wave quota is full |
-| `GET /daftar/selesai` | public (once) | Number and private link, shown once (flash data); a reload goes to the status check |
+| `GET /daftar` | public | React `Pendaftaran/daftar` (SSR, ID/EN/AR): class choice, method question and the five steps, or the closed state (see "Public form" below) |
+| `POST /daftar` | public | Sends the form (Inertia visit); validation problems come back in the shared `errors` prop, success redirects to `/daftar/selesai` |
+| `POST /daftar/berkas` | public | Upload draft: multipart `document_type_id` + `berkas` → 200 `{upload}` or 422/429 `{message}` |
+| `POST /daftar/berkas/hapus` | public | Removes this form's upload draft of `document_type_id` → 200 `{ok: true}` |
+| `GET /daftar/selesai` | public (once) | Success page: number, private link (shown once), next steps |
 | `GET/POST /cek-status` | public | Number + date of birth, throttled per IP (`statusCheckAttempts` per minute), one generic error |
 | `GET /cek-status/data` | applicant grant | Own page: status, data (NIK/KK masked), `module_panels('applicant_public', ['applicant' => $row])` |
 | `GET/POST /cek-status/ubah` | applicant grant | Correct contact/address fields (`ApplicantForm::SELF_EDITABLE`); identity fields only by staff |
@@ -84,31 +87,73 @@ the form asks "Apakah calon murid tinggal bersama atau diasuh oleh wali?" with t
 - The applicant's own page and the staff detail page show "Wali: Ada wali / Tidak ada wali"; with "Tidak ada wali"
   the (empty) guardian rows are left out. Audited like every applicant field (label "Ada wali").
 
-## Step-by-step form (wizard)
+## Public form `/daftar` (overhaul stage 5)
 
-`/daftar` is one form with one POST; `resources/js/wizard.js` (`initWizards`, `initGuardianChoice`) shows one step at a
-time. Steps follow `ApplicantForm::SECTIONS` that hold visible fields — today 1 Data calon murid, 2 Alamat, 3 Orang tua
-atau wali, 4 Sekolah asal — plus 5 **Periksa dan kirim**: a read-only summary of every answer with an "Ubah" button per
-step, the consent checkbox and the submit button.
+One React page (`Pages/daftar`, props contract in `Pages/daftar/types.ts`, texts in `Language/{id,en,ar}/Daftar.php`),
+server-rendered, controller `Controllers\Daftar`. Decisions D-107, D-115…D-121, D-145.
 
-- Stepper: `app/Views/partials/stepper.php` (reusable, one array `['stepper' => ['label', 'steps', 'current']]`).
-  Desktop: numbered circles joined by a line, labels under them; done = filled brand colour with a check, current = ring,
-  upcoming = muted, red dot = the step has an error. Phones: "Langkah 2 dari 5 · Sekolah asal", a slim progress bar and
-  small numbered dots. The state of each step is written out for screen readers.
-- "Lanjut" checks the current step with the browser's constraint validation (`required`, `type`) and shows Indonesian
-  messages under the fields; the server stays the source of truth. Focus moves to the step heading, the URL carries
-  `#langkah-N` (browser Back/Forward move between steps), entered data stays. A step further on opens only when every
-  step before it is complete. Enter in a field moves to the next step instead of sending.
-- After a server-side error the first step with an error opens (`data-wizard-awal`), steps with errors get the red dot
-  and an alert "Ada isian yang perlu diperbaiki di langkah ini.".
-- Phones: Back/Next float in a sticky bar above the bottom bar and its raised button (D-081); from `md` the bar is part of
-  the page. Motion (step fade, line colour) is off under `prefers-reduced-motion`.
-- Without JavaScript every section shows on one page with its heading; nothing is lost.
-- CSS: the "Steps" block at the end of `resources/css/komponen.css` (`.langkah-bulat`, `.stepper*`, `.wizard*`,
-  `.pilihan-kartu`, `.garis-waktu*`, shared with the home page timeline).
-- The applicant's correction page (`/cek-status/ubah`) only has a few address/contact fields and stays one page; the
-  staff form (`/admin/pendaftar/tambah`, `/ubah`) stays one long page with the same section headers and the guardian
-  question.
+**Before the steps.** The visitor picks a class (D-115; cards from the active `class_types` in order, each with
+"Pilih kelas ini") and answers "Siapa yang mengisi formulir ini?" (`method` = `mandiri` | `dibantu`, D-119; stored
+as information only, never a permission, and it does not mark paper documents as received). "Mulai isi formulir"
+opens step 1; "Ganti kelas" goes back to the class choice.
+
+**Steps** (stepper "Langkah N dari 5" on phones; "Lanjut" checks the current step before moving on):
+
+| # | Step (`steps.*`) | FormFields sections | Notes |
+| --- | --- | --- | --- |
+| 1 | Data calon murid (`identitas`) | `student`, `address` | Region selects province → regency → district → village when the region list is loaded (`links.regionChildren`) |
+| 2 | Sekolah asal (`sekolah`) | `school` | SD/MI search (`links.schoolSearch`, ≥ 2 letters) or the typed name (`origin_school_id` empty); NPSN and school type are copied from the list |
+| 3 | Orang tua atau wali (`ortu`) | `parents`, `contact` | Guardian question `has_guardian` 0/1 (D-107, see above); main WhatsApp number and its owner |
+| 4 | Berkas (`berkas`) | — | In-form documents as upload drafts (below) |
+| 5 | Periksa dan kirim (`konfirmasi`) | — | Summary with "Ubah" per step, the statements and "Kirim Pendaftaran" |
+
+**Field modes.** The page receives `fields` = the FormFields keys whose mode (`Pendaftaran.formFields`, D-145) is
+`required` or `optional`; `staff` and `hidden` fields are never sent, shown or accepted. Core fields are always
+required; at least one of father, mother or guardian name is needed ("Isi nama salah satu: ayah, ibu, atau wali.");
+with "Ada wali" the guardian's name is required. The server validates with the same modes.
+
+**Statements (D-116).** The last step lists every active statement with `classTypeId` null plus those of the chosen
+class (demo: `data_benar` for every class, `siap_mondok` for Kelas Tahfidz). All start unticked; "Kirim Pendaftaran"
+stays disabled until every required statement is ticked and turns off again when one is unticked. Changing the class
+or any value clears the ticks and shows `statements.reset`. The server applies the same rule (`statements` = ids of
+the ticked statements): a missing required tick answers with the `statements` error and **no number is issued**.
+Each answer is stored in `consent_records` with text, version and time. The privacy and WhatsApp notes are
+information, not ticks.
+
+**Upload drafts (D-118).** Step 4 shows each active document type with `in_form = 1` (kind upload; demo: `foto`
+JPG/PNG ≤ 2 MB and `sk-aktif` PDF/JPG/PNG ≤ 5 MB, both required) as a FileDrop with its formats and size, the
+template download ("Unduh contoh surat") and the notice "Surat dengan format dari SD/MI juga diterima." when the type
+has an example file. Each file is posted on its own to `POST /daftar/berkas` and kept by `Berkas\Services\UploadDrafts`
+under the form's random draft token (only its SHA-256 is stored); a new file of the same type replaces the draft,
+`POST /daftar/berkas/hapus` removes it. Drafts already held come back as `uploads` after a reload. Drafts expire after
+24 hours (`UploadDrafts::LIFETIME`; `php spark spmb:bersihkan-draf` removes expired ones). On send, a required
+in-form type without a draft answers with `documents.<documentTypeId>` and **no number is issued**; on success
+`UploadDrafts::attach()` turns the drafts into the registration's documents. Paper documents are never in the form.
+
+**Browser draft.** Typed values (not files) are kept in the browser until the form is sent ("Isian disimpan
+sementara di perangkat ini sampai dikirim."); a later visit restores them with a notice; "Kosongkan formulir" clears
+them after a confirmation (uploaded files stay).
+
+**Closed states** (`closed` prop, every other prop may then be empty): `switched_off` (online switch
+`Pendaftaran.onlineOpen` off), `no_wave` (no wave open now; `nextWave` names the next wave of the year with its
+opening time), `full` (the wave's quota closes online registration, D-047), `sequence_full` (the number sequence
+reached its last number, D-117). The page shows the reason, "Lihat jadwal pendaftaran" and "Kembali ke beranda".
+A form sent after the wave closed answers with `errors.closed`.
+
+**Saving.** `RegistrationService` issues the number (D-117) and sets the wave from the server time of saving
+(D-121) and saves the student, guardians and consent records; then the drafts are attached. Other answers:
+`errors.tooMany` (throttled), `errors.expired` (the page's security token is too old).
+
+**Success page `/daftar/selesai`** (`DaftarSelesaiProps`): the registration number, name, class and wave; the private
+link (D-008), shown once, with "Jangan bagikan ke orang lain"; next steps: check the status, the paper documents to
+bring with their due time by method (`due_self` / `due_assisted`: "secepatnya" at registration, "saat daftar ulang"),
+the "Jadwal tes pemetaan akan diinformasikan …" line when the wave's `test_schedule_pending` flag is on, and "hubungi
+panitia" for wrong data. "Salin" copies the number and link; "Cetak halaman ini" prints.
+
+**End-to-end test.** `tests/e2e/daftar.e2e.test.mjs` (Playwright, `tests/e2e/README.md`) registers one Reguler and one
+Tahfidz child through the page above on the demo data; the stable hooks are the `data-testid` attributes
+`daftar-class-<code>`, `daftar-start`, `daftar-next`, `daftar-school-search`, `daftar-school-manual`,
+`daftar-doc-<code>` (+ `-done`), `daftar-statement-<code>`, `daftar-submit`, `daftar-number` and `daftar-link`.
 
 ## Address from the region list (D-111)
 

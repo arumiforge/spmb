@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Libraries\AuditLogger;
+use App\Models\AuditLogModel;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\Services;
+use Modules\Berkas\Database\Seeds\InstallSeeder;
+use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Services\UploadDrafts;
 use Modules\Pendaftaran\Exceptions\RegistrationClosed;
 use Modules\Pendaftaran\Exceptions\StatementsMissing;
 use Modules\Pendaftaran\Models\ClassStatementModel;
@@ -102,6 +108,16 @@ final class PendaftaranRegistrationServiceTest extends CIUnitTestCase
 
         setting('Pendaftaran.onlineOpen', false);
         $this->assertSame('switched_off', $service->publicClosedReason($at));
+        setting('Pendaftaran.onlineOpen', true);
+
+        // The year's numbers are used up (D-117): closed too, so the page and the form agree.
+        model(RegistrationWaveModel::class, false)->update($wave, ['quota_mode' => 'none']);
+        setting('Pendaftaran.numberFormat', '{YY}{G}{K}{N}');
+        db_connect()->table('registration_counters')->insert(['scope' => 'year:' . $this->currentYearId(), 'last_number' => 9, 'updated_at' => date('Y-m-d H:i:s')]);
+        $this->assertSame('sequence_full', $service->publicClosedReason($at));
+        setting()->forget('Pendaftaran.numberFormat');
+        model(RegistrationWaveModel::class, false)->update($wave, ['quota_mode' => 'close']);
+        setting('Pendaftaran.onlineOpen', false);
 
         try {
             $service->register($this->input(), ['at' => $at]);
@@ -246,5 +262,57 @@ final class PendaftaranRegistrationServiceTest extends CIUnitTestCase
 
         $this->assertArrayHasKey('number', $rules->check(['number' => 10] + $wave));
         $this->assertArrayHasKey('opens_at', $rules->check(['opens_at' => '2027-02-01'] + $wave));
+    }
+
+    public function testUploadDraftsAreAttachedInsideTheTransaction(): void
+    {
+        (new InstallSeeder(config('Database')))->run();
+        $this->makeWave();
+        $types  = model(DocumentTypeModel::class, false);
+        $drafts = new UploadDrafts();
+        $token  = UploadDrafts::newToken();
+        $files  = [];
+
+        foreach (['foto' => 'camera-rotated.jpg', 'sk-aktif' => 'sample.pdf'] as $code => $fixture) {
+            $tmp = (string) tempnam(sys_get_temp_dir(), 'draft-test');
+            copy(SUPPORTPATH . 'Berkas/' . $fixture, $tmp);
+            $files[] = WRITEPATH . 'uploads/berkas/' . $drafts->store($token, $types->where('code', $code)->first(), $tmp, $fixture)['file_path'];
+            @unlink($tmp);
+        }
+
+        // A failure after the documents were attached rolls everything back: no number, drafts kept.
+        $audit = new class (model(AuditLogModel::class, false), config('Audit')) extends AuditLogger {
+            public function log(string $event, ?string $subjectType = null, int|string|null $subjectId = null, ?array $old = null, ?array $new = null, ?string $description = null, ?int $userId = null): int
+            {
+                if ($event === 'registration_created') {
+                    throw new RuntimeException('Audit failed');
+                }
+
+                return parent::log($event, $subjectType, $subjectId, $old, $new, $description, $userId);
+            }
+        };
+        Services::injectMock('audit', $audit);
+
+        try {
+            (new RegistrationService())->register($this->input(), ['draft_token' => $token]);
+            $this->fail('The audit failure must stop the registration.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Audit failed', $e->getMessage());
+        } finally {
+            Services::resetSingle('audit');
+        }
+
+        $this->assertSame(0, model(RegistrationModel::class, false)->countAllResults());
+        $this->dontSeeInDatabase('registration_counters', ['last_number >' => 0]);
+        $this->assertCount(2, $drafts->forToken($token));
+        $this->seeNumRecords(0, 'student_documents', []);
+
+        $row = (new RegistrationService())->register($this->input(), ['draft_token' => $token])['registration'];
+        $this->seeNumRecords(2, 'student_documents', ['registration_id' => $row['id'], 'status' => 'diunggah']);
+        $this->assertSame([], $drafts->forToken($token));
+
+        foreach ($files as $file) {
+            @unlink($file);
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Module: Berkas
 
-> **Overhaul (D-144):** stage 3 replaced `applicant_documents` with `student_documents` + `student_document_versions` + `upload_drafts` (D-118, `DocumentService`); the queue, review and upload pages below return in React in a later stage.
+> **Overhaul (D-144):** stage 3 replaced `applicant_documents` with `student_documents` + `student_document_versions` + `upload_drafts` (D-118, `DocumentService`); the in-form upload drafts are used by `/daftar` since stage 5 (section "Upload drafts" below); the queue, review and upload pages below return in React in a later stage.
 
 Applicant documents (FR-DOC-01…04, D-036): which documents are required, upload
 by applicants or staff, safe storage, the committee's check, and the overall
@@ -94,6 +94,26 @@ The model writes of these actions run with callbacks off and log one semantic
 event each (old/new values), so Riwayat shows "Berkas diunggah" instead of a
 generic "created" next to it.
 
+## Upload drafts in the registration form (`Services\UploadDrafts`, D-118)
+
+The public form `/daftar` asks the document types with `kind = upload` and `in_form = 1` in its Berkas step (demo:
+`foto` JPG/PNG ≤ 2 MB and `sk-aktif` PDF/JPG/PNG ≤ 5 MB, both required); paper types are never in the form. Each
+file is uploaded on its own before the form is sent, as an upload draft of that form:
+
+| Piece | Notes |
+| --- | --- |
+| `POST /daftar/berkas` | Multipart `document_type_id` + `berkas` → 200 `{upload: {documentTypeId, name, size}}`, or 422 `{message}` (wrong type, too large, unreadable, not an in-form type) / 429 `{message}` (throttled). Checks and storage as every upload (`DocumentStorage`) |
+| `POST /daftar/berkas/hapus` | `document_type_id` → 200 `{ok: true}`; removes the draft and its file |
+| `UploadDrafts::newToken()` / `hash()` | Each form gets a random 64-hex draft token; `upload_drafts.draft_token` stores only its SHA-256 |
+| `store($token, $type, $tmp, $name)` | Stores the file and one draft per type and token (a new file replaces the earlier draft); refuses types that are not in the form |
+| `forToken()` / `missing()` | Drafts still valid, keyed by type id (the page gets them back as `uploads` after a reload); required in-form types without a draft. While `missing()` is not empty the registration is refused (`documents.<typeId>`) and no number is issued |
+| `attach($token, $registration)` | Once the registration is saved: each draft becomes the registration's document (`DocumentService::adopt()`, status uploaded) and the draft row is removed |
+| `purgeExpired()` | Drafts live 24 hours (`LIFETIME`, `expires_at`); `php spark spmb:bersihkan-draf` deletes expired rows and files (cron) |
+
+The form shows the type's example file ("Unduh contoh surat", `templateShown()`) with the notice that the SD/MI's own
+format is accepted too. Paper documents and when they are due (`due_self` for self-registered children, usually at
+re-registration; `due_assisted` at registration) are listed on the success page `/daftar/selesai`.
+
 ## Document status (`Services\DocumentStatus`)
 
 `DocumentStatus::refresh(int $applicantId): string` recomputes
@@ -151,6 +171,6 @@ Example downloads (`berkas/contoh/<code>`) and file addresses never carry a lang
 
 ## Guides
 
-`Guide/calon-murid.md` (upload, menyusul, statuses, problems),
+`Guide/calon-murid.md` (uploaded vs paper documents, example letter, uploading again, menyusul, statuses, problems; the in-form upload is in Pendaftaran's guide),
 `Guide/panitia.md` (checking, uploading for applicants),
 `Guide/admin-sekolah.md` (document list, example files, image settings).

@@ -147,14 +147,17 @@ final class BahasaWebsiteTest extends CIUnitTestCase
 
     public function testRegistrationPageUnderAPrefixSpeaksTheLanguage(): void
     {
-        // The form is rebuilt in React (overhaul stage 5); meanwhile the "being updated" page follows the prefix.
+        // The React form (overhaul stage 5) gets its texts in the language of the prefix.
         $en = $this->get('en/daftar');
         $en->assertOK();
-        $this->assertStringContainsString(json_encode('This page is being updated'), html_entity_decode((string) $en->getBody(), ENT_QUOTES));
+        $body = html_entity_decode((string) $en->getBody(), ENT_QUOTES);
+        $this->assertStringContainsString('"component":"Pendaftaran/Daftar"', $body);
+        $this->assertStringContainsString(json_encode('Registration Form'), $body);
+        $this->assertStringNotContainsString(json_encode('Formulir Pendaftaran'), $body);
 
         $ar = $this->get('ar/daftar');
         $ar->assertOK();
-        $this->assertStringContainsString(lang('App.updatingTitle', [], 'ar'), html_entity_decode((string) $ar->getBody(), ENT_QUOTES));
+        $this->assertStringContainsString(lang('Daftar.title', [], 'ar'), html_entity_decode((string) $ar->getBody(), ENT_QUOTES));
     }
 
     public function testMissingTranslationsFallBackToIndonesian(): void
