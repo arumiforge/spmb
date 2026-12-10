@@ -70,8 +70,21 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   English and Arabic (`Kit` language files). Parent guides (`/panduan/calon-murid`, documents guide) rewritten
   for the new form in three languages. Playwright end-to-end test for Kelas Reguler and Kelas Tahfidz
   (`npm run test:e2e`, `tests/e2e/README.md`).
+- Overhaul stage 6, applicant access and card (D-148): `/cek-status` in React in three languages (number + date of
+  birth, one message for every miss, limited per minute) and the private link `/tautan/<token>` lead to the new
+  status page `/cek-status/data`: facts, progress per area (registration, documents, test; result, payment and
+  equipment wait for stages 13, 16 and 17), card download, test schedule or "akan diinformasikan" (D-121), the
+  documents with a new upload where the committee asked for one ("Perlu diganti"), and the contact details.
+  `/cek-status/ubah` lets parents correct address and contact, audited. The card PDF shows the photo of the
+  card-photo document type; the card check page `/kartu/<token>` is a small React page. Parent guides for status,
+  card and documents rewritten in three languages. Vitest tests for the pages and a Playwright flow register →
+  check status → edit → download card → private link.
 
 ### Changed
+- Stage 6: the "being updated" page no longer covers `/cek-status` and `/tautan/<token>`. A card that cannot be
+  downloaded yet sends the parent back to the status page with a message instead of a separate page. The private
+  link has its own throttle bucket. Status tones know the stage 3 document codes and the test codes
+  `scheduled`/`finished`. The registration steps of the end-to-end tests live in `tests/e2e/register.mjs`.
 - Stage 5: online registration also closes when the year's registration numbers are used up
   (`publicClosedReason()` returns `sequence_full`). The "being updated" page no longer covers `/daftar` and
   `/daftar/selesai`.

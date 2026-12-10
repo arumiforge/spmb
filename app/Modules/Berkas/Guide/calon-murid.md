@@ -22,37 +22,28 @@ Untuk surat keterangan dari SD/MI, sekolah bisa menyediakan contoh surat. Surat 
 
 ## Mengunggah ulang berkas
 
-Panitia memeriksa surat dan foto yang Anda unggah. Jika ada yang perlu diganti, Anda mengunggah berkas baru dari halaman status pendaftaran.
+Panitia memeriksa surat dan foto yang Anda unggah. Jika ada yang perlu diganti, Anda mengunggah berkas baru dari halaman **Data Pendaftar**.
 
-1. Buka **Cek Status**, lalu masukkan nomor pendaftaran dan tanggal lahir calon murid. Anda juga bisa membuka tautan pribadi yang Anda terima setelah mendaftar.
-2. Gulir ke bagian **Berkas Pendaftaran**.
+1. Buka [Cek Status](/cek-status), lalu masukkan nomor pendaftaran dan tanggal lahir calon murid. Anda juga bisa membuka tautan pribadi yang Anda terima setelah mendaftar.
+2. Gulir ke bagian **Berkas**. Berkas yang perlu diganti ada di paling atas.
 3. Pada berkas bertanda **Perlu diganti**, baca catatan panitia.
-4. Tekan **Unggah Ulang**, lalu pilih file yang benar. Di ponsel, Anda bisa memotret langsung atau memilih foto dari galeri.
-5. Tunggu sampai muncul pesan bahwa berkas sudah terkirim.
+4. Tekan **Ganti Berkas**, lalu pilih file yang benar. Di HP, Anda bisa memotret langsung atau memilih foto dari galeri.
+5. Tunggu sampai muncul "Berkas sudah diunggah dan menunggu diperiksa panitia."
 
-Jika sekolah meminta berkas lain diunggah setelah mendaftar, berkas itu juga muncul di bagian **Berkas Pendaftaran** dan diunggah dengan cara yang sama.
+Berkas yang belum pernah diunggah juga bisa diunggah di sini dengan tombol **Unggah Berkas**. Berkas yang sudah diunggah dan belum diminta diganti tidak bisa diubah, supaya panitia memeriksa berkas yang sama.
 
 > **Tips:** Foto dokumen di tempat yang terang, letakkan di atas meja, dan pastikan semua tulisan terbaca. Jangan sampai ada bagian yang terpotong.
 
-## Berkas yang dikirim menyusul
-
-Surat dan foto di formulir pendaftaran harus diunggah sebelum formulir dikirim. Untuk berkas lain yang diunggah setelah mendaftar, sekolah bisa membolehkan berkas itu dikirim belakangan.
-
-1. Pada berkas yang belum Anda miliki, tekan **Kirim Menyusul**.
-2. Jika berkasnya sudah ada, kembali ke halaman status dan unggah seperti biasa.
-
-> **Catatan:** Jika panitia menentukan batas waktu, tanggalnya tampil di bagian **Berkas Pendaftaran**.
-
 ## Arti status berkas
 
+- **Belum diserahkan**: berkas belum diunggah atau belum diserahkan ke sekolah.
 - **Menunggu diperiksa**: berkas sudah terkirim dan akan diperiksa panitia.
-- **Sesuai**: berkas sudah diperiksa dan diterima.
-- **Perlu diganti**: baca catatan panitia, lalu tekan **Unggah Ulang** dan kirim berkas yang benar.
-- **Menyusul**: Anda menandai berkas ini akan dikirim belakangan.
+- **Diterima**: berkas sudah diperiksa dan diterima. Untuk berkas kertas, tanggal diterimanya juga tertulis.
+- **Perlu diganti**: baca catatan panitia, lalu tekan **Ganti Berkas** dan kirim berkas yang benar.
 
 ## Jika mengalami kendala
 
-- Jika muncul pesan "Ukuran file terlalu besar", maka kecilkan ukuran foto atau scan, lalu coba lagi.
-- Jika muncul pesan "Jenis file belum sesuai", maka gunakan foto (JPG atau PNG) atau PDF sesuai keterangan di bawah nama berkas.
+- Jika muncul "Ukuran berkas paling besar ...", maka kecilkan ukuran foto atau hasil pindai, lalu coba lagi.
+- Jika muncul "Jenis berkas belum sesuai", maka pilih berkas dengan format yang tertulis di bawah nama berkas.
 - Jika foto dari iPhone tidak bisa dibaca, maka buka **Pengaturan > Kamera > Format**, pilih **Paling Kompatibel**, lalu foto ulang.
-- Jika muncul pesan bahwa waktu akses sudah habis, maka buka **Cek Status** lagi dan masukkan nomor pendaftaran serta tanggal lahir.
+- Jika muncul "Silakan cek status lagi untuk membuka data pendaftar", maka buka **Cek Status** lagi dan masukkan nomor pendaftaran serta tanggal lahir.

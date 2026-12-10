@@ -1,6 +1,6 @@
 # Kartu (registration card)
 
-> **Overhaul (D-144):** stage 3 points `card_tokens` at `registrations` (`registration_id`, audit subject `registrations`); the card adds the masked NISN, the class and the pending test schedule line.
+> **Overhaul (D-144):** stage 3 points `card_tokens` at `registrations` (`registration_id`, audit subject `registrations`); the card adds the masked NISN, the class and the pending test schedule line. Stage 6 (D-148) prints the photo of the `show_on_card` document type (`CardPdf::photoPath()`, not when rejected) and turns the check page into React.
 
 Printable registration card with a QR code, a public card check page and a staff
 lookup. Requirements FR-CARD-01…04; decisions D-030 (FPDF), D-034 (applicant access),
@@ -10,8 +10,8 @@ D-035 (availability). Requires the Pendaftaran module.
 
 | Method | URL | Who | Purpose |
 | --- | --- | --- | --- |
-| GET | `/kartu/<token>` | public, throttled 30/min per IP | Card check: number, name, wave, "Kartu sah" / "Kartu tidak berlaku". Staff signed in with `pendaftar.view` also get a link to `/admin/pendaftar/<id>`. Unknown/revoked → 404 page, throttled → 429 page. |
-| GET | `/cek-status/kartu` | applicant with a grant (`service('applicantAccess')`) | Downloads the own card PDF when `CardAvailability` allows it, otherwise a friendly page. No grant → redirect to `/cek-status`. |
+| GET | `/kartu/<token>` | public, throttled 30/min per IP | React `Kartu/Periksa` (stage 6): valid / cancelled / invalid / throttled with number, name, class and wave only. Staff signed in with `pendaftar.view` also get a link to the record. Unknown/revoked → 404, throttled → 429; `noindex`, `no-store`. |
+| GET | `/cek-status/kartu` | applicant with a grant (`service('applicantAccess')`) | Downloads the own card PDF when `CardAvailability` allows it; otherwise back to `/cek-status/data` with a warning. No grant → redirect to `/cek-status`. |
 | GET | `/admin/pendaftar/<id>/kartu` | `kartu.cetak` | Prints the card (inline PDF); event `card_printed`. Not for cancelled applicants. |
 | POST | `/admin/pendaftar/<id>/kartu/baru` | `kartu.cetak` | Revokes the current token and issues a new one (lost or misused card). |
 | GET | `/admin/kartu?q=` | `kartu.cetak` | Lookup by pasted card URL, bare card code or registration number. |

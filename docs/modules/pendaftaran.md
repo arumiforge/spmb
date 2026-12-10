@@ -1,6 +1,6 @@
 # Pendaftaran (registration)
 
-> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; the settings pages came back in React in stage 4 (D-145, routes below); the public form `/daftar` came back in stage 5 (section "Public form" below); the rest return in stages 6 (cek-status, private link) and 8 (staff pages). Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
+> **Overhaul (D-144):** stage 3 replaced `applicants` and `waves` with the tables in `docs/data-dictionary.md` and removed the pages below; the settings pages came back in React in stage 4 (D-145, routes below); the public form `/daftar` came back in stage 5 (section "Public form" below); applicant access (`/cek-status`, the private link, the status page and the correction form) came back in stage 6 (section "Applicant access" below, D-148); the staff pages return in stage 8. Services: `RegistrationService`, `RegistrationNumber`, `WaveResolver`, `WaveRules`, `RegistrationStatus`, `RegistrationHistory`.
 
 Waves, registration numbers, the online and offline form, duplicate warnings,
 the public status check and the applicant's own page. Requirements FR-REG-01…05,
@@ -15,11 +15,13 @@ FR-REG-07; decisions D-008, D-031, D-032, D-034, D-037.
 | `POST /daftar/berkas` | public | Upload draft: multipart `document_type_id` + `berkas` → 200 `{upload}` or 422/429 `{message}` |
 | `POST /daftar/berkas/hapus` | public | Removes this form's upload draft of `document_type_id` → 200 `{ok: true}` |
 | `GET /daftar/selesai` | public (once) | Success page: number, private link (shown once), next steps |
-| `GET/POST /cek-status` | public | Number + date of birth, throttled per IP (`statusCheckAttempts` per minute), one generic error |
-| `GET /cek-status/data` | applicant grant | Own page: status, data (NIK/KK masked), `module_panels('applicant_public', ['applicant' => $row])` |
-| `GET/POST /cek-status/ubah` | applicant grant | Correct contact/address fields (`ApplicantForm::SELF_EDITABLE`); identity fields only by staff |
-| `GET/POST /cek-status/keluar` | applicant grant | Ends the grant |
-| `GET /tautan/<token>` | public | Private link → `service('applicantAccess')->grant()` |
+| `GET /cek-status` | public | React `Pendaftaran/CekStatus` (SSR, ID/EN/AR); with a grant it redirects to `/cek-status/data` |
+| `POST /cek-status` | public | Number + date of birth, throttled per IP (`statusCheckAttempts` per minute, also with the right data); one message for every miss (flash `check_error`) |
+| `GET /tautan/<token>` | public | Private link → grant + audit `status_checked`, then `/cek-status/data`; own throttle bucket (2 × `statusCheckAttempts`) |
+| `GET /cek-status/data` | applicant grant | React `Pendaftaran/CekStatusData`: facts, status per area, card, test schedule, documents, contact; `Cache-Control: private, no-store` |
+| `POST /cek-status/berkas` | applicant grant | JSON upload (`document_type_id` + `berkas`) for an upload type that is `belum`, `ditolak` or `perlu_diperbaiki` → 200 `{message}` or 401/422/429 `{message}` |
+| `GET/POST /cek-status/ubah` | applicant grant | React `Pendaftaran/CekStatusUbah`: address and contact fields (`RegistrationForm::SELF_EDITABLE`), audited by the models; refused for cancelled registrations |
+| `POST /cek-status/keluar` | applicant grant | Ends the grant |
 | `GET /admin/pendaftar` | `pendaftar.view` | List; search (name, number, NISN, NIK) and filters `gelombang`, `cara`, `status`, `berkas`, `ganda` in the query string; NIK masked |
 | `GET/POST /admin/pendaftar/tambah` | `pendaftar.create` | Offline form; staff confirm when duplicates are found |
 | `GET /admin/pendaftar/<id>` | `pendaftar.view` | Detail + `module_panels('applicant_admin', ['applicant' => $row])` |
@@ -207,3 +209,28 @@ read with `localized($wave, 'name')`. The staff pages stay Indonesian.
 ## Guides
 
 `Guide/calon-murid.md`, `Guide/panitia.md`, `Guide/admin-sekolah.md`.
+
+## Applicant access (stage 6, D-148)
+
+`Modules\Pendaftaran\Controllers\CekStatus`. Applicants have no account (D-008): a successful lookup, the private
+link or a finished registration puts a grant in the PHP session (`service('applicantAccess')`, key
+`applicant_access`). Every lookup and link open is audited as `status_checked` on the registration.
+
+- **Lookup**: `RegistrationModel::findByNumberAndBirthDate()`; the number is compared without spaces and in upper
+  case. Wrong number, wrong date or both give the same message (`CekStatus.failed`).
+- **Throttle**: lookups `cek-status-<md5(ip)>` at `statusCheckAttempts` per minute; private link
+  `cek-status-tautan-<md5(ip)>` at twice that; uploads `cek-status-berkas-<md5(ip)>`.
+- **Areas**: registration (`applicant` status), documents (Berkas on), test (Tes on), and placeholders for result,
+  payment and equipment (group `later`, status null) until stages 13, 16 and 17.
+- **Documents**: `PanelData::rows` of the Berkas module. The applicant may upload an upload type when the
+  document is missing (`belum`) or the committee asked for a new file (`ditolak`, `perlu_diperbaiki`, shown as
+  "Perlu diganti"); other files stay as they are so the committee checks the same file.
+- **Test**: the schedule when the wave shows it, otherwise the wave's "akan diinformasikan" flag (D-121).
+- **Card**: null without Kartu; `available` with the download link, `waits` (`CardAvailability`) or `cancelled`.
+- **Correction form**: `RegistrationForm::SELF_EDITABLE` (address, RT/RW, village … postal code, phones, phone
+  owner, email) intersected with the fields visible on the public form, checked with
+  `RegistrationForm::checkFields()`. A changed region name clears its `*_code`, because the code no longer
+  matches. Saved through `RegistrationService::update()`, so the model audit logs the change.
+- Pages and their pure helpers: `Pages/CekStatus*.tsx`, `Pages/cek-status/` (`logic.ts`, `types.ts`); Vitest tests
+  next to them; Playwright: `tests/e2e/cek-status.e2e.test.mjs`.
+

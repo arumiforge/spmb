@@ -137,21 +137,39 @@ Press **See the registration schedule** to see every registration period. For he
 
 ## Checking the registration status
 
-1. Open the [Check status](/cek-status) page.
-2. Type the **registration number** and choose the future student's **date of birth**.
-3. Press **Check status**.
-4. The **Applicant page** shows the registration status, the documents status and the details you entered.
-5. When you are done, press **Sign out**, especially on someone else's phone or computer.
+You do not need an account. The registration number and the future student's date of birth are enough. Right after registering, the status page opens straight away on the same phone or computer.
 
-- If it says "No record was found", check the registration number and the date of birth again.
+1. Open the [Check status](/cek-status) page.
+2. Type the **Registration number** and choose the **Future student's date of birth**.
+3. Press **Check Status**.
+4. The **Registration Details** page opens.
+5. When you are done, press **Sign Out**, especially on someone else's phone or computer.
+
+You can also open the **private link** from the registration success page. It opens **Registration Details** without typing the number.
+
+- If it says "We could not find this registration", check both again. The page does not say which one is wrong, so the student's data stays safe.
 - If it says "Too many attempts", wait one minute and try again.
-- If you forget the registration number, contact the admission team and give the future student's full name and date of birth.
+- If it says "This link no longer works", check the status with the registration number and date of birth.
+- If you forget the registration number, contact the committee and give the future student's full name and date of birth.
+
+## What the Registration Details page shows
+
+- The **registration number**, class, intake and registration date.
+- **Registration progress**: registration, documents and placement test. Selection result, payment and equipment say **Not yet** until there is news.
+- **Registration card**: the **Download Card (PDF)** button.
+- **Test schedule**: day, time and room. Without a schedule it says the schedule will be announced on the official SPMB website and by WhatsApp.
+- **Documents**: every document and its status. Files that need replacing can be uploaded again here.
+- The **address and contact** details you entered.
 
 ## Correcting the address and contact details
 
-1. Open the **Applicant page** through Check status or the private link.
-2. Press **Correct the address and contact details**.
-3. Change the address, mobile number, WhatsApp number or email. To move to another village, choose the area again starting with the province.
-4. Press **Save changes**.
+1. Open **Registration Details** through Check status or the private link.
+2. Press **Correct Address and Contact**.
+3. Change the address, RT, RW, village, district, regency or city, province, postcode, mobile number, WhatsApp number or email.
+4. Press **Save Changes**.
+5. The page says "The changes are saved."
 
-> **Note:** The name, date of birth, NIK, NISN and other identity details can only be changed by the admission team. Contact them if something is wrong.
+> **Note:** The name, date of birth, NIK, NISN and other identity details can only be changed by the committee. Contact them if something is wrong. Every change is recorded and the committee can see it.
+
+- If red text appears under a field, correct it and press **Save Changes** again.
+- If the registration was cancelled, the details cannot be changed. Contact the committee.

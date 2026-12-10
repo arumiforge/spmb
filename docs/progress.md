@@ -7,14 +7,15 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-146)**: stages 0–4 merged into `react` (#64–#71). **Stage 5 (public registration) done** on
-`claude/overhaul-5-daftar`, PR #72 into `react`, built by three sub-agents (React pages / server / guides + e2e):
-`/daftar` in React in three languages (class and method first, five steps, field modes from `FormFields`, uploads
-inside the form as drafts, statements per class with the D-116 rule on both sides, browser draft, four closed
-states) and `/daftar/selesai` (number, private link, next steps, shown once). Saving issues the number in one
-transaction with consent, history and the moved upload drafts (D-146). Parent guides rewritten in three languages.
-724 PHP + 227 Vitest tests green; Playwright (`npm run test:e2e`) registers Reguler (desktop and phone) and Tahfidz.
-Next: stage 6, applicant access and card (`docs/next-session.md`).
+**Overhaul (D-115…D-148)**: stages 0–5 merged into `react` (#64–#72). **Stage 6 (applicant access and card) done**
+on `claude/overhaul-6-cek-status`, PR #74 into `react`: `/cek-status` (number + birth date, one message for every
+miss, throttled) and `/tautan/<token>` open the React status page `/cek-status/data` (areas with placeholders for
+stages 13/16/17, card, test schedule or "akan diinformasikan", documents with a new upload where asked, contact);
+`/cek-status/ubah` corrects address and contact (audited); the card PDF has the photo; `/kartu/<token>` is a React
+page (D-148). Guides for status, card and documents rewritten in three languages. 738 PHP + 248 Vitest tests green;
+Playwright: register → check status → edit → card → private link, at 1280 and 390 px. Open PRs #55 and #58 (into
+`main`) were closed by the owner; #55's tests reached `react` as #73 (D-147).
+Next: stage 7, public site (`docs/next-session.md`).
 
 **Admin round (D-098…D-109)** on `igi/gifted-davinci-j917i9`: document examples + SK Aktif, setup checklist, server page,
 folding cards, one-column settings with "Isi halaman" rail, wider sidebar, news ticker, home popup, editable footer
@@ -63,8 +64,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-6-cek-status` | session overhaul-6 (coordinator) | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React | in progress |
-| `claude/module-routes-tests` | session overhaul-6 | Tests from the closed-out PR #55 into `react` (D-147) | PR #73 into `react` |
+| `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | PR #74 into `react` |
+| `claude/module-routes-tests` | session overhaul-6 | Tests from PR #55 into `react` (D-147); #55 and #58 (old PRs into `main`) closed with comments | merged into `react` (#73) |
 | `claude/overhaul-5-daftar` | session overhaul-5 (coordinator) | Overhaul stage 5: public registration `/daftar` and `/daftar/selesai` in React (3 sub-agents, D-146) | merged into `react` (#72) |
 | `pw/affectionate-babbage-aykkmg` | session overhaul-4 (coordinator) | Overhaul stage 4: settings, users and profile in React (3 sub-agents, D-145) | merged into `react` (#71) |
 | `pw/inspiring-allen-lnfkmk` | session overhaul-3 | Overhaul stage 3: schema (ERD tables, in-place data move, roles of D-130, number tokens, wave resolver, D-144) | merged into `react` (#70) |
@@ -74,10 +75,10 @@ create your own branch from `main` instead.
 | `pw/confident-bardeen-1rt2td` | session overhaul-0 | Overhaul stage 0: plan (#64), data dictionary (#65); D-139 into `react` (#66) | merged |
 | `pw/festive-euler-0xqrc5` | session spec-review | School's specification checked; interview rounds 2–3 answered (D-115…D-138); licensed shadcn studio + Hugeicons Pro in `pro/` | merged into `main` (#63) |
 | `nty/admiring-clarke-3c0shp` | session parallel-agents | Fast parallel tests (D-113), sub-agent workflow and shared-file rules (D-114), session MySQL tuning | merged into `main` (PR #61) |
-| `pw/peaceful-tesla-bjooc9` | session server-flow | Server flow (D-112) merged (#59); now: pointer to Fondasi (shared repo `arumiforge/server` → `fondasi`) | PR open |
-| `igi/gifted-davinci-j917i9` | session admin-site | Admin round (D-098…D-109), integration branch; round one merged (#56); round two: F (region list), G (Asisten), H (Statistik) merged | PR open |
-| `nty/intelligent-curie-pb1lv6` | session guides | Home map/contact layout (D-096), staff guides in the dashboard + in-page search on Panduan and Tanya Jawab (D-097) | PR open |
-| `pw/sleepy-hopper-d0a7h5` | session polish | Public polish round (D-090…D-095), Codex #49 and `langkah`, PR #43 notes | #50, #51 merged; follow-up PR open |
+| `pw/peaceful-tesla-bjooc9` | session server-flow | Server flow (D-112) (#59); pointer to Fondasi (#60) | merged into `main` |
+| `igi/gifted-davinci-j917i9` | session admin-site | Admin round (D-098…D-111): round one (#56), round two (#57) | merged into `main` |
+| `nty/intelligent-curie-pb1lv6` | session guides | Home map/contact layout (D-096), staff guides in the dashboard + in-page search on Panduan and Tanya Jawab (D-097) | merged into `main` (#54) |
+| `pw/sleepy-hopper-d0a7h5` | session polish | Public polish round (D-090…D-095), Codex #49 and `langkah`, PR #43 notes | merged into `main` (#50, #51, #53) |
 | `feat/ui-codex` | worker A (ui-round) | Codex briefs 036–071 (`docs/ui-round-plan.md` A) | merged into the integration branch (#42) |
 | `feat/ui-minify` | worker B (ui-round) | Minified assets, SVG originals in `resources/img/` (B) | merged into the integration branch (#44) |
 | `feat/ui-admin` | worker C (ui-round) | Dashboard full-width pass, AdminLayoutTest (C) | merged into the integration branch (#45) |
@@ -97,10 +98,15 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–5 done; next stage 6 (applicant access and card) from `origin/react` once PR #72 is merged (else from `claude/overhaul-5-daftar`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–6 done; next stage 7 (public site) from `origin/react` once PR #74 is merged (else from `claude/overhaul-6-cek-status`); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 1 follow-ups: the `spmb-ai-image` skill still describes paintings (rewrite when isometric art arrives, D-141);
    Codex can start the isometric queue in `ai/README.md` (batch `iso-ikon` first, PRs into `react`); `/admin/baru`
    is temporary (removed in stage 8); the Docker image now also copies `vite.config.ts` and `tsconfig.json`.
+   Stage 6 follow-ups: the applicant "Kirim Menyusul" choice and viewing the own file are gone from the status page
+   (D-148; bring back only by decision); the edit form takes region names as text (codes cleared on change) rather
+   than the region picker; the old check/my/edit keys in `Pendaftaran.php` language files are unused and can go in
+   stage 8; the e2e lookups use 4 of the 5 attempts a minute per IP, so wait a minute between two e2e runs; check
+   `/cek-status/data` and the card PDF on staging at 360/1280 px.
    Stage 5 follow-ups: consent records store the Indonesian statement text even when the visitor read English or
    Arabic (D-146; revisit if the school wants the shown text); the region list has no retry button when it fails
    to load (key `Daftar.region.retry` to add); the honeypot field's label is the literal "website"; a lint warning
@@ -208,6 +214,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 738 PHP + 248 Vitest + 5 Playwright tests green. PR #74 into `react`. Next: stage 7, public site.
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
 - 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.
@@ -217,4 +224,3 @@ when the container idles).
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — PR #64 merged (user's request), `react` created from `main`, `docs/data-dictionary.md` (full column list) PR into `react`. Next: stage 1, foundation.
 - 2026-12-07 · session spec-review · `pw/festive-euler-0xqrc5` — school's SRS summarised and diffed (round 2); staged interview: all school features adopted with our adaptations (D-115…D-131), then total overhaul: React via Inertia on CI4, ERD restructure, everything by wave 1, 3D isometric art (D-132…D-135); licensed packages in `pro/` (D-136); Flowbite removed, shadcn studio UI, phones follow the web (D-137); one stage per session with a handoff prompt in `docs/next-session.md` (D-138). Next: overhaul stage 0 (plan).
 - 2026-12-02 · session parallel-agents · `nty/admiring-clarke-3c0shp` — audit + D-113/D-114: FastDatabase (migrate once, reset touched tables), parallel runner with one DB and cache prefix per worker, per-test service reset (fixed order-dependent tests), CI on tmpfs MySQL, session MySQL tuning, agent worktree + CI wait scripts, `docs/coordination.md` rewritten, CLAUDE.md 60 lines. Suite 969 s → 72 s. Merged (#61), CI green on `main`. Next: owner sets required checks.
-- 2026-11-25 · session server-flow · `pw/peaceful-tesla-bjooc9` — PR #59 merged; first `check.sh` on `spmb-prod` (S9); shared repo created (interview F-001…F-008) and SPMB points to it from `CLAUDE.md`. Next: rename to `fondasi`, switch SPMB's data/scripts to Fondasi.
