@@ -5,6 +5,8 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Added
+- Decision D-147: tests that a switched-off module's public and admin pages answer 404 and come back when it is
+  switched on (ported from the closed PR #55); the footer no longer keeps its own list of switched-off routes.
 - Overhaul plan (`docs/overhaul-plan.md`): Inertia adapter and React source layout, the school's ERD as tables
   with an in-place data move, every page mapped to a shadcn studio block, 19 one-session stages up to the switch
   before wave 1, isometric art briefs, risks, go/no-go on 20 December and the fallback.

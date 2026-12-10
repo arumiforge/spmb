@@ -811,6 +811,17 @@ Decision:
   `XSRF-TOKEN` cookie on their answer (`Factory::setXsrfCookie`, public for this); otherwise a second upload fails.
 Consequences: Stage 6 (Cek Status, private link, card) reads the access grant made at the end of registration.
 
+## D-147 — Switched-off modules lose their routes; only `app/Config/Routes.php` loads them (2026-12-10)
+Status: accepted (ported from PR #55, which went into `main` and was closed; the config change itself came with #57)
+Context: Each module is its own namespace, so CodeIgniter's route discovery loaded every module's `Config/Routes.php`,
+also switched-off ones: a module off on the Fitur page hid its menus but its pages still answered.
+Decision: `'routes'` stays out of `Config\Modules::$aliases`; `app/Config/Routes.php` loads the routes of enabled
+modules only, so a switched-off module's public and admin pages answer 404 and its named routes do not exist. A link
+into another module checks `service('modules')->isEnabled()` first unless that module is core or in `requires`.
+`FooterLinks` no longer collects switched-off routes itself. `ModuleRoutesTest` guards the rule.
+Consequences: D-139 switches every module on for the first client, but the switches stay for other schools, so the
+rule and its tests stay.
+
 ## D-148 — Stage 6 choices for applicant access and the card (2026-12-10)
 Context: Stage 6 rebuilt `/cek-status`, the private link, the status page, the correction form, the card download
 and the card check page in React (D-008, D-034, D-035, D-121). A few points were open.
