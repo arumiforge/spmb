@@ -189,9 +189,9 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
                     }}
                     className={cn(
                         'fixed inset-0 z-50 flex h-dvh flex-col bg-background text-foreground outline-none print:hidden',
-                        'sm:inset-auto sm:end-4 sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:h-[min(38rem,calc(100dvh-8rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:shadow-2xl',
-                        'md:end-6 md:bottom-24 md:h-[min(40rem,calc(100dvh-8rem))]',
-                        '[body:has([data-asisten-raise])_&]:sm:bottom-[calc(10.5rem+env(safe-area-inset-bottom))] [body:has([data-asisten-raise])_&]:sm:h-[min(38rem,calc(100dvh-13rem))]',
+                        'sm:inset-auto sm:end-4 sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:h-[min(38rem,calc(100dvh-11rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:shadow-2xl',
+                        'md:end-6 md:bottom-24 md:h-[min(40rem,calc(100dvh-13rem))]',
+                        '[body:has([data-asisten-raise])_&]:sm:bottom-[calc(10.5rem+env(safe-area-inset-bottom))] [body:has([data-asisten-raise])_&]:sm:h-[min(38rem,calc(100dvh-17.5rem))]',
                         'motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-bottom-3',
                     )}
                 >
