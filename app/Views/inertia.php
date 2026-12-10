@@ -67,7 +67,7 @@ $languages = $public ? Locales::enabled() : [];
 <?php endif ?>
     <link rel="icon" href="<?= esc(school_favicon_url(), 'attr') ?>">
     <script>try{if(localStorage.getItem('spmb-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
-    <style>:root { --brand: <?= esc($brand, 'css') ?>; }</style>
+    <style>:root{--brand:<?= esc($brand) ?>}</style>
     <?= $vite->tags('resources/js/app.tsx') ?>
 <?php if ($ssr !== null && $ssr['head'] !== '') : ?>
     <?= $ssr['head'] ?>
