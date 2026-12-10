@@ -201,7 +201,7 @@ final class SitusTest extends CIUnitTestCase
         $this->makeSession(['wave_id' => $pending, 'test_date' => '2027-05-01']);
         $this->makeWave(['name' => 'Gelombang 3', 'starts_on' => '2027-05-01', 'ends_on' => '2027-05-31']);
 
-        $props = $this->page('jadwal', 'Situs/Jadwal');
+        $props                    = $this->page('jadwal', 'Situs/Jadwal');
         [$first, $second, $third] = $props['waves'];
 
         $this->assertSame('6 Maret 2027 – 7 Maret 2027', $first['test']);
