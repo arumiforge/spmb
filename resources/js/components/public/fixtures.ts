@@ -30,6 +30,7 @@ export function siteChrome(overrides: Partial<SiteChrome> = {}): SiteChrome {
         ticker: null,
         popup: null,
         suggestion: null,
+        asisten: null,
         ...overrides,
     };
 }

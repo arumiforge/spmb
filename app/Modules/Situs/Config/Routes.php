@@ -11,8 +11,6 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('persyaratan', '\Modules\Situs\Controllers\Situs::persyaratan', ['as' => 'situs.persyaratan']);
 $routes->get('jadwal', '\Modules\Situs\Controllers\Situs::jadwal', ['as' => 'situs.jadwal']);
 $routes->get('tanya-jawab', '\Modules\Situs\Controllers\Situs::tanyaJawab', ['as' => 'situs.tanya-jawab']);
-// React home page preview (D-142); also /en/baru and /ar/baru through the language prefix.
-$routes->get('baru', '\Modules\Situs\Controllers\Situs::beranda', ['as' => 'situs.baru']);
 
 $routes->group('admin/tanya-jawab', ['namespace' => 'Modules\Situs\Controllers', 'filter' => 'permission:situs.kelola'], static function ($routes): void {
     $routes->get('/', 'TanyaJawab::index', ['as' => 'situs.tanya-jawab.admin']);

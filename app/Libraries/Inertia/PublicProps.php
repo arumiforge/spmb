@@ -8,6 +8,8 @@ use App\Filters\WebsiteLanguage;
 use App\Libraries\BrandingAssets;
 use App\Libraries\Locales;
 use CodeIgniter\HTTP\IncomingRequest;
+use Modules\Asisten\Libraries\AvatarStorage;
+use Modules\Asisten\Libraries\QuickChoices;
 use Modules\Situs\Libraries\FooterLinks;
 use Modules\Situs\Libraries\SiteLink;
 use Modules\Situs\Models\SiteNewsModel;
@@ -41,6 +43,16 @@ final class PublicProps
         'panduan'     => 'book-open-01',
         'tanya-jawab' => 'message-question',
         'daftar'      => 'user-add-01',
+    ];
+
+    /**
+     * Texts of the Asisten widget, sent resolved in the page language so public pages need not load the whole
+     * Asisten language file (most of it is staff text).
+     */
+    private const ASISTEN_TEXTS = [
+        'launcher', 'title', 'subtitle', 'notice', 'askOnWhatsapp', 'close', 'restart', 'restarted', 'conversation',
+        'quickChoices', 'inputLabel', 'placeholder', 'send', 'loading', 'you', 'assistant', 'autoAnswer', 'fromQa',
+        'notThis', 'related', 'retry', 'charsLeft', 'maskedNote', 'errNetworkVisitor', 'continueWhatsapp',
     ];
 
     /**
@@ -116,7 +128,102 @@ final class PublicProps
             'ticker'      => $situs ? self::ticker() : null,
             'popup'       => $situs && $home ? self::popup() : null,
             'suggestion'  => self::languageSuggestion(),
+            'asisten'     => self::asisten(),
         ];
+    }
+
+    /**
+     * The "Tanya Asisten" widget (D-110) as the public_end panel had it: null while the module or the widget is
+     * off. Questions go to asisten/tanya (JSON) with a CSRF token from asisten/mulai, fetched on first use so a
+     * page view starts no session. The conversation is kept per tab in sessionStorage under storageKey.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function asisten(): ?array
+    {
+        if (! service('modules')->isEnabled('Asisten') || ! (bool) setting('Asisten.enabled')) {
+            return null;
+        }
+
+        $greeting = setting_localized('Asisten.greeting');
+        $whatsapp = (string) setting('School.whatsapp');
+        $texts    = [];
+
+        foreach (self::ASISTEN_TEXTS as $key) {
+            $texts[$key] = lang('Asisten.' . $key);
+        }
+
+        $texts['opensNewTab'] = lang('App.opensNewTab');
+        $choices              = [];
+
+        foreach (QuickChoices::visible() as $choice) {
+            $choices[] = [
+                'position' => (int) $choice['position'],
+                'kind'     => (string) $choice['kind'],
+                'label'    => (string) $choice['label'],
+                // Links and WhatsApp go through asisten/buka/<n>, which counts the choice and redirects.
+                'url'      => $choice['kind'] === 'answer' ? null : site_url('asisten/buka/' . $choice['position']),
+                'external' => (bool) $choice['external'],
+            ];
+        }
+
+        return [
+            'startUrl'    => site_url('asisten/mulai'),
+            'askUrl'      => site_url('asisten/tanya'),
+            'storageKey'  => 'spmb-asisten-' . Locales::current(),
+            'greeting'    => $greeting !== '' ? $greeting : lang('Asisten.greetingDefault', [(string) setting('School.name')]),
+            'picture'     => AvatarStorage::url(),
+            'whatsappUrl' => $whatsapp !== '' ? whatsapp_url($whatsapp) : null,
+            'maxLength'   => max(20, (int) setting('Asisten.maxLength')),
+            'choices'     => $choices,
+            'texts'       => $texts,
+        ];
+    }
+
+    /**
+     * Head data of a public page for app/Views/inertia.php (D-142, stage 7): the <title> ("Page · School", or
+     * "Tagline · School" on the home page), the description, the canonical address (this page in its own
+     * language, without the query) and the share image for link previews.
+     *
+     * @return array{title: string, description: string, canonical: string, shareImage: string|null, largeShare: bool}
+     */
+    public static function seo(?string $title, string $description): array
+    {
+        $school = (string) setting('School.name');
+        $first  = $title ?? setting_localized('School.tagline');
+        $share  = self::shareImage();
+
+        return [
+            'title'       => $first !== '' ? $first . ' · ' . $school : $school,
+            'description' => trim((string) preg_replace('/\s+/', ' ', $description)),
+            'canonical'   => (string) strtok(Locales::currentUrlIn(Locales::current()), '?'),
+            'shareImage'  => $share['url'],
+            'largeShare'  => $share['large'],
+        ];
+    }
+
+    /**
+     * The school's own share image (1200×630), else the generic one in the school's accent, else the app icon or
+     * logo (a small preview).
+     *
+     * @return array{url: string|null, large: bool}
+     */
+    private static function shareImage(): array
+    {
+        $own = BrandingAssets::url('shareImage');
+
+        if ($own !== null) {
+            return ['url' => $own, 'large' => true];
+        }
+
+        $accent  = (string) setting('School.illustrationAccent');
+        $generic = 'assets/img/share/bagikan-umum' . (preg_match('/\A[a-z]+\z/', $accent) === 1 && is_file(FCPATH . 'assets/img/share/bagikan-umum-' . $accent . '.jpg') ? '-' . $accent : '') . '.jpg';
+
+        if (is_file(FCPATH . $generic)) {
+            return ['url' => base_url($generic), 'large' => true];
+        }
+
+        return ['url' => BrandingAssets::url('icon') ?? school_logo_url(), 'large' => false];
     }
 
     /**
