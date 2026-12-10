@@ -22,37 +22,28 @@ For the letter from the primary school (SD/MI), the school may provide a sample 
 
 ## Uploading a document again
 
-The admission team checks the letter and the photo you uploaded. If one needs replacing, you upload a new file from your registration status page.
+The committee checks the letter and the photo you uploaded. If one needs replacing, you upload a new file from the **Registration Details** page.
 
-1. Open **Check status** and enter the registration number and the future student's date of birth. You can also open the private link you received after registering.
-2. Scroll down to **Registration documents**.
-3. Next to a document marked **Needs replacing**, read the admission team's note.
-4. Press **Upload again** and choose the right file. On a phone you can take a photo straight away or choose one from the gallery.
-5. Wait until a message says the document has been sent.
+1. Open [Check status](/cek-status) and enter the registration number and the future student's date of birth. You can also open the private link you received after registering.
+2. Scroll down to **Documents**. Files that need replacing are at the top.
+3. Next to a document marked **Needs replacing**, read the committee's note.
+4. Press **Replace File** and choose the right file. On a phone you can take a photo straight away or choose one from the gallery.
+5. Wait until it says "The file is uploaded and waits for the committee to check it."
 
-If the school asks for other documents to be uploaded after registering, they also appear under **Registration documents** and are uploaded the same way.
+A document that was never uploaded can be uploaded here too, with **Upload File**. A file that is uploaded and not marked for replacing cannot be changed, so the committee checks the same file.
 
 > **Tip:** Photograph documents in a bright place, lay them flat on a table and make sure all the writing can be read. Do not cut off any part.
 
-## Documents sent later
-
-The letter and the photo in the registration form must be uploaded before the form is sent. For other documents uploaded after registering, the school may allow them to be sent later.
-
-1. Next to a document you do not have yet, press **Send it later**.
-2. When you have it, come back to the status page and upload it as usual.
-
-> **Note:** If the admission team sets a deadline, the date is shown in **Registration documents**.
-
 ## What the document statuses mean
 
-- **Waiting to be checked**: the document has been sent and the admission team will check it.
-- **Accepted**: the document has been checked and accepted.
-- **Needs replacing**: read the admission team's note, then press **Upload again** and send the right document.
-- **To follow**: you marked this document to be sent later.
+- **Not handed in yet**: the document has not been uploaded or brought to the school.
+- **Waiting to be checked**: the document has been sent and the committee will check it.
+- **Accepted**: the document has been checked and accepted. For paper documents the date it was received is shown too.
+- **Needs replacing**: read the committee's note, then press **Replace File** and send the right document.
 
 ## If something goes wrong
 
-- If the message "The file is too large" appears, make the photo or scan smaller and try again.
-- If the message "This type of file is not accepted" appears, use a photo (JPG or PNG) or a PDF as shown under the name of the document.
+- If it says the file is too large, make the photo or scan smaller and try again.
+- If it says the type of file does not fit, choose a file in the format shown under the name of the document.
 - If a photo from an iPhone cannot be read, open **Settings > Camera > Formats**, choose **Most Compatible**, then take the photo again.
-- If a message says your access time has run out, open **Check status** again and enter the registration number and the date of birth.
+- If it asks you to check the status again, open **Check status** and enter the registration number and the date of birth.

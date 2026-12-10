@@ -7,8 +7,8 @@ use CodeIgniter\Router\RouteCollection;
  *
  * Overhaul stage 3: the old PHP pages are gone with the old tables. The routes keep their names (links
  * and menus still work) and show the "sedang diperbarui" page until the React pages arrive (the settings
- * came back in stage 4, /daftar in stage 5): /cek-status and the private link in stage 6,
- * the staff pages in stage 8 (docs/overhaul-plan.md section 4).
+ * came back in stage 4, /daftar in stage 5, /cek-status and the private link in stage 6): the staff
+ * pages in stage 8 (docs/overhaul-plan.md section 4).
  *
  * @var RouteCollection $routes
  */
@@ -60,6 +60,16 @@ $routes->group('daftar', ['namespace' => 'Modules\Pendaftaran\Controllers'], sta
     $routes->post('berkas/hapus', 'Daftar::removeUpload', ['as' => 'daftar.berkas.hapus']);
     $routes->get('selesai', 'Daftar::done', ['as' => 'daftar.selesai']);
 });
-$routes->get('cek-status', $updating, ['as' => 'cek-status']);
-$routes->get('cek-status/data', $updating, ['as' => 'cek-status.data']);
-$routes->get('tautan/(:segment)', $updating, ['as' => 'tautan']);
+
+// Applicant access without an account (overhaul stage 6, D-008): number + date of birth or the private link
+// open the status page for this browser session. The card PDF (/cek-status/kartu) belongs to Kartu.
+$routes->group('', ['namespace' => 'Modules\Pendaftaran\Controllers'], static function (RouteCollection $routes): void {
+    $routes->get('cek-status', 'CekStatus::index', ['as' => 'cek-status']);
+    $routes->post('cek-status', 'CekStatus::check');
+    $routes->get('cek-status/data', 'CekStatus::show', ['as' => 'cek-status.data']);
+    $routes->get('cek-status/ubah', 'CekStatus::edit', ['as' => 'cek-status.ubah']);
+    $routes->post('cek-status/ubah', 'CekStatus::update');
+    $routes->post('cek-status/berkas', 'CekStatus::upload', ['as' => 'cek-status.berkas']);
+    $routes->post('cek-status/keluar', 'CekStatus::signOut', ['as' => 'cek-status.keluar']);
+    $routes->get('tautan/([A-Za-z0-9_-]+)', 'CekStatus::link/$1', ['as' => 'tautan']);
+});

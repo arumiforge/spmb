@@ -137,21 +137,39 @@ Tekan **Lihat jadwal pendaftaran** untuk melihat semua gelombang. Untuk bantuan,
 
 ## Mengecek status pendaftaran
 
-1. Buka halaman [Cek Status](/cek-status).
-2. Ketik **nomor pendaftaran** dan pilih **tanggal lahir** calon murid.
-3. Tekan **Cek Status**.
-4. Halaman **Data Pendaftar** menampilkan status pendaftaran, status berkas, dan data yang Anda isi.
-5. Setelah selesai, tekan **Keluar**, terutama jika memakai ponsel atau komputer orang lain.
+Anda tidak perlu akun. Cukup nomor pendaftaran dan tanggal lahir calon murid. Setelah mendaftar, halaman status langsung bisa dibuka dari HP atau komputer yang sama.
 
-- Jika muncul tulisan "Data tidak ditemukan", maka periksa kembali nomor pendaftaran dan tanggal lahir.
-- Jika muncul tulisan "Terlalu banyak percobaan", maka tunggu satu menit lalu coba lagi.
-- Jika lupa nomor pendaftaran, maka hubungi panitia dengan menyebutkan nama lengkap dan tanggal lahir calon murid.
+1. Buka halaman [Cek Status](/cek-status).
+2. Ketik **Nomor pendaftaran** dan pilih **Tanggal lahir calon murid**.
+3. Tekan **Cek Status**.
+4. Halaman **Data Pendaftar** terbuka.
+5. Setelah selesai, tekan **Keluar**, terutama jika memakai HP atau komputer orang lain.
+
+Anda juga bisa membuka **tautan pribadi** dari halaman **Pendaftaran berhasil**. Tautan itu langsung membuka **Data Pendaftar** tanpa mengetik nomor.
+
+- Jika muncul "Data tidak ditemukan. Periksa lagi nomor pendaftaran dan tanggal lahir.", maka periksa kembali keduanya. Halaman ini tidak memberi tahu mana yang salah, supaya data calon murid tetap aman.
+- Jika muncul "Terlalu banyak percobaan", maka tunggu satu menit, lalu coba lagi.
+- Jika muncul "Tautan ini tidak berlaku lagi", maka cek status dengan nomor pendaftaran dan tanggal lahir.
+- Jika lupa nomor pendaftaran, maka hubungi panitia dan sebutkan nama lengkap serta tanggal lahir calon murid.
+
+## Isi halaman Data Pendaftar
+
+- **Nomor pendaftaran**, kelas, gelombang, dan tanggal daftar.
+- **Perkembangan pendaftaran**: status pendaftaran, berkas, dan tes pemetaan. Hasil seleksi, pembayaran, dan perlengkapan bertuliskan **Belum ada** sampai informasinya tersedia.
+- **Kartu pendaftaran**: tombol **Unduh Kartu (PDF)**.
+- **Jadwal tes**: hari, jam, dan ruang tes. Jika jadwal belum ada, tertulis bahwa jadwal akan diinformasikan melalui website resmi SPMB dan WhatsApp yang terdaftar.
+- **Berkas**: semua berkas dan statusnya. Berkas yang perlu diganti bisa diunggah lagi di sini.
+- **Alamat dan kontak** yang Anda isi.
 
 ## Memperbaiki alamat dan kontak
 
 1. Buka **Data Pendaftar** lewat Cek Status atau tautan pribadi.
 2. Tekan **Perbaiki Alamat dan Kontak**.
-3. Ubah alamat, nomor HP, nomor WhatsApp, atau email. Untuk pindah desa, pilih lagi wilayahnya mulai dari provinsi.
+3. Ubah alamat, RT, RW, desa, kecamatan, kabupaten atau kota, provinsi, kode pos, nomor HP, nomor WhatsApp, atau email.
 4. Tekan **Simpan Perubahan**.
+5. Muncul "Perubahan data sudah disimpan."
 
-> **Catatan:** Nama, tanggal lahir, NIK, NISN, dan data identitas lain hanya bisa diubah oleh panitia. Hubungi panitia jika ada yang salah.
+> **Catatan:** Nama, tanggal lahir, NIK, NISN, dan data identitas lain hanya bisa diubah panitia. Hubungi panitia jika ada yang salah. Setiap perubahan dicatat dan bisa dilihat panitia.
+
+- Jika muncul tulisan merah di bawah kotak isian, maka perbaiki isian itu, lalu tekan **Simpan Perubahan** lagi.
+- Jika pendaftaran sudah dibatalkan, maka data tidak bisa diubah. Hubungi panitia.

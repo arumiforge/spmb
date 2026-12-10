@@ -87,6 +87,12 @@ class RegistrationForm
      */
     private const CHOICES = ['gender', 'religion', 'contact_phone_owner'];
 
+    /**
+     * Fields parents may correct themselves on /cek-status/ubah (D-008): address and contact. Identity,
+     * school and parent data stay with staff.
+     */
+    public const SELF_EDITABLE = ['address', 'rt', 'rw', 'village', 'district', 'regency', 'province', 'postal_code', 'phone', 'contact_phone', 'contact_phone_owner', 'alt_phone', 'contact_email'];
+
     private readonly FormFields $fields;
 
     public function __construct(?FormFields $fields = null)
@@ -166,6 +172,40 @@ class RegistrationForm
         [$data, $choiceErrors] = self::classAndStatements($posted, $data);
 
         return [$data, $errors + $choiceErrors];
+    }
+
+    /**
+     * The SELF_EDITABLE fields shown on the public form, in form order.
+     *
+     * @return list<string>
+     */
+    public function selfEditable(): array
+    {
+        return array_values(array_intersect($this->visible(), self::SELF_EDITABLE));
+    }
+
+    /**
+     * Cleans and checks only $fields of a posted form (the same rules as check()).
+     *
+     * @param array<string, mixed> $posted
+     * @param list<string>         $fields
+     *
+     * @return array{0: array<string, string|null>, 1: array<string, string>}
+     */
+    public function checkFields(array $posted, array $fields): array
+    {
+        $data   = self::clean($posted, $fields);
+        $errors = [];
+
+        foreach ($fields as $field) {
+            $error = $this->fieldError($field, $data[$field] ?? null, false);
+
+            if ($error !== null) {
+                $errors[$field] = $error;
+            }
+        }
+
+        return [$data, $errors];
     }
 
     /**

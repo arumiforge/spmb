@@ -821,3 +821,31 @@ into another module checks `service('modules')->isEnabled()` first unless that m
 `FooterLinks` no longer collects switched-off routes itself. `ModuleRoutesTest` guards the rule.
 Consequences: D-139 switches every module on for the first client, but the switches stay for other schools, so the
 rule and its tests stay.
+
+## D-148 — Stage 6 choices for applicant access and the card (2026-12-10)
+Context: Stage 6 rebuilt `/cek-status`, the private link, the status page, the correction form, the card download
+and the card check page in React (D-008, D-034, D-035, D-121). A few points were open.
+Decision:
+- A failed lookup is a flash under its own key `check_error`, shown inside the form, not a toast: the same text for
+  a wrong number, a wrong date or both. Lookups are limited per IP also when the data is right. The private link
+  has its own bucket at twice the lookup limit, because its token is long and random and a family on a shared
+  network should not lose the link after a few lookups.
+- The status page shows six areas in a fixed order. Result, payment and equipment are placeholders (group `later`,
+  no status, "Belum ada") until stages 13, 16 and 17 fill them; areas of switched-off modules are left out.
+- Applicants may upload a file only for an upload type that is missing (`belum`) or that the committee rejected or
+  asked to fix (`ditolak`, `perlu_diperbaiki`, labelled "Perlu diganti"). Files waiting for review or accepted
+  cannot be replaced, so the committee checks the same file. The applicant "send later" choice and viewing the own
+  file are not offered on the new page.
+- Parents may edit only `RegistrationForm::SELF_EDITABLE` (address, RT/RW, region names, postal code, phones, phone
+  owner, email), limited to the fields the public form shows. Region fields are typed names; a changed name clears
+  its stored code. Cancelled registrations cannot be edited. Changes are saved through `RegistrationService`, so
+  the model audit records them.
+- When the card is not available yet (or the registration is cancelled), `/cek-status/kartu` redirects to the
+  status page with a warning instead of rendering its own page.
+- The card photo is the current file of the document type marked `show_on_card` (Berkas on), unless it was
+  rejected; without one the card keeps the "Tempel pas foto" box.
+- `/kartu/<token>` shows only the state, number, name, class and wave (UU PDP), plus a link for staff with
+  `pendaftar.view`; it is `noindex` and not cached.
+Consequences: Stages 13, 16 and 17 fill their area on `/cek-status/data` by replacing the placeholder in
+`CekStatus::areas()`. The old applicant-side "Kirim Menyusul" is gone until a decision brings it back.
+

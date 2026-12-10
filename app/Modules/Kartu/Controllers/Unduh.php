@@ -18,26 +18,18 @@ use Modules\Pendaftaran\Models\RegistrationModel;
  */
 class Unduh extends BaseController
 {
-    public function index(): ResponseInterface|string
+    public function index(): ResponseInterface
     {
         $id        = service('applicantAccess')->id();
         $applicant = $id === null ? null : model(RegistrationModel::class, false)->withStudent($id);
 
         if ($applicant === null) {
-            return redirect()->to(site_url('cek-status'))->with('warning', lang('Kartu.needCheck'));
+            return redirect()->to(url_to('cek-status'))->with('warning', lang('Kartu.needCheck'));
         }
 
         if (! CardAvailability::allows($applicant)) {
-            $cancelled = $applicant['status'] === 'cancelled';
-
-            return view('Modules\Kartu\Views\unavailable', [
-                'title'       => lang('Kartu.title'),
-                'breadcrumbs' => [['label' => lang('App.home'), 'url' => '/'], ['label' => lang('Pendaftaran.checkCrumb'), 'url' => 'cek-status/data'], ['label' => lang('Kartu.title')]],
-                'notice'      => [
-                    'title' => lang($cancelled ? 'Kartu.cancelledTitle' : 'Kartu.notYetTitle'),
-                    'text'  => lang($cancelled ? 'Kartu.cancelledApplicant' : 'Kartu.notYetText'),
-                ],
-            ]);
+            // The status page explains why (waiting for the check, or cancelled).
+            return redirect()->to(url_to('cek-status.data'))->with('warning', lang($applicant['status'] === 'cancelled' ? 'Kartu.cancelledApplicant' : 'Kartu.notYetText'));
         }
 
         $token = (new CardTokenService())->tokenFor((int) $applicant['id']);

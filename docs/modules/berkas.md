@@ -20,8 +20,7 @@ document status of each applicant. Requires the Pendaftaran module.
 | `POST /admin/berkas/{docId}/periksa` | `pendaftar.verifikasi` | `status=valid\|invalid`, `note` (required for invalid), `kembali=antrean` (opens the next waiting document) or `pendaftar` (back to `/admin/pendaftar/{id}#berkas-{typeId}`) |
 | `GET /admin/berkas/{docId}/lihat` | `pendaftar.view` | The stored file |
 | `POST /admin/pendaftar/{id}/berkas/{typeId}` | `pendaftar.edit` | Upload on the applicant's behalf (field `berkas`), or `aksi=menyusul` |
-| `POST /cek-status/berkas/{typeId}` | applicant grant | Applicant upload (field `berkas`) or `aksi=menyusul`; no grant → redirect to `/cek-status` with a friendly message; back to `/cek-status/data#berkas-{typeId}` |
-| `GET /cek-status/berkas/{docId}` | applicant grant | The applicant's own current file; anything else → 404 |
+| `POST /cek-status/berkas` | applicant grant | Applicant upload from the status page (stage 6, `Pendaftaran\\Controllers\\CekStatus::upload`, JSON): only for documents that are `belum`, `ditolak` or `perlu_diperbaiki`. "Send later" (`menyusul`) and viewing the own file are not offered to applicants since the overhaul. |
 | `GET /berkas/contoh/{code}` | none (public) | Example file of a type (`Contoh::download`); 404 unless the type is active (not deleted), `template_enabled = 1` and the file exists |
 
 Files are sent with the stored `Content-Type`, `Content-Disposition: inline;

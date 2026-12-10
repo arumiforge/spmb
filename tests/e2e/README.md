@@ -5,6 +5,11 @@ Browser tests that drive the real app. `daftar.e2e.test.mjs` registers one child
 (number and private link). The Tahfidz test also checks the statements rule of D-116: the send button stays off until
 every required statement is ticked and turns off again after a value is changed.
 
+`cek-status.e2e.test.mjs` (stage 6) registers a Kelas Reguler child (at 1280×900 and 390×844), then in a fresh
+browser looks the child up on `/cek-status` with a wrong date (one generic message) and the right one, corrects the
+address on `/cek-status/ubah`, downloads the card PDF, signs out, and opens the private link in another fresh
+browser. It needs the default card rule `Kartu.availableWhen = immediately`.
+
 Playwright is installed globally on the development and CI machines, not in `package.json`; the tests load it with
 `createRequire` (`NODE_PATH` must point at the global modules, check with `node -e "require('playwright')"`). They use
 node's own test runner.
@@ -18,7 +23,9 @@ node's own test runner.
 3. In another terminal: `npm run test:e2e`, or `node --test 'tests/e2e/*.test.mjs'`.
    Another address: `BASE_URL=http://localhost:8093 npm run test:e2e`.
 
-Every run registers new children with unique names, so it can run again on the same database. When a test fails it
+Every run registers new children with unique names, so it can run again on the same database. The status
+lookups use 4 of the 5 attempts a minute per IP (`Pendaftaran.statusCheckAttempts`), so wait a minute before
+running the suite again. When a test fails it
 prints the page address, failed server answers and browser errors, and saves a screenshot to `tests/e2e/output/`
 (not committed).
 
@@ -29,5 +36,7 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
 ## Files
 
 - `daftar.e2e.test.mjs` — the registration scenarios.
+- `cek-status.e2e.test.mjs` — register → check status → edit → card → private link.
+- `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step.

@@ -8,6 +8,9 @@ use App\Controllers\Branding;
 use chillerlan\QRCode\Common\EccLevel;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
+use Modules\Berkas\Models\DocumentTypeModel;
+use Modules\Berkas\Models\StudentDocumentModel;
+use Modules\Berkas\Services\DocumentStorage;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Pendaftaran\Models\StudentModel;
 use Modules\Referensi\Models\SchoolModel;
@@ -89,7 +92,7 @@ class CardPdf
 
         $this->header($pdf, $card['academicYear']);
         $this->body($pdf, $card);
-        $this->photoBox($pdf);
+        $this->photoBox($pdf, self::photoPath($applicant));
         $this->qr($pdf, site_url('kartu/' . $token), 155, 87, 36);
 
         $pdf->SetFont('Helvetica', '', 7);
@@ -169,13 +172,62 @@ class CardPdf
         }
     }
 
-    private function photoBox(CardDocument $pdf): void
+    /**
+     * The 3 x 4 photo box: the photo uploaded with the registration (the document type marked "show on
+     * card", stored as JPEG by Berkas) fitted inside the frame, or a "paste a photo here" note.
+     */
+    private function photoBox(CardDocument $pdf, ?string $photo): void
     {
         $pdf->SetLineWidth(0.2);
         $pdf->Rect(158, 43, 30, 40);
+
+        if ($photo !== null) {
+            $size = @getimagesize($photo);
+
+            if (is_array($size) && $size[0] > 0 && $size[1] > 0 && ($size[2] ?? null) === IMAGETYPE_JPEG) {
+                $scale = min(30 / $size[0], 40 / $size[1]);
+                $w     = $size[0] * $scale;
+                $h     = $size[1] * $scale;
+
+                try {
+                    $pdf->Image($photo, 158 + (30 - $w) / 2, 43 + (40 - $h) / 2, $w, $h, 'JPG');
+
+                    return;
+                } catch (Throwable) {
+                    // An unreadable file falls back to the empty box.
+                }
+            }
+        }
+
         $pdf->SetFont('Helvetica', '', 7);
         $pdf->SetXY(158, 59);
         $pdf->MultiCell(30, 3.5, $this->latin(lang('Kartu.pdfPhoto')), 0, 'C');
+    }
+
+    /**
+     * Absolute path of the registration's card photo, or null (no photo type, no file, Berkas off).
+     *
+     * @param array<string, mixed> $applicant
+     */
+    public static function photoPath(array $applicant): ?string
+    {
+        if (! service('modules')->isEnabled('Berkas') || empty($applicant['id'])) {
+            return null;
+        }
+
+        $type = model(DocumentTypeModel::class, false)->cardPhoto();
+
+        if ($type === null) {
+            return null;
+        }
+
+        $doc = model(StudentDocumentModel::class, false)->of((int) $applicant['id'], (int) $type['id']);
+
+        if ($doc === null || in_array($doc['status'], ['ditolak'], true)) {
+            return null;
+        }
+
+        return (new DocumentStorage())->path(isset($doc['file_path']) ? (string) $doc['file_path'] : null);
     }
 
     /**
