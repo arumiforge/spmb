@@ -8,10 +8,13 @@ use App\Libraries\Inertia\Factory as InertiaFactory;
 use App\Libraries\Language;
 use App\Libraries\Locales;
 use App\Libraries\Menu;
+use App\Libraries\ModuleFileLocator;
 use App\Libraries\ModuleRegistry;
 use App\Libraries\TwoFactor;
 use App\Models\AuditLogModel;
 use App\Models\UserTwoFactorModel;
+use CodeIgniter\Autoloader\FileLocatorCached;
+use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Config\BaseService;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\SiteURI;
@@ -76,6 +79,28 @@ class Services extends BaseService
     public static function existingRequest(): ?object
     {
         return static::$mocks['request'] ?? static::$instances['request'] ?? null;
+    }
+
+    /**
+     * File locator that names module files by their module namespace (App\Libraries\ModuleFileLocator).
+     *
+     * @return FileLocatorInterface
+     */
+    public static function locator(bool $getShared = true)
+    {
+        if ($getShared) {
+            if (! isset(static::$instances['locator'])) {
+                $locator = new ModuleFileLocator(static::autoloader());
+
+                static::$instances['locator'] = class_exists(Optimize::class) && (new Optimize())->locatorCacheEnabled
+                    ? new FileLocatorCached($locator)
+                    : $locator;
+            }
+
+            return static::$mocks['locator'] ?? static::$instances['locator'];
+        }
+
+        return new ModuleFileLocator(static::autoloader());
     }
 
     /**

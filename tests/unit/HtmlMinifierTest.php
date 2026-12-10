@@ -36,4 +36,16 @@ final class HtmlMinifierTest extends CIUnitTestCase
     {
         $this->assertSame('<!--[if IE]>x<![endif]-->', HtmlMinifier::minify('<!--[if IE]>x<![endif]-->'));
     }
+
+    public function testLeavesAServerRenderedReactAppAsItIs(): void
+    {
+        // React separates adjacent text nodes with <!-- --> and hydrates against the exact text (stage 7).
+        $app  = "<div data-server-rendered=\"true\" id=\"app\"><p>Langkah <!-- -->1</p>\n    <p>Baris\n    dua</p></div>\n";
+        $html = "<html>\n    <head>\n        <!-- komentar -->\n    </head>\n<body>\n" . $app . '</body></html>';
+        $min  = HtmlMinifier::minify($html);
+
+        $this->assertStringContainsString($app, $min);
+        $this->assertStringNotContainsString('komentar', $min);
+        $this->assertStringContainsString("<html>\n<head>", $min);
+    }
 }

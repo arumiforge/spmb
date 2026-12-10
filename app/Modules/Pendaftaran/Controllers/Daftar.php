@@ -99,7 +99,7 @@ class Daftar extends BaseController
             'Pendaftaran/Daftar',
             PublicProps::with($props),
             lang: PublicProps::lang(['Daftar', 'Kit']),
-            viewData: ['title' => lang('Daftar.title') . ' · ' . setting('School.name')],
+            viewData: PublicProps::seo(lang('Daftar.title'), lang('Daftar.intro', [AcademicYearModel::currentCode()])),
             ssr: true,
         );
     }

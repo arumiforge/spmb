@@ -9,7 +9,7 @@ import type { RequirementDocument } from './types';
 
 const tone = {
     required: 'border-primary/30 bg-primary/10 text-primary',
-    neutral: 'border-border bg-muted text-muted-foreground',
+    neutral: 'border-border bg-muted text-foreground/80',
     warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200',
 };
 

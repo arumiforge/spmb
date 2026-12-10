@@ -26,12 +26,13 @@ export function WaveStatusBadge({ status }: { status: WaveStatus }) {
 
 function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
     return (
-        <div className="flex items-start gap-2.5">
-            <Icon name={icon} className="mt-0.5 size-4 text-muted-foreground" />
-            <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="text-sm font-medium text-foreground">{children}</dd>
-            </div>
+        // A <div> inside <dl> may hold only <dt>/<dd>, so the icon sits inside the <dt>.
+        <div className="relative min-w-0 ps-6.5">
+            <dt className="text-xs text-muted-foreground">
+                <Icon name={icon} className="absolute start-0 top-0.5 size-4" />
+                {label}
+            </dt>
+            <dd className="text-sm font-medium text-foreground">{children}</dd>
         </div>
     );
 }

@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 
+import { AppReady } from '@/components/AppReady';
 import { resolvePage } from '@/lib/pages';
 
 // Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages (plan 1.2).
@@ -23,9 +24,18 @@ void createInertiaApp({
     setup({ el, App, props }) {
         // Pages rendered by spmb-ssr (D-142) arrive with HTML inside #app: hydrate it instead of rendering again.
         if (el.hasAttribute('data-server-rendered')) {
-            hydrateRoot(el, <App {...props} />);
+            hydrateRoot(
+                el,
+                <AppReady el={el}>
+                    <App {...props} />
+                </AppReady>,
+            );
         } else {
-            createRoot(el).render(<App {...props} />);
+            createRoot(el).render(
+                <AppReady el={el}>
+                    <App {...props} />
+                </AppReady>,
+            );
         }
     },
     progress: { color: 'var(--brand)' },

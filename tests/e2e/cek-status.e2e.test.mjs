@@ -7,7 +7,7 @@ import { rmSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 
 import { writeFixtures } from './fixtures.mjs';
-import { BASE_URL, DESKTOP, PHONE, assertServerUp, byTestId, chromium, uniqueWord, withPage } from './helpers.mjs';
+import { BASE_URL, DESKTOP, PHONE, assertServerUp, byTestId, chromium, open, uniqueWord, withPage } from './helpers.mjs';
 import { GENERAL_STATEMENT, chooseClass, fillForm, submitAndCheck, tick } from './register.mjs';
 
 let browser;
@@ -42,7 +42,7 @@ async function register(page, name) {
 
 /** Fills /cek-status and sends it. */
 async function lookUp(page, number, birthDate) {
-    const response = await page.goto(`${BASE_URL}/cek-status`);
+    const response = await open(page, '/cek-status');
     assert.equal(response?.status(), 200, `GET /cek-status answered ${response?.status()}`);
     await byTestId(page, 'cek-status-number').fill(number);
     await byTestId(page, 'cek-status-birth').fill(birthDate);
@@ -67,7 +67,7 @@ for (const viewport of [DESKTOP, PHONE]) {
             // Registering opens the status page in the same browser right away (no number needed).
             await withPage(browser, 'cek-status-daftar', viewport, async (page) => {
                 applicant = await register(page, name);
-                await page.goto(`${BASE_URL}/cek-status`);
+                await open(page, '/cek-status');
                 await page.waitForURL(/\/cek-status\/data(?:[?#]|$)/);
             });
 
@@ -110,7 +110,7 @@ for (const viewport of [DESKTOP, PHONE]) {
             await withPage(browser, 'tautan', viewport, async (page) => {
                 const { link } = applicant;
                 assert.match(link, /tautan\//, `the private link "${link}" does not point at /tautan/<token>`);
-                await page.goto(new URL(link, BASE_URL).toString());
+                await open(page, link);
                 await page.waitForURL(/\/cek-status\/data(?:[?#]|$)/);
                 assert.match(await byTestId(page, 'cek-status-name').innerText(), new RegExp(name));
             });
