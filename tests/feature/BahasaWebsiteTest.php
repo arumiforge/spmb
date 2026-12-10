@@ -121,8 +121,11 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         $body  = (string) $page->getBody();
         $props = $this->inertiaPage($page)['props'];
 
-        // Built assets and the sign-in link stay unprefixed; page links get the prefix.
-        $this->assertStringContainsString(base_url('build/'), $body);
+        // Built assets and the sign-in link stay unprefixed; page links get the prefix. Asset tags exist only
+        // after `npm run build` (the PHP job in CI has no build).
+        if (is_file(FCPATH . 'build/.vite/manifest.json')) {
+            $this->assertStringContainsString(base_url('build/'), $body);
+        }
         $this->assertStringNotContainsString('/en/build/', $body);
         $this->assertSame(base_url('masuk'), $props['urls']['login']);
         $this->assertStringNotContainsString('/en/masuk', $body);
