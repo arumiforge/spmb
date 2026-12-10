@@ -64,6 +64,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/project-thread-r51zsa` | session overhaul-7 (coordinator) | Overhaul stage 7: public site in React with SSR (`/`, persyaratan, jadwal, tanya jawab, panduan), Asisten widget, SEO meta | in progress |
 | `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | merged into `react` (#74) |
 | `claude/module-routes-tests` | session overhaul-6 | Tests from PR #55 into `react` (D-147); #55 and #58 (old PRs into `main`) closed with comments | merged into `react` (#73) |
 | `claude/overhaul-5-daftar` | session overhaul-5 (coordinator) | Overhaul stage 5: public registration `/daftar` and `/daftar/selesai` in React (3 sub-agents, D-146) | merged into `react` (#72) |
