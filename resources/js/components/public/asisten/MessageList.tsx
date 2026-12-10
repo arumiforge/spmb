@@ -5,13 +5,7 @@ import { cn } from '@/lib/utils';
 
 import type { AsistenAnswer } from './api';
 import type { Item } from './store';
-
-type Texts = Record<string, string>;
-
-/** A label of the widget (PublicProps::asisten() sends them resolved); a gap shows the key, never breaks. */
-export function text(texts: Texts, key: string): string {
-    return texts[key] ?? key;
-}
+import { text, type Texts } from './text';
 
 /** The school's assistant picture, or a Hugeicons question bubble. Decorative: the names say who speaks. */
 export function AsistenAvatar({ picture, className }: { picture: string | null; className?: string }) {
@@ -71,7 +65,7 @@ export function AssistantRow({ picture, children }: { picture: string | null; ch
             <span className="grid size-7 shrink-0 place-items-center text-primary" aria-hidden="true">
                 <AsistenAvatar picture={picture} className="size-7" />
             </span>
-            <div className="min-w-0 max-w-[85%] rounded-2xl rounded-es-sm bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+            <div className="max-w-[85%] min-w-0 rounded-2xl rounded-es-sm bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
                 {children}
             </div>
         </div>
@@ -114,11 +108,7 @@ function Answer({ item, data, texts, picture, busy, onRetry, onAskAi }: AnswerPr
                     {data.title}
                 </p>
             )}
-            {data.html ? (
-                <AnswerHtml html={data.html} />
-            ) : (
-                data.message && <p dir="auto">{data.message}</p>
-            )}
+            {data.html ? <AnswerHtml html={data.html} /> : data.message && <p dir="auto">{data.message}</p>}
             {data.masked && <p className="mt-2 text-xs text-muted-foreground">{text(texts, 'maskedNote')}</p>}
             {data.source && (
                 <p className="mt-2">

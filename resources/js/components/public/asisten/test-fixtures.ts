@@ -63,7 +63,7 @@ type Reply = Response | Error | ((body: URLSearchParams) => Response | Error);
  */
 export function mockFetch(...replies: Reply[]) {
     const posts: URLSearchParams[] = [];
-    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
         if (!init?.method || init.method === 'GET') {
             return json({ ok: true, csrf: csrf() });
         }

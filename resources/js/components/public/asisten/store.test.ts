@@ -29,7 +29,10 @@ describe('asisten store and client', () => {
     });
 
     it('reads only well-formed entries and survives broken storage', () => {
-        sessionStorage.setItem('kunci', JSON.stringify([{ k: 'anda', t: 'Halo' }, { k: 'x' }, 5, { k: 'asisten', d: { type: 'qa' } }]));
+        sessionStorage.setItem(
+            'kunci',
+            JSON.stringify([{ k: 'anda', t: 'Halo' }, { k: 'x' }, 5, { k: 'asisten', d: { type: 'qa' } }]),
+        );
         expect(readStored('kunci')).toEqual([
             { k: 'anda', t: 'Halo' },
             { k: 'asisten', d: { type: 'qa' } },
@@ -40,16 +43,19 @@ describe('asisten store and client', () => {
     });
 
     it('fetches the token once and sends it with every question', async () => {
-        const { fetchMock, posts } = mockFetch(json({ ok: true, type: 'choice', csrf: csrf('token-2') }), json({ ok: true, type: 'qa' }));
+        const { fetchMock, posts } = mockFetch(
+            json({ ok: true, type: 'choice', csrf: csrf('token-2') }),
+            json({ ok: true, type: 'qa' }),
+        );
 
         expect(hasToken()).toBe(false);
         await ask(options, { pilihan: '4' });
         await ask(options, { pertanyaan: 'biaya?' });
 
         expect(fetchMock.mock.calls.filter(([, init]) => !init?.method)).toHaveLength(1);
-        expect(posts[0].get('csrf_test_name')).toBe('token-1');
-        expect(posts[1].get('csrf_test_name')).toBe('token-2');
-        expect((fetchMock.mock.calls[2][1]?.headers as Record<string, string>)['X-CSRF-TOKEN']).toBe('token-2');
+        expect(posts[0]?.get('csrf_test_name')).toBe('token-1');
+        expect(posts[1]?.get('csrf_test_name')).toBe('token-2');
+        expect((fetchMock.mock.calls[2]?.[1]?.headers as Record<string, string>)['X-CSRF-TOKEN']).toBe('token-2');
         expect(hasToken()).toBe(true);
     });
 
@@ -73,12 +79,16 @@ describe('asisten store and client', () => {
 
         const items = asistenStore.getSnapshot().items;
         expect(items.map((one) => one.entry.k)).toEqual(['anda', 'asisten', 'anda', 'asisten']);
-        expect(items[3].keep).toBe(false);
-        expect(items[3].entry).toMatchObject({ d: { type: 'error', message: 'Pesan belum terkirim.', retry: true } });
+        expect(items[3]?.keep).toBe(false);
+        expect(items[3]?.entry).toMatchObject({ d: { type: 'error', message: 'Pesan belum terkirim.', retry: true } });
 
         const stored = readStored(options.storageKey);
         expect(stored).toHaveLength(3);
-        expect(stored[1]).toEqual({ k: 'asisten', d: { ok: true, type: 'choice', title: 'Biaya' }, p: { pilihan: '4' } });
+        expect(stored[1]).toEqual({
+            k: 'asisten',
+            d: { ok: true, type: 'choice', title: 'Biaya' },
+            p: { pilihan: '4' },
+        });
 
         for (let i = 0; i < MAX_STORED; i++) {
             asistenStore.add({ k: 'anda', t: `Pertanyaan ${i}` });
@@ -106,7 +116,9 @@ describe('asisten store and client', () => {
         asistenStore.restart(options, 'Percakapan dimulai dari awal.');
         expect(posts).toHaveLength(0);
         expect(sessionStorage.getItem(options.storageKey)).toBeNull();
-        expect(asistenStore.getSnapshot().items.map((one) => one.entry)).toEqual([{ k: 'catatan', t: 'Percakapan dimulai dari awal.' }]);
+        expect(asistenStore.getSnapshot().items.map((one) => one.entry)).toEqual([
+            { k: 'catatan', t: 'Percakapan dimulai dari awal.' },
+        ]);
 
         await fetchToken(options.startUrl);
         asistenStore.restart(options, 'Lagi.');

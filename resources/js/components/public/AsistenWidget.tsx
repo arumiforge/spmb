@@ -6,12 +6,19 @@ import { Icon } from '@/icons/Icon';
 import { cn } from '@/lib/utils';
 
 import { fetchToken, hasToken } from './asisten/api';
-import { AsistenAvatar, AssistantRow, MessageList, text } from './asisten/MessageList';
+import { AsistenAvatar, AssistantRow, MessageList } from './asisten/MessageList';
 import { asistenStore, mask, type Item, type SendOptions } from './asisten/store';
+import { text } from './asisten/text';
 import type { AsistenWidget as AsistenWidgetData } from './types';
 
 /** Phones get a full-height modal sheet; from 40rem (Tailwind sm) a panel above the button. */
 const WIDE = '(min-width: 40rem)';
+
+/**
+ * The last screen width the widget saw (set in an effect only). The next Inertia page starts from it, so a panel
+ * left open on a wide screen does not flash as a modal sheet for one frame. Server and first render: false.
+ */
+let lastWide = false;
 
 /**
  * "Tanya Asisten" (D-110) on the public React pages: a round button in the bottom corner (inline end, so it
@@ -27,9 +34,13 @@ const WIDE = '(min-width: 40rem)';
  * button moves above it. Rendered on the server: reads only props during render.
  */
 export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
-    const state = useSyncExternalStore(asistenStore.subscribe, asistenStore.getSnapshot, asistenStore.getServerSnapshot);
+    const state = useSyncExternalStore(
+        asistenStore.subscribe,
+        asistenStore.getSnapshot,
+        asistenStore.getServerSnapshot,
+    );
     const { texts, picture, storageKey, startUrl, askUrl, maxLength } = asisten;
-    const [wide, setWide] = useState(false);
+    const [wide, setWide] = useState(() => lastWide);
     const [question, setQuestion] = useState('');
     const titleRef = useRef<HTMLHeadingElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -51,7 +62,10 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
         }
 
         const query = window.matchMedia(WIDE);
-        const change = () => setWide(query.matches);
+        const change = () => {
+            lastWide = query.matches;
+            setWide(query.matches);
+        };
         change();
 
         // A panel left open on the previous page stays open on wide screens only.
@@ -144,7 +158,10 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
                         data-testid="asisten-launcher"
                         className="fixed end-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-colors hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring data-[state=open]:bg-primary/85 md:end-6 md:bottom-6 [body:has([data-asisten-raise])_&]:bottom-[calc(6rem+env(safe-area-inset-bottom))]"
                     >
-                        <span className="grid size-10 place-items-center overflow-hidden rounded-full" aria-hidden="true">
+                        <span
+                            className="grid size-10 place-items-center overflow-hidden rounded-full"
+                            aria-hidden="true"
+                        >
                             <AsistenAvatar picture={picture} className={picture ? 'size-10' : 'size-7'} />
                         </span>
                         <span className="sr-only">{text(texts, 'launcher')}</span>
@@ -219,7 +236,10 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
                         </DialogPrimitive.Close>
                     </div>
 
-                    <div id="asisten-catatan" className="space-y-1.5 border-b bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground">
+                    <div
+                        id="asisten-catatan"
+                        className="space-y-1.5 border-b bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground"
+                    >
                         <p className="flex items-start gap-2">
                             <Icon name="security-check" className="mt-px size-4" />
                             <span>{text(texts, 'notice')}</span>
@@ -253,7 +273,11 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
                                 </p>
                             </AssistantRow>
                             {asisten.choices.length > 0 && (
-                                <div role="group" aria-label={text(texts, 'quickChoices')} className="flex flex-wrap gap-2 ps-9">
+                                <div
+                                    role="group"
+                                    aria-label={text(texts, 'quickChoices')}
+                                    className="flex flex-wrap gap-2 ps-9"
+                                >
                                     {asisten.choices.map((choice) =>
                                         choice.kind === 'answer' || !choice.url ? (
                                             <button
@@ -275,7 +299,9 @@ export function AsistenWidget({ asisten }: { asisten: AsistenWidgetData }) {
                                                 target={choice.external ? '_blank' : undefined}
                                                 className={chip}
                                             >
-                                                {choice.kind === 'whatsapp' && <Icon name="whatsapp" className="size-4" />}
+                                                {choice.kind === 'whatsapp' && (
+                                                    <Icon name="whatsapp" className="size-4" />
+                                                )}
                                                 <bdi>{choice.label}</bdi>
                                                 {choice.external && (
                                                     <span className="sr-only"> {text(texts, 'opensNewTab')}</span>

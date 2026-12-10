@@ -84,7 +84,7 @@ export async function ask(urls: AsistenUrls, params: AskParams, retried = false)
     }
 
     const response = await fetch(urls.askUrl, { method: 'POST', body, headers: extra, credentials: 'same-origin' });
-    let data: AsistenAnswer | null = null;
+    let data: AsistenAnswer | null;
 
     try {
         data = (await response.json()) as AsistenAnswer;

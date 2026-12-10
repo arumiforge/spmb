@@ -11,9 +11,7 @@ import { ask, hasToken, type AskParams, type AsistenAnswer, type AsistenUrls } f
  */
 
 export type Entry =
-    | { k: 'anda'; t: string }
-    | { k: 'catatan'; t: string }
-    | { k: 'asisten'; d: AsistenAnswer; p?: AskParams | null };
+    { k: 'anda'; t: string } | { k: 'catatan'; t: string } | { k: 'asisten'; d: AsistenAnswer; p?: AskParams | null };
 
 export interface Item {
     id: number;
@@ -183,7 +181,10 @@ export const asistenStore = {
             delete data.csrf;
             this.add({ k: 'asisten', d: data, p: params });
         } catch {
-            this.add({ k: 'asisten', d: { type: 'error', message: options.networkMessage, retry: true }, p: params }, false);
+            this.add(
+                { k: 'asisten', d: { type: 'error', message: options.networkMessage, retry: true }, p: params },
+                false,
+            );
         } finally {
             set({ busy: false });
         }

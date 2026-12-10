@@ -85,7 +85,12 @@ describe('AsistenWidget', () => {
                 type: 'choice',
                 title: 'Biaya',
                 html: '<p>Pendaftaran <strong>gratis</strong>. Lihat <a href="https://contoh.test/info">info</a>.</p>',
-                handover: { url: 'https://wa.me/6281234567890?text=Halo', label: 'Tanya panitia lewat WhatsApp', prominent: false, external: true },
+                handover: {
+                    url: 'https://wa.me/6281234567890?text=Halo',
+                    label: 'Tanya panitia lewat WhatsApp',
+                    prominent: false,
+                    external: true,
+                },
             }),
         );
         render(<AsistenWidget asisten={asistenProps()} />);
@@ -94,8 +99,8 @@ describe('AsistenWidget', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: 'Biaya' }));
 
         expect(await within(dialog).findByText('gratis')).toBeInTheDocument();
-        expect(posts[0].get('pilihan')).toBe('4');
-        expect(posts[0].get('csrf_test_name')).toBe('token-1');
+        expect(posts[0]?.get('pilihan')).toBe('4');
+        expect(posts[0]?.get('csrf_test_name')).toBe('token-1');
         const log = within(dialog).getByRole('log');
         expect(within(log).getByText('Anda:', { exact: false }).parentElement).toHaveTextContent('Biaya');
         expect(within(log).getByRole('link', { name: 'info' })).toHaveAttribute('target', '_blank');
@@ -115,7 +120,17 @@ describe('AsistenWidget', () => {
                 new Promise<Response>((resolve) => {
                     release = resolve;
                 }) as unknown as Response,
-            answer({ type: 'ai', html: '<p>Ada asrama.</p>', auto: true, handover: { url: 'https://wa.me/1', label: 'Tanya panitia lewat WhatsApp', prominent: false, external: true } }),
+            answer({
+                type: 'ai',
+                html: '<p>Ada asrama.</p>',
+                auto: true,
+                handover: {
+                    url: 'https://wa.me/1',
+                    label: 'Tanya panitia lewat WhatsApp',
+                    prominent: false,
+                    external: true,
+                },
+            }),
         );
         render(<AsistenWidget asisten={asistenProps({ maxLength: 60 })} />);
         const dialog = await open();
@@ -129,7 +144,7 @@ describe('AsistenWidget', () => {
 
         fireEvent.keyDown(input, { key: 'Enter' });
         await waitFor(() => expect(posts).toHaveLength(1));
-        expect(posts[0].get('pertanyaan')).toBe('Berapa biayanya? NIK saya [####]');
+        expect(posts[0]?.get('pertanyaan')).toBe('Berapa biayanya? NIK saya [####]');
         expect(input).toHaveValue('');
         expect(within(dialog).getByRole('status')).toHaveTextContent('Asisten sedang mencari jawaban');
         expect(within(dialog).getByRole('button', { name: 'Kirim' })).toBeDisabled();
@@ -152,21 +167,27 @@ describe('AsistenWidget', () => {
         expect(await within(log).findByText('Berapa biaya pendaftaran?')).toBeInTheDocument();
         expect(within(log).getByText('Dari halaman Tanya Jawab')).toBeInTheDocument();
         expect(within(log).getByText(/kami sembunyikan/)).toBeInTheDocument();
-        expect(within(log).getByRole('link', { name: 'Buka di Tanya Jawab' })).toHaveAttribute('href', '/tanya-jawab#pertanyaan-3');
+        expect(within(log).getByRole('link', { name: 'Buka di Tanya Jawab' })).toHaveAttribute(
+            'href',
+            '/tanya-jawab#pertanyaan-3',
+        );
         expect(within(log).getByText('Pertanyaan lain yang mirip')).toBeInTheDocument();
         expect(within(log).getByRole('link', { name: 'Berapa biaya seragam?' })).toBeInTheDocument();
         expect(within(dialog).getByRole('status')).toBeEmptyDOMElement();
 
         fireEvent.click(within(log).getByRole('button', { name: 'Bukan ini? Tanya asisten' }));
         expect(await within(log).findByText('Ada asrama.')).toBeInTheDocument();
-        expect(posts[1].get('mode')).toBe('ai');
-        expect(posts[1].get('pertanyaan')).toBe('Berapa biayanya? NIK saya [####]');
+        expect(posts[1]?.get('mode')).toBe('ai');
+        expect(posts[1]?.get('pertanyaan')).toBe('Berapa biayanya? NIK saya [####]');
         expect(within(log).getByText('Jawaban otomatis')).toBeInTheDocument();
         expect(within(log).getByRole('button', { name: 'Bukan ini? Tanya asisten' })).toBeDisabled();
     });
 
     it('shows a network error with "Coba lagi" that asks again', async () => {
-        const { posts } = mockFetch(new TypeError('Failed to fetch'), answer({ type: 'none', message: 'Maaf, saya belum menemukan jawabannya.' }));
+        const { posts } = mockFetch(
+            new TypeError('Failed to fetch'),
+            answer({ type: 'none', message: 'Maaf, saya belum menemukan jawabannya.' }),
+        );
         render(<AsistenWidget asisten={asistenProps()} />);
         const dialog = await open();
 
@@ -178,7 +199,7 @@ describe('AsistenWidget', () => {
         fireEvent.click(within(log).getByRole('button', { name: 'Coba lagi' }));
 
         expect(await within(log).findByText('Maaf, saya belum menemukan jawabannya.')).toBeInTheDocument();
-        expect(posts[1].get('pertanyaan')).toBe('Apakah ada asrama?');
+        expect(posts[1]?.get('pertanyaan')).toBe('Apakah ada asrama?');
         // The question is shown once; the error is not kept for the next page.
         expect(within(log).getAllByText('Apakah ada asrama?')).toHaveLength(1);
         expect(JSON.parse(sessionStorage.getItem('spmb-asisten-id') ?? '[]')).toHaveLength(2);
@@ -189,7 +210,11 @@ describe('AsistenWidget', () => {
             'spmb-asisten-id',
             JSON.stringify([
                 { k: 'anda', t: 'Kapan pendaftaran dibuka?' },
-                { k: 'asisten', d: { type: 'qa', html: '<p>Mulai 1 Januari.</p>' }, p: { pertanyaan: 'Kapan pendaftaran dibuka?' } },
+                {
+                    k: 'asisten',
+                    d: { type: 'qa', html: '<p>Mulai 1 Januari.</p>' },
+                    p: { pertanyaan: 'Kapan pendaftaran dibuka?' },
+                },
             ]),
         );
         mockFetch();
