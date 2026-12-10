@@ -2,6 +2,7 @@
 import { sharedProps } from '@/components/admin/test-props';
 import { siteChrome } from '@/components/public/fixtures';
 import type { SiteChrome } from '@/components/public/types';
+import type { Translations } from '@/types';
 
 import type {
     BerandaProps,
@@ -258,7 +259,8 @@ export function map(overrides: Partial<SchoolMap> = {}): SchoolMap {
 function base(site: Partial<SiteChrome> = {}, ar = false) {
     return {
         ...sharedProps({
-            t: ar ? arabic : translations,
+            // home.steps is a list, as PHP sends it (JSON array); the Translations type knows only objects.
+            t: (ar ? arabic : translations) as unknown as Translations,
             auth: { user: null },
             locale: ar ? 'ar' : 'id',
             dir: ar ? 'rtl' : 'ltr',

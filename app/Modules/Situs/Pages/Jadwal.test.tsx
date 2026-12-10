@@ -75,8 +75,8 @@ describe('Situs/Jadwal', () => {
             'Akan dibuka',
             'Sudah ditutup',
         ]);
-        expect(within(cards[1]).getByRole('heading', { level: 2 })).toHaveTextContent('Gelombang Utama');
-        expect(cards[1].className).toContain('ring-primary');
+        expect(within(cards[1]!).getByRole('heading', { level: 2 })).toHaveTextContent('Gelombang Utama');
+        expect(cards[1]!.className).toContain('ring-primary');
         expect(cards[1]).toHaveTextContent('4 Januari 2027, 00.00 WIB');
         expect(cards[1]).toHaveTextContent('27 Februari 2027, 23.59 WIB');
         expect(cards[1]).toHaveTextContent('120 murid');
@@ -110,7 +110,7 @@ describe('Situs/Jadwal', () => {
             ],
         });
 
-        const [short, folded] = screen.getAllByTestId('wave-card');
+        const [short, folded] = screen.getAllByTestId('wave-card') as [HTMLElement, HTMLElement];
         expect(short).toHaveTextContent('Baris pertama.');
         expect(within(short).queryByRole('button')).not.toBeInTheDocument();
         const toggle = within(folded).getByRole('button', { name: /Lihat selengkapnya/ });

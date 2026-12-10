@@ -119,12 +119,12 @@ describe('Situs/Beranda', () => {
 
         const cards = screen.getAllByTestId('wave-card');
         expect(cards.map((card) => card.dataset.status)).toEqual(['selesai', 'aktif', 'belum_dibuka', 'ditutup']);
-        expect(within(cards[0]).getByTestId('wave-status')).toHaveTextContent('Selesai');
-        expect(within(cards[1]).getByTestId('wave-status')).toHaveTextContent('Sedang dibuka');
-        expect(within(cards[2]).getByTestId('wave-status')).toHaveTextContent('Akan dibuka');
-        expect(within(cards[3]).getByTestId('wave-status')).toHaveTextContent('Sudah ditutup');
-        expect(cards[1].className).toContain('ring-primary');
-        expect(cards[0].className).not.toContain('ring-primary');
+        expect(within(cards[0]!).getByTestId('wave-status')).toHaveTextContent('Selesai');
+        expect(within(cards[1]!).getByTestId('wave-status')).toHaveTextContent('Sedang dibuka');
+        expect(within(cards[2]!).getByTestId('wave-status')).toHaveTextContent('Akan dibuka');
+        expect(within(cards[3]!).getByTestId('wave-status')).toHaveTextContent('Sudah ditutup');
+        expect(cards[1]!.className).toContain('ring-primary');
+        expect(cards[0]!.className).not.toContain('ring-primary');
         expect(cards[1]).toHaveTextContent('4 Januari 2027, 00.00 WIB');
         expect(screen.getByTestId('waves-all')).toHaveAttribute('href', '/jadwal');
     });
@@ -162,10 +162,10 @@ describe('Situs/Beranda', () => {
         const faq = within(screen.getByTestId('faq-teaser'));
         const details = faq.getAllByRole('group');
         expect(details).toHaveLength(2);
-        expect(details[0].tagName).toBe('DETAILS');
+        expect(details[0]!.tagName).toBe('DETAILS');
         await user.click(faq.getByText('Berapa biaya pendaftaran?'));
         expect(details[0]).toHaveAttribute('open');
-        expect(details[0].querySelector('strong')).toHaveTextContent('gratis');
+        expect(details[0]!.querySelector('strong')).toHaveTextContent('gratis');
         expect(faq.getByTestId('faq-all')).toHaveAttribute('href', '/tanya-jawab');
     });
 
@@ -191,7 +191,7 @@ describe('Situs/Beranda', () => {
         expect(frames[0]).toHaveAttribute('title', 'Peta lokasi SMP Contoh');
         expect(frames[0]).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
         // The map comes after the contacts (beside them from lg, below on phones).
-        expect(list.compareDocumentPosition(frames[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(list.compareDocumentPosition(frames[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(screen.getByTestId('map-directions')).toHaveTextContent('Buka petunjuk arah');
     });
 

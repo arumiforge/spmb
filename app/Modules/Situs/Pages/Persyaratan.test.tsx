@@ -57,7 +57,7 @@ describe('Situs/Persyaratan', () => {
         });
 
         const uploads = within(screen.getByTestId('berkas-unggah'));
-        const [kk, rapor] = uploads.getAllByTestId('document-card');
+        const [kk, rapor] = uploads.getAllByTestId('document-card') as [HTMLElement, HTMLElement];
         expect(uploads.getByRole('heading', { level: 2 })).toHaveTextContent('Berkas yang diunggah');
         expect(kk).toHaveTextContent('Kartu Keluarga');
         expect(kk).toHaveTextContent('Wajib');
@@ -144,6 +144,6 @@ describe('Situs/Persyaratan', () => {
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('شروط التسجيل');
         expect(screen.getByTestId('action-register')).toHaveTextContent('سجّل الآن');
-        expect(screen.getAllByTestId('document-card')[0].querySelector('bdi')).toHaveTextContent('Kartu Keluarga');
+        expect(screen.getAllByTestId('document-card')[0]!.querySelector('bdi')).toHaveTextContent('Kartu Keluarga');
     });
 });
