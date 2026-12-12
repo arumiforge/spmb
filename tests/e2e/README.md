@@ -16,6 +16,12 @@ server-rendered (`data-server-rendered`), `lang`/`dir`, one h1, robots and hrefl
 At 390 and 1280 px it opens the first five pages without JavaScript (h1 and footer visible) and with JavaScript
 (no browser errors, nothing wider than the screen) and saves screenshots to `tests/e2e/output/`. It needs SSR on.
 
+`petugas.e2e.test.mjs` (stage 8) registers a Kelas Reguler child, signs in as the demo Panitia (`panitia` /
+`Demo-SPMB-2027`, or `E2E_STAFF` and `E2E_STAFF_PASSWORD`), finds the child in Data Pendaftar, records the Kartu
+Keluarga as received on paper (once: the button is gone afterwards) and accepts the uploaded photo on the Berkas tab.
+At 1280 and 390 px it opens the dashboard, the list, the backup form, the Berkas queue, the card list and a detail
+page (no browser errors, nothing wider than the screen) and saves screenshots to `tests/e2e/output/`.
+
 Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
 server-rendered page a click before React has taken over is lost.
 

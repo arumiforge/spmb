@@ -139,7 +139,13 @@ function ReceiveForm({ doc, onDone }: { doc: AdminDocument; onDone: () => void }
     const form = useSpmbForm({ schema, defaultValues: { received_at: max, note: '' } });
 
     return (
-        <SpmbForm form={form} action={doc.links.receive ?? ''} onSuccess={onDone} className="flex flex-col gap-5">
+        <SpmbForm
+            form={form}
+            action={doc.links.receive ?? ''}
+            visitOptions={STAY}
+            onSuccess={onDone}
+            className="flex flex-col gap-5"
+        >
             <InputField name="received_at" type="date" label={t('Berkas.receivedAtLabel')} required />
             <TextareaField
                 name="note"
@@ -171,6 +177,7 @@ function UploadForm({ doc, onDone }: { doc: AdminDocument; onDone: () => void })
             form={form}
             action={doc.links.upload ?? ''}
             transform={(values) => ({ berkas: values.berkas[0] })}
+            visitOptions={STAY}
             onSuccess={onDone}
             className="flex flex-col gap-5"
         >
@@ -193,6 +200,12 @@ function UploadForm({ doc, onDone }: { doc: AdminDocument; onDone: () => void })
         </SpmbForm>
     );
 }
+
+/**
+ * After a save the server redirects back to the detail page: keep its state (the open Berkas tab) and the
+ * scroll position, so staff can go on with the next document.
+ */
+const STAY = { preserveScroll: true, preserveState: true } as const;
 
 type Open = { kind: 'view' | 'receive' | 'upload'; doc: AdminDocument } | null;
 
@@ -259,7 +272,7 @@ export function DocumentsPanel({ documents, registration }: DocumentsPanelProps)
                 applicant={applicant}
                 onClose={close}
             />
-            <ReviewDialog target={review} onClose={() => setReview(null)} />
+            <ReviewDialog target={review} onClose={() => setReview(null)} preserveState />
             <FileDialog
                 open={open?.kind === 'receive'}
                 onOpenChange={(value) => !value && close()}
