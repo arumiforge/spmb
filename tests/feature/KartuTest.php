@@ -42,8 +42,8 @@ final class KartuTest extends CIUnitTestCase
         $_SESSION = [];
         $this->resetServices();
         service('routes')->loadRoutes();
-        cache()->delete(Periksa::throttleKey('0.0.0.0'));
-        cache()->delete(Periksa::throttleKey('127.0.0.1'));
+        service('throttler')->remove(Periksa::throttleKey('0.0.0.0'));
+        service('throttler')->remove(Periksa::throttleKey('127.0.0.1'));
     }
 
     protected function tearDown(): void
@@ -52,8 +52,8 @@ final class KartuTest extends CIUnitTestCase
             setting()->forget('Kartu.' . $key);
         }
 
-        cache()->delete(Periksa::throttleKey('0.0.0.0'));
-        cache()->delete(Periksa::throttleKey('127.0.0.1'));
+        service('throttler')->remove(Periksa::throttleKey('0.0.0.0'));
+        service('throttler')->remove(Periksa::throttleKey('127.0.0.1'));
         parent::tearDown();
     }
 
@@ -201,10 +201,13 @@ final class KartuTest extends CIUnitTestCase
 
     public function testPublicCheckIsThrottled(): void
     {
-        $ip = service('request')->getIPAddress();
+        $ip        = service('request')->getIPAddress();
+        $throttler = service('throttler');
+        // A frozen clock: the bucket gains a token every two seconds, which a slow CI runner can reach.
+        $throttler->setTestTime(time());
 
         for ($i = 0; $i < Periksa::CHECKS_PER_MINUTE; $i++) {
-            service('throttler')->check(Periksa::throttleKey($ip), Periksa::CHECKS_PER_MINUTE, MINUTE);
+            $throttler->check(Periksa::throttleKey($ip), Periksa::CHECKS_PER_MINUTE, MINUTE);
         }
 
         $result = $this->get('kartu/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
