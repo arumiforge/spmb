@@ -29,6 +29,25 @@ export const statusTones: Record<string, Record<string, StatusTone>> = {
         rescheduled: 'warning',
     },
     gender: { L: 'neutral', P: 'neutral' },
+    channel: { public: 'neutral', admin: 'neutral' },
+    result: { none: 'neutral', published: 'success' },
+    reregistration: {
+        belum: 'neutral',
+        dalam_proses: 'info',
+        sudah: 'success',
+        mengundurkan_diri: 'danger',
+        batal: 'danger',
+    },
+    payment: {
+        belum_bayar: 'neutral',
+        cicilan: 'warning',
+        lunas: 'success',
+        lebih_bayar: 'info',
+        bebas_biaya: 'success',
+    },
+    equipment: { belum: 'neutral', sebagian: 'warning', lengkap: 'success' },
+    administration: { belum_lengkap: 'warning', lengkap: 'success', ditutup: 'neutral' },
+    interview: { belum: 'neutral', dalam_proses: 'info', selesai: 'success', pengecualian_disetujui: 'warning' },
 };
 
 export function statusTone(group: string, status: string): StatusTone {

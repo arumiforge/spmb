@@ -14,7 +14,7 @@ use Tests\Support\ViewerAccounts;
 /**
  * The in-house Inertia adapter (D-132, plan 1.2): first visit and Inertia visit, lazy, optional and always
  * props, partial reloads, asset version 409, 303 redirects, errors, flash, shared props, translations,
- * location visits, the CSRF cookie and the temporary React dashboard at /admin/baru.
+ * location visits, the CSRF cookie and the React dashboard at /admin.
  *
  * @internal
  */
@@ -266,20 +266,20 @@ final class InertiaAdapterTest extends CIUnitTestCase
 
     public function testReactDashboardNeedsSignIn(): void
     {
-        $this->get('admin/baru')->assertRedirect();
+        $this->get('admin')->assertRedirect();
     }
 
     public function testReactDashboardRendersThroughInertia(): void
     {
         $user = $this->viewer('kepala');
 
-        $html = $this->actingAs($user)->get('admin/baru');
+        $html = $this->actingAs($user)->get('admin');
         $this->assertInertia($html, 'App/Dashboard', function (array $props): void {
             $this->assertSame('Selamat datang, Kepala Test.', $props['greeting']);
             $this->assertSame('Dasbor', $props['title']);
             $this->assertSame([['label' => 'Dasbor']], $props['breadcrumbs']);
             $this->assertSame(site_url('admin/profil/kata-sandi'), $props['urls']['password']);
-            $this->assertSame('Pendaftar tahun ini', $props['stats'][0]['label']);
+            $this->assertSame(['on' => false, 'url' => site_url('admin/profil/verifikasi-dua-langkah')], $props['twoFactor']);
             $this->assertSame('Dasbor', $props['t']['App']['dashboard']);
             $this->assertSame('Kepala Test', $props['auth']['user']['name']);
             $this->assertContains('dasbor.view', $props['can']);
@@ -291,14 +291,14 @@ final class InertiaAdapterTest extends CIUnitTestCase
 
     public function testReactDashboardAnswersInertiaVisitsWithJson(): void
     {
-        $json = $this->actingAs($this->viewer('kepala'))->withHeaders($this->inertiaHeaders())->get('admin/baru');
+        $json = $this->actingAs($this->viewer('kepala'))->withHeaders($this->inertiaHeaders())->get('admin');
         $this->assertSame('true', $json->response()->getHeaderLine('X-Inertia'));
         $this->assertInertia($json, 'App/Dashboard');
     }
 
     public function testReactDashboardChecksThePermission(): void
     {
-        $result = $this->actingAs($this->viewer('tamu', ['pendaftar.view']))->get('admin/baru');
+        $result = $this->actingAs($this->viewer('tamu', ['pendaftar.view']))->get('admin');
 
         $this->assertNotSame(200, $result->response()->getStatusCode());
     }

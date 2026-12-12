@@ -20,6 +20,10 @@ use Modules\Referensi\Models\SchoolModel;
  *
  * check() answers [data, errors]; toRegistration() turns the data into RegistrationService::register()'s
  * shape. Upload drafts are checked by the controller (they live in the session).
+ *
+ * Staff mode (`new RegistrationForm(staff: true)`, the backup form of D-119) also asks the fields set to
+ * "staff only" (never required); check($posted, withClass: false) leaves out the class and the statements,
+ * for corrections where the class is changed elsewhere.
  */
 class RegistrationForm
 {
@@ -95,29 +99,30 @@ class RegistrationForm
 
     private readonly FormFields $fields;
 
-    public function __construct(?FormFields $fields = null)
+    public function __construct(?FormFields $fields = null, private readonly bool $staff = false)
     {
         $this->fields = $fields ?? new FormFields();
     }
 
     /**
-     * FormFields keys on the public form, in form order.
+     * FormFields keys on the public form (staff mode: the staff forms), in form order.
      *
      * @return list<string>
      */
     public function visible(): array
     {
-        return $this->fields->visible();
+        return $this->fields->visible($this->staff);
     }
 
     /**
      * Cleans and checks a posted form.
      *
-     * @param array<string, mixed> $posted Raw POST
+     * @param array<string, mixed> $posted    Raw POST
+     * @param bool                 $withClass false: only the method is checked, not the class and statements
      *
      * @return array{0: array<string, mixed>, 1: array<string, string>} [cleaned data, errors by posted name]
      */
-    public function check(array $posted): array
+    public function check(array $posted, bool $withClass = true): array
     {
         $fields = $this->visible();
         $data   = self::clean($posted, $fields);
@@ -169,7 +174,7 @@ class RegistrationForm
         [$data, $schoolError] = self::school($posted, $data, in_array('origin_school_name', $fields, true));
         $errors += $schoolError;
 
-        [$data, $choiceErrors] = self::classAndStatements($posted, $data);
+        [$data, $choiceErrors] = self::classAndStatements($posted, $data, $withClass);
 
         return [$data, $errors + $choiceErrors];
     }
@@ -398,15 +403,20 @@ class RegistrationForm
      *
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
-    private static function classAndStatements(array $posted, array $data): array
+    private static function classAndStatements(array $posted, array $data, bool $withClass = true): array
     {
-        $errors  = [];
+        $errors         = [];
+        $method         = self::scalar($posted['method'] ?? '');
+        $data['method'] = in_array($method, RegistrationService::METHODS, true) ? $method : null;
+
+        if (! $withClass) {
+            return $data['method'] === null ? [$data, ['method' => lang('Daftar.method.required')]] : [$data, []];
+        }
+
         $classId = self::scalar($posted['class_type_id'] ?? '');
         $class   = ctype_digit($classId) ? model(ClassTypeModel::class, false)->find((int) $classId) : null;
-        $method  = self::scalar($posted['method'] ?? '');
 
         $data['class_type_id'] = $class !== null && (int) $class['is_active'] === 1 ? (int) $class['id'] : null;
-        $data['method']        = in_array($method, RegistrationService::METHODS, true) ? $method : null;
 
         $ticked = $posted['statements'] ?? [];
         $ticked = is_array($ticked) ? $ticked : [$ticked];

@@ -35,24 +35,20 @@ final class DiperbaruiTest extends CIUnitTestCase
 
     public function testStaffPagesKeepTheirPermissionFilters(): void
     {
-        $this->get('admin/pendaftar')->assertRedirectTo(site_url('masuk'));
+        // The registration pages left the "sedang diperbarui" page in overhaul stage 8; the Tes pages
+        // for participants and attendance come back in stage 9.
+        $this->get('admin/tes/peserta')->assertRedirectTo(site_url('masuk'));
 
         $noRights = $this->viewer('tamu1', ['dasbor.view']);
-        $this->actingAs($noRights)->get('admin/pendaftar')->assertRedirectTo(site_url('admin/akses-ditolak'));
-        $this->actingAs($noRights)->get('admin/berkas')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($noRights)->get('admin/tes/peserta')->assertRedirectTo(site_url('admin/akses-ditolak'));
 
-        $viewer = $this->viewer('lihat1');
-
-        foreach (['admin/pendaftar', 'admin/pendaftar/5'] as $path) {
-            $this->assertInertia($this->actingAs($viewer)->get($path), 'App/Updating');
-        }
-
-        $this->actingAs($viewer)->get('admin/pendaftar/tambah')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $staff = $this->viewer('hadir1', ['dasbor.view', 'tes.kehadiran']);
+        $this->assertInertia($this->actingAs($staff)->get('admin/tes/peserta'), 'App/Updating');
     }
 
     public function testNamedRoutesStillResolve(): void
     {
-        foreach (['daftar', 'cek-status', 'pendaftar', 'pendaftar.tambah', 'berkas.antrean'] as $name) {
+        foreach (['daftar', 'cek-status', 'pendaftar', 'pendaftar.tambah', 'berkas.antrean', 'tes.peserta'] as $name) {
             $this->assertNotSame('', (string) url_to($name), $name);
         }
     }

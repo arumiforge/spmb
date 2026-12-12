@@ -206,7 +206,8 @@ During the overhaul the React pages live next to the PHP views (plan: `docs/over
   A page sets its layout once: `Page.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>`; admin
   pages pass `title`, `description` and `breadcrumbs` (`[{label, url}]`, the last one without `url`). Public pages
   merge the site chrome with `PublicProps::with([...])` and list `PublicProps::lang()` (namespace `Publik`).
-- Preview until its stage: `/admin/baru` (dashboard). The public site (`/`, `/persyaratan`, `/jadwal`,
+- The dashboard home (`/admin`) and the registration staff pages (Data Pendaftar, detail, Formulir Cadangan,
+  Periksa Berkas, Daftar Kartu) are React since stage 8; `/admin/baru` is gone. The public site (`/`, `/persyaratan`, `/jadwal`,
   `/tanya-jawab`, `/panduan`, `/daftar`, `/cek-status`) is React with SSR since stage 7 (D-149).
   Sign-in (`/masuk`), the two-step code (`/verifikasi`) and the password change (`/admin/profil/kata-sandi`) are
   React now; a redirect from them to a page that is still PHP becomes a full page load

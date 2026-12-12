@@ -56,9 +56,9 @@ Sidebar: group **Website**, "Pengunjung", icon `chart-line`.
 
 ## Panels
 
-- `Views/panels/dashboard.php` (slot `dashboard`, users with `analitik.view`): visitors today and
-  in the last 7 days, a 14-day sparkline drawn as inline SVG (no chart script needed on the
-  dashboard), link "Lihat statistik".
+- Dashboard home (React `App/Dashboard`, overhaul stage 8): the `visitors` prop for users with
+  `analitik.view` (today, last 7 days, 14 daily counts for an inline SVG sparkline, link "Lihat
+  statistik"). It replaced the PHP panel slot `dashboard`.
 - `Views/panels/public_footer.php` (slot `public_footer` in `layouts/public.php`): "Pengunjung hari
   ini · bulan ini · total" with an icon, only while `Analitik.showInFooter` is on. Numbers come from
   `VisitStats::footer()`, cached for five minutes (cache key `analitik_footer`), so most page

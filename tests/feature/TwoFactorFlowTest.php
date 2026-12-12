@@ -319,7 +319,7 @@ final class TwoFactorFlowTest extends CIUnitTestCase
     {
         $this->user->forcePasswordReset();
 
-        $redirect = $this->actingAs($this->user)->withHeaders($this->inertiaHeaders())->get('admin/baru');
+        $redirect = $this->actingAs($this->user)->withHeaders($this->inertiaHeaders())->get('admin');
         $redirect->assertRedirectTo(site_url('admin/profil/kata-sandi'));
 
         $page = $this->actingAs($this->user)->withSession()->withHeaders($this->inertiaHeaders())->get('admin/profil/kata-sandi');

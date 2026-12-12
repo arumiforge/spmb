@@ -13,8 +13,8 @@ use Modules\Kartu\Services\CardPdf;
 use Modules\Pendaftaran\Models\RegistrationModel;
 
 /**
- * Card checks: the public page a QR code opens (/kartu/<token>, minimal data,
- * FR-CARD-02) and the staff lookup by card code or registration number.
+ * The public page a QR code opens (/kartu/<token>, minimal data, FR-CARD-02). Staff find a card by its
+ * code on the card list (Daftar).
  */
 class Periksa extends BaseController
 {
@@ -74,66 +74,5 @@ class Periksa extends BaseController
             'invalid'   => $response->setStatusCode(404),
             default     => $response,
         };
-    }
-
-    public function lookup(): string
-    {
-        $query  = trim((string) $this->request->getGet('q'));
-        $result = null;
-
-        if ($query !== '') {
-            $result = $this->find($query);
-        }
-
-        return view('Modules\Kartu\Views\admin\lookup', [
-            'title'       => lang('Kartu.lookupTitle'),
-            'subtitle'    => lang('Kartu.lookupIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Pendaftaran'], ['label' => lang('Kartu.lookupTitle')]],
-            'lookup'      => ['query' => $query, 'result' => $result],
-        ]);
-    }
-
-    /**
-     * Resolves a pasted card URL, a bare card code or a registration number.
-     *
-     * @return array{found: bool, card?: string, applicant?: array<string, mixed>, details?: array<string, string>, token?: array<string, mixed>|null}
-     */
-    private function find(string $query): array
-    {
-        $code = $query;
-
-        if (preg_match('#/kartu/([A-Za-z0-9_-]+)#', $query, $m) === 1) {
-            $code = $m[1];
-        }
-
-        $tokens    = model(CardTokenModel::class);
-        $applicant = null;
-        $card      = 'none';
-        $row       = preg_match('/\A[A-Za-z0-9_-]{20,64}\z/', $code) === 1 ? $tokens->findByToken($code) : null;
-
-        if ($row !== null) {
-            $applicant = model(RegistrationModel::class, false)->withStudent((int) $row['registration_id']);
-            $card      = $row['revoked_at'] === null ? 'valid' : 'revoked';
-
-            if ($card === 'valid') {
-                $tokens->touch((int) $row['id']);
-            }
-        } else {
-            $applicant = model(RegistrationModel::class, false)->findByNumber(mb_substr($query, 0, 30));
-            $row       = $applicant === null ? null : $tokens->activeFor((int) $applicant['id']);
-            $card      = $row === null ? 'none' : 'valid';
-        }
-
-        if ($applicant === null) {
-            return ['found' => false];
-        }
-
-        return [
-            'found'     => true,
-            'card'      => $card,
-            'applicant' => $applicant,
-            'details'   => CardPdf::details($applicant),
-            'token'     => $row,
-        ];
     }
 }

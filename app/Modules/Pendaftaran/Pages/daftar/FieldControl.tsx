@@ -33,12 +33,25 @@ const AUTOCOMPLETE: Record<string, string> = {
     contact_phone: 'tel',
 };
 
-/** One FormFields key as the right kit control (radio, select, textarea, date or text input). */
-export function FieldControl({ name, mode, className }: { name: string; mode: FieldMode; className?: string }) {
+/**
+ * One FormFields key as the right kit control (radio, select, textarea, date or text input). `hint` adds a
+ * sentence after the field's help (the staff form marks staff-only fields with it).
+ */
+export function FieldControl({
+    name,
+    mode,
+    className,
+    hint,
+}: {
+    name: string;
+    mode: FieldMode;
+    className?: string;
+    hint?: string;
+}) {
     const t = useT();
     const options = useChoiceOptions();
     const label = t(`Daftar.fields.${name}`);
-    const description = maybeText(t, `Daftar.help.${name}`);
+    const description = [maybeText(t, `Daftar.help.${name}`), hint].filter(Boolean).join(' ') || undefined;
     const placeholder = maybeText(t, `Daftar.placeholders.${name}`);
     const required = mode === 'required';
     const span = cn(WIDE.has(name) && 'sm:col-span-2', className);

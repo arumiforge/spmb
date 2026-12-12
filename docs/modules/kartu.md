@@ -1,9 +1,9 @@
 # Kartu (registration card)
 
-> **Overhaul (D-144):** stage 3 points `card_tokens` at `registrations` (`registration_id`, audit subject `registrations`); the card adds the masked NISN, the class and the pending test schedule line. Stage 6 (D-148) prints the photo of the `show_on_card` document type (`CardPdf::photoPath()`, not when rejected) and turns the check page into React.
+> **Overhaul (D-144):** stage 3 points `card_tokens` at `registrations` (`registration_id`, audit subject `registrations`); the card adds the masked NISN, the class and the pending test schedule line. Stage 6 (D-148) prints the photo of the `show_on_card` document type (`CardPdf::photoPath()`, not when rejected) and turns the check page into React. Stage 8 replaces the PHP staff lookup with the React card list `Kartu/Daftar`.
 
 Printable registration card with a QR code, a public card check page and a staff
-lookup. Requirements FR-CARD-01…04; decisions D-030 (FPDF), D-034 (applicant access),
+card list. Requirements FR-CARD-01…04; decisions D-030 (FPDF), D-034 (applicant access),
 D-035 (availability). Requires the Pendaftaran module.
 
 ## Routes
@@ -13,9 +13,27 @@ D-035 (availability). Requires the Pendaftaran module.
 | GET | `/kartu/<token>` | public, throttled 30/min per IP | React `Kartu/Periksa` (stage 6): valid / cancelled / invalid / throttled with number, name, class and wave only. Staff signed in with `pendaftar.view` also get a link to the record. Unknown/revoked → 404, throttled → 429; `noindex`, `no-store`. |
 | GET | `/cek-status/kartu` | applicant with a grant (`service('applicantAccess')`) | Downloads the own card PDF when `CardAvailability` allows it; otherwise back to `/cek-status/data` with a warning. No grant → redirect to `/cek-status`. |
 | GET | `/admin/pendaftar/<id>/kartu` | `kartu.cetak` | Prints the card (inline PDF); event `card_printed`. Not for cancelled applicants. |
-| POST | `/admin/pendaftar/<id>/kartu/baru` | `kartu.cetak` | Revokes the current token and issues a new one (lost or misused card). |
-| GET | `/admin/kartu?q=` | `kartu.cetak` | Lookup by pasted card URL, bare card code or registration number. |
+| POST | `/admin/pendaftar/<id>/kartu/baru` | `kartu.cetak` | Revokes the current token and issues a new one (lost or misused card); redirects back with a flash message. |
+| GET | `/admin/kartu` (`kartu.cari`) | `kartu.cetak` | React `Kartu/Daftar` ("Daftar Kartu"): card list of the current academic year, see below. |
 | GET/POST | `/admin/pengaturan/kartu` | `pengaturan.pendaftaran` | Settings below; audited as `settings_updated` (subject `Kartu`). |
+
+## Card list (`Controllers\Daftar`, overhaul stage 8)
+
+Registrations (not deleted) of the current academic year, cancelled ones included, each with its active card.
+Props:
+
+| Prop | Content |
+| --- | --- |
+| `cards` | TableParams result; rows `{id, number, name, className, wave, cancelled, statusLabel, card: {since, lastSeen} \| null, links: {detail, print, renew}}`. `detail` needs `pendaftar.view`; `print` and `renew` are null for cancelled registrations, `renew` also without an active card |
+| `codeMatch` | `active`, `revoked`, `unknown` after a pasted card code, otherwise null |
+| `filters` | `{classes, waves}` options (`value` = id) |
+
+Table parameters: `q`, `filter[kelas]`, `filter[gelombang]`, `filter[kartu]` (`belum`, `aktif`), `sort` `nomor`
+(default), `nama`, `kartu` (card created), `dipindai` (last scanned). A search that looks like a card code (a bare
+token of 20–64 base64url characters, or any address containing `/kartu/<token>`, `Daftar::cardCode()`) is looked up by
+token instead of the text search, revoked tokens included, and never records a scan (`findByToken`, no `touch`);
+`meta.q` keeps the typed text. "Cetak" opens the PDF in a new tab; "Buat kartu baru" asks for confirmation first
+(the old QR stops working). Pimpinan, Bendahara and Petugas Tes have no `kartu.cetak`.
 
 ## Tokens (`card_tokens`)
 
@@ -53,15 +71,7 @@ wave, previous school (`ref_sekolah` name or free text), method, test schedule
 from the QR matrix — sharp at any printer resolution, no temporary files — and holds only
 `site_url('kartu/<token>')`. Text is converted to windows-1252 (transliterated) for the
 FPDF core fonts; long values shrink to 7 pt and are then shortened. Rendering never writes data.
-`CardPdf::details()` returns the same facts for the check page and the lookup.
-
-## Panels
-
-- `Views/panels/applicant_admin.php` (`['applicant' => row]`): card state (active since,
-  last scanned), whether the applicant may download it, **Cetak Kartu** and
-  **Buat Kartu Baru** (with confirmation). Renders nothing for staff without `kartu.cetak`.
-- `Views/panels/applicant_public.php`: **Unduh Kartu**, or "Kartu bisa diunduh setelah
-  berkas diperiksa panitia" / the cancelled message.
+`CardPdf::details()` returns the same facts for the check page.
 
 ## Settings (`setting('Kartu.*')`, defaults in `app/Config/Kartu.php`)
 
@@ -73,10 +83,10 @@ FPDF core fonts; long values shrink to 7 pt and are then shortened. Rendering ne
 
 ## Guides
 
-`Guide/panitia.md` (print, renew, check, scan the
+`Guide/panitia.md` (card list, print, renew, find a card by its code, scan the
 QR), `Guide/calon-murid.md` (download and print), `Guide/admin-sekolah.md` (settings).
 
 ## Tests
 
-`tests/database/KartuServicesTest.php`, `tests/feature/KartuTest.php`
-(fixtures in `tests/_support/Kartu/KartuFixtures.php`).
+`tests/database/KartuServicesTest.php`, `tests/feature/KartuTest.php`, `tests/feature/KartuDaftarTest.php`
+(fixtures in `tests/_support/Kartu/KartuFixtures.php`); Vitest `Pages/Daftar.test.tsx`.

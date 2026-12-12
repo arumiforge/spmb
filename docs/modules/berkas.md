@@ -1,6 +1,6 @@
 # Module: Berkas
 
-> **Overhaul (D-144):** stage 3 replaced `applicant_documents` with `student_documents` + `student_document_versions` + `upload_drafts` (D-118, `DocumentService`); the in-form upload drafts are used by `/daftar` since stage 5 (section "Upload drafts" below); the queue, review and upload pages below return in React in a later stage.
+> **Overhaul (D-144):** stage 3 replaced `applicant_documents` with `student_documents` + `student_document_versions` + `upload_drafts` (D-118, `DocumentService`); the in-form upload drafts are used by `/daftar` since stage 5 (section "Upload drafts" below); stage 8 brings back the staff side in React: the upload queue, the review dialog, paper receipt and staff uploads (section "Staff pages" below).
 
 Applicant documents (FR-DOC-01…04, D-036): which documents are required, upload
 by applicants or staff, safe storage, the committee's check, and the overall
@@ -15,17 +15,59 @@ document status of each applicant. Requires the Pendaftaran module.
 | `GET /admin/pengaturan/berkas/{id}/contoh` | `pengaturan.pendaftaran` | The type's stored example file, also while it is switched off |
 | `POST /admin/pengaturan/berkas/{id}/pindah` (`arah=naik\|turun`) | `pengaturan.pendaftaran` | Move a type up or down |
 | `POST /admin/pengaturan/berkas/{id}/hapus` | `pengaturan.pendaftaran` | Soft delete; refused when any applicant ever uploaded that type (hide it instead) |
-| `GET /admin/berkas` | `pendaftar.verifikasi` | Queue: current documents, newest applicants first; filters `q` (name/number), `status` (`menunggu` default, `perlu-diganti`, `sesuai`, `menyusul`, `semua`), `jenis`, `gelombang`; 20 per page |
-| `GET /admin/berkas/{docId}/periksa` | `pendaftar.verifikasi` | Review screen: preview next to the applicant's name, number, birth data and parents, with *Sesuai* / *Perlu Diganti* |
-| `POST /admin/berkas/{docId}/periksa` | `pendaftar.verifikasi` | `status=valid\|invalid`, `note` (required for invalid), `kembali=antrean` (opens the next waiting document) or `pendaftar` (back to `/admin/pendaftar/{id}#berkas-{typeId}`) |
-| `GET /admin/berkas/{docId}/lihat` | `pendaftar.view` | The stored file |
-| `POST /admin/pendaftar/{id}/berkas/{typeId}` | `pendaftar.edit` | Upload on the applicant's behalf (field `berkas`), or `aksi=menyusul` |
+| `GET /admin/berkas` (`berkas.antrean`) | `pendaftar.verifikasi` | React `Berkas/Periksa`: uploads of the current academic year, oldest upload first; see "Staff pages" |
+| `GET /admin/berkas/{docId}/lihat[?versi={versionId}]` (`berkas.lihat`) | `pendaftar.view` | The stored file (current version, or an earlier version of the same document), inline |
+| `POST /admin/berkas/{docId}/periksa` (`berkas.periksa`) | `pendaftar.verifikasi` | `status=diterima\|perlu_diperbaiki\|ditolak`, `note` (required unless `diterima`, max 255, shown to the applicant); redirects back |
+| `POST /admin/pendaftar/{id}/berkas/{typeId}/terima` (`berkas.terima-kertas`) | `pendaftar.verifikasi` | Paper receipt: `received_at` (YYYY-MM-DD, default today, not in the future), `note` (optional); officer = signed-in user. Refused for upload types; nothing changes when the document was received already or accepted in an earlier registration of the student |
+| `POST /admin/pendaftar/{id}/berkas/{typeId}/unggah` (`berkas.unggah-petugas`) | `pendaftar.edit` | Staff upload on the applicant's behalf (multipart field `berkas`); the file waits for a check like any upload. Refused for paper types |
 | `POST /cek-status/berkas` | applicant grant | Applicant upload from the status page (stage 6, `Pendaftaran\\Controllers\\CekStatus::upload`, JSON): only for documents that are `belum`, `ditolak` or `perlu_diperbaiki`. "Send later" (`menyusul`) and viewing the own file are not offered to applicants since the overhaul. |
 | `GET /berkas/contoh/{code}` | none (public) | Example file of a type (`Contoh::download`); 404 unless the type is active (not deleted), `template_enabled = 1` and the file exists |
 
-Files are sent with the stored `Content-Type`, `Content-Disposition: inline;
-filename="<code>-<registration number>.<ext>"`, `X-Content-Type-Options: nosniff`
-and `Cache-Control: private, no-store`.
+Files are sent with the stored `Content-Type` (only `image/jpeg`, `image/png` or `application/pdf`; anything else
+falls back by extension), `Content-Disposition: inline; filename="<code>-<registration number>.<ext>"`,
+`X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`; 404 for an unknown document, a deleted
+registration, a version of another document or a missing file. Files stay in `writable/uploads/berkas/` (D-004).
+
+## Staff pages (overhaul stage 8, `Controllers\Periksa`)
+
+Every staff action on a cancelled registration is refused (flash `error`), and every action redirects back to the
+page it came from with a flash `message` (validation problems as `errors` per field: `status`, `note`,
+`received_at`, `berkas`). Changes go through `DocumentService`, which audits them on `student_documents` and
+recomputes `registrations.document_status`.
+
+**Queue `Berkas/Periksa`** (`/admin/berkas`), props:
+
+| Prop | Content |
+| --- | --- |
+| `documents` | TableParams result; rows `{id, registration: {id, number, name, url}, type: {id, name}, status, statusLabel, note, file, review}` (`file` as in `AdminDocument`, `review` = `berkas.periksa` or null for a cancelled registration) |
+| `filters` | `{types, classes, waves}` options (`value` = id) |
+
+Table parameters: `q` (number, name), `filter[status]` (absent = `diunggah` "Menunggu diperiksa"; `semua`,
+`diterima`, `perlu_diperbaiki`, `ditolak`), `filter[jenis]` (upload types), `filter[kelas]`, `filter[gelombang]`
+(waves of the current year), `sort` `dikirim` (default, oldest first), `nama`, `nomor`. Only documents with a file
+of non-deleted registrations of the current academic year. "Periksa" opens the shared review dialog; with "Lanjut ke
+berkas berikutnya" ticked (default) the next waiting row opens after a verdict.
+
+**Registration page** (`Pendaftaran/Admin/Detail`, built by Pendaftaran): its `documents` prop is
+`Services\AdminDocuments::forRegistration($registration, $user)`, typed `AdminDocument` in
+`app/Modules/Pendaftaran/Pages/Admin/types.ts`, drawn by `Pages/components/DocumentsPanel.tsx`
+(`{documents, registration: {number, name}}`; the page must load the `Berkas` and `Status` language files). One
+entry per active type, in two groups ("Diunggah lewat formulir", "Berkas kertas"). Links, each null when not allowed:
+
+| Link | When |
+| --- | --- |
+| `review` | `pendaftar.verifikasi`, the upload has a file (waiting or already checked: a verdict may change) |
+| `receive` | `pendaftar.verifikasi`, a paper type not received yet and not accepted in an earlier registration of the same student (`acceptedBefore`, never asked again, D-118) |
+| `upload` | `pendaftar.edit`, an upload type |
+
+A type accepted in an earlier registration shows `acceptedBefore = true` and status `diterima` (unless a new upload
+of it waits here). Dialogs: viewer ("Lihat": image inline or PDF in a frame, "Buka di tab baru"), review
+(`ReviewDialog`, exported for the queue: Terima / Minta perbaiki / Tolak, note required for the last two), paper
+receipt (date defaulting to today, optional note) and staff upload (`FileDrop`, accept and size from the type).
+Pure helpers (targets, next row, today) are in `Pages/components/documents.ts`.
+
+Roles (D-130): Admin Sekolah and Panitia do everything above; Pimpinan and Bendahara (`pendaftar.view`) may open
+files but get no queue and no action; Petugas Tes gets nothing.
 
 ## Example files ("Unduh contoh", `Services\TemplateStorage`)
 
@@ -85,9 +127,9 @@ school fills in for "Surat Keterangan Aktif". Columns on `document_types`
 
 | Action | Rules | Audit event |
 | --- | --- | --- |
-| `upload()` | New row `pending`; the previous current row of that type is soft-deleted (its file is kept). Applicants cannot replace a `valid` document or change anything when their registration is `cancelled`; staff can. | `document_uploaded` (+ `document_replaced` for the old row) |
-| `markToFollow()` | Only types with `may_follow`, and only when nothing usable is there (none or `invalid`) | `document_to_follow` |
-| `verify()` | `valid` or `invalid` (+ note, required); stores `verified_by/at` | `document_verified` |
+| `upload()` | New version (`student_document_versions`, append-only), status `diunggah`, note and check cleared. Applicants cannot replace an accepted document or change anything when their registration is `cancelled`; staff can (staff id in `uploaded_by`). | `document_uploaded` (first file) or `document_replaced` |
+| `verify()` | `diterima`, `perlu_diperbaiki` or `ditolak` (note required for the last two); stores `verified_by/at` | `document_verified` |
+| `receivePaper()` | Paper types only; status `diterima`, `received_at/by`, `receipt_note`; nothing changes when already received | `document_received` |
 
 The model writes of these actions run with callbacks off and log one semantic
 event each (old/new values), so Riwayat shows "Berkas diunggah" instead of a
@@ -133,12 +175,11 @@ changes) after every action, from the active types:
   Helpers: `extensionsOf()`, `mimesOf()`, `acceptOf()`, `formatLabel()`, `hasTemplate()`,
   `templateShown()`, `templateLabel()`.
 - Partial `Views/partials/template_link.php` — the "Unduh contoh" link of a type row.
-- `ApplicantDocumentModel::currentFor(int $applicantId)` / `currentOf($applicantId, $typeId)`.
+- `StudentDocumentModel::forRegistration()`, `of()`, `findWithFile()`, `acceptedTypesOfStudent()`.
+- `PanelData::rows($registration)` (one row per active type with its document, due moment and `accepted_before`).
+- `AdminDocuments::forRegistration($registration, $user)` and the React `DocumentsPanel` / `ReviewDialog`
+  (section "Staff pages").
 - `DocumentStatus::refresh()`.
-- Panels `Views/panels/applicant_public.php` and `Views/panels/applicant_admin.php`
-  receive `['applicant' => row]` and render nothing without an applicant or without
-  active types. Section id `berkas`, rows `berkas-<typeId>`. Per-row upload errors
-  come from the flash `berkas_error` (`[typeId => message]`).
 
 ## Seeds
 
@@ -171,5 +212,11 @@ Example downloads (`berkas/contoh/<code>`) and file addresses never carry a lang
 ## Guides
 
 `Guide/calon-murid.md` (uploaded vs paper documents, example letter, uploading again, menyusul, statuses, problems; the in-form upload is in Pendaftaran's guide),
-`Guide/panitia.md` (checking, uploading for applicants),
-`Guide/admin-sekolah.md` (document list, example files, image settings).
+`Guide/panitia.md` (queue, checking, paper receipt, uploading for applicants),
+`Guide/admin-sekolah.md` (document list, example files, image settings, who may check).
+
+## Tests
+
+`tests/feature/BerkasPeriksaTest.php` (queue, viewer, check, paper receipt, staff upload, links, roles),
+`tests/database/BerkasDocumentServiceTest.php`; Vitest next to the pages (`Periksa.test.tsx`,
+`components/DocumentsPanel.test.tsx`, `components/ReviewDialog.test.tsx`).

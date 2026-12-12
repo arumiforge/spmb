@@ -14,7 +14,8 @@ $routes->group('', ['namespace' => 'Modules\Kartu\Controllers'], static function
     $routes->get('cek-status/kartu', 'Unduh::index', ['as' => 'kartu.unduh']);
 
     // Staff.
-    $routes->get('admin/kartu', 'Periksa::lookup', ['as' => 'kartu.cari', 'filter' => 'permission:kartu.cetak']);
+    // Card list with search by number, name or card code (overhaul stage 8, React page Kartu/Daftar).
+    $routes->get('admin/kartu', 'Daftar::index', ['as' => 'kartu.cari', 'filter' => 'permission:kartu.cetak']);
     $routes->get('admin/pendaftar/(:num)/kartu', 'Cetak::show/$1', ['as' => 'kartu.cetak', 'filter' => 'permission:kartu.cetak']);
     $routes->post('admin/pendaftar/(:num)/kartu/baru', 'Cetak::renew/$1', ['as' => 'kartu.baru', 'filter' => 'permission:kartu.cetak']);
     $routes->get('admin/pengaturan/kartu', 'Pengaturan::index', ['as' => 'kartu.pengaturan', 'filter' => 'permission:pengaturan.pendaftaran']);

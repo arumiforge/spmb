@@ -878,3 +878,32 @@ Decision:
 Consequences: New public pages follow the same pattern (props service, `SitusPublik`-style language file,
 `PublicProps::seo()`, SSR, a row in `tests/e2e/situs.e2e.test.mjs`). The PHP public panels (`public_top`,
 `public_home`, `public_end`) and `resources/js/asisten.js` go when the last PHP public page is gone.
+
+## D-150 — Stage 8 choices for the staff registration pages (2026-12-12)
+Status: accepted (overhaul stage 8; refines D-032, D-034, D-118, D-119, D-125, D-127, D-130)
+Context: Stage 8 rebuilt the dashboard home, Data Pendaftar, the registration detail, the backup form, the changes,
+the Berkas queue and the card list in React with three sub-agents (D-114). Several details were open.
+Decision:
+- The dashboard home shows blocks by permission and module: registration counts for `pendaftar.view` or
+  `laporan.view`, the upload queue for `pendaftar.verifikasi`, today's sessions for `tes.kehadiran`/`tes.atur`,
+  visitors for `analitik.view`, "Persiapan sistem" for `pengaturan.sekolah`/`sistem.server`. The registration area
+  counts cancelled registrations; the other counts leave them out. PHP dashboard panel slots are gone.
+- The detail page is assembled from module-owned parts with fixed prop contracts (`Pages/Admin/types.ts`):
+  `AdminDocuments::forRegistration()` + `DocumentsPanel` (Berkas) and `AdminChanges::props()` + `ChangeActions`.
+- NIK, NISN and KK are shown in full on the detail page only with `pendaftar.edit`; the list shows a masked NISN.
+  The XLSX export (`pendaftar.export`, Admin Sekolah) carries them in full but never income, occupation, interview
+  data or tokens, and is audited.
+- A private link can only be shown when it is made: renewing it or creating a registration with the backup form puts
+  it in the session key `pendaftar_tautan_baru`, the detail page shows it once and removes it from the history.
+- The backup form uses the public form's checks in a staff mode (staff-only fields shown, never required), lets staff
+  pick any wave of the current year (also closed or full ones) and has no uploads; staff upload from the Berkas tab.
+- Delete is a soft delete with a required reason (`registration_deleted`). Cancelling needs a note; a cancelled
+  registration can go back to "Terdaftar".
+- No staff action changes the documents of a cancelled registration. A verdict on an upload can be changed later.
+  A paper receipt date cannot be in the future. The queue's empty status filter means "Menunggu diperiksa".
+- WhatsApp messages (step 1) start with "Halo Bapak/Ibu" without a religious greeting (white label) and are shown
+  also for cancelled registrations.
+- Staff see the test seat on the detail page even while `Tes.scheduleVisible` hides it from applicants.
+Consequences: Stages 13, 15, 16 and 17 replace the placeholder tabs of the detail page and add their areas to the
+dashboard. `tests/e2e/petugas.e2e.test.mjs` needs the demo Panitia account.
+

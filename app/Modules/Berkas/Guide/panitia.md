@@ -1,33 +1,51 @@
-## Memeriksa berkas pendaftar
+## Memeriksa berkas yang diunggah
 
-Berkas yang dikirim pendaftar menunggu diperiksa di menu **Periksa Berkas**. Pendaftar terbaru tampil paling atas.
+Berkas yang diunggah calon murid menunggu diperiksa di menu **Periksa Berkas**. Berkas yang paling lama menunggu tampil paling atas.
 
 1. Di menu kiri, pilih **Periksa Berkas**.
-2. Bila perlu, saring menurut **jenis berkas**, **gelombang**, atau cari nama/nomor pendaftaran, lalu tekan **Tampilkan**.
-3. Tekan **Periksa** pada salah satu berkas. Berkas tampil di sebelah data pendaftar.
-4. Cocokkan isi berkas dengan nama, tempat dan tanggal lahir, serta nama orang tua.
-5. Tekan **Sesuai** jika berkas benar. Jika tidak, tulis alasannya di **Catatan untuk pendaftar**, lalu tekan **Perlu Diganti**.
-6. Berkas berikutnya yang menunggu akan langsung terbuka.
+2. Bila perlu, saring menurut **jenis berkas**, **kelas**, atau **gelombang**, atau cari nama atau nomor pendaftaran.
+3. Tekan **Periksa** pada salah satu berkas. Berkas tampil di sebelah pilihan hasil pemeriksaan.
+4. Cocokkan isi berkas dengan nama dan data calon murid.
+5. Pilih hasilnya:
+   - **Terima** jika berkas benar dan terbaca jelas.
+   - **Minta perbaiki** jika calon murid perlu mengunggah ulang, misalnya karena foto buram.
+   - **Tolak** jika berkasnya salah atau tidak bisa dipakai.
+6. Untuk **Minta perbaiki** dan **Tolak**, tulis alasannya di **Catatan untuk calon murid**.
+7. Tekan **Simpan hasil**. Jika **Lanjut ke berkas berikutnya setelah disimpan** dicentang, berkas berikutnya langsung terbuka.
 
-> **Tips:** Tekan **Buka di Tab Baru** untuk memperbesar foto atau PDF.
+> **Tips:** Tekan **Buka di tab baru** untuk memperbesar foto atau PDF.
 
-- Jika tombol **Perlu Diganti** tidak berhasil, maka isi dulu catatannya. Pendaftar perlu tahu apa yang harus diperbaiki.
-- Jika berkas berstatus **Menyusul**, maka pendaftar belum mengirimnya. Tidak ada yang perlu diperiksa.
+- Jika berkas tidak bisa disimpan, isi dulu catatannya. Calon murid perlu tahu apa yang harus diperbaiki.
+- Jika ingin melihat berkas yang sudah diperiksa, pilih **Semua status** pada saringan status. Hasil pemeriksaan bisa diubah lagi.
+- Jika daftar kosong, berarti tidak ada berkas yang menunggu diperiksa.
 
-## Mengunggah berkas untuk pendaftar
+## Mencatat berkas kertas yang diterima
 
-Untuk pendaftar yang membawa berkas ke sekolah:
+Berkas seperti Kartu Keluarga dan Akta Kelahiran diserahkan kertasnya ke sekolah. Catat setiap berkas yang Anda terima.
 
-1. Buka data pendaftar di menu **Data Pendaftar**.
-2. Gulir ke bagian **Berkas Pendaftaran**.
-3. Pada berkas yang dibawa, tekan **Unggahkan berkas**, pilih file hasil foto atau scan, lalu tekan **Unggah**.
-4. Untuk berkas yang akan dibawa belakangan, tekan **Kirim Menyusul**.
+1. Buka data calon murid di menu **Data Pendaftar**, lalu pilih bagian **Berkas**.
+2. Di kelompok **Berkas kertas**, tekan **Catat diterima** pada berkas yang Anda terima.
+3. Periksa tanggalnya. Tanggal hari ini sudah terisi.
+4. Isi catatan jika perlu, misalnya "Fotokopi, aslinya sudah dilihat".
+5. Tekan **Simpan**. Nama Anda tercatat sebagai petugas yang menerima.
 
-> **Catatan:** Berkas yang Anda unggah tetap perlu diperiksa dan ditandai **Sesuai**.
+- Jika tombol **Catat diterima** tidak ada, berkas itu sudah dicatat. Berkas yang sudah diterima di pendaftaran sebelumnya juga tidak perlu diserahkan lagi.
+- Jika pendaftaran sudah dibatalkan, berkas tidak bisa dicatat.
 
-## Arti status berkas pendaftar
+## Mengunggah berkas untuk calon murid
 
-- **Belum lengkap**: ada berkas wajib yang belum dikirim atau perlu diganti.
-- **Menunggu diperiksa**: ada berkas yang belum diperiksa panitia.
-- **Ada yang menyusul**: berkas lain sudah sesuai, tinggal berkas yang dikirim menyusul.
-- **Lengkap**: semua berkas wajib sudah sesuai.
+Untuk calon murid yang membawa foto atau surat ke sekolah, Anda bisa mengunggahkannya.
+
+1. Buka data calon murid di menu **Data Pendaftar**, lalu pilih bagian **Berkas**.
+2. Di kelompok **Diunggah lewat formulir**, tekan **Unggah** pada berkas yang dibawa.
+3. Pilih file hasil foto atau scan, lalu tekan **Unggah**.
+
+> **Catatan:** Berkas yang Anda unggah tetap perlu diperiksa, sama seperti berkas dari calon murid.
+
+## Arti status berkas
+
+- **Belum diserahkan**: berkas belum diunggah atau belum dibawa ke sekolah.
+- **Menunggu diperiksa**: berkas sudah diunggah dan belum diperiksa panitia.
+- **Diterima**: berkas sudah diperiksa dan sesuai, atau kertasnya sudah diterima.
+- **Perlu diperbaiki**: calon murid diminta mengunggah ulang.
+- **Ditolak**: berkas tidak bisa dipakai. Calon murid perlu mengunggah berkas yang benar.
