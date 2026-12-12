@@ -28,7 +28,7 @@ No row = "Belum dijadwalkan".
 - `Modules\Tes\Libraries\TestSchedule`: `forApplicant(int $applicantId): ?array` (day, time, room,
   location, status, one-line label), `isVisibleToApplicants()`, `cardLine(int $applicantId)` — the
   card's "Jadwal Tes" line ("Belum dijadwalkan" while hidden or not scheduled).
-- Panel slots filled by Tes: `applicant_admin`, `applicant_public`, `card_check`, `card_lookup`, `dashboard`.
+- Today's test sessions on the dashboard home come from `App\Controllers\Admin\Dashboard` (overhaul stage 8); the PHP panel slots of Tes are gone with the PHP pages they sat on.
 
 ## Permissions
 

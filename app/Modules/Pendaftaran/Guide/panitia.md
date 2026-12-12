@@ -1,6 +1,13 @@
 ## Formulir cadangan
 
-Pakai **Formulir Cadangan** di menu kiri hanya jika formulir di website tidak bisa dipakai, misalnya kuota online sudah penuh.
+Cara biasa untuk mendaftar tetap lewat formulir di website. Petugas juga bisa mengisinya bersama orang tua di sekolah dengan pilihan **Dibantu petugas di sekolah**.
+
+Pakai **Formulir Cadangan** di menu kiri hanya bila perlu, misalnya kuota online sudah penuh, pendaftar datang terlambat, atau data harus dicatat ulang.
+
+1. Pilih kelas dan gelombangnya. Gelombang yang sudah ditutup juga bisa dipilih.
+2. Isi data calon murid. Kolom yang ditandai khusus petugas tidak wajib diisi.
+3. Bacakan setiap pernyataan kepada orang tua atau wali, lalu centang hanya bila mereka setuju.
+4. Tekan simpan. Tautan pribadi pendaftar tampil sekali di halaman detail. Berkas diunggah dari tab **Berkas**.
 
 ## Mencari pendaftar
 
@@ -59,9 +66,11 @@ Periksa isi pesan di WhatsApp sebelum menekan kirim. Pesan tidak terkirim sendir
 
 - Jika tombol WhatsApp tidak muncul, maka nomor WhatsApp utama belum diisi atau belum benar. Perbaiki nomornya lewat **Ubah data**.
 
-## Mengubah data atau status pendaftar
+## Mengubah data, kelas, gelombang atau status
 
-1. Buka detail pendaftar lalu tekan **Ubah** untuk memperbaiki data, lalu **Simpan Data**.
-2. Untuk mengubah status, pilih status di kotak **Status pendaftaran**, tulis catatan bila perlu, lalu tekan **Ubah Status**.
+1. Buka halaman detail pendaftar.
+2. Tekan **Ubah Data** untuk memperbaiki isian, lalu simpan. Nomor pendaftaran tidak berubah.
+3. Untuk pindah kelas atau gelombang, tekan **Pindah Kelas** atau **Pindah Gelombang**, pilih yang baru, lalu tulis alasannya. Alasan ini tercatat di tab **Riwayat**.
+4. Tekan **Ubah Status** untuk memilih **Terdaftar**, **Sudah diperiksa** atau **Dibatalkan**. Untuk membatalkan, tulis alasannya. Pendaftaran yang dibatalkan bisa dikembalikan ke **Terdaftar**.
 
 > **Catatan:** Semua perubahan tercatat di riwayat perubahan beserta nama petugas dan waktunya.

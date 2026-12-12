@@ -12,7 +12,7 @@ import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Breadcrumb, PageProps } from '@/types';
 
-import { formatNumber, nextStep, percentOf, quotaPercent } from './dashboard';
+import { formatNumber, nextStep, percentOf, quotaPercent, sparkline } from './dashboard';
 
 export interface AreaItem {
     value: string;
@@ -76,6 +76,7 @@ export type DashboardProps = PageProps<{
     registrations: RegistrationBlock | null;
     queue: { waiting: number; url: string } | null;
     sessions: { date: string; items: SessionItem[]; url: string | null } | null;
+    visitors: { today: number; week: number; days: number[]; url: string } | null;
     setup: {
         steps: SetupStep[];
         progress: { done: number; total: number; requiredLeft: number; percent: number };
@@ -95,7 +96,7 @@ const waveTones: Record<string, 'success' | 'info' | 'neutral' | 'warning'> = {
  * its own home (D-130). Registration counts link to the filtered list.
  */
 export default function Dashboard() {
-    const { greeting, roles, twoFactor, registrations, queue, sessions, setup, links } =
+    const { greeting, roles, twoFactor, registrations, queue, sessions, visitors, setup, links } =
         usePage<DashboardProps>().props;
     const t = useT();
 
@@ -126,6 +127,7 @@ export default function Dashboard() {
                 {registrations && <ClassesCard data={registrations} />}
                 {registrations && registrations.areas.map((area) => <AreaCard key={area.key} area={area} />)}
                 {registrations && <MethodsCard data={registrations} />}
+                {visitors && <VisitorsCard visitors={visitors} />}
 
                 <Card>
                     <CardHeader>
@@ -545,6 +547,53 @@ function SetupCard({ setup }: { setup: NonNullable<DashboardProps['setup']> }) {
                         </li>
                     ))}
                 </ul>
+            </CardContent>
+        </Card>
+    );
+}
+
+function VisitorsCard({ visitors }: { visitors: NonNullable<DashboardProps['visitors']> }) {
+    const t = useT();
+    const line = sparkline(visitors.days, 280, 56, 4);
+    const total = visitors.days.reduce((sum, n) => sum + n, 0);
+    const busiest = Math.max(0, ...visitors.days);
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{t('Analitik.dashTitle')}</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+                <dl className="grid grid-cols-2 gap-4">
+                    <div>
+                        <dt className="text-sm text-muted-foreground">{t('Analitik.today')}</dt>
+                        <dd className="text-2xl font-semibold tabular-nums">{formatNumber(visitors.today)}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-sm text-muted-foreground">{t('Analitik.week')}</dt>
+                        <dd className="text-2xl font-semibold tabular-nums">{formatNumber(visitors.week)}</dd>
+                    </div>
+                </dl>
+                {line && (
+                    <svg
+                        viewBox="0 0 280 56"
+                        className="h-auto w-full text-primary"
+                        role="img"
+                        aria-label={t('Analitik.dashSpark', [formatNumber(total), formatNumber(busiest)])}
+                    >
+                        <polyline
+                            points={line}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                        />
+                    </svg>
+                )}
+                <a href={visitors.url} className="text-sm font-medium text-primary hover:underline">
+                    {t('Analitik.dashOpen')}
+                </a>
             </CardContent>
         </Card>
     );

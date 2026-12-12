@@ -5,7 +5,7 @@ import '@/components/spmb/test-dom';
 import { resetPage, setPage } from '@/components/spmb/test-inertia';
 
 import Dashboard, { type RegistrationBlock } from './Dashboard';
-import { nextStep, percentOf, quotaPercent } from './dashboard';
+import { nextStep, percentOf, quotaPercent, sparkline } from './dashboard';
 
 vi.mock('@inertiajs/react', () => import('@/components/spmb/test-inertia'));
 
@@ -67,6 +67,7 @@ function show(props: Record<string, unknown>) {
             registrations: null,
             queue: null,
             sessions: null,
+            visitors: null,
             setup: null,
             links: { guide: '/admin/panduan' },
             ...props,
@@ -132,5 +133,7 @@ describe('dashboard helpers', () => {
         expect(quotaPercent(12, 10)).toBe(100);
         expect(nextStep([{ done: true, required: true }])).toBeNull();
         expect(nextStep([{ done: false, required: false }])).toEqual({ done: false, required: false });
+        expect(sparkline([0, 2], 100, 20, 0)).toBe('0,20 100,0');
+        expect(sparkline([], 100, 20, 0)).toBe('');
     });
 });

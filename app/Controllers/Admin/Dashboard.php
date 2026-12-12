@@ -10,6 +10,7 @@ use App\Libraries\Inertia\Inertia;
 use App\Libraries\SetupChecklist;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Entities\User;
+use Modules\Analitik\Libraries\VisitStats;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Pendaftaran\Services\RegistrationStats;
@@ -20,8 +21,8 @@ use Modules\Tes\Models\TestSessionModel;
  * Dashboard home (React page `App/Dashboard`, overhaul stage 8). Every block depends on the user's
  * permissions and the modules switched on, so each role sees its own home (D-130): registration counts
  * (per wave, class and status area) for people who read registrations, the upload queue for people who
- * check documents, today's test sessions for test staff, and "Persiapan sistem" (D-099) for the people
- * who set the system up.
+ * check documents, today's test sessions for test staff, website visitors (Analitik) and "Persiapan
+ * sistem" (D-099) for the people who set the system up. The PHP panel slot "dashboard" is gone.
  */
 class Dashboard extends BaseController
 {
@@ -45,7 +46,18 @@ class Dashboard extends BaseController
                 : null,
             'queue'    => $modules->isEnabled('Berkas') && $user->can('pendaftar.verifikasi') ? fn (): array => $this->queue() : null,
             'sessions' => $modules->isEnabled('Tes') && ($user->can('tes.kehadiran') || $user->can('tes.atur')) ? fn (): array => $this->sessions($user) : null,
-            'setup'    => $user->can('pengaturan.sekolah') || $user->can('sistem.server') ? static function () use ($user): array {
+            'visitors' => $modules->isEnabled('Analitik') && $user->can('analitik.view') ? static function (): array {
+                $stats  = new VisitStats();
+                $totals = $stats->totals();
+
+                return [
+                    'today' => (int) $totals['today']['visitors'],
+                    'week'  => (int) $totals['week']['visitors'],
+                    'days'  => array_map(static fn (array $d): int => (int) $d['visitors'], $stats->daily(14)),
+                    'url'   => site_url('admin/pengunjung'),
+                ];
+            } : null,
+            'setup' => $user->can('pengaturan.sekolah') || $user->can('sistem.server') ? static function () use ($user): array {
                 $steps = (new SetupChecklist())->steps($user);
 
                 return [
@@ -57,7 +69,7 @@ class Dashboard extends BaseController
                 ];
             } : null,
             'links' => ['guide' => site_url('admin/panduan')],
-        ], lang: ['Dasbor', 'Status', 'App']);
+        ], lang: ['Dasbor', 'Analitik', 'Status', 'App']);
     }
 
     /**

@@ -102,6 +102,7 @@ File berisi nomor pendaftaran, nama, jenis kelamin, tempat dan tanggal lahir, NI
 ## Menghapus data pendaftar
 
 1. Buka detail pendaftar di **Data Pendaftar**.
-2. Tekan **Hapus Pendaftar**, lalu pilih **OK**.
+2. Tekan **Hapus**, tulis alasannya, lalu pastikan.
 
-- Jika data terhapus karena salah, maka hubungi Super Admin. Data yang dihapus masih tersimpan dan tercatat di riwayat perubahan.
+- Nomor pendaftaran yang dihapus tidak dipakai lagi.
+- Jika data terhapus karena salah, hubungi Super Admin. Data yang dihapus masih tersimpan dan tercatat di riwayat perubahan beserta alasannya.

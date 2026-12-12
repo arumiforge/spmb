@@ -20,3 +20,22 @@ export function quotaPercent(count: number, quota: number): number {
 export function nextStep<T extends { done: boolean; required: boolean }>(steps: T[]): T | null {
     return steps.find((s) => !s.done && s.required) ?? steps.find((s) => !s.done) ?? null;
 }
+
+/** SVG polyline points for a sparkline of values in a width × height box with padding; '' for no values. */
+export function sparkline(values: number[], width: number, height: number, pad: number): string {
+    if (values.length === 0) {
+        return '';
+    }
+
+    const max = Math.max(1, ...values);
+    const step = (width - 2 * pad) / Math.max(1, values.length - 1);
+
+    return values
+        .map((value, i) => {
+            const x = Math.round((pad + i * step) * 10) / 10;
+            const y = Math.round((height - pad - (value / max) * (height - 2 * pad)) * 10) / 10;
+
+            return `${x},${y}`;
+        })
+        .join(' ');
+}
