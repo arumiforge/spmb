@@ -323,6 +323,33 @@
             "name": "time-schedule",
             "style": "rounded-bulk"
         },
-        "circle"
+        "circle",
+        "door-01",
+        "calendar-plus-01",
+        "calendar-remove-01",
+        "calendar-block-01",
+        "user-arrow-left-right",
+        "chair-01",
+        "camera-01",
+        "user-remove-01",
+        "play",
+        "stop",
+        {
+            "name": "door-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "calendar-block-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "qr-code",
+            "style": "rounded-bulk",
+            "category": "Security"
+        },
+        {
+            "name": "calendar-03",
+            "style": "rounded-bulk"
+        }
     ]
 }
