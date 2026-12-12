@@ -92,8 +92,42 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   and `/cek-status`; the footer shows the visitor numbers. Lighthouse mobile (gzip as in production): `/` 98,
   `/daftar` 95 performance, 100 accessibility, best practices and SEO. Playwright check that every public page is
   server-rendered in three languages, reads without JavaScript and hydrates cleanly at 390 and 1280 px.
+- Overhaul stage 8, admin registrations (D-150), built by three sub-agents after shared routes and prop contracts:
+  - Dashboard home per role in React: registration counts per wave (with quota bars), class and status area
+    (registration, documents, test) linked to the filtered list, uploads waiting for a check, today's test sessions
+    with attendance counts, website visitors, the "Persiapan sistem" checklist and the account's two-step status;
+    each block only for users who may see it.
+  - Data Pendaftar in React: one academic year at a time with a year picker; search by number, name, NIK, NISN,
+    phone or origin school; filters for class, wave, method, registration, document and test status and possible
+    duplicates. "Unduh Excel" downloads the matching rows as XLSX (text cells; never income, occupation or interview
+    data), audited as `registrations_exported`.
+  - Registration detail page with tabs Data (guardians and the answered statements included), Berkas, Tes, Riwayat
+    and placeholders for Hasil, Daftar ulang, Pembayaran and Perlengkapan; NIK, NISN and KK in full only with
+    `pendaftar.edit`. Possible duplicates list their matches; "Sudah diperiksa" needs a note. "Buat tautan pribadi
+    baru" shows the new link once with copy and WhatsApp buttons. WhatsApp buttons open a prepared message for the
+    registration number or the documents to fix (D-125 step 1). "Cetak kartu" opens the card PDF.
+  - Formulir Cadangan (D-119): every field that is not hidden, staff-only ones included, class, any wave of the year,
+    method, the class statements confirmed by the parent and notes; the private link is shown once on the detail
+    page. Staff correct the data in the same form; the number never changes (D-117). Pindah Kelas and Pindah
+    Gelombang need a reason (history and audit); Ubah Status needs a note to cancel; Hapus is a soft delete with a
+    reason (`registration_deleted`).
+  - Berkas: "Periksa Berkas" queue of uploads waiting for a check (oldest first, filters by type, class and wave)
+    with a review dialog (Terima / Minta perbaiki / Tolak with a note for the applicant) that moves on to the next
+    upload. The Berkas tab lists uploads and paper documents; staff view files, record a paper document as received
+    (date, officer, note; never asked again in a later registration, D-118) and upload a file for the applicant.
+  - Kartu: "Daftar Kartu" lists every registration of the year with its card state and last scan, finds the owner
+    of a pasted card code without counting it as a scan, and offers print and "Buat kartu baru".
+  - Labels and tones for every status area (D-127) in `Status` and the StatusBadge kit.
+  - Tests: feature tests per page with the roles of D-130, Vitest for the pages and dialogs, Playwright
+    `tests/e2e/petugas.e2e.test.mjs` (staff open an applicant from the list, record a paper document once and
+    accept an upload; staff pages at 390 and 1280 px).
 
 ### Changed
+- Stage 8: `/admin` is the React dashboard and `/admin/baru` is gone; the PHP dashboard, its setup partial, the Tes
+  and Analitik dashboard panels and the PHP card lookup are removed with their tests (layout tests now run on the
+  PHP access-denied page). The menu says "Formulir Cadangan" and "Daftar Kartu". Unused keys of the old
+  check-status, applicant, list and wizard pages are gone from the Pendaftaran language files (id, en, ar).
+  `docs/modules/pendaftaran.md` describes the new tables and services.
 - Stage 7: the preview `/baru` (and `/en/baru`, `/ar/baru`), the PHP home, Persyaratan, Jadwal, Tanya Jawab and
   public guide views and their tests are removed; the footer links show whether or not Situs is on.
 - The HTML minifier leaves the server-rendered React body alone (it removed React's text separators, so pages
