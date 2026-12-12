@@ -86,6 +86,19 @@ Keadaan gelombang di daftar:
 - Jika nama ayah, ibu, dan wali tidak bisa disembunyikan semuanya, maka itu memang disengaja: paling sedikit satu nama harus ada di formulir online.
 - Pekerjaan dan penghasilan orang tua tidak ada lagi di formulir. Panitia menanyakannya saat wawancara daftar ulang.
 
+## Mengunduh data pendaftar (Excel)
+
+1. Di menu kiri, pilih **Data Pendaftar**.
+2. Pilih tahun ajaran, lalu cari atau saring daftar seperti biasa. File hanya berisi pendaftar yang tampil sesuai saringan, dari semua halaman.
+3. Tekan **Unduh Excel**.
+
+File berisi nomor pendaftaran, nama, jenis kelamin, tempat dan tanggal lahir, NIK, NISN, kelas, gelombang, cara daftar, status, sekolah asal, nomor yang bisa dihubungi, email, alamat, nama orang tua dan wali, serta waktu daftar.
+
+> **Catatan:** Pekerjaan, penghasilan, dan hasil wawancara tidak pernah ikut di file ini. Setiap unduhan tercatat di riwayat perubahan.
+
+- Simpan file di tempat yang aman dan jangan dibagikan ke orang lain, karena berisi data pribadi anak.
+- Cara mencari pendaftar, memeriksa data ganda, membuat tautan pribadi, dan mengirim pesan WhatsApp sama dengan panduan Panitia.
+
 ## Menghapus data pendaftar
 
 1. Buka detail pendaftar di **Data Pendaftar**.
