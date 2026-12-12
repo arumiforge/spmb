@@ -82,7 +82,8 @@ export async function expectDisabled(locator, disabled, message, timeout = 5_000
 /**
  * Opens a fresh browser context and page at the given size, runs the scenario and closes it. On a failure it
  * prints the page address, the server answers of 400 and above and the browser errors seen, saves a full-page
- * screenshot to tests/e2e/output/ and rethrows.
+ * screenshot to tests/e2e/output/ and rethrows. `contextOptions` go to browser.newContext() (e.g. a signed-in
+ * `storageState`).
  */
 /** Opens a page and waits until React has taken it over (app.tsx sets data-ready on #app). */
 export async function open(page, url) {
@@ -92,8 +93,8 @@ export async function open(page, url) {
     return response;
 }
 
-export async function withPage(browser, name, viewport, scenario) {
-    const context = await browser.newContext({ viewport, locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
+export async function withPage(browser, name, viewport, scenario, contextOptions = {}) {
+    const context = await browser.newContext({ viewport, locale: 'id-ID', timezoneId: 'Asia/Jakarta', ...contextOptions });
     const page = await context.newPage();
     const problems = [];
 
@@ -132,6 +133,70 @@ export async function withPage(browser, name, viewport, scenario) {
         }
 
         throw error;
+    } finally {
+        await context.close();
+    }
+}
+
+/** Signs in on /masuk with `{ login, password }` and waits for the dashboard (React ready). */
+export async function signIn(page, account) {
+    await open(page, '/masuk');
+    await page.locator('#login').fill(account.login);
+    await page.locator('#password').fill(account.password);
+    await page.getByRole('button', { name: 'Masuk' }).click();
+    await page.waitForURL((url) => url.pathname.replace(/\/+$/, '').endsWith('/admin'));
+    await page.locator('#app[data-ready="true"]').waitFor({ state: 'attached' });
+}
+
+/** The page is no wider than the screen (a sideways scroll on a phone means something overflows). */
+export async function fitsTheScreen(page, label) {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `${label}: the page is ${overflow}px wider than the screen`);
+}
+
+/** 'YYYY-MM-DD' for the local date the given number of days from today. */
+export function daysFromToday(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const pad = (n) => String(n).padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/**
+ * Signs in once in a context of its own and returns its `storageState` for withPage(..., { storageState }). The
+ * sign-in pages allow 10 requests a minute per address (Shield auth-rates), so a 429 waits for the next free slot
+ * and tries again.
+ */
+export async function signedInState(browser, account, attempts = 8) {
+    const context = await browser.newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
+    const page = await context.newPage();
+
+    try {
+        for (let attempt = 1; ; attempt++) {
+            const form = await page.goto(new URL('/masuk', BASE_URL).toString());
+            let status = form?.status() ?? 0;
+
+            if (status === 200) {
+                await page.locator('#app[data-ready="true"]').waitFor({ state: 'attached' });
+                await page.locator('#login').fill(account.login);
+                await page.locator('#password').fill(account.password);
+                const answer = page.waitForResponse(
+                    (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/masuk',
+                );
+                await page.getByRole('button', { name: 'Masuk' }).click();
+                status = (await answer).status();
+
+                if (status !== 429) {
+                    await page.waitForURL((url) => url.pathname.replace(/\/+$/, '').endsWith('/admin'));
+
+                    return await context.storageState();
+                }
+            }
+
+            assert.ok(status === 429 && attempt < attempts, `signing in as ${account.login} answered ${status}`);
+            await new Promise((resolve) => setTimeout(resolve, 7_000));
+        }
     } finally {
         await context.close();
     }

@@ -63,3 +63,18 @@ export function writeFixtures() {
 
     return { dir, photo, letter };
 }
+
+/**
+ * Demo accounts made by `php spark spmb:install --demo` (DemoUserSeeder, default password Demo-SPMB-2027). Another
+ * install can name its own with E2E_ADMIN / E2E_ADMIN_PASSWORD (Admin Sekolah) and E2E_STAFF / E2E_STAFF_PASSWORD
+ * (Panitia).
+ */
+export const DEMO_ADMIN = {
+    login: process.env.E2E_ADMIN ?? 'admin',
+    password: process.env.E2E_ADMIN_PASSWORD ?? 'Demo-SPMB-2027',
+};
+
+export const DEMO_STAFF = {
+    login: process.env.E2E_STAFF ?? 'panitia',
+    password: process.env.E2E_STAFF_PASSWORD ?? 'Demo-SPMB-2027',
+};
