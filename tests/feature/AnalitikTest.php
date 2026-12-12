@@ -9,6 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Modules\Analitik\Libraries\VisitStats;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Analitik: counting through the global filter, the Pengunjung page and its
@@ -21,6 +22,7 @@ final class AnalitikTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     private const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
@@ -147,11 +149,14 @@ final class AnalitikTest extends CIUnitTestCase
 
     public function testDashboardCardFollowsPermission(): void
     {
-        $this->actingAs($this->makeUser('admin'))->get('admin')->assertSee('Lihat statistik');
+        // The dashboard home is a React page (overhaul stage 8): visitors come as the `visitors` prop.
+        $page = $this->actingAs($this->makeUser('admin'))->get('admin');
+        $this->assertSame(site_url('admin/pengunjung'), $this->inertiaPage($page)['props']['visitors']['url']);
+        $this->assertCount(14, $this->inertiaPage($page)['props']['visitors']['days']);
 
         $_SESSION = [];
         $this->resetServices();
-        $this->actingAs($this->makeUser('panitia'))->get('admin')->assertDontSee('Lihat statistik');
+        $this->assertNull($this->inertiaPage($this->actingAs($this->makeUser('panitia'))->get('admin'))['props']['visitors']);
     }
 
     public function testFooterLineFollowsTheSetting(): void

@@ -12,7 +12,8 @@ use Tests\Support\ViewerAccounts;
 
 /**
  * Dashboard layout (D-081, D-087): the mobile bottom bar per role, the raised
- * "Cari" button and its quick search, and the developer credit in the footer.
+ * "Cari" button and its quick search, and the developer credit in the footer. Checked on the PHP
+ * "akses ditolak" page, which every signed-in user can open, since the dashboard home is React (stage 8).
  *
  * @internal
  */
@@ -56,9 +57,9 @@ final class AdminLayoutTest extends CIUnitTestCase
 
     public function testAdminSekolahBottomBar(): void
     {
-        $result = $this->actingAs($this->makeUser('admin'))->get('admin');
+        $result = $this->actingAs($this->makeUser('admin'))->get('admin/akses-ditolak');
 
-        $result->assertOK();
+        $result->assertStatus(403);
         // The last slot is Pengaturan (D-095), pointing at the first settings page this role may open.
         $this->assertSame(['Dasbor', 'Pendaftar', 'Cari', 'Berkas', 'Pengaturan'], $this->bottomBar($result));
         $this->assertMatchesRegularExpression('#<nav class="nav-bawah.*?href="[^"]*admin/pengaturan/sekolah"#s', $result->getBody());
@@ -69,18 +70,18 @@ final class AdminLayoutTest extends CIUnitTestCase
 
     public function testPanitiaBottomBar(): void
     {
-        $result = $this->actingAs($this->makeUser('panitia'))->get('admin');
+        $result = $this->actingAs($this->makeUser('panitia'))->get('admin/akses-ditolak');
 
-        $result->assertOK();
+        $result->assertStatus(403);
         $this->assertSame(['Dasbor', 'Pendaftar', 'Cari', 'Berkas', 'Menu'], $this->bottomBar($result));
     }
 
     public function testNoSearchButtonWithoutApplicantList(): void
     {
         // Test attendance only: the free slots take the attendance pages, no "Cari".
-        $result = $this->actingAs($this->viewer('kehadiran', ['dasbor.view', 'tes.kehadiran']))->get('admin');
+        $result = $this->actingAs($this->viewer('kehadiran', ['dasbor.view', 'tes.kehadiran']))->get('admin/akses-ditolak');
 
-        $result->assertOK();
+        $result->assertStatus(403);
         $this->assertSame(['Dasbor', 'Kehadiran', 'Peserta', 'Menu'], $this->bottomBar($result));
         $result->assertDontSee('data-dialog-open="cari-cepat"');
         $result->assertDontSee('id="cari-cepat"');
@@ -88,16 +89,16 @@ final class AdminLayoutTest extends CIUnitTestCase
 
     public function testSearchButtonWithApplicantListOnly(): void
     {
-        $result = $this->actingAs($this->viewer('lihat'))->get('admin');
+        $result = $this->actingAs($this->viewer('lihat'))->get('admin/akses-ditolak');
 
-        $result->assertOK();
+        $result->assertStatus(403);
         $this->assertContains('Cari', $this->bottomBar($result));
         $result->assertSee('id="cari-cepat"');
     }
 
     public function testQuickSearchGoesToApplicantList(): void
     {
-        $page = $this->actingAs($this->makeUser('panitia'))->get('admin');
+        $page = $this->actingAs($this->makeUser('panitia'))->get('admin/akses-ditolak');
         $this->assertSame(1, preg_match('#<dialog id="cari-cepat".*?<form method="get" action="([^"]+)".*?</dialog>#s', $page->getBody(), $form));
         $this->assertStringEndsWith('admin/pendaftar', $form[1]);
         $this->assertMatchesRegularExpression('#<dialog id="cari-cepat".*?<input type="search" id="cari-cepat-q" name="q"#s', $page->getBody());
@@ -106,7 +107,7 @@ final class AdminLayoutTest extends CIUnitTestCase
     public function testFooterCredit(): void
     {
         foreach (['admin', 'panitia'] as $group) {
-            $result = $this->actingAs($this->makeUser($group))->get('admin');
+            $result = $this->actingAs($this->makeUser($group))->get('admin/akses-ditolak');
             $result->assertSee('Developed by : Mr. F');
             $this->assertMatchesRegularExpression('#<footer[^>]*>.*Developed by : Mr\. F.*</footer>#s', $result->getBody());
         }

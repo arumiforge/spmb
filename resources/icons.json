@@ -276,6 +276,53 @@
         "license",
         "drag-04",
         "square-lock-check-02",
-        "book-edit"
+        "book-edit",
+        "file-export",
+        "file-remove",
+        "file-verified",
+        "file-search",
+        "task-done-02",
+        "user-multiple",
+        "package-receive",
+        "link-square-01",
+        "share-01",
+        "time-schedule",
+        "student-card",
+        "zoom-in-area",
+        "rotate-clockwise",
+        "task-01",
+        "calendar-01",
+        "copy-link",
+        "note-01",
+        "analytics-01",
+        "user-question-01",
+        "user-switch",
+        "arrow-data-transfer-horizontal-round",
+        "validation-approval",
+        "document-attachment",
+        "timer-02",
+        "task-daily-01",
+        "certificate",
+        {
+            "name": "file-search",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "user-multiple",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "student-card",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "task-done-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "time-schedule",
+            "style": "rounded-bulk"
+        },
+        "circle"
     ]
 }

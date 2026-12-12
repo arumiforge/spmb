@@ -39,4 +39,4 @@ Setiap peserta punya tombol **Hadir** dan **Tidak Hadir** yang besar.
 
 ## Mencatat dari halaman pemeriksaan kartu
 
-Saat memeriksa kartu dengan kamera HP atau lewat **Periksa Kartu**, jadwal tes peserta juga tampil bersama tombol **Catat Hadir**.
+Saat memeriksa kartu dengan kamera HP, jadwal tes peserta juga tampil bersama tombol **Catat Hadir**. Sesi tes hari ini juga tampil di **Dasbor**.

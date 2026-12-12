@@ -76,11 +76,8 @@ hadir/tidak hadir and the room supervisor's signature; footer with print date, s
 - `card_check` (`/kartu/<token>`, staff with `tes.kehadiran`): schedule, status badge,
   "Catat Hadir" (POST `catat`, back to the same check page) or "Tercatat hadir pukul …",
   link to the roster.
-- `card_lookup` (`/admin/kartu`): day, time, room + location, seat number, status; for
-  `tes.kehadiran` also "Catat Hadir" and the roster link.
-- `dashboard` (`/admin`, `tes.kehadiran`): today's sessions with present/total bars;
-  with `tes.atur` also "Pendaftar belum dijadwalkan" (non-cancelled applicants of the
-  academic year without a seat) and a link to Penjadwalan.
+- The `card_lookup` and `dashboard` slots are gone (overhaul stage 8): `/admin/kartu` is the React card list
+  (Kartu) and the dashboard home shows today's sessions with present/absent/pending counts.
 
 ## Tests
 

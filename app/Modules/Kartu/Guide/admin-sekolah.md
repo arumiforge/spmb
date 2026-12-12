@@ -6,3 +6,7 @@
 4. Tekan **Simpan pengaturan**.
 
 > **Tips:** Logo dan nama sekolah di kartu diambil dari **Identitas Sekolah**. Panitia tetap bisa mencetak kartu kapan saja.
+
+## Siapa yang bisa mencetak kartu
+
+**Admin Sekolah** dan **Panitia** bisa membuka **Daftar Kartu**, mencetak kartu, dan membuat kartu baru. Peran lain tidak bisa.

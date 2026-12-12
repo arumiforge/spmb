@@ -48,3 +48,9 @@ Tautan **Unduh contoh** lalu tampil di halaman **Persyaratan** dan di bagian **B
 4. Tekan **Simpan pengaturan**.
 
 > **Catatan:** Foto yang diunggah diperkecil otomatis dan disimpan tanpa data lokasi kamera. PDF disimpan apa adanya, jadi batas ukuran berlaku untuk file aslinya.
+
+## Siapa yang bisa memeriksa berkas
+
+- **Admin Sekolah** dan **Panitia** bisa memeriksa berkas, mencatat berkas kertas, dan mengunggahkan berkas.
+- **Pimpinan** dan **Bendahara** hanya bisa melihat berkas di data calon murid.
+- Cara memeriksa dan mencatat berkas ada di panduan **Panitia**.

@@ -41,4 +41,43 @@ return [
         'L' => 'Laki-laki',
         'P' => 'Perempuan',
     ],
+    'channel' => [
+        'public' => 'Formulir di website',
+        'admin'  => 'Formulir cadangan',
+    ],
+    // Status areas filled by later modules (D-127); shown on staff pages from overhaul stage 8.
+    'result' => [
+        'none'      => 'Belum diumumkan',
+        'published' => 'Sudah diumumkan',
+    ],
+    'reregistration' => [
+        'belum'             => 'Belum daftar ulang',
+        'dalam_proses'      => 'Sedang diproses',
+        'sudah'             => 'Sudah daftar ulang',
+        'mengundurkan_diri' => 'Mengundurkan diri',
+        'batal'             => 'Batal',
+    ],
+    'payment' => [
+        'belum_bayar' => 'Belum bayar',
+        'cicilan'     => 'Mencicil',
+        'lunas'       => 'Lunas',
+        'lebih_bayar' => 'Lebih bayar',
+        'bebas_biaya' => 'Bebas biaya',
+    ],
+    'equipment' => [
+        'belum'    => 'Belum diterima',
+        'sebagian' => 'Sebagian',
+        'lengkap'  => 'Lengkap',
+    ],
+    'administration' => [
+        'belum_lengkap' => 'Belum lengkap',
+        'lengkap'       => 'Lengkap',
+        'ditutup'       => 'Ditutup',
+    ],
+    'interview' => [
+        'belum'                  => 'Belum wawancara',
+        'dalam_proses'           => 'Sedang berjalan',
+        'selesai'                => 'Selesai',
+        'pengecualian_disetujui' => 'Dikecualikan',
+    ],
 ];
