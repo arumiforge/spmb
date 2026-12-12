@@ -10,9 +10,10 @@ use Modules\Pendaftaran\Models\AcademicYearModel;
 use Throwable;
 
 /**
- * Attendance sheet of one test session (FR-TEST-03): school header, session
- * facts, a table (no., registration number, name, gender, signature, note)
- * and totals with lines for the room supervisor. A4 portrait, black on white,
+ * Attendance sheet of one test session (FR-TEST-03): school header (name and
+ * logo from settings, white label), session facts (with the wave when the
+ * session is for one wave), a table (no., registration number, name, gender,
+ * class, signature, note) and totals with lines for the room supervisor. A4 portrait, black on white,
  * the table header repeats on every page. Same text handling as
  * Modules\Kartu\Services\CardPdf (FPDF core fonts are Latin-1).
  */
@@ -28,13 +29,13 @@ class AttendanceSheetPdf
      *
      * @var array<string, float>
      */
-    private const COLS = ['no' => 10, 'number' => 36, 'name' => 66, 'gender' => 10, 'signature' => 42, 'note' => 16];
+    private const COLS = ['no' => 9, 'number' => 32, 'name' => 56, 'gender' => 9, 'class' => 22, 'signature' => 36, 'note' => 16];
 
     private FPDF $pdf;
 
     /**
-     * @param array<string, mixed>       $session TestSessionModel::findWithStats() row
-     * @param list<array<string, mixed>> $rows    TestAssignmentModel::forSession() rows
+     * @param array<string, mixed>       $session TestSessionModel::findWithStats() row, plus wave_name (optional)
+     * @param list<array<string, mixed>> $rows    Attendance::roster() rows
      *
      * @return string PDF bytes
      */
@@ -139,6 +140,10 @@ class AttendanceSheetPdf
             lang('TesKehadiran.pdfRoom') => trim($session['room_name'] . ((string) ($session['room_location'] ?? '') !== '' ? ' (' . $session['room_location'] . ')' : '')),
         ];
 
+        if ((string) ($session['wave_name'] ?? '') !== '') {
+            $facts[lang('TesKehadiran.pdfWave')] = (string) $session['wave_name'];
+        }
+
         if ((string) ($session['label'] ?? '') !== '') {
             $facts = [lang('TesKehadiran.pdfSession') => (string) $session['label']] + $facts;
         }
@@ -180,7 +185,11 @@ class AttendanceSheetPdf
     {
         $pdf    = $this->pdf;
         $status = (string) $row['status'];
-        $note   = in_array($status, ['present', 'absent'], true) ? lang('Status.test.' . $status) : '';
+        $note   = match ($status) {
+            'present', 'absent' => lang('Status.test.' . $status),
+            'finished'          => lang('TesKehadiran.finished'),
+            default             => '',
+        };
 
         $pdf->SetX(self::LEFT);
         $pdf->SetFont('Helvetica', '', 9);
@@ -191,6 +200,8 @@ class AttendanceSheetPdf
         $pdf->Cell(self::COLS['name'], self::ROW, $this->fit((string) $row['full_name'], self::COLS['name'] - 2), 1, 0, 'L');
         $pdf->SetFont('Helvetica', '', 9);
         $pdf->Cell(self::COLS['gender'], self::ROW, $this->latin((string) $row['gender']), 1, 0, 'C');
+        $pdf->SetFont('Helvetica', '', 8.5);
+        $pdf->Cell(self::COLS['class'], self::ROW, $this->fit((string) ($row['class_name'] ?? ''), self::COLS['class'] - 2), 1, 0, 'L');
 
         // Signatures alternate left and right so neighbours do not overlap (common school practice).
         $x = $pdf->GetX();
