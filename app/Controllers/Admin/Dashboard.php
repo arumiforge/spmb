@@ -49,7 +49,7 @@ class Dashboard extends BaseController
                 $steps = (new SetupChecklist())->steps($user);
 
                 return [
-                    'steps'    => array_map(static fn (array $s): array => [
+                    'steps' => array_map(static fn (array $s): array => [
                         'key' => $s['key'], 'group' => $s['group'], 'title' => $s['title'], 'hint' => $s['hint'],
                         'url' => site_url($s['url']), 'done' => $s['done'], 'required' => $s['required'],
                     ], $steps),
