@@ -20,6 +20,11 @@ class TestScheduleChangeModel extends Model
     public const MOVED     = 'moved';
     public const REMOVED   = 'removed';
 
+    /**
+     * @var list<string>
+     */
+    public const KINDS = [self::ALLOCATED, self::ASSIGNED, self::MOVED, self::REMOVED];
+
     protected $table          = 'test_schedule_changes';
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';
@@ -47,6 +52,16 @@ class TestScheduleChangeModel extends Model
      * @param array<string, mixed> $filters
      */
     public function detailed(array $filters = []): static
+    {
+        return $this->withDetails($filters)->orderBy('test_schedule_changes.id', 'DESC');
+    }
+
+    /**
+     * detailed() without an order, for pages that sort themselves (the React change log, TableParams).
+     *
+     * @param array<string, mixed> $filters
+     */
+    public function withDetails(array $filters = []): static
     {
         $this->select('test_schedule_changes.*, ap.registration_number, st.full_name')
             ->select('fs.test_date AS from_date, fs.starts_at AS from_start, fs.ends_at AS from_end, fs.label AS from_label, fr.name AS from_room')
@@ -80,7 +95,7 @@ class TestScheduleChangeModel extends Model
             $this->groupStart()->like('st.full_name', $filters['q'])->orLike('ap.registration_number', $filters['q'])->groupEnd();
         }
 
-        return $this->orderBy('test_schedule_changes.id', 'DESC');
+        return $this;
     }
 
     /**

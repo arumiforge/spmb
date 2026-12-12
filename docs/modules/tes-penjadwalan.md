@@ -1,27 +1,38 @@
 # Tes — Penjadwalan (package B)
 
-> **Overhaul (D-144):** stage 3 points seats and the change log at `registrations` and sessions at `academic_years`; the participant and per-applicant seat pages show "sedang diperbarui" until their React stage.
+> **Overhaul (D-144):** stage 3 points seats and the change log at `registrations` and sessions at `academic_years`. Stage 9 rebuilt the four pages in React (Inertia); the old PHP views and the "sedang diperbarui" handlers are gone.
 
 Allocation of test seats, moving and removing a seat, the schedule change log and the
 applicant's schedule (FR-TEST-02, FR-TEST-04, D-060, D-062). Part of the `Tes` module
-([`tes.md`](tes.md)); plan in `docs/phase-3-plan.md` → B.
+([`tes.md`](tes.md)); plan in `docs/phase-3-plan.md` → B. Routes in
+`Config/Routes/penjadwalan.php`, pages in `Pages/` with shared helpers in `Pages/penjadwalan/`
+(`types.ts`, `logic.ts`, `SeatForms.tsx`, `ChangeLine.tsx`).
 
 ## Pages
 
-| URL | Permission | Purpose |
+| URL (route name) | Permission | Page / purpose |
 | --- | --- | --- |
-| `GET /admin/tes/penjadwalan` | `tes.atur` | Counts (waiting per wave, free seats, sessions with seats), form (wave, start date), dry-run preview with `?lihat=1` |
-| `POST /admin/tes/penjadwalan` | `tes.atur` | Runs the allocation (`gelombang`, `mulai`) after the browser confirm; flash summary |
-| `GET /admin/tes/peserta` | `tes.kehadiran` | Participants of the year incl. "Belum dijadwalkan"; filters `q`, `tanggal`, `sesi`, `status` (`unscheduled` or a test status), `gelombang`; 25 per page; cancelled applicants left out |
-| `GET /admin/pendaftar/{id}/tes` | `tes.kehadiran` | Give a first seat or move to another session (staff with `tes.atur` also see past sessions) |
-| `POST /admin/pendaftar/{id}/tes` | `tes.kehadiran` | `sesi`, `alasan` (required for a move), `lebih_kuota` (allow a full session) |
-| `POST /admin/pendaftar/{id}/tes/hapus` | `tes.atur` | Take the applicant out of the schedule (`alasan` required) |
-| `GET /admin/tes/riwayat-jadwal` | `tes.kehadiran` | Change log, newest first; filters `dari`, `sampai`, `jenis`, `q` |
+| `GET /admin/tes/penjadwalan` (`tes.penjadwalan`) | `tes.atur` | `Tes/Penjadwalan`: waiting per wave, free seats, open sessions; form (`gelombang`, `mulai`); `?lihat=1` adds the dry-run `preview` prop (per-session table, unplaced numbers) |
+| `POST /admin/tes/penjadwalan` (`tes.penjadwalan.run`) | `tes.atur` | Runs the allocation after the confirm dialog; flash `message`, `warning` (seats ran out) or `error` |
+| `GET /admin/tes/peserta` (`tes.peserta`) | `tes.kehadiran` | `Tes/Peserta` DataTable: search number/name; filters `jadwal` (default seated, `belum` = no seat, `semua`), `sesi`, `tanggal`, `gelombang`, `kelas`, `kehadiran`; sort `nomor`, `nama`, `jadwal` (default), `kursi`. Current year, cancelled and deleted registrations left out. Detail link only with `pendaftar.view` |
+| `GET /admin/tes/riwayat-jadwal` (`tes.riwayat-jadwal`) | `tes.kehadiran` | `Tes/RiwayatJadwal` DataTable of `test_schedule_changes`: search, `jenis` filter, sort `waktu` (default newest); `dari`/`sampai` dates are plain query params outside `TableParams` |
+| `GET /admin/pendaftar/{id}/tes` (`tes.jadwal-pendaftar`) | `tes.kehadiran` | `Tes/JadwalPendaftar`: current seat, session choices with free seats (`Scheduler::choicesFor`, past sessions only for `tes.atur`), give/move/remove forms, the applicant's last 50 changes |
+| `POST …/tes/beri` (`tes.jadwal-pendaftar.assign`) | `tes.kehadiran` | `session_id`, optional `reason`, `over_quota` |
+| `POST …/tes/pindah` (`tes.jadwal-pendaftar.move`) | `tes.kehadiran` | `session_id`, `reason` (≥ `Scheduler::MIN_REASON`, ≤ 255), `over_quota` |
+| `POST …/tes/keluarkan` (`tes.jadwal-pendaftar.remove`) | `tes.kehadiran` | `reason` required; refused when the applicant is already present |
 
-Panels: `applicant_admin` (schedule, status, seat, last 5 changes, button "Beri Jadwal" /
-"Pindah Jadwal" for `tes.kehadiran`) and `applicant_public` (day, time, room, location,
-status and `Tes.instructions` when `Tes.scheduleVisible`; otherwise `Tes.scheduleLater`;
-nothing for cancelled applicants).
+Rules on the applicant page:
+
+- `over_quota` is honoured only for `tes.atur` (admin) and only when ticked. Without `tes.atur`, a
+  full session cannot be chosen; the server refuses it with `err.sessionFullNoRight`.
+- Cancelled or deleted registrations are refused (404 for deleted, a friendly flash error for
+  cancelled; the page shows a notice and no actions).
+- Scheduler refusals come back as a field error on `session_id` (give/move) or as a flash
+  error (remove).
+
+The registration detail page (`Pendaftaran/Detail`, Tes tab) links here: the `test` prop
+carries `manageUrl` and `manageLabel` ("Beri jadwal tes" / "Ubah jadwal tes") for staff with
+`tes.kehadiran` when the registration is not cancelled.
 
 ## `Modules\Tes\Services\Scheduler`
 
@@ -64,8 +75,10 @@ like the card events (D-042).
 
 ## Model additions
 
-`TestScheduleChangeModel::detailed(array $filters)` (joins applicant, from/to session and
-room, staff name) and `latestForApplicant(int $id, int $limit = 5)`.
+`TestScheduleChangeModel::KINDS`, `withDetails(array $filters)` (joins registration, from/to
+session and room, staff name; filters without ordering, used by the DataTable),
+`detailed(array $filters)` (the same, newest first) and `latestForApplicant(int $id, int $limit = 5)`.
+`Controllers\RiwayatJadwal::changeRow()` shapes one change for both the log and the applicant page.
 
 ## Demo data
 
@@ -82,5 +95,6 @@ example. Idempotent.
 
 `tests/database/TesPenjadwalanSchedulerTest.php` (allocation order, waves, holidays, full
 sessions, re-runs, cancelled applicants, eligibility, dry run, logging; assign/move/remove and
-refusals) and `tests/feature/TesPenjadwalanTest.php` (permissions of every route, pages,
-panels).
+refusals); feature tests `TesPenjadwalanTest`, `TesPesertaTest`, `TesRiwayatJadwalTest`,
+`TesJadwalPendaftarTest` (permissions, props, actions, refusals); Vitest next to each page and
+`Pages/penjadwalan/logic.test.ts`.

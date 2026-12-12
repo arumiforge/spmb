@@ -80,7 +80,7 @@ function props(overrides: Record<string, unknown> = {}) {
         ],
         statements: [{ id: 1, text: 'Data yang saya isi benar.', version: 2, agreed: true, answeredAt: '' }],
         documents: null,
-        test: { status: 'unscheduled', schedule: null, pending: true },
+        test: { status: 'unscheduled', schedule: null, pending: true, manageUrl: null, manageLabel: null },
         history: [
             {
                 id: 1,
@@ -162,6 +162,25 @@ describe('Pendaftaran/Admin/Detail', () => {
         expect(screen.getByText('Bagian ini segera hadir')).toBeInTheDocument();
         expect(screen.getByText('Belum bayar')).toBeInTheDocument();
         expect(window.location.hash).toBe('#pembayaran');
+    });
+
+    it('links the Tes tab to the applicant schedule page when the user may change it', async () => {
+        const u = userEvent.setup();
+        setPage({
+            props: props({
+                test: {
+                    status: 'unscheduled',
+                    schedule: null,
+                    pending: false,
+                    manageUrl: '/admin/pendaftar/7/tes',
+                    manageLabel: 'Beri jadwal tes',
+                },
+            }),
+        });
+        render(<Detail />);
+
+        await u.click(screen.getByRole('tab', { name: 'Tes' }));
+        expect(screen.getByRole('link', { name: 'Beri jadwal tes' })).toHaveAttribute('href', '/admin/pendaftar/7/tes');
     });
 
     it('asks before making a new private link', async () => {

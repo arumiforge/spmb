@@ -55,6 +55,10 @@ export interface TestInfo {
     } | null;
     /** No seat yet and the wave's schedule is announced later (D-121). */
     pending: boolean;
+    /** The applicant's schedule page (tes.kehadiran, not for a cancelled registration), or null. */
+    manageUrl: string | null;
+    /** Its button text: "Beri jadwal tes" without a seat, "Ubah jadwal tes" with one. */
+    manageLabel: string | null;
 }
 
 export interface HistoryEntry {

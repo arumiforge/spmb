@@ -1,8 +1,24 @@
 import { EmptyState, StatusBadge } from '@/components/spmb';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Icon } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
 
 import type { TestInfo } from './types';
+
+/** "Beri jadwal tes" / "Ubah jadwal tes": opens the applicant's schedule page (Tes module). */
+function ManageButton({ test }: { test: TestInfo }) {
+    if (!test.manageUrl) return null;
+
+    return (
+        <Button asChild variant={test.schedule ? 'outline' : 'default'} size="sm">
+            <a href={test.manageUrl}>
+                <Icon name={test.schedule ? 'user-arrow-left-right' : 'calendar-plus-01'} />
+                {test.manageLabel}
+            </a>
+        </Button>
+    );
+}
 
 /** Tes tab: the assigned session, room, seat and attendance, or why there is no schedule yet. */
 export function TestTab({ test }: { test: TestInfo }) {
@@ -18,6 +34,7 @@ export function TestTab({ test }: { test: TestInfo }) {
                         icon="time-schedule:rounded-bulk"
                         title={test.pending ? t('Pendaftar.test.pendingTitle') : t('Pendaftar.test.noneTitle')}
                         description={test.pending ? t('Pendaftar.test.pendingText') : t('Pendaftar.test.noneText')}
+                        action={test.manageUrl ? <ManageButton test={test} /> : undefined}
                     />
                 </CardContent>
             </Card>
@@ -39,6 +56,11 @@ export function TestTab({ test }: { test: TestInfo }) {
                 <CardTitle>
                     <h3>{t('Pendaftar.test.title')}</h3>
                 </CardTitle>
+                {test.manageUrl && (
+                    <CardAction>
+                        <ManageButton test={test} />
+                    </CardAction>
+                )}
             </CardHeader>
             <CardContent>
                 <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(10rem,1fr)_3fr]">
