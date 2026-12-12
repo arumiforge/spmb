@@ -173,8 +173,9 @@ final class BrandingTest extends CIUnitTestCase
         // No share image uploaded: the generic painting (brief 035) is the link preview.
         $page->assertSee('assets/img/share/bagikan-umum');
         $page->assertDontSee('aset/gambar-bagikan');
-        $page->assertDontSee('Di bawah naungan');
         $page->assertDontSee('aset/logo-lebar');
+        // No parent organisation: the footer has no "Di bawah naungan" block.
+        $this->assertSame(1, preg_match('#"partner":null#', (string) $page->getBody()));
     }
 
     public function testAdminUploadsAndRemovesAnImage(): void

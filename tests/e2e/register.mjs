@@ -2,7 +2,7 @@
 // `files` comes from writeFixtures() in fixtures.mjs.
 import assert from 'node:assert/strict';
 
-import { BASE_URL, byTestId, randomDigits, yearsAgo } from './helpers.mjs';
+import { byTestId, open, randomDigits, yearsAgo } from './helpers.mjs';
 
 /** The statement every class asks (stage 3 migration CreateClassStatements) and the Tahfidz one (demo seed). */
 export const GENERAL_STATEMENT = 'data_benar';
@@ -10,7 +10,7 @@ export const TAHFIDZ_STATEMENT = 'siap_mondok';
 
 /** Class choice, method question and "Mulai isi formulir". */
 export async function chooseClass(page, classCode) {
-    const response = await page.goto(`${BASE_URL}/daftar`);
+    const response = await open(page, '/daftar');
     assert.equal(response?.status(), 200, `GET /daftar answered ${response?.status()}`);
     await byTestId(page, `daftar-class-${classCode}`).click();
     await page.locator('label[for="method-mandiri"]').click();

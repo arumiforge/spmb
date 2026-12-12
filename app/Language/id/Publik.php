@@ -21,11 +21,4 @@ return [
         'download'   => 'Unduh lampiran',
         'preview'    => 'Pratinjau: popup ini hanya Anda yang lihat. Pengunjung melihatnya sesuai pengaturan.',
     ],
-    'beranda' => [
-        'register'  => 'Daftar Sekarang',
-        'lead'      => 'Pendaftaran murid baru bisa dilakukan dari rumah. Siapkan berkas, isi formulir, lalu simpan kartu pendaftaran Anda.',
-        'noteTitle' => 'Tampilan baru sedang disiapkan',
-        'noteText'  => 'Halaman ini contoh tampilan baru website sekolah. Semua layanan pendaftaran tetap bisa dipakai seperti biasa.',
-        'oldHome'   => 'Buka beranda yang sekarang',
-    ],
 ];

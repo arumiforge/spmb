@@ -30,6 +30,8 @@ export function siteChrome(overrides: Partial<SiteChrome> = {}): SiteChrome {
         ticker: null,
         popup: null,
         suggestion: null,
+        asisten: null,
+        visitors: null,
         ...overrides,
     };
 }
@@ -78,11 +80,9 @@ export function publicPage(component: string, site: SiteChrome = siteChrome(), l
                         next: 'Berita berikutnya',
                     },
                     popup: { close: 'Tutup' },
-                    beranda: { register: 'Daftar Sekarang', noteTitle: 'Tampilan baru sedang disiapkan' },
                 },
             },
             site,
-            oldHome: '/',
         },
     } as unknown as Page;
 }

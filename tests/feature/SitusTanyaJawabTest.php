@@ -15,6 +15,7 @@ use Config\Services;
 use Modules\Situs\Libraries\AnswerRenderer;
 use Modules\Situs\Models\SiteQuestionModel;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Tanya Jawab (D-072): admin screen /admin/tanya-jawab, public /tanya-jawab,
@@ -27,6 +28,7 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use StreamFilterTrait;
 
     private const CLIENT_FILE = ROOTPATH . 'clients/smp-nu-al-maruf-kudus/tanya-jawab.json';
@@ -213,63 +215,113 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         $this->assertSame([10, 20, 30, 40], array_map('intval', array_column($this->questions->ordered(), 'sort_order')));
     }
 
+    /**
+     * Topic => questions of the page's props, in the order sent.
+     *
+     * @param array<string, mixed> $props
+     *
+     * @return array<string, list<string>>
+     */
+    private static function questionsByTopic(array $props): array
+    {
+        $out = [];
+
+        foreach ($props['topics'] as $topic) {
+            $out[$topic['topic']] = array_column($topic['items'], 'question');
+        }
+
+        return $out;
+    }
+
+    /**
+     * Addresses in the public menu and footer of a page's props.
+     *
+     * @param array<string, mixed> $props
+     *
+     * @return list<string>
+     */
+    private static function chromeLinks(array $props): array
+    {
+        return [...array_column($props['site']['nav'], 'url'), ...array_column($props['site']['footerLinks'], 'href')];
+    }
+
     public function testPublicPageGroupsTopicsAsAccordion(): void
     {
-        $this->seed();
+        $ids = $this->seed();
 
-        $page = $this->get('tanya-jawab');
-        $page->assertOK();
-        $page->assertSee('<h1', null, false);
-        $page->assertSee('Tanya Jawab');
-        $page->assertSee('aria-label="Breadcrumb"');
-        $page->assertSee('<details id="pertanyaan-', null, false);
-        $page->assertSee('<summary', null, false);
-        $page->assertSee('href="' . site_url('daftar') . '"', null, false);
-        $page->assertSee('<li>Siapkan berkas.</li>', null, false);
-        $page->assertSee('href="#biaya"', null, false);
-        $page->assertSee('Pertanyaan Anda belum terjawab?');
-        $page->assertDontSee('Ada beasiswa?');
-        $this->assertLessThan(strpos($page->getBody(), 'id="biaya"'), strpos($page->getBody(), 'id="pendaftaran"'));
-        // Public menu link while something is published, each link once.
-        $page->assertSee('href="' . site_url('tanya-jawab') . '"', null, false);
-        // Inside the page content the requirements page is linked once (contact block); the layout adds its
-        // own links (header menu, drawer, bottom bar, footer).
-        $body = $page->getBody();
-        $main = substr($body, (int) strpos($body, '<main'), (int) strpos($body, '</main>') - (int) strpos($body, '<main'));
-        $this->assertSame(1, substr_count($main, 'href="' . site_url('persyaratan') . '"'));
+        // The React page (overhaul stage 7) renders the accordion; the server sends the topics in order.
+        $this->assertInertia($this->get('tanya-jawab'), 'Situs/TanyaJawab', function (array $props) use ($ids): void {
+            $this->assertSame(['pendaftaran', 'biaya'], array_column($props['topics'], 'slug'));
+            $this->assertSame([
+                'Pendaftaran' => ['Bagaimana cara mendaftar?', 'Perlu membuat akun?'],
+                'Biaya'       => ['Berapa biayanya?'],
+            ], self::questionsByTopic($props));
+
+            // Each question its own anchor; the answer as safe HTML with the page's own links.
+            $first = $props['topics'][0]['items'][0];
+            $this->assertSame('pertanyaan-' . $ids['Bagaimana cara mendaftar?'], $first['id']);
+            $this->assertStringContainsString('href="' . esc(site_url('daftar'), 'attr') . '"', $first['html']);
+            $this->assertStringContainsString('<li>Siapkan berkas.</li>', $first['html']);
+
+            $this->assertSame('Tanya Jawab', $props['t']['SitusPublik']['tanyaJawab']['title']);
+            $this->assertSame('Pertanyaan Anda belum terjawab?', $props['t']['SitusPublik']['tanyaJawab']['moreTitle']);
+            $this->assertSame('Beranda', $props['t']['App']['home']);
+            $this->assertSame(site_url('/'), $props['links']['home']);
+            // The empty state and the contact block link to the requirements page.
+            $this->assertSame(site_url('persyaratan'), $props['links']['requirements']);
+            // Public menu link while something is published.
+            $this->assertSame(site_url('tanya-jawab'), $props['links']['qa']);
+            $this->assertContains(site_url('tanya-jawab'), self::chromeLinks($props));
+        });
+
+        // A hidden question is never sent, not even its text.
+        $this->get('tanya-jawab')->assertDontSee('Ada beasiswa?');
     }
 
     public function testTopicsFormAContentsThatHighlightsTheTopicInView(): void
     {
         $this->seed();
+        // A topic without Latin letters still gets an anchor; topics never share one.
+        $this->questions->insert(['topic' => '?!', 'question' => 'Tanda baca?', 'answer' => 'Ya.', 'sort_order' => 50, 'is_published' => 1]);
+        $this->questions->insert(['topic' => '!!', 'question' => 'Tanda seru?', 'answer' => 'Ya.', 'sort_order' => 60, 'is_published' => 1]);
 
-        $body = $this->get('tanya-jawab')->getBody();
-
-        // The topic chips are a contents list (D-088): ui.js marks the topic in view.
-        $this->assertMatchesRegularExpression('/<nav class="daftar-isi sticky[^"]*" aria-label="Topik" data-daftar-isi>/', $body);
-        $nav = substr($body, (int) strpos($body, 'data-daftar-isi>'));
-        $nav = substr($nav, 0, (int) strpos($nav, '</nav>'));
-        $this->assertStringContainsString('href="#pendaftaran"', $nav);
-        $this->assertStringContainsString('href="#biaya"', $nav);
-        // Headings leave room for the sticky header and contents.
-        $this->assertStringContainsString('id="biaya" class="mb-4 scroll-mt-56', $body);
+        // The topics are the page's contents list (D-088): each slug is the anchor the list links to and the
+        // section the page watches to highlight the topic in view.
+        $this->assertInertia($this->get('tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            $this->assertSame(['pendaftaran', 'biaya', 'topik', 'topik-2'], array_column($props['topics'], 'slug'));
+            $this->assertSame('Topik', $props['t']['SitusPublik']['tanyaJawab']['topics']);
+        });
     }
 
     public function testPublicPageHasASearchBox(): void
     {
         $this->seed();
 
-        $body = $this->get('tanya-jawab')->getBody();
+        // D-097: the page filters the questions in the browser, so it gets every question with its answer and
+        // the texts of the search box.
+        $this->assertInertia($this->get('tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            foreach ($props['topics'] as $topic) {
+                foreach ($topic['items'] as $item) {
+                    $this->assertNotSame('', $item['question']);
+                    $this->assertNotSame('', $item['html']);
+                }
+            }
 
-        // D-097: a search box that filters the questions while typing (ui.js); hidden until the script runs.
-        $this->assertMatchesRegularExpression('/<div class="mb-8" role="search" data-cari-halaman data-cari-wadah="#daftar-tanya-jawab" data-cari-jenis="butir"[^>]* hidden>/', $body);
-        $this->assertStringContainsString('<div id="daftar-tanya-jawab"', $body);
-        $this->assertStringContainsString(lang('Situs.qaSearchLabel'), $body);
-        $this->assertStringContainsString('<input type="search" id="cari-tanya-jawab"', $body);
+            $texts = $props['t']['SitusPublik']['tanyaJawab'];
+            $this->assertSame(lang('SitusPublik.tanyaJawab.searchLabel'), $texts['searchLabel']);
 
-        // No questions published: no search box.
+            foreach (['searchHint', 'searchFound', 'searchNone', 'searchClear'] as $key) {
+                $this->assertNotSame('', $texts[$key] ?? '', $key);
+            }
+
+            $this->assertStringContainsString('{0}', $texts['searchFound']);
+        });
+
+        // No questions published: nothing to search (the page shows its empty state instead).
         $this->questions->where('id >', 0)->delete();
-        $this->assertStringNotContainsString('data-cari-halaman', $this->get('tanya-jawab')->getBody());
+        $this->assertInertia($this->get('tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            $this->assertSame([], $props['topics']);
+        });
     }
 
     public function testPublicPageWithoutQuestions(): void
@@ -277,14 +329,46 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         $this->questions->insert(['topic' => 'Biaya', 'question' => 'Tersembunyi?', 'answer' => 'Ya.', 'is_published' => 0]);
 
         $page = $this->get('tanya-jawab');
-        $page->assertOK();
-        $page->assertSee('Belum ada tanya jawab');
+        $this->assertInertia($page, 'Situs/TanyaJawab', function (array $props): void {
+            $this->assertSame([], $props['topics']);
+            $this->assertSame('Belum ada tanya jawab', $props['t']['SitusPublik']['tanyaJawab']['emptyTitle']);
+            // The empty state links to the requirements and the schedule.
+            $this->assertSame(site_url('persyaratan'), $props['links']['requirements']);
+            $this->assertSame(site_url('jadwal'), $props['links']['schedule']);
+            // No link to the page while nothing is published.
+            $this->assertNull($props['links']['qa']);
+            $this->assertNotContains(site_url('tanya-jawab'), self::chromeLinks($props));
+        });
         $page->assertDontSee('Tersembunyi?');
-        // No link to the page; the hreflang alternates of the page itself (D-109) do not count.
-        $withoutAlternates = static fn (string $html): string => (string) preg_replace('#<link rel="alternate"[^>]*>#', '', $html);
-        $this->assertStringNotContainsString('href="' . site_url('tanya-jawab') . '"', $withoutAlternates((string) $page->getBody()));
 
-        $this->get('/')->assertDontSee('href="' . site_url('tanya-jawab') . '"', null, false);
+        $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
+            $this->assertNull($props['links']['qa']);
+            $this->assertNotContains(site_url('tanya-jawab'), self::chromeLinks($props));
+        });
+    }
+
+    public function testQuestionsFollowThePageLanguageWithFallback(): void
+    {
+        $this->questions->insert(['topic' => 'Biaya', 'question' => 'Apakah gratis?', 'answer' => 'Ya, **gratis**.', 'topic_en' => 'Fees', 'question_en' => 'Is it free?', 'answer_en' => 'Yes, it is free.', 'question_ar' => 'هل التسجيل مجاني؟', 'answer_ar' => 'نعم، مجاني.', 'topic_ar' => 'الرسوم', 'sort_order' => 1, 'is_published' => 1]);
+        $this->questions->insert(['topic' => 'Biaya', 'question' => 'Ada seragam?', 'answer' => 'Ada.', 'sort_order' => 2, 'is_published' => 1]);
+
+        $this->assertInertia($this->get('en/tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            $this->assertSame('en', $props['locale']);
+            $this->assertSame(['Fees' => ['Is it free?', 'Ada seragam?']], self::questionsByTopic($props));
+            $this->assertStringContainsString('Yes, it is free.', $props['topics'][0]['items'][0]['html']);
+            // The anchor follows the Indonesian topic, so a shared link works in every language.
+            $this->assertSame('biaya', $props['topics'][0]['slug']);
+        });
+
+        $this->assertInertia($this->get('ar/tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            $this->assertSame('rtl', $props['dir']);
+            // Untranslated questions fall back to Indonesian.
+            $this->assertSame(['الرسوم' => ['هل التسجيل مجاني؟', 'Ada seragam?']], self::questionsByTopic($props));
+            $this->assertStringContainsString('نعم، مجاني.', $props['topics'][0]['items'][0]['html']);
+            $this->assertSame('<p>Ada.</p>', trim($props['topics'][0]['items'][1]['html']));
+            $this->assertSame('biaya', $props['topics'][0]['slug']);
+            $this->assertSame(lang('SitusPublik.tanyaJawab.title', [], 'ar'), $props['t']['SitusPublik']['tanyaJawab']['title']);
+        });
     }
 
     public function testMenuLinkHiddenWhenModuleIsOff(): void
@@ -296,7 +380,24 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         Services::resetSingle('router');
 
         // Routes of switched-off modules are covered generically in ModuleRoutesTest.
-        $this->get('/')->assertDontSee('href="' . site_url('tanya-jawab') . '"', null, false);
+        $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
+            $this->assertNull($props['links']['qa']);
+            $this->assertNotContains(site_url('tanya-jawab'), self::chromeLinks($props));
+        });
+    }
+
+    public function testPublicAnswersAreSentAsSafeHtml(): void
+    {
+        $this->questions->insert(['topic' => 'Keamanan', 'question' => 'Aman?', 'answer' => "Halo <script>alert(1)</script>\n\n[jahat](javascript:alert(1)) <img src=x onerror=alert(1)>", 'sort_order' => 1, 'is_published' => 1]);
+
+        $this->assertInertia($this->get('tanya-jawab'), 'Situs/TanyaJawab', function (array $props): void {
+            $html = $props['topics'][0]['items'][0]['html'];
+
+            $this->assertStringNotContainsString('<script', $html);
+            $this->assertStringNotContainsString('javascript:', $html);
+            $this->assertStringNotContainsString('onerror', $html);
+            $this->assertStringContainsString('Halo', $html);
+        });
     }
 
     public function testAnswersAreRenderedSafely(): void

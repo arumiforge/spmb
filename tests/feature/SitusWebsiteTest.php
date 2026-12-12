@@ -17,11 +17,13 @@ use Modules\Situs\Libraries\SiteLink;
 use Modules\Situs\Models\SiteNewsModel;
 use Modules\Situs\Models\SiteQuestionModel;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Website extras of the Situs module: news ticker (admin/berita-singkat), home page
  * popup (admin/popup) and the editable footer links (admin/tautan-footer), plus the
- * social media icons in the public footer.
+ * social media icons in the public footer. Public pages are React pages (overhaul stage 7): the chrome is the
+ * `site` prop (App\Libraries\Inertia\PublicProps), rendered by PublicLayout.
  *
  * @internal
  */
@@ -30,6 +32,7 @@ final class SitusWebsiteTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     private const SITUS_KEYS = ['newsEnabled', 'newsInterval', 'popupEnabled', 'popupTitle', 'popupText', 'popupImage', 'popupAttachment', 'popupAttachmentName',
         'popupButtonLabel', 'popupButtonUrl', 'popupStartsOn', 'popupEndsOn', 'popupFrequency', 'popupVersion', 'footerLinks'];
@@ -193,29 +196,19 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->addNews(['text' => 'Berita disembunyikan', 'is_active' => 0]);
         $this->addNews(['text' => 'Berita luar', 'url' => 'https://example.org/brosur']);
 
-        $result = $this->get('persyaratan');
+        $ticker = $this->site('persyaratan')['ticker'];
 
-        $result->assertSee('data-berita-jeda="7000"');
-        $result->assertSee('Berita pertama');
-        $result->assertSee('Berita kedua');
-        $result->assertSee('Berita luar');
-        $result->assertDontSee('Berita nanti');
-        $result->assertDontSee('Berita lalu');
-        $result->assertDontSee('Berita disembunyikan');
-        $result->assertSee('href="' . site_url('jadwal') . '"');
-        $result->assertSee('href="https://example.org/brosur" target="_blank"');
-        $result->assertSee('aria-live="off"');
-        $result->assertSee('data-berita-jeda-tombol');
-
-        $body = (string) $result->getBody();
-        $this->assertLessThan(strpos($body, 'Berita kedua'), strpos($body, 'Berita pertama'));
+        $this->assertSame(7000, $ticker['interval']);
+        $this->assertSame(['Berita pertama', 'Berita kedua', 'Berita luar'], array_column($ticker['items'], 'text'));
+        $this->assertSame(['url' => site_url('jadwal'), 'external' => false], array_intersect_key($ticker['items'][0], ['url' => 1, 'external' => 1]));
+        $this->assertNull($ticker['items'][1]['url']);
+        $this->assertSame(['url' => 'https://example.org/brosur', 'external' => true], array_intersect_key($ticker['items'][2], ['url' => 1, 'external' => 1]));
 
         // Moving the second item up changes the public order.
         $this->actingAs($this->admin())->post("admin/berita-singkat/{$second}/pindah", ['arah' => 'naik'])->assertRedirect();
         $this->assertSame([$second, $first], array_slice(array_map('intval', array_column($this->news->ordered(), 'id')), 0, 2));
 
-        $body = (string) $this->get('persyaratan')->getBody();
-        $this->assertLessThan(strpos($body, 'Berita pertama'), strpos($body, 'Berita kedua'));
+        $this->assertSame(['Berita kedua', 'Berita pertama', 'Berita luar'], array_column($this->site('persyaratan')['ticker']['items'], 'text'));
     }
 
     public function testTickerWithOneItemHasNoControls(): void
@@ -223,10 +216,8 @@ final class SitusWebsiteTest extends CIUnitTestCase
         setting('Situs.newsEnabled', true);
         $this->addNews(['text' => 'Satu-satunya berita']);
 
-        $result = $this->get('/');
-
-        $result->assertSee('Satu-satunya berita');
-        $result->assertDontSee('data-berita-kontrol');
+        // One item: the ticker shows it without the previous/pause/next controls (NewsTicker, Vitest).
+        $this->assertSame(['Satu-satunya berita'], array_column($this->site('/')['ticker']['items'], 'text'));
     }
 
     public function testAdminManagesNewsItems(): void
@@ -275,47 +266,44 @@ final class SitusWebsiteTest extends CIUnitTestCase
         setting('Situs.popupVersion', 3);
         setting('Situs.popupFrequency', 'daily');
 
-        $home = $this->get('/');
-        $home->assertOK();
-        $home->assertSee('data-popup-versi="3"');
-        $home->assertSee('data-popup-frekuensi="daily"');
-        $home->assertSee('Pengumuman penting');
-        $home->assertSee('Baris satu<br>');
+        $popup = $this->site('/')['popup'];
+        $this->assertSame(3, $popup['version']);
+        $this->assertSame('daily', $popup['frequency']);
+        $this->assertSame('Pengumuman penting', $popup['title']);
+        $this->assertStringContainsString('Baris satu<br>', $popup['html']);
+        $this->assertFalse($popup['preview']);
 
-        foreach (['tanya-jawab', 'jadwal', 'persyaratan'] as $url) {
-            $page = $this->get($url);
-            $page->assertOK();
-            $page->assertDontSee('data-popup');
-            $page->assertDontSee('Pengumuman penting');
+        foreach (['tanya-jawab', 'jadwal', 'persyaratan', 'panduan/calon-murid'] as $url) {
+            $this->assertNull($this->site($url)['popup'], $url);
         }
     }
 
     public function testPopupIsOffByDefaultAndRespectsItsDates(): void
     {
-        $this->get('/')->assertDontSee('data-popup');
+        $this->assertNull($this->site('/')['popup']);
 
         setting('Situs.popupEnabled', true);
         setting('Situs.popupTitle', 'Pengumuman penting');
         setting('Situs.popupStartsOn', '2027-01-11');
-        $this->get('/')->assertDontSee('data-popup');
+        $this->assertNull($this->site('/')['popup']);
 
         setting('Situs.popupStartsOn', '2027-01-01');
         setting('Situs.popupEndsOn', '2027-01-09');
-        $this->get('/')->assertDontSee('data-popup');
+        $this->assertNull($this->site('/')['popup']);
 
         setting('Situs.popupEndsOn', '2027-01-10');
-        $this->get('/')->assertSee('data-popup');
+        $this->assertSame('Pengumuman penting', $this->site('/')['popup']['title']);
     }
 
     public function testAdminPreviewShowsThePopupWhileItIsOff(): void
     {
         setting('Situs.popupTitle', 'Belum dinyalakan');
 
-        $this->get('/?popup=pratinjau')->assertDontSee('data-popup');
+        $this->assertNull($this->site('/?popup=pratinjau')['popup']);
 
-        $result = $this->actingAs($this->admin())->get('/?popup=pratinjau');
-        $result->assertSee('data-popup-pratinjau');
-        $result->assertSee('Belum dinyalakan');
+        $popup = $this->inertiaPage($this->actingAs($this->admin())->get('/?popup=pratinjau'))['props']['site']['popup'];
+        $this->assertTrue($popup['preview']);
+        $this->assertSame('Belum dinyalakan', $popup['title']);
     }
 
     public function testEverySaveRaisesTheVersion(): void
@@ -331,10 +319,10 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->assertSame('always', setting('Situs.popupFrequency'));
         $this->seeInDatabase('audit_logs', ['event' => 'settings_updated', 'subject_type' => 'settings', 'subject_id' => 'Popup']);
 
-        $home = $this->get('/');
-        $home->assertSee('data-popup-versi="2"');
-        $home->assertSee('Judul baru');
-        $home->assertSee('href="' . site_url('daftar') . '"');
+        $popup = $this->site('/')['popup'];
+        $this->assertSame(2, $popup['version']);
+        $this->assertSame('Judul baru', $popup['title']);
+        $this->assertSame(site_url('daftar'), $popup['button']['url']);
     }
 
     public function testPopupFormChecks(): void
@@ -373,9 +361,10 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $_SESSION = [];
         Services::resetSingle('auth');
 
-        $home = $this->get('/');
-        $home->assertSee(site_url('popup/gambar'));
-        $home->assertSee('download="Brosur PPDB.pdf"');
+        $popup = $this->site('/')['popup'];
+        $this->assertStringStartsWith(site_url('popup/gambar'), (string) $popup['image']);
+        $this->assertSame('Brosur PPDB.pdf', $popup['attachment']['name']);
+        $this->assertStringStartsWith(site_url('popup/lampiran'), $popup['attachment']['url']);
 
         $served = $this->get('popup/gambar');
         $served->assertOK();
@@ -412,27 +401,21 @@ final class SitusWebsiteTest extends CIUnitTestCase
         setting('School.socialTiktok', 'javascript:alert(1)');
         setting('School.whatsapp', '0812 3456 7890');
 
-        $footer = $this->footer($this->get('jadwal')->getBody());
+        $social = $this->site('jadwal')['social'];
 
-        $this->assertStringContainsString('href="https://instagram.com/sekolahcontoh"', $footer);
-        $this->assertStringContainsString('aria-label="Instagram"', $footer);
-        $this->assertStringContainsString('aria-label="WhatsApp"', $footer);
-        $this->assertStringContainsString('https://wa.me/6281234567890', $footer);
-        $this->assertStringNotContainsString('aria-label="Facebook"', $footer);
-        $this->assertStringNotContainsString('aria-label="YouTube"', $footer);
-        $this->assertStringNotContainsString('aria-label="TikTok"', $footer);
+        $this->assertSame(['instagram', 'whatsapp'], array_column($social, 'network'));
+        $this->assertSame('https://instagram.com/sekolahcontoh', $social[0]['url']);
+        $this->assertStringStartsWith('https://wa.me/6281234567890', $social[1]['url']);
     }
 
     public function testFooterKeepsTheCredit(): void
     {
-        $body = (string) $this->get('jadwal')->getBody();
-
-        $this->assertStringContainsString('Developed by : Mr. F', $this->footer($body));
+        $this->assertSame('Developed by : Mr. F', $this->site('jadwal')['developedBy']);
     }
 
     public function testDefaultFooterLinksFollowModulesAndContent(): void
     {
-        $links = $this->footerLinkLabels($this->get('jadwal')->getBody());
+        $links = $this->footerLinkLabels('jadwal');
         $this->assertSame(['Cek Status', 'Panduan'], $links);
 
         // The admin list says which link is not shown yet and why.
@@ -440,7 +423,7 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->actingAs($admin)->get('admin/tautan-footer')->assertSee('Belum tampil');
 
         model(SiteQuestionModel::class, false)->insert(['topic' => 'Umum', 'question' => 'Kapan dibuka?', 'answer' => 'Januari.', 'sort_order' => 10, 'is_published' => 1]);
-        $this->assertSame(['Cek Status', 'Tanya Jawab', 'Panduan'], $this->footerLinkLabels($this->get('jadwal')->getBody()));
+        $this->assertSame(['Cek Status', 'Tanya Jawab', 'Panduan'], $this->footerLinkLabels('jadwal'));
         $this->actingAs($admin)->get('admin/tautan-footer')->assertDontSee('Belum tampil');
     }
 
@@ -463,16 +446,16 @@ final class SitusWebsiteTest extends CIUnitTestCase
         }
         $this->actingAs($admin)->post('admin/tautan-footer/2/ubah', ['label' => 'Cek status pendaftaran', 'url' => '/cek-status', 'active' => '1'])->assertRedirect();
 
-        $body = $this->get('persyaratan')->getBody();
-        $this->assertSame(['Jadwal', 'Cek status pendaftaran', 'Website yayasan'], $this->footerLinkLabels($body));
-        $this->assertStringContainsString('href="https://example.org" target="_blank"', $this->footer($body));
+        $links = $this->site('persyaratan')['footerLinks'];
+        $this->assertSame(['Jadwal', 'Cek status pendaftaran', 'Website yayasan'], array_column($links, 'label'));
+        $this->assertSame(['label' => 'Website yayasan', 'href' => 'https://example.org', 'external' => true], $links[2]);
 
         $this->actingAs($admin)->post('admin/tautan-footer/1/hapus')->assertRedirect();
         $this->assertSame('Cek status pendaftaran', FooterLinks::all()[0]['label']);
 
         $this->actingAs($admin)->post('admin/tautan-footer/kembalikan')->assertRedirectTo(site_url('admin/tautan-footer'));
         $this->assertFalse(FooterLinks::isCustom());
-        $this->assertSame(['Cek Status', 'Panduan'], $this->footerLinkLabels($this->get('persyaratan')->getBody()));
+        $this->assertSame(['Cek Status', 'Panduan'], $this->footerLinkLabels('persyaratan'));
     }
 
     public function testFooterHidesInternalLinksToSwitchedOffModules(): void
@@ -485,13 +468,13 @@ final class SitusWebsiteTest extends CIUnitTestCase
             ['label' => 'Yayasan', 'url' => 'https://example.org', 'active' => true],
         ]));
 
-        $this->assertSame(['Daftar online', 'Cek Status', 'Panduan', 'Yayasan'], $this->footerLinkLabels($this->get('jadwal')->getBody()));
+        $this->assertSame(['Daftar online', 'Cek Status', 'Panduan', 'Yayasan'], $this->footerLinkLabels('jadwal'));
 
         Services::injectMock('modules', new ModuleRegistry(APPPATH . 'Modules', config('Features')->core, ['Pendaftaran']));
         Services::resetSingle('routes');
         Services::resetSingle('router');
 
-        $this->assertSame(['Panduan', 'Yayasan'], $this->footerLinkLabels($this->get('/')->getBody()));
+        $this->assertSame(['Panduan', 'Yayasan'], $this->footerLinkLabels('/'));
     }
 
     public function testSiteLinkNormalisesAndRefuses(): void
@@ -507,12 +490,17 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->assertSame('cek-status', SiteLink::path('/cek-status?x=1'));
     }
 
-    private function footer(string $body): string
+    /**
+     * The public chrome (`site` prop) of a React public page.
+     *
+     * @return array<string, mixed>
+     */
+    private function site(string $path): array
     {
-        $start = strpos($body, '<footer');
-        $this->assertNotFalse($start);
+        $result = $this->get($path);
+        $result->assertOK();
 
-        return substr($body, (int) $start, (int) strpos($body, '</footer>', (int) $start) - (int) $start);
+        return $this->inertiaPage($result)['props']['site'];
     }
 
     /**
@@ -520,18 +508,8 @@ final class SitusWebsiteTest extends CIUnitTestCase
      *
      * @return list<string>
      */
-    private function footerLinkLabels(string $body): array
+    private function footerLinkLabels(string $path): array
     {
-        $footer = $this->footer($body);
-        $start  = strpos($footer, '>Tautan</h2>');
-
-        if ($start === false) {
-            return [];
-        }
-
-        $list = substr($footer, $start, (int) strpos($footer, '</ul>', $start) - $start);
-        preg_match_all('#<a [^>]*>\s*([^<]+?)\s*(?:<|$)#', $list, $m);
-
-        return array_map(static fn (string $label): string => html_entity_decode($label), $m[1]);
+        return array_column($this->site($path)['footerLinks'], 'label');
     }
 }

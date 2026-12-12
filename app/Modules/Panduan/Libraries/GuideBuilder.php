@@ -139,4 +139,29 @@ class GuideBuilder
 
         return ['html' => $html, 'toc' => $toc];
     }
+
+    /**
+     * The guide split at its `##` headings for the React guide page and its search (D-097): the text before
+     * the first heading as the intro, then one section per heading with its own HTML (the heading itself is
+     * left out; the page prints the title).
+     *
+     * @return array{intro: string, sections: list<array{id: string, title: string, html: string}>}
+     */
+    public function sections(string $slug): array
+    {
+        $guide = $this->render($slug);
+        $parts = preg_split('#(<h2 id="[^"]+">.*?</h2>)#s', $guide['html'], -1, PREG_SPLIT_DELIM_CAPTURE) ?: [''];
+        $intro = trim((string) array_shift($parts));
+        $out   = [];
+
+        foreach (array_chunk($parts, 2) as $index => $chunk) {
+            $out[] = [
+                'id'    => $guide['toc'][$index]['id'] ?? 'bagian-' . ($index + 1),
+                'title' => $guide['toc'][$index]['label'] ?? '',
+                'html'  => trim((string) ($chunk[1] ?? '')),
+            ];
+        }
+
+        return ['intro' => $intro, 'sections' => $out];
+    }
 }

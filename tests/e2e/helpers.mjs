@@ -84,6 +84,14 @@ export async function expectDisabled(locator, disabled, message, timeout = 5_000
  * prints the page address, the server answers of 400 and above and the browser errors seen, saves a full-page
  * screenshot to tests/e2e/output/ and rethrows.
  */
+/** Opens a page and waits until React has taken it over (app.tsx sets data-ready on #app). */
+export async function open(page, url) {
+    const response = await page.goto(new URL(url, BASE_URL).toString());
+    await page.locator('#app[data-ready="true"]').waitFor({ state: 'attached' });
+
+    return response;
+}
+
 export async function withPage(browser, name, viewport, scenario) {
     const context = await browser.newContext({ viewport, locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
     const page = await context.newPage();

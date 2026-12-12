@@ -7,7 +7,15 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-148)**: stages 0–6 merged into `react` (#64–#74). **Stage 6 (applicant access and card) done**
+**Overhaul (D-115…D-149)**: stages 0–6 merged into `react` (#64–#74). **Stage 7 (public site) done** on
+`claude/project-thread-r51zsa`, PR #76 into `react`: `/`, `/persyaratan`, `/jadwal`, `/tanya-jawab`, `/panduan` and
+`/panduan/<halaman>` are React pages with SSR in ID/EN/AR (RTL), props from `Situs\Services\PublicSite`, search in
+the page on Tanya Jawab and guides, React Asisten widget, SEO head with Open Graph and share image on every public
+page (D-149); `/baru` and the old PHP public views are gone. 756 PHP + 342 Vitest + 9 Playwright tests green.
+Lighthouse mobile behind gzip (as nginx in production): `/` 98 and `/daftar` 95 performance, 100 for accessibility,
+best practices and SEO (without gzip: 83 and 81). Next: stage 8, admin registrations (`docs/next-session.md`).
+
+**Stage 6 (applicant access and card) done**
 on `claude/overhaul-6-cek-status`, merged into `react` (#74): `/cek-status` (number + birth date, one message for every
 miss, throttled) and `/tautan/<token>` open the React status page `/cek-status/data` (areas with placeholders for
 stages 13/16/17, card, test schedule or "akan diinformasikan", documents with a new upload where asked, contact);
@@ -15,7 +23,6 @@ stages 13/16/17, card, test schedule or "akan diinformasikan", documents with a 
 page (D-148). Guides for status, card and documents rewritten in three languages. 745 PHP + 248 Vitest tests green;
 Playwright: register → check status → edit → card → private link, at 1280 and 390 px. Open PRs #55 and #58 (into
 `main`) were closed by the owner; #55's tests reached `react` as #73 (D-147).
-Next: stage 7, public site (`docs/next-session.md`).
 
 **Admin round (D-098…D-109)** on `igi/gifted-davinci-j917i9`: document examples + SK Aktif, setup checklist, server page,
 folding cards, one-column settings with "Isi halaman" rail, wider sidebar, news ticker, home popup, editable footer
@@ -64,6 +71,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/project-thread-r51zsa` | session overhaul-7 (coordinator) | Overhaul stage 7: public site in React with SSR (`/`, persyaratan, jadwal, tanya jawab, panduan), Asisten widget, SEO meta (D-149) | PR #76 open into `react` |
 | `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | merged into `react` (#74) |
 | `claude/module-routes-tests` | session overhaul-6 | Tests from PR #55 into `react` (D-147); #55 and #58 (old PRs into `main`) closed with comments | merged into `react` (#73) |
 | `claude/overhaul-5-daftar` | session overhaul-5 (coordinator) | Overhaul stage 5: public registration `/daftar` and `/daftar/selesai` in React (3 sub-agents, D-146) | merged into `react` (#72) |
@@ -98,10 +106,19 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–6 done; next stage 7 (public site) from `origin/react` (#74 merged); each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+000000000. **Total overhaul (D-115…D-141)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–7 done (7 in PR #76); next stage 8 (admin registrations) from `origin/react` once #76 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 1 follow-ups: the `spmb-ai-image` skill still describes paintings (rewrite when isometric art arrives, D-141);
    Codex can start the isometric queue in `ai/README.md` (batch `iso-ikon` first, PRs into `react`); `/admin/baru`
    is temporary (removed in stage 8); the Docker image now also copies `vite.config.ts` and `tsconfig.json`.
+   Stage 7 follow-ups: first `spmb deploy staging origin/react` must check the `ssr` service (`curl` a public page
+   for `data-server-rendered`) and that nginx compresses HTML/JS (Lighthouse 83/81 without gzip); toasts can cover
+   the Asisten button on phones; an answer link to a page of the same site reloads the page instead of an Inertia
+   visit; Arabic guide anchors follow the Indonesian headings; Arabic pages mix Latin digits in dates;
+   `/persyaratan` and `/jadwal` answer 404 while Pendaftaran is off (Situs requires it); the `Translations` type
+   cannot hold lists; the old `Situs.*` public keys are unused and can go;
+   `Daftar.intro` names the documents in text (white label: build it from the document types);
+   `resources/js/asisten.js` and `public_end.php` stay for PHP pages; `/daftar/selesai` is server-rendered and
+   should be `noindex`; check every public page at 360/1280 px on staging with the school's real photos.
    Stage 6 follow-ups: the applicant "Kirim Menyusul" choice and viewing the own file are gone from the status page
    (D-148; bring back only by decision); the edit form takes region names as text (codes cleared on change) rather
    than the region picker; the old check/my/edit keys in `Pendaftaran.php` language files are unused and can go in
@@ -118,7 +135,7 @@ create your own branch from `main` instead.
    the groups `user`, `twoFactor` and `server` (pages pass tone and label today); no Playwright screenshots of the
    stage 4 pages were taken (only Vitest render tests): check them at 360/1280 px on staging; the occupation and
    income lists come back as interview lists in stage 15.
-   Stage 2 follow-ups: `/baru` moves to `/` in stage 7 (old home + its tests deleted then); the `spmb-ssr` image and
+   Stage 2 follow-ups: the `spmb-ssr` image and
    the `ssr` service are not built or run yet (no Docker in the session): first `spmb deploy staging origin/react`
    must check them (`docker compose ps`, `curl` a public page for `data-server-rendered`); add `Kit` and `Status`
    language files to pages that use the kits in English/Arabic; pause/play icons for the ticker (inline SVG now).
@@ -146,8 +163,7 @@ create your own branch from `main` instead.
    `spmb spark production spmb:branding clients/smp-nu-al-maruf-kudus/branding` once more to install the SK Aktif
    example. User to confirm two D-107 details (guardian name always required with "Ada wali"; explicit consent box).
    Follow-ups: per-parent "masih hidup / sudah meninggal"; referrer/device totals in Analitik (D-053); Codex
-   empty-state paintings `kosong-berita`, `kosong-tautan`, `kosong-pengunjung`; module commands vs Composer `App\`
-   mapping (command discovery can include a module command twice in one test run). Languages: translations for
+   empty-state paintings `kosong-berita`, `kosong-tautan`, `kosong-pengunjung`. Languages: translations for
    occupation/income lists and `Tes.instructions`; the client pack's starter Q&A in English/Arabic.
    Discussed with the user, waiting for answers: "Statistik" module (region list for applicant addresses, charts of
    parent occupation/income etc., later test-score analysis) and an AI chatbot limited to SPMB (OpenAI-compatible
@@ -214,6 +230,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-10 · session overhaul-7 · `claude/project-thread-r51zsa` — stage 7 with three sub-agents (home + info pages / Tanya Jawab + guides + search / Asisten widget): public site in React with SSR in three languages, `PublicSite` props, SEO head, `/baru` and the old views removed, hydration fix in the HTML minifier, `ModuleFileLocator` (no double command load in tests), D-149; 756 PHP + 342 Vitest + 9 Playwright tests green; Lighthouse mobile 98 (`/`) and 95 (`/daftar`) behind gzip. PR #76 into `react`. Next: stage 8, admin registrations.
 - 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 merged into `react`. Next: stage 7, public site.
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
@@ -223,4 +240,3 @@ when the container idles).
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — #65 merged into `react`; D-139: every module on at the switch, none ships switched off; plan checkpoint updated.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — PR #64 merged (user's request), `react` created from `main`, `docs/data-dictionary.md` (full column list) PR into `react`. Next: stage 1, foundation.
 - 2026-12-07 · session spec-review · `pw/festive-euler-0xqrc5` — school's SRS summarised and diffed (round 2); staged interview: all school features adopted with our adaptations (D-115…D-131), then total overhaul: React via Inertia on CI4, ERD restructure, everything by wave 1, 3D isometric art (D-132…D-135); licensed packages in `pro/` (D-136); Flowbite removed, shadcn studio UI, phones follow the web (D-137); one stage per session with a handoff prompt in `docs/next-session.md` (D-138). Next: overhaul stage 0 (plan).
-- 2026-12-02 · session parallel-agents · `nty/admiring-clarke-3c0shp` — audit + D-113/D-114: FastDatabase (migrate once, reset touched tables), parallel runner with one DB and cache prefix per worker, per-test service reset (fixed order-dependent tests), CI on tmpfs MySQL, session MySQL tuning, agent worktree + CI wait scripts, `docs/coordination.md` rewritten, CLAUDE.md 60 lines. Suite 969 s → 72 s. Merged (#61), CI green on `main`. Next: owner sets required checks.

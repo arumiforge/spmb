@@ -17,6 +17,10 @@
  * @var string                        $dir
  * @var string                        $robots
  * @var array{head: string, body: string}|null $ssr
+ * @var string|null                   $description Public pages (PublicProps::seo): meta description and link previews
+ * @var string|null                   $canonical
+ * @var string|null                   $shareImage
+ * @var bool|null                     $largeShare
  */
 use App\Libraries\Locales;
 
@@ -35,15 +39,35 @@ $languages = $public ? Locales::enabled() : [];
 <?php if ($ssr === null || ! str_contains($ssr['head'], '<title')) : ?>
     <title><?= esc($title ?? $appName) ?></title>
 <?php endif ?>
+<?php if ($public && isset($description)) : ?>
+    <meta name="description" content="<?= esc($description) ?>">
+    <meta name="theme-color" content="<?= esc($brand) ?>">
+    <link rel="canonical" href="<?= esc($canonical ?? current_url()) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= esc((string) setting('School.name')) ?>">
+    <meta property="og:title" content="<?= esc($title ?? $appName) ?>">
+    <meta property="og:description" content="<?= esc($description) ?>">
+    <meta property="og:url" content="<?= esc($canonical ?? current_url()) ?>">
+    <meta property="og:locale" content="<?= esc(Locales::OG[$locale] ?? 'id_ID') ?>">
+<?php foreach ($languages as $language) : ?>
+<?php if ($language !== $locale) : ?>
+    <meta property="og:locale:alternate" content="<?= esc(Locales::OG[$language]) ?>">
+<?php endif ?>
+<?php endforeach ?>
+<?php if (! empty($shareImage)) : ?>
+    <meta property="og:image" content="<?= esc($shareImage) ?>">
+    <meta name="twitter:card" content="<?= ! empty($largeShare) ? 'summary_large_image' : 'summary' ?>">
+<?php endif ?>
+<?php endif ?>
 <?php if (count($languages) > 1) : ?>
 <?php foreach ($languages as $language) : ?>
-    <link rel="alternate" hreflang="<?= esc($language, 'attr') ?>" href="<?= esc(Locales::currentUrlIn($language), 'attr') ?>">
+    <link rel="alternate" hreflang="<?= esc($language) ?>" href="<?= esc(Locales::currentUrlIn($language)) ?>">
 <?php endforeach ?>
-    <link rel="alternate" hreflang="x-default" href="<?= esc(Locales::currentUrlIn(Locales::DEFAULT), 'attr') ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= esc(Locales::currentUrlIn(Locales::DEFAULT)) ?>">
 <?php endif ?>
     <link rel="icon" href="<?= esc(school_favicon_url(), 'attr') ?>">
     <script>try{if(localStorage.getItem('spmb-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
-    <style>:root { --brand: <?= esc($brand, 'css') ?>; }</style>
+    <style>:root{--brand:<?= esc($brand) ?>}</style>
     <?= $vite->tags('resources/js/app.tsx') ?>
 <?php if ($ssr !== null && $ssr['head'] !== '') : ?>
     <?= $ssr['head'] ?>

@@ -69,7 +69,7 @@ final class InertiaAdapterTest extends CIUnitTestCase
         $body = (string) $result->response()->getBody();
         $this->assertStringContainsString('<div id="app"></div>', $body);
         $this->assertStringContainsString('<html lang="id" dir="ltr">', $body);
-        $this->assertStringContainsString('--brand: ', $body);
+        $this->assertStringContainsString('--brand:#', $body);
         // The page JSON can never close its script tag.
         $this->assertSame(1, preg_match('#<script data-page="app" type="application/json">[^<]*</script>#', $body));
         $this->assertStringNotContainsString('<script>alert(1)', $body);

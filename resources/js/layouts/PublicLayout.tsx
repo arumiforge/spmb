@@ -2,6 +2,7 @@ import { Toaster } from '@/components/spmb/Toaster';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { AsistenWidget } from '@/components/public/AsistenWidget';
 import { HomePopup } from '@/components/public/HomePopup';
 import { LanguageSuggestion } from '@/components/public/LanguageSuggestion';
 import { NewsTicker } from '@/components/public/NewsTicker';
@@ -13,8 +14,9 @@ import { useT } from '@/lib/i18n';
 
 /**
  * Shell of the public website (D-137, D-142): top bar, sticky navbar (a sheet menu below lg), the offer to
- * return to a remembered language, the news ticker, the page, the footer and the home popup. Rendered on the
- * server for SSR pages, so it reads only props during render (no window or localStorage outside effects).
+ * return to a remembered language, the news ticker, the page, the footer, the home popup and the "Tanya
+ * Asisten" widget (D-110). Rendered on the server for SSR pages, so it reads only props during render (no
+ * window or localStorage outside effects).
  * The chrome comes from the `site` prop (App\Libraries\Inertia\PublicProps); labels from the App and Publik
  * language files, which the page declares with `lang: PublicProps::lang()`. RTL comes from `dir` on <html>.
  */
@@ -39,6 +41,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </main>
             <SiteFooter site={site} />
             {site.popup && <HomePopup popup={site.popup} />}
+            {site.asisten && <AsistenWidget asisten={site.asisten} />}
             <Toaster />
         </div>
     );

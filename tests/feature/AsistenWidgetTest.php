@@ -14,12 +14,13 @@ use Modules\Berkas\Models\DocumentTypeModel;
 use Tests\Support\Asisten\AsistenFixtures;
 use Tests\Support\Asisten\FakeAiHttp;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
- * Tanya Asisten on the public site (D-110): the widget and its JSON endpoint, quick choices,
- * Tanya Jawab matching, the AI path through a mocked HTTP client (prompt, rotation, failover,
- * resting connections), limits, masking, the question log and pruning, in three languages.
+ * Tanya Asisten on the public site (D-110): the widget props (`site.asisten` of the React public pages),
+ * its JSON endpoint, quick choices, Tanya Jawab matching, the AI path through a mocked HTTP client (prompt,
+ * rotation, failover, resting connections), limits, masking, the question log and pruning, in three languages.
  *
  * @internal
  */
@@ -28,6 +29,7 @@ final class AsistenWidgetTest extends CIUnitTestCase
     use AsistenFixtures;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use PendaftaranFixtures;
     use StreamFilterTrait;
 
@@ -82,9 +84,10 @@ final class AsistenWidgetTest extends CIUnitTestCase
 
     public function testWidgetIsHiddenWhileSwitchedOff(): void
     {
-        $page = $this->get('/');
-        $page->assertOK();
-        $this->assertStringNotContainsString('data-asisten', (string) $page->response()->getBody());
+        $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
+            $this->assertArrayHasKey('asisten', $props['site']);
+            $this->assertNull($props['site']['asisten']);
+        });
 
         $this->get('asisten/mulai')->assertStatus(404);
         $this->post('asisten/tanya', ['pertanyaan' => 'biaya'])->assertStatus(404);
@@ -98,29 +101,46 @@ final class AsistenWidgetTest extends CIUnitTestCase
         $this->resetServices();
         service('routes')->loadRoutes();
 
-        $this->assertStringNotContainsString('data-asisten', (string) $this->get('/')->response()->getBody());
+        $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
+            $this->assertNull($props['site']['asisten']);
+        });
     }
 
     public function testWidgetShowsOnPublicPagesWithGreetingAndQuickChoices(): void
     {
         $this->enableWidget();
 
-        foreach (['/', 'jadwal', 'persyaratan'] as $path) {
-            $body = (string) $this->get($path)->response()->getBody();
-            $this->assertStringContainsString('data-asisten ', $body, $path);
+        foreach (['jadwal' => 'Situs/Jadwal', 'persyaratan' => 'Situs/Persyaratan'] as $path => $component) {
+            $this->assertInertia($this->get($path), $component, function (array $props) use ($path): void {
+                $this->assertIsArray($props['site']['asisten'], $path);
+            });
         }
 
-        $page = $this->get('/');
-        $page->assertSee('Tanya Asisten');
-        $page->assertSee('Jangan tulis NIK');
-        $page->assertSee('Halo! Saya bisa membantu Anda mencari informasi pendaftaran di SMP Contoh Asisten.');
-        $page->assertSee('Cara daftar');
-        $page->assertSee('Hubungi panitia');
-        $body = html_entity_decode((string) $page->response()->getBody(), ENT_QUOTES | ENT_HTML5);
-        $this->assertStringContainsString('https://wa.me/6281234567890', $body);
-        $this->assertStringContainsString('data-asisten-chip="4"', $body, 'Biaya shows a saved answer');
-        $this->assertStringContainsString(site_url('asisten/buka/2'), $body, 'Persyaratan opens its page');
-        $this->assertStringContainsString('data-asisten-tanya="' . site_url('asisten/tanya') . '"', $body);
+        $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
+            $asisten = $props['site']['asisten'];
+
+            $this->assertSame(site_url('asisten/mulai'), $asisten['startUrl']);
+            $this->assertSame(site_url('asisten/tanya'), $asisten['askUrl']);
+            $this->assertSame('spmb-asisten-id', $asisten['storageKey']);
+            $this->assertStringStartsWith('Halo! Saya bisa membantu Anda mencari informasi pendaftaran di SMP Contoh Asisten.', $asisten['greeting']);
+            $this->assertNull($asisten['picture'], 'no picture uploaded: the widget shows its own');
+            $this->assertSame('https://wa.me/6281234567890', $asisten['whatsappUrl']);
+            $this->assertSame(300, $asisten['maxLength']);
+
+            $this->assertSame('Tanya Asisten', $asisten['texts']['title']);
+            $this->assertStringContainsString('Jangan tulis NIK', $asisten['texts']['notice']);
+            $this->assertSame('(terbuka di tab baru)', $asisten['texts']['opensNewTab']);
+
+            $choices = array_column($asisten['choices'], null, 'label');
+            $this->assertSame(['kind' => 'answer', 'url' => null], array_intersect_key($choices['Biaya'], ['kind' => 0, 'url' => 0]), 'Biaya shows a saved answer');
+            $this->assertSame(4, $choices['Biaya']['position']);
+            $this->assertSame('link', $choices['Persyaratan']['kind']);
+            $this->assertSame(site_url('asisten/buka/2'), $choices['Persyaratan']['url'], 'Persyaratan opens its page');
+            $this->assertFalse($choices['Persyaratan']['external']);
+            $this->assertArrayHasKey('Cara daftar', $choices);
+            $this->assertSame('whatsapp', $choices['Hubungi panitia']['kind']);
+            $this->assertTrue($choices['Hubungi panitia']['external']);
+        });
     }
 
     public function testWidgetFollowsTheLanguageOfThePage(): void
@@ -129,17 +149,26 @@ final class AsistenWidgetTest extends CIUnitTestCase
         setting('Asisten.greeting', 'Selamat datang di asisten kami.');
         setting('Asisten.greeting_en', 'Welcome to our assistant.');
 
-        $en = $this->get('en/');
-        $en->assertSee('Ask the Assistant');
-        $en->assertSee('Welcome to our assistant.');
-        $en->assertSee('How to register');
-        $this->assertStringContainsString('data-asisten-tanya="' . base_url('en/asisten/tanya') . '"', html_entity_decode((string) $en->response()->getBody(), ENT_QUOTES | ENT_HTML5));
+        $this->assertInertia($this->get('en/'), 'Situs/Beranda', function (array $props): void {
+            $asisten = $props['site']['asisten'];
 
-        $ar = $this->get('ar/');
-        $ar->assertSee('اسأل المساعد');
-        // No Arabic greeting: the Indonesian one shows.
-        $ar->assertSee('Selamat datang di asisten kami.');
-        $ar->assertSee('طريقة التسجيل');
+            $this->assertSame('Ask the Assistant', $asisten['texts']['title']);
+            $this->assertSame('Welcome to our assistant.', $asisten['greeting']);
+            $this->assertContains('How to register', array_column($asisten['choices'], 'label'));
+            $this->assertSame(base_url('en/asisten/tanya'), $asisten['askUrl']);
+            $this->assertSame(base_url('en/asisten/mulai'), $asisten['startUrl']);
+            $this->assertSame('spmb-asisten-en', $asisten['storageKey'], 'each language keeps its own conversation');
+        });
+
+        $this->assertInertia($this->get('ar/'), 'Situs/Beranda', function (array $props): void {
+            $asisten = $props['site']['asisten'];
+
+            $this->assertSame('اسأل المساعد', $asisten['texts']['title']);
+            // No Arabic greeting: the Indonesian one shows.
+            $this->assertSame('Selamat datang di asisten kami.', $asisten['greeting']);
+            $this->assertContains('طريقة التسجيل', array_column($asisten['choices'], 'label'));
+            $this->assertSame('spmb-asisten-ar', $asisten['storageKey']);
+        });
     }
 
     public function testStartGivesACsrfToken(): void

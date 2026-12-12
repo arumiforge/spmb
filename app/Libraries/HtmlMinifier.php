@@ -12,12 +12,15 @@ namespace App\Libraries;
  *   disappears while the page renders exactly the same (HTML treats both as one space).
  * - HTML comments are removed, except conditional comments.
  * - Left untouched: <pre>, <textarea>, <script>, <style> and elements with a `whitespace-pre*` class,
- *   where whitespace matters.
+ *   where whitespace matters, and a server-rendered React app (`<div data-server-rendered="true" …>` up to
+ *   `</body>`): React's `<!-- -->` text separators and its text must stay exactly as rendered, or hydration
+ *   fails (stage 7).
  */
 final class HtmlMinifier
 {
     private const PROTECTED = '~<(pre|textarea|script|style)\b[^>]*>.*?</\1\s*>'
-        . '|<([a-z][a-z0-9]*)\b[^>]*\bclass="[^"]*\bwhitespace-pre[^"]*"[^>]*>.*?</\2\s*>~is';
+        . '|<([a-z][a-z0-9]*)\b[^>]*\bclass="[^"]*\bwhitespace-pre[^"]*"[^>]*>.*?</\2\s*>'
+        . '|<div data-server-rendered="true"[^>]*>.*(?=</body>)~is';
 
     public static function minify(string $html): string
     {

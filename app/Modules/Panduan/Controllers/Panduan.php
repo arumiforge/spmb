@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Modules\Panduan\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
+use App\Libraries\Inertia\PublicProps;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Panduan\Libraries\GuideBuilder;
 
 /**
- * Public guide pages: only the guides without a Shield group (applicants and parents).
- * Staff guides moved into the dashboard (D-097); their old public addresses redirect there,
- * where signing in is required.
+ * Public guide pages (overhaul stage 7): only the guides without a Shield group (applicants and parents), as the
+ * React pages `Panduan/Index` and `Panduan/Show`, rendered on the server (D-142), with an in-page search
+ * (D-097). Staff guides moved into the dashboard (D-097); their old public addresses redirect there, where
+ * signing in is required. Props: app/Modules/Panduan/Pages/panduan/types.ts.
  */
 class Panduan extends BaseController
 {
@@ -54,23 +58,28 @@ class Panduan extends BaseController
         return $roles;
     }
 
-    public function index(): RedirectResponse|string
+    public function index(): RedirectResponse|ResponseInterface
     {
-        $public = array_filter($this->guides->roles(), static fn (array $role): bool => $role['group'] === null);
+        $public = $this->publicGuides();
 
         // One public guide (the usual case): open it straight away.
         if (count($public) === 1) {
             return redirect()->to(site_url('panduan/' . array_key_first($public)));
         }
 
-        return view('Modules\Panduan\Views\index', [
-            'title'       => lang('Panduan.title'),
-            'breadcrumbs' => [['label' => lang('App.home'), 'url' => '/'], ['label' => lang('App.guide')]],
-            'roles'       => $public,
-        ]);
+        $guides = [];
+
+        foreach ($public as $slug => $role) {
+            $guides[] = ['slug' => $slug, 'title' => $role['title'], 'description' => $role['description'], 'url' => site_url('panduan/' . $slug)];
+        }
+
+        return Inertia::render('Panduan/Index', PublicProps::with([
+            'guides' => $guides,
+            'links'  => ['home' => site_url('/')],
+        ]), lang: PublicProps::lang(['Panduan']), viewData: PublicProps::seo(lang('Panduan.title'), lang('Panduan.intro')), ssr: true);
     }
 
-    public function show(string $slug): RedirectResponse|string
+    public function show(string $slug): RedirectResponse|ResponseInterface
     {
         $asked = $slug;
         $slug  = self::MOVED[$slug] ?? $slug;
@@ -88,18 +97,37 @@ class Panduan extends BaseController
             return redirect()->to(site_url('panduan/' . $slug), 301);
         }
 
-        $guide  = $this->guides->render($slug);
-        $public = array_filter($roles, static fn (array $role): bool => $role['group'] === null);
+        $guide    = $this->guides->sections($slug);
+        $title    = lang('Panduan.pageTitle', [$roles[$slug]['title']]);
+        $others   = [];
+        $whatsapp = (string) setting('School.whatsapp');
 
-        return view('Modules\Panduan\Views\show', [
-            'title'       => lang('Panduan.pageTitle', [$roles[$slug]['title']]),
-            'breadcrumbs' => [['label' => lang('App.home'), 'url' => '/'], ['label' => lang('Panduan.pageTitle', [$roles[$slug]['title']])]],
-            'role'        => $roles[$slug],
-            'slug'        => $slug,
-            'others'      => array_map(static fn (array $role): string => $role['title'], array_diff_key($public, [$slug => true])),
-            'base'        => 'panduan/',
-            'html'        => $guide['html'],
-            'toc'         => $guide['toc'],
-        ]);
+        foreach (array_diff_key($this->publicGuides(), [$slug => true]) as $otherSlug => $other) {
+            $others[] = ['slug' => $otherSlug, 'title' => $other['title'], 'url' => site_url('panduan/' . $otherSlug)];
+        }
+
+        return Inertia::render('Panduan/Show', PublicProps::with([
+            'guide' => [
+                'slug'        => $slug,
+                'title'       => $title,
+                'description' => $roles[$slug]['description'],
+                'intro'       => $guide['intro'],
+                'sections'    => $guide['sections'],
+            ],
+            'others' => $others,
+            'help'   => $whatsapp === '' ? null : ['whatsapp' => $whatsapp, 'url' => whatsapp_url($whatsapp)],
+            'links'  => [
+                'home'  => site_url('/'),
+                'index' => count($this->publicGuides()) > 1 ? site_url('panduan') : null,
+            ],
+        ]), lang: PublicProps::lang(['Panduan']), viewData: PublicProps::seo($title, $roles[$slug]['description']), ssr: true);
+    }
+
+    /**
+     * @return array<string, array{title: string, description: string, group: string|null, icon: string}>
+     */
+    private function publicGuides(): array
+    {
+        return array_filter($this->guides->roles(), static fn (array $role): bool => $role['group'] === null);
     }
 }

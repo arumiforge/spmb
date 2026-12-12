@@ -849,3 +849,32 @@ Decision:
 Consequences: Stages 13, 16 and 17 fill their area on `/cek-status/data` by replacing the placeholder in
 `CekStatus::areas()`. The old applicant-side "Kirim Menyusul" is gone until a decision brings it back.
 
+
+## D-149 — Stage 7 choices for the public site (2026-12-10)
+Context: Stage 7 rebuilt the home page, Persyaratan, Jadwal, Tanya Jawab and the public guides as React pages
+rendered on the server (D-142), added the Asisten widget and the SEO head, in three languages (D-109).
+Decision:
+- Public texts of the new pages live in one file per language, `Situs/Language/{id,en,ar}/SitusPublik.php`; the old
+  `Situs.*` public keys stay until a clean-up removes the unused ones.
+- The props of these pages are built once in `Modules\Situs\Services\PublicSite` (waves with the status of
+  `WaveResolver`, the registration banner, documents with the due date per method, questions, map, links). The
+  wave clock is the app clock, so status and test dates agree. A link that cannot be used now is `null` (register
+  while online registration is closed, Tanya Jawab while no question is published).
+- The home hero shows the school's own photos, else its logo on a brand-tinted panel; no painting or isometric
+  art on the first paint (art may come later behind a lazy image). The banner is hidden while registration is
+  closed; the wave timeline says when the next wave opens.
+- The footer links always come from `FooterLinks::visible()` (no longer only when Situs is on).
+- The SEO head (description, canonical without query, hreflang, Open Graph, share image) comes from
+  `PublicProps::seo()` passed as `viewData`; every public page passes one, including `/daftar` and `/cek-status`.
+- `HtmlMinifier` does not touch the server-rendered body (`data-server-rendered`), because React needs its text
+  separators to hydrate. `#app` gets `data-ready` once React has taken over; browser tests wait for it.
+- Search on Tanya Jawab and the guides runs in the browser over the props (no server search); guides are sent as
+  sections split at the `<h2 id>` headings (`GuideBuilder::sections()`).
+- The Asisten widget is a React component fed by `PublicProps::asisten()`. It keeps the PHP widget's
+  `sessionStorage` format, so a conversation survives moving between React and PHP pages; the PHP widget stays
+  for PHP pages (error pages) until those move.
+- Long school-typed descriptions are rendered open on the server and folded only after hydration, so they read
+  in full without JavaScript.
+Consequences: New public pages follow the same pattern (props service, `SitusPublik`-style language file,
+`PublicProps::seo()`, SSR, a row in `tests/e2e/situs.e2e.test.mjs`). The PHP public panels (`public_top`,
+`public_home`, `public_end`) and `resources/js/asisten.js` go when the last PHP public page is gone.

@@ -69,7 +69,7 @@ class CekStatus extends BaseController
                 'register' => service('modules')->isEnabled('Pendaftaran') ? url_to('daftar') : null,
                 'home'     => site_url('/'),
             ],
-        ]), lang: PublicProps::lang(['CekStatus']), viewData: ['title' => lang('CekStatus.title') . ' · ' . setting('School.name')], ssr: true);
+        ]), lang: PublicProps::lang(['CekStatus']), viewData: PublicProps::seo(lang('CekStatus.title'), lang('CekStatus.intro')), ssr: true);
     }
 
     public function check(): RedirectResponse
