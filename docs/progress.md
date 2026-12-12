@@ -7,8 +7,18 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-150)**: stages 0–7 merged into `react` (#64–#76). **Stage 8 (admin registrations) done** on
-`claude/project-thread-jc0xl0`, PR #77 into `react`: `/admin` is the React dashboard per permission (counts per wave,
+**Overhaul (D-115…D-151)**: stages 0–9 merged into `react` (#64–#78). **Stage 9 (Tes) done** on
+`nty/eloquent-einstein-2dy5rk`, PR #78 into `react` (three sub-agents + one for the browser flow, D-151): Ruang,
+Kalender (month view, holiday ranges), Sesi with the bulk generator (preview, then create), Penjadwalan Otomatis
+(preview + confirm), Peserta Tes (with "Belum dapat jadwal"), Riwayat Jadwal, one applicant's seat page
+`/admin/pendaftar/<id>/tes` (linked from the detail's Tes tab), Kehadiran + per-session attendance with the
+`QrScanner` kit (scan, typed number, USB scanner; Hadir / Tidak hadir / Selesai, rest absent, move here) and the
+attendance sheet PDF with class and wave. Old Tes PHP views and placeholders are gone. 848 PHP + 474 Vitest tests
+green; Playwright `tes.e2e.test.mjs` (4) plus daftar, cek-status and petugas (8) green locally.
+Next: stage 10, remaining ports (`docs/next-session.md`).
+
+**Stage 8 (admin registrations) done** on
+`claude/project-thread-jc0xl0`, merged into `react` (#77): `/admin` is the React dashboard per permission (counts per wave,
 class and status area, upload queue, today's sessions, visitors, setup checklist; `/admin/baru` gone); Data
 Pendaftar list with filters and XLSX export, detail with tabs, Formulir Cadangan, data/class/wave/status changes and
 soft delete with a reason, duplicates, private link shown once, WhatsApp buttons; Periksa Berkas queue + review
@@ -79,7 +89,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents | in progress |
+| `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents + e2e (D-151) | PR #78 into `react` |
 | `claude/project-thread-jc0xl0` | session overhaul-8 (coordinator) | Overhaul stage 8: dashboard home, Pendaftar list/detail/backup form/changes, Berkas review + paper receipt, Kartu list (3 sub-agents, D-150) | merged into `react` (#77) |
 | `claude/project-thread-r51zsa` | session overhaul-7 (coordinator) | Overhaul stage 7: public site in React with SSR (`/`, persyaratan, jadwal, tanya jawab, panduan), Asisten widget, SEO meta (D-149) | merged into `react` (#76) |
 | `claude/overhaul-6-cek-status` | session overhaul-6 | Overhaul stage 6: Cek Status, private link, status page, edit, card PDF with photo, `/kartu/<token>` in React (D-148) | merged into `react` (#74) |
@@ -116,7 +126,15 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-1. **Total overhaul (D-115…D-150)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–8 done (8 in PR #77); next stage 9 (Tes) from `origin/react` once #77 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+1. **Total overhaul (D-115…D-150)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–9 done (9 in PR #78); next stage 10 (remaining ports) from `origin/react` once #78 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+   Stage 9 follow-ups: Petugas Tes sees no applicant photo while scanning (file route needs `pendaftar.view`; add a
+   read-only photo route under `tes.kehadiran`); the "Catat Hadir" button on `/kartu/<token>` (D-061) is not back
+   (Kartu); no guide for the Petugas Tes role yet (stage 10); `TestSessionModel::withStats()` has no `finished`
+   count (worked out in `Kehadiran::card()`); the generator's live estimate ignores holidays and overlaps (labelled
+   approximate); DataTable has no card layout on phones (session, participant and history tables scroll sideways in
+   their card); the shared Vitest Inertia mock has no `Link` (Kalender.test adds its own); e2e tests now sign in once
+   per account (`signedInState()`, login limit 10 a minute): `petugas.e2e.test.mjs` could use it too; the scratch
+   database `spmb_e2e_a4` of a cloud session can be dropped; `situs.e2e.test.mjs` was not run (needs SSR).
    Stage 8 follow-ups: on phones the list shows 7 stacked filters and the detail's 8 tabs scroll sideways (check
    on staging); WhatsApp buttons also show for cancelled registrations; the staff upload checks the file size only
    in the browser before the server rule; the Periksa Berkas queue could open the detail's `#berkas` tab; the e2e
@@ -246,6 +264,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-13 · session overhaul-9 · `nty/eloquent-einstein-2dy5rk` — stage 9 with three sub-agents (rooms + calendar + sessions / scheduling + participants + history + seat page / attendance + PDF) and one for the Playwright flow; coordinator: icons, D-151, CHANGELOG, `tes.md`, Kartu throttle test made deterministic (CI race); 848 PHP + 474 Vitest + 12 Playwright tests green. PR #78 into `react`. Next: stage 10, remaining ports.
 - 2026-12-12 · session overhaul-8 · `claude/project-thread-jc0xl0` — stage 8 with three sub-agents (list + detail / backup form + changes / Berkas + paper receipt + Kartu) after shared routes and prop contracts; coordinator: dashboard home per permission, `/admin/baru` and the PHP dashboard panels removed, old Pendaftaran language keys removed, `pendaftaran.md` rewritten, Playwright staff flow, D-150; 810 PHP + 386 Vitest + 3 new Playwright tests green. PR #77 into `react`. Next: stage 9, Tes.
 - 2026-12-10 · session overhaul-7 · `claude/project-thread-r51zsa` — stage 7 with three sub-agents (home + info pages / Tanya Jawab + guides + search / Asisten widget): public site in React with SSR in three languages, `PublicSite` props, SEO head, `/baru` and the old views removed, hydration fix in the HTML minifier, `ModuleFileLocator` (no double command load in tests), D-149; 756 PHP + 342 Vitest + 9 Playwright tests green; Lighthouse mobile 98 (`/`) and 95 (`/daftar`) behind gzip. PR #76 into `react`. Next: stage 8, admin registrations.
 - 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 merged into `react`. Next: stage 7, public site.
@@ -255,4 +274,3 @@ when the container idles).
 - 2026-12-07 · session overhaul-1 · `claude/overhaul-1-foundation` — stage 1: Vite/React/TS/Tailwind toolchain beside the old build, shadcn/ui primitives, Hugeicons compiler, Inertia adapter (v3 protocol, D-140) with 30 PHPUnit tests + `InertiaAssertions`, `/admin/baru` checked in Chromium (HTML + JSON), CI frontend job; art sub-agent: isometric style guide, briefs 100–185, checker (D-141). Next: stage 2, shells and kits.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — overhaul stage 0: `docs/overhaul-plan.md` (Inertia adapter design, React source layout, ERD schema + in-place move, page inventory mapped to shadcn studio blocks, 19 stages with dates, isometric style guide outline + brief groups 100–185, risks, go/no-go 20 Dec, fallback). Next: stage 1, foundation.
 - 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — #65 merged into `react`; D-139: every module on at the switch, none ships switched off; plan checkpoint updated.
-- 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — PR #64 merged (user's request), `react` created from `main`, `docs/data-dictionary.md` (full column list) PR into `react`. Next: stage 1, foundation.
