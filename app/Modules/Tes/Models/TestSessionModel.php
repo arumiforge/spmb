@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tes\Models;
 
 use App\Models\Concerns\Auditable;
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Model;
 use DateTimeImmutable;
 use Modules\Pendaftaran\Models\AcademicYearModel;
@@ -45,7 +46,8 @@ class TestSessionModel extends Model
      * Filters: academic_year_id (default: the current academic year), date,
      * date_from, date_to, wave_id ('none' = sessions for every wave), room_id,
      * active (bool). Each row adds room_name, room_location, filled, present,
-     * absent, pending (pending + rescheduled) and free (quota - filled, min 0).
+     * absent, pending (pending + rescheduled), assigned (every assignment row,
+     * cancelled applicants included) and free (quota - filled, min 0).
      *
      * @param array<string, mixed> $filters
      *
@@ -53,20 +55,35 @@ class TestSessionModel extends Model
      */
     public function withStats(array $filters = []): array
     {
+        $rows = $this->statsBuilder($filters)
+            ->orderBy('s.test_date', 'ASC')
+            ->orderBy('s.starts_at', 'ASC')
+            ->orderBy('r.sort_order', 'ASC')
+            ->orderBy('r.name', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        return array_map(self::statsRow(...), $rows);
+    }
+
+    /**
+     * The query behind withStats() without ORDER BY, for paged lists (TableParams). Turn each result row
+     * into a withStats() row with statsRow().
+     *
+     * @param array<string, mixed> $filters see withStats()
+     */
+    public function statsBuilder(array $filters = []): BaseBuilder
+    {
         $year    = (int) ($filters['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId());
         $builder = $this->db->table('test_sessions s')
             ->select('s.*, r.name AS room_name, r.location AS room_location, r.sort_order AS room_order')
-            ->select("COUNT(ap.id) AS filled, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'present'), 0) AS present, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'absent'), 0) AS absent, COALESCE(SUM(ap.id IS NOT NULL AND a.status IN ('pending', 'rescheduled')), 0) AS pending", false)
+            ->select("COUNT(ap.id) AS filled, COUNT(a.id) AS assigned, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'present'), 0) AS present, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'absent'), 0) AS absent, COALESCE(SUM(ap.id IS NOT NULL AND a.status IN ('pending', 'rescheduled')), 0) AS pending", false)
             ->join('test_rooms r', 'r.id = s.room_id')
             ->join('test_assignments a', 'a.session_id = s.id', 'left')
             ->join('registrations ap', "ap.id = a.registration_id AND ap.deleted_at IS NULL AND ap.status != 'cancelled'", 'left')
             ->where('s.deleted_at', null)
             ->where('s.academic_year_id', $year)
-            ->groupBy('s.id')
-            ->orderBy('s.test_date', 'ASC')
-            ->orderBy('s.starts_at', 'ASC')
-            ->orderBy('r.sort_order', 'ASC')
-            ->orderBy('r.name', 'ASC');
+            ->groupBy('s.id');
 
         foreach (['date' => 's.test_date', 'date_from' => 's.test_date >=', 'date_to' => 's.test_date <=', 'room_id' => 's.room_id'] as $key => $column) {
             if (isset($filters[$key]) && $filters[$key] !== '') {
@@ -84,17 +101,39 @@ class TestSessionModel extends Model
             $builder->where('s.is_active', $filters['active'] ? 1 : 0);
         }
 
-        $rows = $builder->get()->getResultArray();
+        return $builder;
+    }
 
-        foreach ($rows as &$row) {
-            foreach (['filled', 'present', 'absent', 'pending'] as $count) {
-                $row[$count] = (int) $row[$count];
-            }
-
-            $row['free'] = max(0, (int) $row['quota'] - $row['filled']);
+    /**
+     * A raw statsBuilder() row with the counts as integers and `free` added.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>
+     */
+    public static function statsRow(array $row): array
+    {
+        foreach (['filled', 'assigned', 'present', 'absent', 'pending'] as $count) {
+            $row[$count] = (int) ($row[$count] ?? 0);
         }
 
-        return $rows;
+        $row['free'] = max(0, (int) $row['quota'] - $row['filled']);
+
+        return $row;
+    }
+
+    /**
+     * Dates (Y-m-d, oldest first) that have at least one session in the academic year, for the list filter.
+     *
+     * @return list<string>
+     */
+    public function datesOfYear(int $yearId): array
+    {
+        $rows = $this->db->table('test_sessions')->distinct()->select('test_date')
+            ->where('academic_year_id', $yearId)->where('deleted_at', null)
+            ->orderBy('test_date', 'ASC')->get()->getResultArray();
+
+        return array_map(static fn (array $row): string => (string) $row['test_date'], $rows);
     }
 
     /**
