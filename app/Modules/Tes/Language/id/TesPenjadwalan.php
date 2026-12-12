@@ -154,7 +154,7 @@ return [
     'removed'             => '{0} sudah dikeluarkan dari jadwal tes.',
     'cancelledNote'       => 'Pendaftaran ini dibatalkan, jadi kursi tesnya sudah dilepas dan jadwalnya tidak bisa diubah.',
     'cancelledNoSeat'     => 'Pendaftaran ini dibatalkan, jadi tidak bisa diberi jadwal tes.',
-    'historyTitle'        => 'Riwayat jadwal pendaftar ini',
+    'historyTitle'        => 'Riwayat jadwal',
     'allChanges'          => 'Lihat di Riwayat Jadwal',
     'noChanges'           => 'Belum ada perubahan jadwal.',
     'openDetail'          => 'Buka data pendaftar',

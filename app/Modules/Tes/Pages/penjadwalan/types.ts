@@ -70,7 +70,10 @@ export type PesertaProps = PageProps<{
 /** One row of test_schedule_changes for the change log and the applicant's history. */
 export interface ChangeRow {
     id: number;
+    /** "3 Juni 2027, 08.15 WIB", and the same in two parts for the table. */
     at: string;
+    day: string;
+    time: string;
     /** allocated, assigned, moved, removed. */
     kind: string;
     kindLabel: string;

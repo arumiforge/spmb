@@ -33,7 +33,12 @@ export default function RiwayatJadwal() {
         {
             id: 'waktu',
             header: t('TesPenjadwalan.colWhen'),
-            cell: ({ row }) => <span className="whitespace-nowrap">{row.original.at}</span>,
+            cell: ({ row }) => (
+                <div className="flex flex-col gap-0.5 whitespace-nowrap">
+                    <span>{row.original.day}</span>
+                    <span className="text-xs text-muted-foreground">{row.original.time}</span>
+                </div>
+            ),
         },
         {
             id: 'pendaftar',
@@ -43,7 +48,7 @@ export default function RiwayatJadwal() {
                 const { applicant } = row.original;
 
                 return (
-                    <div className="flex min-w-40 flex-col gap-0.5">
+                    <div className="flex max-w-56 min-w-36 flex-col gap-0.5 whitespace-normal">
                         <a
                             href={applicant.url ?? applicant.schedule}
                             className="font-medium underline-offset-4 hover:underline focus-visible:underline"
@@ -79,7 +84,7 @@ export default function RiwayatJadwal() {
             header: t('TesPenjadwalan.colReason'),
             enableSorting: false,
             cell: ({ row }) => (
-                <span className="block max-w-64 whitespace-normal">
+                <span className="block max-w-56 min-w-36 whitespace-normal">
                     {row.original.reason ?? t('TesPenjadwalan.none')}
                 </span>
             ),
@@ -88,7 +93,7 @@ export default function RiwayatJadwal() {
             id: 'oleh',
             header: t('TesPenjadwalan.colBy'),
             enableSorting: false,
-            cell: ({ row }) => <span className="whitespace-nowrap">{row.original.by}</span>,
+            cell: ({ row }) => <span className="block min-w-24 whitespace-normal">{row.original.by}</span>,
         },
     ];
 

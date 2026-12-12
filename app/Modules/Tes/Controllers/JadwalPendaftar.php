@@ -42,7 +42,7 @@ class JadwalPendaftar extends BaseController
         $changes      = model(TestScheduleChangeModel::class)->detailed(['registration_id' => $id])->findAll(50);
 
         return Inertia::render('Tes/JadwalPendaftar', [
-            'title'       => lang($current === null ? 'TesPenjadwalan.seatTitleAssign' : 'TesPenjadwalan.seatTitleMove'),
+            'title'       => lang($current === null && ! $cancelled ? 'TesPenjadwalan.seatTitleAssign' : 'TesPenjadwalan.seatTitleMove'),
             'description' => $number . ' · ' . $registration['full_name'],
             'breadcrumbs' => [
                 ['label' => lang('App.dashboard'), 'url' => site_url('admin')],

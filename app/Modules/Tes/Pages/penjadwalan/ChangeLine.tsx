@@ -6,7 +6,7 @@ export function ChangeLine({ from, to }: { from: string | null; to: string | nul
     const t = useT();
 
     return (
-        <div className="flex min-w-56 flex-col gap-0.5 whitespace-normal">
+        <div className="flex min-w-52 flex-col gap-0.5 whitespace-normal">
             {from && (
                 <span className={to ? 'text-muted-foreground line-through' : undefined}>
                     <span className="sr-only">{t('TesPenjadwalan.from')}: </span>

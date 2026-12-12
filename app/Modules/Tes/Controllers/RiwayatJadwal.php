@@ -66,6 +66,8 @@ class RiwayatJadwal extends BaseController
         return [
             'id'        => (int) $row['id'],
             'at'        => tanggal_indo((string) $row['created_at'], true),
+            'day'       => tanggal_indo((string) $row['created_at']),
+            'time'      => date('H.i', (int) strtotime((string) $row['created_at'])) . ' ' . setting('School.timezoneLabel'),
             'kind'      => (string) $row['kind'],
             'kindLabel' => lang('Tes.change.' . $row['kind']),
             'applicant' => [

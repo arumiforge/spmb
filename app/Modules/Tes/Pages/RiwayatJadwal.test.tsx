@@ -40,6 +40,8 @@ const meta = {
 const moved: ChangeRow = {
     id: 9,
     at: '3 Juni 2027, 08.15 WIB',
+    day: '3 Juni 2027',
+    time: '08.15 WIB',
     kind: 'moved',
     kindLabel: 'Dipindah jadwal',
     applicant: { id: 4, number: '2711004', name: 'Dewi Sartika', url: null, schedule: '/admin/pendaftar/4/tes' },

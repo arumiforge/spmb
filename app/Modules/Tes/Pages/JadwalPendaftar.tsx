@@ -74,7 +74,11 @@ export default function JadwalPendaftar() {
                 <Card className="xl:col-span-3">
                     <CardHeader>
                         <CardTitle>
-                            <h2>{seat ? t('TesPenjadwalan.currentSchedule') : t('TesPenjadwalan.assignTitle')}</h2>
+                            <h2>
+                                {seat || !actions.assign
+                                    ? t('TesPenjadwalan.currentSchedule')
+                                    : t('TesPenjadwalan.assignTitle')}
+                            </h2>
                         </CardTitle>
                         {!seat && actions.assign && <CardDescription>{t('TesPenjadwalan.noSeatText')}</CardDescription>}
                         {seat && (actions.move || actions.remove) && (
