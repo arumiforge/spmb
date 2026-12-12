@@ -22,9 +22,6 @@ $routes->get('aset/(:segment)', 'Branding::show/$1', ['as' => 'aset']);
 $routes->group('admin', static function (RouteCollection $routes): void {
     $routes->get('/', 'Admin\Dashboard::index', ['as' => 'admin.dasbor', 'filter' => 'permission:dasbor.view']);
     $routes->get('akses-ditolak', 'Admin\Dashboard::denied', ['as' => 'admin.akses-ditolak']);
-    // Temporary preview of the React dashboard through Inertia (overhaul stage 1, D-132); replaced by
-    // the real dashboard in stage 8.
-    $routes->get('baru', 'Admin\Dashboard::preview', ['as' => 'admin.baru', 'filter' => 'permission:dasbor.view']);
 });
 
 // Routes of enabled feature modules (app/Modules/<Name>/Config/Routes.php).

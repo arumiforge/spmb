@@ -10,6 +10,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * "Persiapan sistem" checklist on the dashboard (D-099).
@@ -20,6 +21,7 @@ final class PersiapanSistemTest extends CIUnitTestCase
 {
     use AuthenticationTesting;
     use FastDatabase;
+    use InertiaAssertions;
     use FeatureTestTrait;
 
     protected $namespace;
@@ -102,25 +104,27 @@ final class PersiapanSistemTest extends CIUnitTestCase
         $this->assertNull($this->step($steps, 'acc-admin'));   // Super Admin creates Admin Sekolah
         $this->assertNull($this->step($steps, 'sys-upload'));  // Super Admin only
 
-        $result = $this->actingAs($admin)->get('admin');
-        $result->assertOK();
-        $result->assertSee('Persiapan sistem');
-        $this->assertStringContainsString('data-langkah="school-logo"', (string) $result->getBody());
-        $this->assertStringContainsString('data-lipatan="persiapan"', (string) $result->getBody());
+        $this->assertInertia($this->actingAs($admin)->get('admin'), 'App/Dashboard', function (array $props): void {
+            $keys = array_column($props['setup']['steps'], 'key');
+            $this->assertContains('school-logo', $keys);
+            $this->assertNotContains('acc-admin', $keys);
+            $this->assertSame(count($keys), $props['setup']['progress']['total']);
+        });
     }
 
     public function testPanitiaDoesNotSeeTheChecklist(): void
     {
-        $result = $this->actingAs($this->makeUser('panitia'))->get('admin');
-        $result->assertOK();
-        $result->assertDontSee('Persiapan sistem');
+        $this->assertInertia($this->actingAs($this->makeUser('panitia'))->get('admin'), 'App/Dashboard', function (array $props): void {
+            $this->assertNull($props['setup']);
+        });
     }
 
     public function testSuperAdminSeesServerAndAdminSteps(): void
     {
-        $body = (string) $this->actingAs($this->makeUser('superadmin'))->get('admin')->getBody();
-
-        $this->assertStringContainsString('data-langkah="sys-upload"', $body);
-        $this->assertStringContainsString('data-langkah="acc-admin"', $body);
+        $this->assertInertia($this->actingAs($this->makeUser('superadmin'))->get('admin'), 'App/Dashboard', function (array $props): void {
+            $keys = array_column($props['setup']['steps'], 'key');
+            $this->assertContains('sys-upload', $keys);
+            $this->assertContains('acc-admin', $keys);
+        });
     }
 }

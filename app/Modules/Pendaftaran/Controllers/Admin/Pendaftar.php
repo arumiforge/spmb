@@ -45,7 +45,7 @@ class Pendaftar extends BaseController
      * Session key holding a private link made a moment ago: ['id' => registration id, 'token' => plain token].
      * Set here and by the backup form after a new registration; read and removed by the detail page.
      */
-    public const NEW_LINK_KEY = 'pendaftar_tautan_baru';
+    public const NEW_LINK_KEY = PendaftarForm::NEW_LINK_KEY;
 
     /**
      * Status area column → group in app/Language/id/Status.php.
@@ -210,7 +210,7 @@ class Pendaftar extends BaseController
                 'reviewDuplicate' => $edit && $duplicate ? url_to('pendaftar.data-ganda', $id) : null,
                 'card'            => service('modules')->isEnabled('Kartu') && $user->can('kartu.cetak') && ! $cancelled ? url_to('kartu.cetak', $id) : null,
             ],
-        ], lang: ['Pendaftar', 'Status', 'App']);
+        ], lang: ['Pendaftar', 'PendaftarForm', 'Berkas', 'Status', 'App']);
 
         // Personal data (and maybe a private link): never cached by the browser or a proxy.
         return $response->setHeader('Cache-Control', 'private, no-store');

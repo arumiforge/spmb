@@ -135,7 +135,7 @@ export default function Detail() {
                         </ul>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                        <ChangeActions changes={changes} />
+                        <ChangeActions changes={changes} name={registration.name} />
                         {links.card && (
                             <Button variant="outline" asChild>
                                 <a href={links.card} target="_blank" rel="noopener noreferrer">

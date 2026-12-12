@@ -322,6 +322,7 @@
         {
             "name": "time-schedule",
             "style": "rounded-bulk"
-        }
+        },
+        "circle"
     ]
 }
