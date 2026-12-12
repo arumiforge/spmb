@@ -106,7 +106,8 @@ return [
         'payment'        => 'Pembayaran',
         'equipment'      => 'Perlengkapan',
     ],
-    'areas' => [
+    'areasLabel' => 'Status per bagian',
+    'areas'      => [
         'registration'   => 'Pendaftaran',
         'documents'      => 'Berkas',
         'test'           => 'Tes',
