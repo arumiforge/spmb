@@ -907,3 +907,32 @@ Decision:
 Consequences: Stages 13, 15, 16 and 17 replace the placeholder tabs of the detail page and add their areas to the
 dashboard. `tests/e2e/petugas.e2e.test.mjs` needs the demo Panitia account.
 
+## D-151 — Stage 9 choices for the Tes pages (2026-12-13)
+Status: accepted (overhaul stage 9; refines D-059…D-064, D-127, D-130)
+Context: Stage 9 rebuilt the Tes module in React with three sub-agents (D-114): rooms, calendar and sessions;
+scheduling, participants, history and one applicant's seat; attendance and the attendance sheet.
+Decision:
+- Permissions stay as D-130 says: `tes.atur` (rooms, calendar, sessions, generator, automatic scheduling, settings)
+  is Admin Sekolah and Super Admin only; Panitia and Petugas Tes have `tes.kehadiran` (participants, history,
+  one applicant's seat, attendance). Putting an applicant in a full session needs `tes.atur` and an explicit tick;
+  the server refuses it otherwise (stricter than D-064).
+- The session generator keeps the checked input in a one-time session key (`tes_generator_input`, never a page
+  prop); GET `buat-banyak` works out the preview without saving and the create step checks the input again. A
+  changed form marks the preview out of date and the create button stays off.
+- Changing a session that already has participants asks for confirmation (`errors.confirm` keeps the dialog
+  open). Rooms and sessions in use cannot be deleted (button hidden, server refuses). Holiday ranges are at most
+  60 days and need a name.
+- One applicant's schedule page stays at `/admin/pendaftar/<id>/tes` (`tes.jadwal-pendaftar`), opened from the
+  detail page's Tes tab. Cancelled registrations get a friendly refusal for every action, deleted ones a 404.
+  "Belum dapat jadwal" means a registration of the year, not cancelled, without an assignment row.
+- Automatic scheduling has no order option (the order of D-060 is fixed) and shows counts per wave.
+- Attendance: a scan or a typed number only shows who it is; staff then tap "Catat Hadir" (face check).
+  "Selesai" keeps the arrival time or sets it when none was recorded. Recording for a seat in another session is
+  refused; an applicant who came to another session is moved with D-061's "move here" step (reason "Hadir di sesi
+  lain", the Scheduler's checks, confirmation for a full session). A name search with one match opens the session;
+  several show a list, today's sessions first. The roster filters in the browser; a number matches anywhere from
+  four characters, otherwise only the last digits.
+Consequences: Petugas Tes does not see the applicant's photo while scanning (the file route needs
+`pendaftar.view`); a read-only photo route under `tes.kehadiran` is a follow-up. The "Catat Hadir" button on
+`/kartu/<token>` (D-061) is not back yet (Kartu). A guide for the Petugas Tes role comes with stage 10.
+

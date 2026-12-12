@@ -121,6 +121,25 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   - Tests: feature tests per page with the roles of D-130, Vitest for the pages and dialogs, Playwright
     `tests/e2e/petugas.e2e.test.mjs` (staff open an applicant from the list, record a paper document once and
     accept an upload; staff pages at 390 and 1280 px).
+- Overhaul stage 9, Tes (D-151), built by three sub-agents plus one for the browser flow:
+  - Ruang Tes, Kalender Tes, Sesi Tes and Buat Banyak Sesi in React: rooms and sessions in dialogs, the session list
+    with search, filters and sorting (from today unless "Waktu" says otherwise), a month calendar with a day view.
+    Holidays can cover a date range (up to 60 days) and need a name. The session generator shows a preview first
+    and creates sessions only after confirmation; a preview of an older form cannot be used.
+  - Penjadwalan Otomatis in React with a preview and a confirm dialog. New Peserta Tes list (search; filters for
+    session, date, wave, class and attendance) with a "Belum dapat jadwal" view. Riwayat Jadwal as a table with
+    search, a date range and a change-type filter. New per-applicant schedule page (give, move or remove a seat with
+    a reason, and the applicant's history), opened from the Tes tab of the registration detail ("Beri jadwal tes" /
+    "Ubah jadwal tes").
+  - Kehadiran Tes in React: today's sessions first, then upcoming and past days, and "Cari peserta" by card, number
+    or name. The session page works on a phone: the card scanner on top (camera, typed number or a USB scanner),
+    the roster with Hadir / Tidak hadir / Selesai / Batalkan, "Tandai sisanya tidak hadir", and moving an applicant
+    who came to this session from another one. New `QrScanner` kit component.
+  - The attendance sheet PDF gains a class column, the session's wave and a "Selesai" note.
+  - The old PHP views of the Tes module and the "sedang diperbarui" placeholders of its pages are gone; the unused
+    English and Arabic `TesPenjadwalan` language files are removed.
+  - Tests: feature tests per page with the roles of D-130, Vitest for the pages and dialogs, Playwright
+    `tests/e2e/tes.e2e.test.mjs`.
 
 ### Changed
 - Stage 8: `/admin` is the React dashboard and `/admin/baru` is gone; the PHP dashboard, its setup partial, the Tes
