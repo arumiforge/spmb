@@ -18,7 +18,7 @@ use Tests\Support\Kartu\KartuFixtures;
 use Tests\Support\ViewerAccounts;
 
 /**
- * Card routes: staff print/renew/lookup, the public QR check page
+ * Card routes: staff print and renew, the public QR check page
  * and the applicant's own download (FR-CARD-01…04, D-034, D-035).
  *
  * @internal
@@ -55,14 +55,6 @@ final class KartuTest extends CIUnitTestCase
         cache()->delete(Periksa::throttleKey('0.0.0.0'));
         cache()->delete(Periksa::throttleKey('127.0.0.1'));
         parent::tearDown();
-    }
-
-    private function panel(string $name, array $applicant): string
-    {
-        $html = view('Modules\\Kartu\\Views\\panels\\' . $name, ['applicant' => $applicant], ['saveData' => false]);
-
-        // Drop the debug toolbar's view markers.
-        return trim((string) preg_replace('/<!--.*?-->/s', '', $html));
     }
 
     private function grant(int $applicantId): static
@@ -260,30 +252,5 @@ final class KartuTest extends CIUnitTestCase
         $result->assertRedirectTo(site_url('cek-status/data'));
         $result->assertSessionHas('warning', lang('Kartu.cancelledApplicant'));
         $this->dontSeeInDatabase('card_tokens', ['registration_id' => $applicant['id']]);
-    }
-
-    public function testLookupByNumberUrlAndRevokedCode(): void
-    {
-        $applicant = $this->makeApplicant();
-        $panitia   = $this->makeUser('panitia');
-        $service   = new CardTokenService();
-
-        $result = $this->actingAs($panitia)->get('admin/kartu');
-        $result->assertOK();
-        $result->assertSee('Belum ada yang diperiksa');
-
-        $result = $this->actingAs($panitia)->get('admin/kartu?q=' . $applicant['registration_number']);
-        $result->assertSee($applicant['full_name']);
-        $result->assertSee('Calon murid ini belum punya kartu.');
-
-        $old    = $service->tokenFor((int) $applicant['id']);
-        $result = $this->actingAs($panitia)->get('admin/kartu?q=' . rawurlencode(site_url('kartu/' . $old)));
-        $result->assertSee($applicant['full_name']);
-        $result->assertSee('Kartu aktif');
-
-        $service->renew((int) $applicant['id'], (int) $panitia->id);
-        $this->actingAs($panitia)->get('admin/kartu?q=' . $old)->assertSee('sudah tidak berlaku');
-
-        $this->actingAs($panitia)->get('admin/kartu?q=PMB-9999-9999')->assertSee('tidak ditemukan');
     }
 }
