@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Modules\Kartu\Services\CardTokenService;
+use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Tes\Libraries\AttendanceSheetPdf;
-use Modules\Tes\Models\TestAssignmentModel;
 use Modules\Tes\Models\TestSessionModel;
 use Modules\Tes\Services\Attendance;
 use Tests\Support\Database\FastDatabase;
@@ -134,6 +134,79 @@ final class TesKehadiranServiceTest extends CIUnitTestCase
         }
     }
 
+    public function testRecordsFinishedKeepingTheArrivalTime(): void
+    {
+        $applicant = $this->makeApplicant();
+        $id        = (int) $applicant['id'];
+        $this->makeAssignment($id, $this->makeSession());
+        $staff   = $this->staffId();
+        $service = new Attendance();
+
+        // Straight to "Selesai" (no arrival recorded): the time of the record.
+        $service->record($id, 'finished', $staff);
+        $this->assertNotNull($this->assignment($id)['attended_at']);
+        $this->assertSame('finished', db_connect()->table('registrations')->where('id', $id)->get()->getRowArray()['test_status']);
+
+        $service->record($id, 'present', $staff);
+        db_connect()->table('test_assignments')->where('registration_id', $id)->update(['attended_at' => '2027-06-12 07:40:00']);
+        $service->record($id, 'finished', $staff);
+        $this->assertSame('2027-06-12 07:40:00', $this->assignment($id)['attended_at']);
+    }
+
+    public function testRecordInASessionRefusesParticipantsOfOtherSessionsAndDeletedRegistrations(): void
+    {
+        $service = new Attendance();
+        $staff   = $this->staffId();
+        $here    = $this->makeSession();
+        $there   = $this->makeSession(['starts_at' => '10:00:00', 'ends_at' => '12:00:00']);
+        $other   = $this->makeApplicant();
+        $this->makeAssignment((int) $other['id'], $there);
+        $deleted = $this->makeApplicant();
+        $this->makeAssignment((int) $deleted['id'], $here);
+        model(RegistrationModel::class, false)->delete((int) $deleted['id']);
+
+        foreach ([[(int) $other['id'], 'sesi lain'], [(int) $deleted['id'], 'sudah dihapus']] as [$id, $message]) {
+            try {
+                $service->record($id, 'present', $staff, $here);
+                $this->fail('Expected a refusal');
+            } catch (DomainException $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
+
+        $this->assertSame('pending', $this->assignment((int) $other['id'])['status']);
+        $this->assertTrue($service->record((int) $other['id'], 'present', $staff, $there)['changed']);
+    }
+
+    public function testRosterCountsAndNameSearch(): void
+    {
+        $today  = $this->makeSession(['test_date' => date('Y-m-d')]);
+        $later  = $this->makeSession(['test_date' => date('Y-m-d', strtotime('+2 days'))]);
+        $old    = $this->makeSession(['academic_year' => '2026/2027', 'test_date' => date('Y-m-d')]);
+        $budi   = $this->makeApplicant(['full_name' => 'Budi Santoso']);
+        $budi2  = $this->makeApplicant(['full_name' => 'Budi Utomo']);
+        $citra  = $this->makeApplicant(['full_name' => 'Citra 100%']);
+        $gone   = $this->makeApplicant(['full_name' => 'Budi Batal', 'status' => 'cancelled']);
+        $lastYr = $this->makeApplicant(['full_name' => 'Budi Lama']);
+        $this->makeAssignment((int) $budi['id'], $later, ['seat_number' => 1, 'status' => 'present']);
+        $this->makeAssignment((int) $budi2['id'], $today, ['seat_number' => 2, 'status' => 'rescheduled']);
+        $this->makeAssignment((int) $citra['id'], $today, ['seat_number' => 1, 'status' => 'finished']);
+        $this->makeAssignment((int) $gone['id'], $today, ['seat_number' => 3]);
+        $this->makeAssignment((int) $lastYr['id'], $old);
+        $service = new Attendance();
+
+        $roster = $service->roster($today);
+        $this->assertSame(['Citra 100%', 'Budi Utomo'], array_column($roster, 'full_name'));
+        $this->assertSame('Kelas Reguler', $roster[0]['class_name']);
+        $this->assertSame(['seated' => 2, 'present' => 0, 'absent' => 0, 'finished' => 1, 'pending' => 1], Attendance::counts($roster));
+
+        $found = $service->findByName('BUDI', $this->currentYearId());
+        $this->assertSame(['Budi Utomo', 'Budi Santoso'], array_column($found, 'full_name'));
+        $this->assertSame($today, (int) $found[0]['session_id']);
+        $this->assertSame(['Citra 100%'], array_column($service->findByName('100%', $this->currentYearId()), 'full_name'));
+        $this->assertSame([], $service->findByName('10_%', $this->currentYearId()));
+    }
+
     public function testMarkRemainingAbsentAfterTheSession(): void
     {
         $session = $this->makeSession(['test_date' => date('Y-m-d', strtotime('-1 day'))]);
@@ -188,7 +261,7 @@ final class TesKehadiranServiceTest extends CIUnitTestCase
 
         $pdf = (new AttendanceSheetPdf())->render(
             model(TestSessionModel::class)->findWithStats($session),
-            model(TestAssignmentModel::class)->forSession($session),
+            (new Attendance())->roster($session),
         );
 
         $this->assertStringStartsWith('%PDF', $pdf);
