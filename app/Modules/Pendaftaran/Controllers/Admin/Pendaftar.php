@@ -590,7 +590,8 @@ class Pendaftar extends BaseController
 
     /**
      * The Tes tab: the assigned session (staff see it even while applicants do not), or whether the wave's
-     * schedule is announced later.
+     * schedule is announced later, and the link to the applicant's schedule page for staff with tes.kehadiran
+     * (not for a cancelled registration).
      *
      * @param array<string, mixed> $row
      *
@@ -598,8 +599,9 @@ class Pendaftar extends BaseController
      */
     private static function test(array $row): array
     {
-        $a    = model(TestAssignmentModel::class, false)->forRegistration((int) $row['id']);
-        $wave = model(RegistrationWaveModel::class, false)->withDeleted()->find((int) $row['wave_id']);
+        $a      = model(TestAssignmentModel::class, false)->forRegistration((int) $row['id']);
+        $wave   = model(RegistrationWaveModel::class, false)->withDeleted()->find((int) $row['wave_id']);
+        $manage = $row['status'] !== 'cancelled' && (bool) auth()->user()?->can('tes.kehadiran');
 
         return [
             'status'   => (string) $row['test_status'],
@@ -613,7 +615,9 @@ class Pendaftar extends BaseController
                 'attendance' => (string) $a['status'],
                 'attendedAt' => empty($a['attended_at']) ? null : tanggal_indo((string) $a['attended_at'], true),
             ],
-            'pending' => $a === null && (int) ($wave['test_schedule_pending'] ?? 0) === 1,
+            'pending'     => $a === null && (int) ($wave['test_schedule_pending'] ?? 0) === 1,
+            'manageUrl'   => $manage ? url_to('tes.jadwal-pendaftar', (int) $row['id']) : null,
+            'manageLabel' => $manage ? lang($a === null ? 'TesPenjadwalan.giveSeat' : 'TesPenjadwalan.changeSeat') : null,
         ];
     }
 
