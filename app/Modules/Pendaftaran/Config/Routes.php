@@ -5,14 +5,12 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * Routes of the Pendaftaran module. Indonesian slugs; every admin route carries a permission filter.
  *
- * Overhaul stage 3: the old PHP pages are gone with the old tables. The routes keep their names (links
- * and menus still work) and show the "sedang diperbarui" page until the React pages arrive (the settings
- * came back in stage 4, /daftar in stage 5, /cek-status and the private link in stage 6): the staff
- * pages in stage 8 (docs/overhaul-plan.md section 4).
+ * Every page is a React page: settings (overhaul stage 4), /daftar (stage 5), /cek-status and the private
+ * link (stage 6), the staff pages for registrations (stage 8). Other modules add routes under
+ * admin/pendaftar/<id>/… (Berkas: documents, Kartu: card, Tes: test seat).
  *
  * @var RouteCollection $routes
  */
-$updating = '\App\Controllers\Diperbarui::index';
 
 // Registration settings (overhaul stage 4): React pages, one controller each. Saving posts back to the
 // page's own address; rows are changed at <id>, removed at <id>/hapus and moved up or down at <id>/urutan.
@@ -45,10 +43,28 @@ $routes->group('admin/pengaturan', ['namespace' => 'Modules\Pendaftaran\Controll
     $routes->post('pendaftaran', 'Pengaturan::update', $perm);
 });
 
-$routes->group('admin/pendaftar', static function (RouteCollection $routes) use ($updating): void {
-    $routes->get('/', $updating, ['as' => 'pendaftar', 'filter' => 'permission:pendaftar.view']);
-    $routes->get('tambah', $updating, ['as' => 'pendaftar.tambah', 'filter' => 'permission:pendaftar.create']);
-    $routes->get('(:num)', $updating, ['as' => 'pendaftar.detail', 'filter' => 'permission:pendaftar.view']);
+// Staff pages for registrations (overhaul stage 8). List, export and detail live in Pendaftar; the backup
+// form (D-119), corrections, class/wave/status changes and deletes in PendaftarForm. Every change posts and
+// redirects back to the detail page.
+$routes->group('admin/pendaftar', ['namespace' => 'Modules\Pendaftaran\Controllers\Admin'], static function (RouteCollection $routes): void {
+    $view   = ['filter' => 'permission:pendaftar.view'];
+    $edit   = ['filter' => 'permission:pendaftar.edit'];
+    $create = ['filter' => 'permission:pendaftar.create'];
+
+    $routes->get('/', 'Pendaftar::index', ['as' => 'pendaftar'] + $view);
+    $routes->get('unduh', 'Pendaftar::export', ['as' => 'pendaftar.unduh', 'filter' => 'permission:pendaftar.export']);
+    $routes->get('(:num)', 'Pendaftar::show/$1', ['as' => 'pendaftar.detail'] + $view);
+    $routes->post('(:num)/tautan', 'Pendaftar::privateLink/$1', ['as' => 'pendaftar.tautan'] + $edit);
+    $routes->post('(:num)/data-ganda', 'Pendaftar::reviewDuplicate/$1', ['as' => 'pendaftar.data-ganda'] + $edit);
+
+    $routes->get('tambah', 'PendaftarForm::new', ['as' => 'pendaftar.tambah'] + $create);
+    $routes->post('tambah', 'PendaftarForm::create', $create);
+    $routes->get('(:num)/ubah', 'PendaftarForm::edit/$1', ['as' => 'pendaftar.ubah'] + $edit);
+    $routes->post('(:num)/ubah', 'PendaftarForm::update/$1', $edit);
+    $routes->post('(:num)/kelas', 'PendaftarForm::changeClass/$1', ['as' => 'pendaftar.kelas'] + $edit);
+    $routes->post('(:num)/gelombang', 'PendaftarForm::changeWave/$1', ['as' => 'pendaftar.gelombang'] + $edit);
+    $routes->post('(:num)/status', 'PendaftarForm::changeStatus/$1', ['as' => 'pendaftar.status'] + $edit);
+    $routes->post('(:num)/hapus', 'PendaftarForm::delete/$1', ['as' => 'pendaftar.hapus', 'filter' => 'permission:pendaftar.delete']);
 });
 
 // Public registration (overhaul stage 5): React page, server-rendered. Files of the documents step are

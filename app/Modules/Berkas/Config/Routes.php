@@ -22,9 +22,16 @@ $routes->group('admin/pengaturan/berkas', ['namespace' => 'Modules\Berkas\Contro
     $routes->get('(:num)/contoh', 'Pengaturan::template/$1', ['as' => 'berkas.jenis.contoh', 'filter' => 'permission:pengaturan.pendaftaran']);
 });
 
-// Review queue, staff upload and the applicant's own documents return with the React pages (overhaul
-// stages 5 and 8); until then they show the "sedang diperbarui" page.
-$routes->get('admin/berkas', '\App\Controllers\Diperbarui::index', ['as' => 'berkas.antrean', 'filter' => 'permission:pendaftar.verifikasi']);
+// Staff review (overhaul stage 8, D-118): the upload queue, the file viewer, the check of an upload, the
+// receipt of a paper document and an upload by staff on the applicant's behalf. <doc> is a
+// student_documents id; <id>/<type> a registration id and a document type id.
+$routes->group('', ['namespace' => 'Modules\Berkas\Controllers'], static function (RouteCollection $routes): void {
+    $routes->get('admin/berkas', 'Periksa::index', ['as' => 'berkas.antrean', 'filter' => 'permission:pendaftar.verifikasi']);
+    $routes->get('admin/berkas/(:num)/lihat', 'Periksa::file/$1', ['as' => 'berkas.lihat', 'filter' => 'permission:pendaftar.view']);
+    $routes->post('admin/berkas/(:num)/periksa', 'Periksa::verify/$1', ['as' => 'berkas.periksa', 'filter' => 'permission:pendaftar.verifikasi']);
+    $routes->post('admin/pendaftar/(:num)/berkas/(:num)/terima', 'Periksa::receivePaper/$1/$2', ['as' => 'berkas.terima-kertas', 'filter' => 'permission:pendaftar.verifikasi']);
+    $routes->post('admin/pendaftar/(:num)/berkas/(:num)/unggah', 'Periksa::upload/$1/$2', ['as' => 'berkas.unggah-petugas', 'filter' => 'permission:pendaftar.edit']);
+});
 
 // Example file of a document type ("Unduh contoh"); public, applicants have no account.
 $routes->get('berkas/contoh/([a-z0-9_-]+)', '\Modules\Berkas\Controllers\Contoh::download/$1', ['as' => 'berkas.contoh']);
