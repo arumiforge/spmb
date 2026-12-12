@@ -5,17 +5,24 @@ declare(strict_types=1);
 namespace Modules\Tes\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Tes\Models\TestRoomModel;
 use Modules\Tes\Models\TestSessionModel;
 
 /**
- * Test rooms (FR-TEST-01): name, capacity (the default session quota),
- * location shown to applicants, display order. A room used by a session can
- * only be deactivated, not deleted. Writes go through the audited model.
+ * Test rooms (FR-TEST-01, overhaul stage 9): the React page `Tes/Ruang` lists every room with its sessions and
+ * adds or edits one in a dialog. A room is a name, a capacity (the default quota of its sessions), a location
+ * shown to applicants and a display order. A room used by a session can only be deactivated, not deleted.
+ * Writes go through the audited model; actions redirect with a flash message or field errors.
  */
 class Ruang extends BaseController
 {
+    public const NAME_MAX     = 60;
+    public const LOCATION_MAX = 100;
+    public const ORDER_MAX    = 9999;
+
     private TestRoomModel $rooms;
 
     public function __construct()
@@ -23,19 +30,17 @@ class Ruang extends BaseController
         $this->rooms = model(TestRoomModel::class);
     }
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        return view('Modules\Tes\Views\ruang\index', [
-            'title'       => lang('TesJadwal.roomsTitle'),
-            'subtitle'    => lang('TesJadwal.roomsIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Tes.breadcrumb')], ['label' => lang('TesJadwal.roomsTitle')]],
-            'rooms'       => $this->rooms->withSessionCounts(),
-        ]);
+        return $this->page(null);
     }
 
-    public function new(): string
+    /**
+     * GET ruang/tambah: the list with the add dialog open.
+     */
+    public function new(): ResponseInterface
     {
-        return $this->form(null);
+        return $this->page('new');
     }
 
     public function create(): RedirectResponse
@@ -43,11 +48,12 @@ class Ruang extends BaseController
         return $this->save(null);
     }
 
-    public function edit(int $id): RedirectResponse|string
+    /**
+     * GET ruang/(:num)/ubah: the list with the room's edit dialog open.
+     */
+    public function edit(int $id): RedirectResponse|ResponseInterface
     {
-        $room = $this->rooms->find($id);
-
-        return $room === null ? $this->notFound() : $this->form($room);
+        return $this->rooms->find($id) === null ? $this->notFound() : $this->page($id);
     }
 
     public function update(int $id): RedirectResponse
@@ -86,6 +92,41 @@ class Ruang extends BaseController
         return redirect()->route('tes.ruang')->with('message', lang('TesJadwal.roomDeleted', [$room['name']]));
     }
 
+    /**
+     * @param 'new'|int|null $editing room id whose dialog opens, 'new' for the add dialog
+     */
+    private function page(int|string|null $editing): ResponseInterface
+    {
+        $rows = array_map(static fn (array $room): array => [
+            'id'        => (int) $room['id'],
+            'name'      => (string) $room['name'],
+            'capacity'  => (int) $room['capacity'],
+            'location'  => (string) ($room['location'] ?? ''),
+            'sortOrder' => (int) $room['sort_order'],
+            'active'    => (int) $room['is_active'] === 1,
+            'sessions'  => (int) $room['sessions'],
+            'links'     => [
+                'update' => url_to('tes.ruang.ubah', (int) $room['id']),
+                'toggle' => url_to((int) $room['is_active'] === 1 ? 'tes.ruang.nonaktifkan' : 'tes.ruang.aktifkan', (int) $room['id']),
+                'delete' => (int) $room['sessions'] === 0 ? url_to('tes.ruang.hapus', (int) $room['id']) : null,
+            ],
+        ], $this->rooms->withSessionCounts());
+
+        return Inertia::render('Tes/Ruang', [
+            'title'       => lang('TesJadwal.roomsTitle'),
+            'description' => lang('TesJadwal.roomsIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Tes.breadcrumb')],
+                ['label' => lang('TesJadwal.roomsTitle')],
+            ],
+            'rooms'   => $rows,
+            'editing' => $editing,
+            'limits'  => ['capacityMax' => TestSessionModel::QUOTA_MAX, 'nameMax' => self::NAME_MAX, 'locationMax' => self::LOCATION_MAX, 'orderMax' => self::ORDER_MAX],
+            'links'   => ['index' => url_to('tes.ruang'), 'create' => url_to('tes.ruang.tambah'), 'sessions' => url_to('tes.sesi')],
+        ], lang: ['TesJadwal', 'Tes', 'App']);
+    }
+
     private function setActive(int $id, bool $active): RedirectResponse
     {
         $room = $this->rooms->find($id);
@@ -109,30 +150,14 @@ class Ruang extends BaseController
     /**
      * @param array<string, mixed>|null $room
      */
-    private function form(?array $room): string
-    {
-        return view('Modules\Tes\Views\ruang\form', [
-            'title'       => lang($room === null ? 'TesJadwal.roomAddTitle' : 'TesJadwal.roomEditTitle'),
-            'subtitle'    => $room['name'] ?? null,
-            'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => lang('TesJadwal.roomsTitle'), 'url' => 'admin/tes/ruang'],
-                ['label' => $room === null ? 'Tambah' : 'Ubah'],
-            ],
-            'room' => $room,
-        ]);
-    }
-
-    /**
-     * @param array<string, mixed>|null $room
-     */
     private function save(?array $room): RedirectResponse
     {
-        $rules = [
-            'name'       => ['label' => lang('TesJadwal.roomName'), 'rules' => 'required|max_length[60]'],
-            'capacity'   => ['label' => lang('TesJadwal.roomCapacity'), 'rules' => 'required|is_natural_no_zero|less_than_equal_to[' . TestSessionModel::QUOTA_MAX . ']'],
-            'location'   => ['label' => lang('TesJadwal.roomLocation'), 'rules' => 'permit_empty|max_length[100]'],
-            'sort_order' => ['label' => lang('TesJadwal.roomOrder'), 'rules' => 'permit_empty|is_natural|less_than_equal_to[9999]'],
+        $capacityError = lang('TesJadwal.roomCapacityError', [TestSessionModel::QUOTA_MAX]);
+        $rules         = [
+            'name'       => ['label' => lang('TesJadwal.roomName'), 'rules' => 'required|max_length[' . self::NAME_MAX . ']'],
+            'capacity'   => ['label' => lang('TesJadwal.roomCapacity'), 'rules' => 'required|is_natural_no_zero|less_than_equal_to[' . TestSessionModel::QUOTA_MAX . ']', 'errors' => array_fill_keys(['required', 'is_natural_no_zero', 'less_than_equal_to'], $capacityError)],
+            'location'   => ['label' => lang('TesJadwal.roomLocation'), 'rules' => 'permit_empty|max_length[' . self::LOCATION_MAX . ']'],
+            'sort_order' => ['label' => lang('TesJadwal.roomOrder'), 'rules' => 'permit_empty|is_natural|less_than_equal_to[' . self::ORDER_MAX . ']'],
         ];
 
         if (! $this->validate($rules)) {

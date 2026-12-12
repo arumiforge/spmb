@@ -2,19 +2,16 @@
 
 declare(strict_types=1);
 
-use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use Modules\Tes\Services\Scheduler;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Tes\TesFixtures;
-use Tests\Support\ViewerAccounts;
 
 /**
- * Package B pages: allocation, participants, giving/moving/removing a seat,
- * schedule change log and the applicant panels (FR-TEST-02, FR-TEST-04, D-062).
+ * Penjadwalan Otomatis (React page Tes/Penjadwalan, overhaul stage 9): counts, the dry-run preview and the
+ * run after confirmation (FR-TEST-02, D-060), only for tes.atur.
  *
  * @internal
  */
@@ -23,8 +20,8 @@ final class TesPenjadwalanTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use TesFixtures;
-    use ViewerAccounts;
 
     protected $namespace;
     protected $refresh = true;
@@ -35,116 +32,114 @@ final class TesPenjadwalanTest extends CIUnitTestCase
         $_SESSION = [];
         $this->resetServices();
         service('routes')->loadRoutes();
-        setting('Pendaftaran.academicYear', '2027/2028');
     }
 
-    protected function tearDown(): void
+    public function testOnlyStaffWithTesAturMayUseIt(): void
     {
-        foreach (['Tes.scheduleVisible', 'Pendaftaran.academicYear'] as $key) {
-            setting()->forget($key);
+        $this->get('admin/tes/penjadwalan')->assertRedirectTo(site_url('masuk'));
+        $this->post('admin/tes/penjadwalan', ['mulai' => '2027-06-01'])->assertRedirectTo(site_url('masuk'));
+
+        foreach (['panitia', 'petugas_tes'] as $role) {
+            $user = $this->makeStaff($role);
+            $this->actingAs($user)->get('admin/tes/penjadwalan')->assertRedirectTo(site_url('admin/akses-ditolak'));
+            $this->actingAs($user)->post('admin/tes/penjadwalan', ['mulai' => '2027-06-01'])->assertRedirectTo(site_url('admin/akses-ditolak'));
         }
 
-        parent::tearDown();
+        $this->assertInertia($this->actingAs($this->makeStaff('admin'))->get('admin/tes/penjadwalan'), 'Tes/Penjadwalan', function (array $props): void {
+            $this->assertSame('Penjadwalan Otomatis', $props['title']);
+            $this->assertSame(['Dasbor', 'Tes', 'Penjadwalan Otomatis'], array_column($props['breadcrumbs'], 'label'));
+            $this->assertNull($props['preview']);
+            $this->assertSame(site_url('admin/tes/penjadwalan'), $props['links']['run']);
+        });
+        $this->assertSame(0, db_connect()->table('test_assignments')->countAllResults());
     }
 
-    /**
-     * A staff member of $group, or ('') a read-only viewer without tes.* permissions.
-     */
-    private function staffOrNobody(string $group): User
+    public function testCountsAndOptions(): void
     {
-        return $group === '' ? $this->viewer('pengamat') : $this->makeStaff($group);
+        $wave = $this->makeWave(['name' => 'Gelombang Khusus']);
+        $this->makeSession(['quota' => 3]);
+        $this->makeApplicant();
+        $this->makeApplicant();
+        $this->makeApplicant(['wave_id' => $wave]);
+        $this->makeApplicant(['status' => 'cancelled']);
+
+        $admin = $this->makeStaff('admin');
+
+        $this->assertInertia($this->actingAs($admin)->get('admin/tes/penjadwalan?mulai=2027-06-01'), 'Tes/Penjadwalan', function (array $props) use ($wave): void {
+            $this->assertSame(['wave' => '', 'from' => '2027-06-01', 'dateError' => null], $props['options']);
+            $this->assertSame(3, $props['summary']['waiting']);
+            $this->assertSame(3, $props['summary']['freeSeats']);
+            $this->assertSame(1, $props['summary']['openSessions']);
+            $this->assertContains(['label' => 'Gelombang Khusus', 'count' => 1], $props['perWave']);
+            $this->assertContains(['value' => (string) $wave, 'label' => 'Gelombang Khusus'], $props['waves']);
+            $this->assertStringContainsString('Yang dijadwalkan: pendaftar berstatus', $props['eligibleNote']);
+            $this->assertArrayHasKey('TesPenjadwalan', $props['t']);
+        });
+
+        $this->assertInertia($this->actingAs($admin)->get('admin/tes/penjadwalan?gelombang=' . $wave), 'Tes/Penjadwalan', function (array $props) use ($wave): void {
+            $this->assertSame((string) $wave, $props['options']['wave']);
+            $this->assertSame(1, $props['summary']['waiting']);
+        });
+
+        $this->assertInertia($this->actingAs($admin)->get('admin/tes/penjadwalan?mulai=12/06/2027&lihat=1'), 'Tes/Penjadwalan', function (array $props): void {
+            $this->assertSame(lang('TesPenjadwalan.err.dateInvalid'), $props['options']['dateError']);
+            $this->assertNull($props['preview']);
+        });
     }
-
-    private function panel(string $name, array $applicant): string
-    {
-        return trim((string) preg_replace('/<!--.*?-->/s', '', view('Modules\\Tes\\Views\\panels\\' . $name, ['applicant' => $applicant], ['saveData' => false])));
-    }
-
-    #[DataProvider('providePagePermissions')]
-    public function testPagePermissions(string $route, string $allowed, string $denied): void
-    {
-        $applicant = $this->makeApplicant();
-        $url       = str_replace('{id}', (string) $applicant['id'], $route);
-
-        $this->get($url)->assertRedirectTo(site_url('masuk'));
-        $this->actingAs($this->staffOrNobody($denied))->get($url)->assertRedirectTo(site_url('admin/akses-ditolak'));
-
-        $_SESSION = [];
-        $ok       = $this->actingAs($this->makeStaff($allowed))->get($url);
-        $ok->assertOK();
-        $ok->assertSee('Dasbor');
-    }
-
-    // --- Permissions -------------------------------------------------------
-
-    /**
-     * @return iterable<string, array{string, string, string}>
-     */
-    public static function providePagePermissions(): iterable
-    {
-        // route, allowed group, denied group ('' = read-only viewer without tes.* permissions)
-        yield 'allocation' => ['admin/tes/penjadwalan', 'admin', 'panitia'];
-
-        yield 'participants' => ['admin/tes/peserta', 'panitia', ''];
-
-        yield 'change log' => ['admin/tes/riwayat-jadwal', 'panitia', ''];
-
-        yield 'seat form' => ['admin/pendaftar/{id}/tes', 'panitia', ''];
-    }
-
-    #[DataProvider('provideWritePermissions')]
-    public function testWritePermissions(string $route, string $allowed, string $denied): void
-    {
-        $applicant = $this->makeApplicant();
-        $url       = str_replace('{id}', (string) $applicant['id'], $route);
-
-        $this->post($url, [])->assertRedirectTo(site_url('masuk'));
-        $this->actingAs($this->staffOrNobody($denied))->post($url, [])->assertRedirectTo(site_url('admin/akses-ditolak'));
-
-        $_SESSION = [];
-        $this->actingAs($this->makeStaff($allowed))->post($url, [])->assertRedirect();
-    }
-
-    /**
-     * @return iterable<string, array{string, string, string}>
-     */
-    public static function provideWritePermissions(): iterable
-    {
-        yield 'run allocation' => ['admin/tes/penjadwalan', 'admin', 'panitia'];
-    }
-
-    // --- Allocation --------------------------------------------------------
 
     public function testPreviewShowsThePlanWithoutSaving(): void
     {
-        $this->makeSession(['quota' => 1]);
+        $this->makeSession(['quota' => 1, 'label' => 'Sesi Pagi']);
         $this->makeApplicant();
         $this->makeApplicant();
 
         $result = $this->actingAs($this->makeStaff('admin'))->get('admin/tes/penjadwalan?lihat=1&mulai=2027-06-01');
 
-        $result->assertOK();
-        $result->assertSee('1 pendaftar akan mendapat jadwal');
-        $result->assertSee('1 pendaftar belum kebagian kursi');
-        $result->assertSee('PMB-2027-0002');
-        $result->assertSee('Jadwalkan Sekarang');
+        $this->assertInertia($result, 'Tes/Penjadwalan', function (array $props): void {
+            $preview = $props['preview'];
+            $this->assertSame([1, 1, 2], [$preview['placed'], $preview['unplaced'], $preview['eligible']]);
+            $this->assertSame(['PMB-2027-0002'], $preview['unplacedNumbers']);
+            $this->assertSame('Sesi Pagi', $preview['sessions'][0]['sessionLabel']);
+            $this->assertSame(['PMB-2027-0001', 'PMB-2027-0001', 1], [$preview['sessions'][0]['first'], $preview['sessions'][0]['last'], $preview['sessions'][0]['count']]);
+            $this->assertStringContainsString('12 Juni 2027', $preview['sessions'][0]['label']);
+            $this->assertSame(['', '2027-06-01'], [$preview['wave'], $preview['from']]);
+            $this->assertSame('Semua gelombang · Mulai tanggal 1 Juni 2027', $preview['summary']);
+        });
         $this->assertSame(0, db_connect()->table('test_assignments')->countAllResults());
+        $this->assertSame(0, db_connect()->table('audit_logs')->where('event', 'test_allocated')->countAllResults());
     }
 
-    public function testRunPlacesAndReports(): void
+    public function testRunPlacesReportsAndIsAudited(): void
     {
         $this->makeSession(['quota' => 5]);
         $this->makeApplicant();
         $this->makeApplicant();
+        $admin = $this->makeStaff('admin');
 
-        $result = $this->actingAs($this->makeStaff('admin'))->post('admin/tes/penjadwalan', ['gelombang' => '', 'mulai' => '2027-06-01']);
+        $result = $this->actingAs($admin)->post('admin/tes/penjadwalan', ['gelombang' => '', 'mulai' => '2027-06-01']);
 
         $result->assertRedirectTo(site_url('admin/tes/penjadwalan'));
         $result->assertSessionHas('message', '2 pendaftar berhasil dijadwalkan.');
         $this->assertSame(2, db_connect()->table('test_assignments')->countAllResults());
+        $this->assertSame(2, db_connect()->table('registrations')->where('test_status', 'scheduled')->countAllResults());
+        $audit = db_connect()->table('audit_logs')->where('event', 'test_allocated')->get()->getResultArray();
+        $this->assertCount(1, $audit);
+        $this->assertSame((string) $admin->id, (string) $audit[0]['user_id']);
 
         $again = $this->post('admin/tes/penjadwalan', ['gelombang' => '', 'mulai' => '2027-06-01']);
         $again->assertSessionHas('warning', lang('TesPenjadwalan.allocNothing'));
+    }
+
+    public function testRunWarnsWhenSeatsRunOut(): void
+    {
+        $this->makeSession(['quota' => 1]);
+        $this->makeApplicant();
+        $this->makeApplicant();
+
+        $result = $this->actingAs($this->makeStaff('admin'))->post('admin/tes/penjadwalan', ['mulai' => '2027-06-01']);
+
+        $result->assertSessionHas('warning', lang('TesPenjadwalan.allocDoneUnplaced', [1, 1]));
+        $this->assertSame(1, db_connect()->table('test_assignments')->countAllResults());
     }
 
     public function testRunRefusesABadDate(): void
@@ -157,39 +152,4 @@ final class TesPenjadwalanTest extends CIUnitTestCase
         $result->assertSessionHas('error', lang('TesPenjadwalan.err.dateInvalid'));
         $this->assertSame(0, db_connect()->table('test_assignments')->countAllResults());
     }
-
-    // --- Participants and log ----------------------------------------------
-
-    public function testChangeLogShowsWhoFromToAndWhy(): void
-    {
-        $staff = $this->makeStaff('panitia');
-        $from  = $this->makeSession(['room_id' => $this->makeRoom(['name' => 'Ruang Mawar'])]);
-        $to    = $this->makeSession(['test_date' => '2027-06-13', 'room_id' => $this->makeRoom(['name' => 'Ruang Melati'])]);
-        $a     = $this->makeApplicant(['full_name' => 'Dewi Sartika']);
-        $b     = $this->makeApplicant(['full_name' => 'Eko Prasetyo']);
-        (new Scheduler())->allocate(['from_date' => '2027-06-01']);
-        (new Scheduler())->move((int) $a['id'], $to, (int) $staff->id, 'Ada acara keluarga');
-
-        $result = $this->actingAs($staff)->get('admin/tes/riwayat-jadwal');
-        $result->assertOK();
-        $result->assertSee('Dewi Sartika');
-        $result->assertSee('Ada acara keluarga');
-        $result->assertSee('Ruang Mawar');
-        $result->assertSee('Ruang Melati');
-        $result->assertSee('Dipindah jadwal');
-        $result->assertSee('Sistem');
-        $result->assertSee('3 perubahan');
-
-        $moved = $this->get('admin/tes/riwayat-jadwal?jenis=moved');
-        $moved->assertSee('Dewi Sartika');
-        $moved->assertDontSee('Eko Prasetyo');
-        $this->get('admin/tes/riwayat-jadwal?q=Eko')->assertDontSee('Dewi Sartika');
-        $this->get('admin/tes/riwayat-jadwal?dari=2030-01-01')->assertSee('Peserta tidak ditemukan');
-        $this->assertNotSame($from, $to);
-        $this->assertNotEmpty($b);
-    }
-
-    // --- One applicant's seat -----------------------------------------------
-
-    // --- Panels ------------------------------------------------------------
 }

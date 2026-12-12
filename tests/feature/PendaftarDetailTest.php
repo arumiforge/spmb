@@ -187,18 +187,32 @@ final class PendaftarDetailTest extends CIUnitTestCase
         $this->makeAssignment((int) $seated['id'], $this->makeSession(['label' => 'Sesi Pagi']), ['seat_number' => 7, 'status' => 'present', 'attended_at' => '2027-06-12 07:35:00']);
         $panitia = $this->makeStaff('panitia');
 
-        $this->assertInertia($this->actingAs($panitia)->get('admin/pendaftar/' . $pending['id']), 'Pendaftaran/Admin/Detail', function (array $props): void {
+        $this->assertInertia($this->actingAs($panitia)->get('admin/pendaftar/' . $pending['id']), 'Pendaftaran/Admin/Detail', function (array $props) use ($pending): void {
             $this->assertNull($props['test']['schedule']);
             $this->assertTrue($props['test']['pending']);
+            $this->assertSame(site_url('admin/pendaftar/' . $pending['id'] . '/tes'), $props['test']['manageUrl']);
+            $this->assertSame('Beri jadwal tes', $props['test']['manageLabel']);
         });
 
-        $this->assertInertia($this->actingAs($panitia)->get('admin/pendaftar/' . $seated['id']), 'Pendaftaran/Admin/Detail', function (array $props): void {
+        $this->assertInertia($this->actingAs($panitia)->get('admin/pendaftar/' . $seated['id']), 'Pendaftaran/Admin/Detail', function (array $props) use ($seated): void {
             $schedule = $props['test']['schedule'];
             $this->assertSame(7, $schedule['seat']);
             $this->assertSame('present', $schedule['attendance']);
             $this->assertSame('Sesi Pagi', $schedule['session']);
             $this->assertStringContainsString('12 Juni 2027', $schedule['day']);
             $this->assertFalse($props['test']['pending']);
+            $this->assertSame(site_url('admin/pendaftar/' . $seated['id'] . '/tes'), $props['test']['manageUrl']);
+            $this->assertSame('Ubah jadwal tes', $props['test']['manageLabel']);
+        });
+
+        // No link without tes.kehadiran (Bendahara) or for a cancelled registration.
+        $this->assertInertia($this->actingAs($this->makeStaff('bendahara'))->get('admin/pendaftar/' . $seated['id']), 'Pendaftaran/Admin/Detail', function (array $props): void {
+            $this->assertNull($props['test']['manageUrl']);
+            $this->assertNull($props['test']['manageLabel']);
+        });
+        $cancelled = $this->makeRegistration(['status' => 'cancelled']);
+        $this->assertInertia($this->actingAs($panitia)->get('admin/pendaftar/' . $cancelled['id']), 'Pendaftaran/Admin/Detail', function (array $props): void {
+            $this->assertNull($props['test']['manageUrl']);
         });
     }
 

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Modules\Tes\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\DataTable\TableParams;
+use App\Libraries\Inertia\Inertia;
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use InvalidArgumentException;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
@@ -15,13 +19,32 @@ use Modules\Tes\Models\TestRoomModel;
 use Modules\Tes\Models\TestSessionModel;
 
 /**
- * Test sessions (FR-TEST-01, D-059): list with filters and seat counts, add,
- * edit, (de)activate, delete, and the generator for many sessions at once.
- * Rules live in TestSessionModel::validateSession(); writes go through the
- * audited model (the generator logs one `sessions_generated` event).
+ * Test sessions (FR-TEST-01, D-059, overhaul stage 9): the React page `Tes/Sesi` (paged list with filters and
+ * seat counts; add and edit in a dialog; (de)activate; delete) and `Tes/SesiBuatBanyak` (the generator for many
+ * sessions at once). Rules live in TestSessionModel::validateSession(); writes go through the audited model, and
+ * the generator logs one `sessions_generated` event (SessionGenerator::create()).
+ *
+ * Generator flow: POST pratinjau checks the input; with errors it redirects back with field errors, otherwise it
+ * keeps the input in a one-time session key and redirects to the generator page, which computes the preview
+ * from it (read only) and shows it under the form. "Buat N sesi" posts the previewed input to buat-banyak.
  */
 class Sesi extends BaseController
 {
+    /**
+     * One-time session key: the generator input of the last valid preview.
+     */
+    public const PREVIEW_KEY = 'tes_generator_input';
+
+    /**
+     * Sessions of one preview day sent to the page; the day's totals always count all of them.
+     */
+    public const PREVIEW_DAY_ROWS = 40;
+
+    /**
+     * Time filter of the list: without a choice (and without a date) it shows today and later.
+     */
+    public const TIME_FILTERS = ['akan-datang', 'lewat', 'semua'];
+
     /**
      * Columns whose change moves every participant (asks for confirmation).
      *
@@ -41,75 +64,17 @@ class Sesi extends BaseController
         $this->sessions = model(TestSessionModel::class);
     }
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        $year    = model(AcademicYearModel::class, false)->currentId();
-        $today   = date('Y-m-d');
-        $get     = $this->request->getGet();
-        $date    = (string) ($get['tanggal'] ?? '');
-        $wave    = (string) ($get['gelombang'] ?? '');
-        $room    = (string) ($get['ruang'] ?? '');
-        $active  = (string) ($get['status'] ?? '');
-        $past    = ($get['lewat'] ?? '') === '1';
-        $filters = ['academic_year_id' => $year];
-
-        if (TestSessionModel::isDate($date)) {
-            $filters['date'] = $date;
-        } else {
-            $date = '';
-
-            if (! $past) {
-                $filters['date_from'] = $today;
-            }
-        }
-
-        if ($wave === 'none' || ctype_digit($wave)) {
-            $filters['wave_id'] = $wave;
-        }
-
-        if (ctype_digit($room)) {
-            $filters['room_id'] = (int) $room;
-        }
-
-        if ($active === '1' || $active === '0') {
-            $filters['active'] = $active === '1';
-        }
-
-        $rows     = $this->sessions->withStats($filters);
-        $filtered = $date !== '' || isset($filters['wave_id']) || isset($filters['room_id']) || isset($filters['active']);
-        $all      = $filtered    || $past ? null : $this->sessions->where('academic_year_id', $year)->countAllResults();
-
-        return view('Modules\Tes\Views\sesi\index', [
-            'title'       => lang('TesJadwal.sessionsTitle'),
-            'subtitle'    => lang('TesJadwal.sessionsIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Tes.breadcrumb')], ['label' => lang('TesJadwal.sessionsTitle')]],
-            'sessions'    => $rows,
-            'days'        => $this->groupByDate($rows),
-            'filters'     => ['tanggal' => $date, 'gelombang' => $wave, 'ruang' => $room, 'status' => $active, 'lewat' => $past ? '1' : ''],
-            'filtered'    => $filtered,
-            'hasAny'      => $rows !== [] || $all === null || $all > 0,
-            'waves'       => $this->waveOptions($year),
-            'rooms'       => model(TestRoomModel::class)->orderBy('sort_order', 'ASC')->orderBy('name', 'ASC')->findAll(),
-            'today'       => $today,
-        ]);
+        return $this->listPage(null);
     }
 
-    public function new(): string
+    /**
+     * GET sesi/tambah[?tanggal=Y-m-d]: the list with the add dialog open.
+     */
+    public function new(): ResponseInterface
     {
-        $date = (string) $this->request->getGet('tanggal');
-        $room = model(TestRoomModel::class)->active()[0] ?? null;
-
-        return $this->form(null, [
-            'test_date' => TestSessionModel::isDate($date) ? $date : '',
-            'starts_at' => '07:30',
-            'ends_at'   => SessionGenerator::addMinutes('07:30', SessionGenerator::duration()),
-            'room_id'   => $room['id'] ?? '',
-            'quota'     => '',
-            'label'     => '',
-            'wave_id'   => '',
-            'notes'     => '',
-            'is_active' => '1',
-        ]);
+        return $this->listPage('new');
     }
 
     public function create(): RedirectResponse
@@ -117,25 +82,18 @@ class Sesi extends BaseController
         return $this->save(null);
     }
 
-    public function edit(int $id): RedirectResponse|string
+    /**
+     * GET sesi/(:num)/ubah: the list with the session's edit dialog open.
+     */
+    public function edit(int $id): RedirectResponse|ResponseInterface
     {
-        $session = $this->sessions->find($id);
+        $session = $this->sessions->findWithStats($id);
 
         if ($session === null) {
             return $this->notFound();
         }
 
-        return $this->form($session, [
-            'test_date' => $session['test_date'],
-            'starts_at' => substr((string) $session['starts_at'], 0, 5),
-            'ends_at'   => substr((string) $session['ends_at'], 0, 5),
-            'room_id'   => $session['room_id'],
-            'quota'     => $session['quota'],
-            'label'     => $session['label'] ?? '',
-            'wave_id'   => $session['wave_id'] ?? '',
-            'notes'     => $session['notes'] ?? '',
-            'is_active' => (string) $session['is_active'],
-        ]);
+        return $this->listPage($this->row($session, $this->waveNames((int) $session['academic_year_id']), date('Y-m-d')));
     }
 
     public function update(int $id): RedirectResponse
@@ -175,20 +133,70 @@ class Sesi extends BaseController
         return redirect()->back()->with('message', lang('TesJadwal.sessionDeleted', [$label]));
     }
 
-    public function generator(): string
+    /**
+     * GET sesi/buat-banyak: the generator form, with the preview of the last valid "Lihat pratinjau".
+     */
+    public function generator(): ResponseInterface
     {
-        $old  = session('_ci_old_input');
-        $form = is_array($old) && isset($old['post']['date_from']) ? $this->generatorInput($old['post']) : SessionGenerator::defaults();
+        $input = session(self::PREVIEW_KEY);
+        session()->remove(self::PREVIEW_KEY);
+        $preview = null;
+        $form    = SessionGenerator::defaults();
 
-        return $this->generatorPage($form, null, []);
+        if (is_array($input)) {
+            $form    = $input;
+            $result  = (new SessionGenerator())->preview($input);
+            $preview = $result['errors'] === [] ? self::previewProps($result) : null;
+        }
+
+        $year = model(AcademicYearModel::class, false)->currentId();
+
+        return Inertia::render('Tes/SesiBuatBanyak', [
+            'title'       => lang('TesJadwal.genTitle'),
+            'description' => lang('TesJadwal.genIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Tes.breadcrumb')],
+                ['label' => lang('TesJadwal.sessionsTitle'), 'url' => url_to('tes.sesi')],
+                ['label' => lang('TesJadwal.genTitle')],
+            ],
+            'values'  => self::formValues($form),
+            'preview' => $preview,
+            'rooms'   => array_map(static fn (array $room): array => [
+                'id' => (int) $room['id'], 'name' => (string) $room['name'], 'capacity' => (int) $room['capacity'],
+            ], model(TestRoomModel::class)->active()),
+            'waves'  => self::options($this->waveNames($year)),
+            'limits' => [
+                'maxSlots'    => SessionGenerator::MAX_SLOTS,
+                'maxDays'     => SessionGenerator::MAX_DAYS,
+                'maxSessions' => SessionGenerator::MAX_SESSIONS,
+                'duration'    => SessionGenerator::duration(),
+            ],
+            'links' => [
+                'preview'  => url_to('tes.sesi.pratinjau'),
+                'create'   => url_to('tes.sesi.buat-banyak'),
+                'sessions' => url_to('tes.sesi'),
+                'rooms'    => url_to('tes.ruang'),
+                'calendar' => url_to('tes.kalender'),
+            ],
+        ], lang: ['TesJadwal', 'Tes', 'App']);
     }
 
-    public function preview(): string
+    /**
+     * POST sesi/buat-banyak/pratinjau: checks the input; see the class comment for the flow.
+     */
+    public function preview(): RedirectResponse
     {
         $input   = $this->generatorInput($this->request->getPost());
         $preview = (new SessionGenerator())->preview($input);
 
-        return $this->generatorPage($input, $preview['errors'] === [] ? $preview : null, $preview['errors']);
+        if ($preview['errors'] !== []) {
+            return redirect()->route('tes.sesi.buat-banyak')->withInput()->with('errors', $preview['errors']);
+        }
+
+        session()->set(self::PREVIEW_KEY, $input);
+
+        return redirect()->route('tes.sesi.buat-banyak');
     }
 
     public function generate(): RedirectResponse
@@ -198,36 +206,207 @@ class Sesi extends BaseController
         try {
             $count = (new SessionGenerator())->create($input, (int) auth()->id());
         } catch (InvalidArgumentException $e) {
-            return redirect()->route('tes.sesi.buat-banyak')->withInput()->with('error', $e->getMessage());
+            // Show the form again with a fresh preview: someone may have added sessions or holidays meanwhile.
+            session()->set(self::PREVIEW_KEY, $input);
+
+            return redirect()->route('tes.sesi.buat-banyak')->with('error', $e->getMessage());
         }
 
         return redirect()->route('tes.sesi')->with('message', lang('TesJadwal.genDone', [$count]));
     }
 
     /**
-     * Sessions grouped by date for the list: date => ['day', 'sessions', 'filled', 'quota'].
-     *
-     * @param list<array<string, mixed>> $rows
-     *
-     * @return array<string, array<string, mixed>>
+     * @param 'new'|array<string, mixed>|null $editing the add dialog, a session row (edit dialog) or none
      */
-    private function groupByDate(array $rows): array
+    private function listPage(array|string|null $editing): ResponseInterface
     {
-        $days = [];
+        $year      = model(AcademicYearModel::class, false)->currentId();
+        $today     = date('Y-m-d');
+        $waveNames = $this->waveNames($year);
+        $rooms     = model(TestRoomModel::class)->orderBy('sort_order', 'ASC')->orderBy('name', 'ASC')->findAll();
+        $dates     = $this->sessions->datesOfYear($year);
 
-        foreach ($rows as $row) {
-            $date = (string) $row['test_date'];
-            $days[$date] ??= ['day' => TestSchedule::dayLabel($date), 'sessions' => [], 'filled' => 0, 'quota' => 0];
-            $days[$date]['sessions'][] = $row;
-            $days[$date]['filled'] += $row['filled'];
-            $days[$date]['quota'] += (int) $row['quota'];
-        }
+        $table = TableParams::make()
+            ->sortable([
+                'tanggal' => 's.test_date, s.starts_at, r.sort_order',
+                'jam'     => 's.starts_at, s.test_date, r.sort_order',
+            ], default: 'tanggal')
+            ->searchable(['s.label', 'r.name'])
+            ->filter('tanggal', 's.test_date', $dates)
+            ->filter('gelombang', 's.wave_id', ['semua' => null] + array_combine(array_map('strval', array_keys($waveNames)), array_keys($waveNames)))
+            ->filter('ruang', 's.room_id', array_map('intval', array_column($rooms, 'id')))
+            ->filter('status', 's.is_active', ['aktif' => 1, 'nonaktif' => 0])
+            ->filter('waktu', static function (BaseBuilder $query, string $value) use ($today): void {
+                if ($value === 'akan-datang') {
+                    $query->where('s.test_date >=', $today);
+                } elseif ($value === 'lewat') {
+                    $query->where('s.test_date <', $today);
+                }
+            }, self::TIME_FILTERS)
+            ->tiebreaker('s.id')
+            ->fromRequest($this->request);
 
-        return $days;
+        $activeRooms = array_values(array_filter($rooms, static fn (array $room): bool => (int) $room['is_active'] === 1));
+        $date        = (string) $this->request->getGet('tanggal');
+        $start       = '07:30';
+
+        return Inertia::render('Tes/Sesi', [
+            'title'       => lang('TesJadwal.sessionsTitle'),
+            'description' => lang('TesJadwal.sessionsIntro'),
+            'breadcrumbs' => [
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Tes.breadcrumb')],
+                ['label' => lang('TesJadwal.sessionsTitle')],
+            ],
+            'sessions' => function () use ($table, $year, $today, $waveNames): array {
+                $builder = $this->sessions->statsBuilder(['academic_year_id' => $year]);
+
+                // Without a time or date filter the list starts today.
+                if (! isset($table->filters()['waktu']) && ! isset($table->filters()['tanggal'])) {
+                    $builder->where('s.test_date >=', $today);
+                }
+
+                return $table->paginate($builder, fn (array $row): array => $this->row(TestSessionModel::statsRow($row), $waveNames, $today));
+            },
+            'hasAny'  => $dates !== [],
+            'options' => [
+                'dates' => array_map(static fn (string $d): array => ['value' => $d, 'label' => TestSchedule::dayLabel($d)], $dates),
+                'waves' => [['value' => 'semua', 'label' => lang('TesJadwal.filterWaveNone')], ...self::options($waveNames)],
+                'rooms' => array_map(static fn (array $room): array => ['value' => (string) $room['id'], 'label' => (string) $room['name']], $rooms),
+            ],
+            'form' => [
+                'rooms' => array_map(static fn (array $room): array => [
+                    'id' => (int) $room['id'], 'name' => (string) $room['name'], 'capacity' => (int) $room['capacity'], 'active' => (int) $room['is_active'] === 1,
+                ], $rooms),
+                'waves'    => self::options($waveNames),
+                'defaults' => [
+                    'test_date' => TestSessionModel::isDate($date) ? $date : '',
+                    'starts_at' => $start,
+                    'ends_at'   => SessionGenerator::addMinutes($start, SessionGenerator::duration()),
+                    'room_id'   => isset($activeRooms[0]) ? (string) $activeRooms[0]['id'] : '',
+                ],
+                'duration' => SessionGenerator::duration(),
+                'quotaMax' => TestSessionModel::QUOTA_MAX,
+            ],
+            'editing' => $editing,
+            'today'   => $today,
+            'links'   => [
+                'index'     => url_to('tes.sesi'),
+                'create'    => url_to('tes.sesi.tambah'),
+                'generator' => url_to('tes.sesi.buat-banyak'),
+                'calendar'  => url_to('tes.kalender'),
+                'rooms'     => url_to('tes.ruang'),
+            ],
+        ], lang: ['TesJadwal', 'Tes', 'App']);
     }
 
     /**
-     * Raw POST of the generator form → SessionGenerator input.
+     * One session for the page, from a withStats() row.
+     *
+     * @param array<string, mixed> $session
+     * @param array<int, string>   $waveNames
+     *
+     * @return array<string, mixed>
+     */
+    private function row(array $session, array $waveNames, string $today): array
+    {
+        $id     = (int) $session['id'];
+        $waveId = $session['wave_id'] === null ? null : (int) $session['wave_id'];
+        $active = (int) $session['is_active'] === 1;
+
+        return [
+            'id'       => $id,
+            'date'     => (string) $session['test_date'],
+            'day'      => TestSchedule::dayLabel((string) $session['test_date']),
+            'time'     => TestSchedule::timeLabel((string) $session['starts_at'], (string) $session['ends_at']),
+            'startsAt' => substr((string) $session['starts_at'], 0, 5),
+            'endsAt'   => substr((string) $session['ends_at'], 0, 5),
+            'label'    => (string) ($session['label'] ?? ''),
+            'notes'    => (string) ($session['notes'] ?? ''),
+            'room'     => ['id' => (int) $session['room_id'], 'name' => (string) $session['room_name']],
+            'wave'     => $waveId === null ? null : ['id' => $waveId, 'name' => $waveNames[$waveId] ?? ''],
+            'quota'    => (int) $session['quota'],
+            'filled'   => (int) $session['filled'],
+            'free'     => (int) $session['free'],
+            'active'   => $active,
+            'past'     => (string) $session['test_date'] < $today,
+            'links'    => [
+                'update' => url_to('tes.sesi.ubah', $id),
+                'toggle' => url_to($active ? 'tes.sesi.nonaktifkan' : 'tes.sesi.aktifkan', $id),
+                'delete' => (int) $session['assigned'] === 0 ? url_to('tes.sesi.hapus', $id) : null,
+            ],
+        ];
+    }
+
+    /**
+     * The generator's preview for the page: totals, the sessions per day and the skipped ones.
+     *
+     * @param array<string, mixed> $preview SessionGenerator::preview() without errors
+     *
+     * @return array<string, mixed>
+     */
+    private static function previewProps(array $preview): array
+    {
+        $perDay = [];
+
+        foreach ($preview['sessions'] as $row) {
+            $perDay[$row['test_date']][] = [
+                'time'  => TestSchedule::timeLabel($row['starts_at'], $row['ends_at']),
+                'room'  => $row['room_name'],
+                'label' => $row['label'],
+                'quota' => $row['quota'],
+            ];
+        }
+
+        $input = $preview['input'];
+
+        return [
+            'count' => $preview['count'],
+            'seats' => $preview['seats'],
+            'days'  => array_map(static fn (array $day): array => $day + [
+                'rows' => array_slice($perDay[$day['date']] ?? [], 0, self::PREVIEW_DAY_ROWS),
+            ], $preview['days']),
+            'skippedHolidays' => $preview['skippedHolidays'],
+            'skippedOverlaps' => $preview['skippedOverlaps'],
+            'input'           => [
+                'date_from' => $input['date_from'],
+                'date_to'   => $input['date_to'],
+                'weekdays'  => $input['weekdays'],
+                'slots'     => array_map(static fn (array $s): array => ['start' => substr($s['start'], 0, 5), 'end' => substr($s['end'], 0, 5)], $input['slots']),
+                'rooms'     => $input['rooms'],
+                'wave_id'   => $input['wave_id'],
+                'label'     => $input['label'],
+            ],
+        ];
+    }
+
+    /**
+     * Generator input (SessionGenerator) → the form's values (strings, times as HH:MM).
+     *
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     */
+    private static function formValues(array $input): array
+    {
+        $slots = array_map(static fn (array $s): array => [
+            'start' => substr((string) ($s['start'] ?? ''), 0, 5),
+            'end'   => substr((string) ($s['end'] ?? ''), 0, 5),
+        ], array_values((array) ($input['slots'] ?? [])));
+
+        return [
+            'date_from' => (string) ($input['date_from'] ?? ''),
+            'date_to'   => (string) ($input['date_to'] ?? ''),
+            'weekdays'  => array_map('strval', array_values((array) ($input['weekdays'] ?? []))),
+            'slots'     => $slots === [] ? [['start' => '', 'end' => '']] : $slots,
+            'rooms'     => array_map('strval', array_values((array) ($input['rooms'] ?? []))),
+            'wave_id'   => (string) ($input['wave_id'] ?? ''),
+            'label'     => (string) ($input['label'] ?? ''),
+        ];
+    }
+
+    /**
+     * Raw POST of the generator form → SessionGenerator input. Slots come as `slots[i][start|end]`.
      *
      * @param array<string, mixed> $post
      *
@@ -235,12 +414,11 @@ class Sesi extends BaseController
      */
     private function generatorInput(array $post): array
     {
-        $starts = array_values((array) ($post['slot_start'] ?? []));
-        $ends   = array_values((array) ($post['slot_end'] ?? []));
-        $slots  = [];
+        $slots = [];
 
-        foreach ($starts as $i => $start) {
-            $slots[] = ['start' => trim((string) $start), 'end' => trim((string) ($ends[$i] ?? ''))];
+        foreach (array_values((array) ($post['slots'] ?? [])) as $slot) {
+            $slot    = (array) $slot;
+            $slots[] = ['start' => trim((string) ($slot['start'] ?? '')), 'end' => trim((string) ($slot['end'] ?? ''))];
         }
 
         return [
@@ -252,35 +430,6 @@ class Sesi extends BaseController
             'wave_id'   => ($post['wave_id'] ?? '') === '' ? null : (int) $post['wave_id'],
             'label'     => trim((string) ($post['label'] ?? '')),
         ];
-    }
-
-    /**
-     * @param array<string, mixed>      $form
-     * @param array<string, mixed>|null $preview
-     * @param array<string, string>     $errors
-     */
-    private function generatorPage(array $form, ?array $preview, array $errors): string
-    {
-        $year = model(AcademicYearModel::class, false)->currentId();
-
-        // Times are shown as HH:MM in the form.
-        $form['slots'] = array_map(static fn (array $s): array => ['start' => substr($s['start'], 0, 5), 'end' => substr($s['end'], 0, 5)], $form['slots'] ?: [['start' => '', 'end' => '']]);
-
-        return view('Modules\Tes\Views\sesi\generator', [
-            'title'       => lang('TesJadwal.genTitle'),
-            'subtitle'    => lang('TesJadwal.genIntro'),
-            'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => lang('TesJadwal.sessionsTitle'), 'url' => 'admin/tes/sesi'],
-                ['label' => lang('TesJadwal.genTitle')],
-            ],
-            'form'      => $form,
-            'preview'   => $preview,
-            'genErrors' => $errors,
-            'rooms'     => model(TestRoomModel::class)->active(),
-            'waves'     => $this->waveOptions($year),
-            'duration'  => SessionGenerator::duration(),
-        ]);
     }
 
     private function setActive(int $id, bool $active): RedirectResponse
@@ -317,55 +466,35 @@ class Sesi extends BaseController
     }
 
     /**
-     * Waves of the academic year for selects: id => name.
+     * Waves of an academic year: id => name.
      *
      * @return array<int, string>
      */
-    private function waveOptions(int $year): array
+    private function waveNames(int $year): array
     {
-        $options = [];
+        $names = [];
 
         foreach (model(RegistrationWaveModel::class, false)->forYear($year) as $wave) {
-            $options[(int) $wave['id']] = (string) $wave['name'];
+            $names[(int) $wave['id']] = (string) $wave['name'];
         }
 
-        return $options;
+        return $names;
     }
 
     /**
-     * @param array<string, mixed>|null $session
-     * @param array<string, mixed>      $values
+     * @param array<int, string> $names id => label
+     *
+     * @return list<array{value: string, label: string}>
      */
-    private function form(?array $session, array $values): string
+    private static function options(array $names): array
     {
-        $rooms = model(TestRoomModel::class)->active();
+        $options = [];
 
-        // Keep the current room selectable even when it was deactivated later.
-        if ($session !== null && ! in_array((int) $session['room_id'], array_map('intval', array_column($rooms, 'id')), true)) {
-            $current = model(TestRoomModel::class)->find((int) $session['room_id']);
-
-            if ($current !== null) {
-                $rooms[] = $current;
-            }
+        foreach ($names as $id => $name) {
+            $options[] = ['value' => (string) $id, 'label' => $name];
         }
 
-        $stats = $session === null ? null : $this->sessions->findWithStats((int) $session['id']);
-
-        return view('Modules\Tes\Views\sesi\form', [
-            'title'       => lang($session === null ? 'TesJadwal.sessionAddTitle' : 'TesJadwal.sessionEditTitle'),
-            'subtitle'    => $session === null ? lang('TesJadwal.yearLabel', [model(AcademicYearModel::class, false)->current()['code'] ?? '']) : $this->label($session),
-            'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => lang('TesJadwal.sessionsTitle'), 'url' => 'admin/tes/sesi'],
-                ['label' => $session === null ? 'Tambah' : 'Ubah'],
-            ],
-            'session' => $session,
-            'values'  => $values,
-            'rooms'   => $rooms,
-            'waves'   => $this->waveOptions((int) ($session['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId())),
-            'filled'  => $stats['filled'] ?? 0,
-            'confirm' => session('confirmChange'),
-        ]);
+        return $options;
     }
 
     /**
@@ -411,8 +540,11 @@ class Sesi extends BaseController
 
             $filled = $this->sessions->seatsTaken((int) $session['id']);
 
+            // Moving a session with participants asks first: the dialog shows this and sends confirm=1.
             if ($changed !== [] && $filled > 0 && ($post['confirm'] ?? '') !== '1') {
-                return redirect()->back()->withInput()->with('confirmChange', ['count' => $filled, 'fields' => implode(', ', $changed)]);
+                return redirect()->back()->withInput()->with('errors', [
+                    'confirm' => lang('TesJadwal.sessionConfirmText', [$filled]) . ' ' . lang('TesJadwal.sessionChangeFields', [implode(', ', $changed)]),
+                ]);
             }
 
             $this->sessions->update((int) $session['id'], $data);
@@ -420,7 +552,7 @@ class Sesi extends BaseController
             $this->sessions->insert($data);
         }
 
-        return redirect()->to(url_to('tes.sesi') . '?tanggal=' . $data['test_date'])
+        return redirect()->to(url_to('tes.sesi') . '?' . http_build_query(['filter' => ['tanggal' => $data['test_date']]]))
             ->with('message', lang('TesJadwal.sessionSaved', [$this->label($data)]));
     }
 }

@@ -101,24 +101,27 @@ class Attendance
 
     /**
      * Records the applicant's attendance: present (sets attended_at and
-     * recorded_by), absent (recorded_by) or pending (undo; clears both).
-     * Recording the status they already have changes nothing and logs nothing.
+     * recorded_by), absent or finished (recorded_by; finished keeps the
+     * arrival time) or pending (undo; clears both). Recording the status they
+     * already have changes nothing and logs nothing. With $sessionId the seat
+     * must be in that session (the roster of the page staff work on).
      *
      * @return array<string, mixed> the assignment row after the change, plus
      *                              'previous' (old status) and 'changed' (bool)
      *
-     * @throws DomainException unknown status, unknown or cancelled applicant, not scheduled
+     * @throws DomainException unknown status, unknown, deleted or cancelled applicant, not scheduled, other session
      */
-    public function record(int $registrationId, string $status, int $staffId): array
+    public function record(int $registrationId, string $status, int $staffId, ?int $sessionId = null): array
     {
         if (! in_array($status, self::RECORDABLE, true)) {
             throw new DomainException(lang('TesKehadiran.badStatus'));
         }
 
-        $applicant = model(RegistrationModel::class, false)->find($registrationId);
+        $registrations = model(RegistrationModel::class, false);
+        $applicant     = $registrations->find($registrationId);
 
         if ($applicant === null) {
-            throw new DomainException(lang('TesKehadiran.notApplicant'));
+            throw new DomainException(lang($registrations->withDeleted()->find($registrationId) === null ? 'TesKehadiran.notApplicant' : 'TesKehadiran.deleted'));
         }
 
         if ($applicant['status'] === 'cancelled') {
@@ -135,6 +138,10 @@ class Attendance
                 throw new DomainException(lang('TesKehadiran.notScheduled'));
             }
 
+            if ($sessionId !== null && (int) $row['session_id'] !== $sessionId) {
+                throw new DomainException(lang('TesKehadiran.otherSession'));
+            }
+
             $previous = (string) $row['status'];
 
             if ($previous === $status) {
@@ -144,9 +151,10 @@ class Attendance
             }
 
             $changes = match ($status) {
-                TestAssignmentModel::PRESENT => ['status' => $status, 'attended_at' => date('Y-m-d H:i:s'), 'recorded_by' => $staffId],
-                TestAssignmentModel::ABSENT  => ['status' => $status, 'attended_at' => null, 'recorded_by' => $staffId],
-                default                      => ['status' => $status, 'attended_at' => null, 'recorded_by' => null],
+                TestAssignmentModel::PRESENT  => ['status' => $status, 'attended_at' => date('Y-m-d H:i:s'), 'recorded_by' => $staffId],
+                TestAssignmentModel::ABSENT   => ['status' => $status, 'attended_at' => null, 'recorded_by' => $staffId],
+                TestAssignmentModel::FINISHED => ['status' => $status, 'attended_at' => $row['attended_at'] ?? date('Y-m-d H:i:s'), 'recorded_by' => $staffId],
+                default                       => ['status' => $status, 'attended_at' => null, 'recorded_by' => null],
             };
 
             $this->assignments->allowCallbacks(false)->update((int) $row['id'], $changes);
@@ -206,6 +214,91 @@ class Attendance
         }
 
         return count($remaining);
+    }
+
+    /**
+     * Participants of a session for the roster and the attendance sheet, in seat
+     * order (no seat last, then registration order): assignment id, status,
+     * seat_number, attended_at, registration_id, registration_number,
+     * full_name, gender, class_name. Cancelled and deleted registrations are
+     * left out (they no longer hold the seat, D-059).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function roster(int $sessionId): array
+    {
+        return $this->db->table('test_assignments a')
+            ->select('a.id, a.registration_id, a.seat_number, a.status, a.attended_at, r.registration_number, s.full_name, s.gender, c.name AS class_name')
+            ->join('registrations r', 'r.id = a.registration_id')
+            ->join('students s', 's.id = r.student_id')
+            ->join('class_types c', 'c.id = r.class_type_id', 'left')
+            ->where('a.session_id', $sessionId)
+            ->where('r.deleted_at', null)
+            ->where('r.status <>', 'cancelled')
+            ->orderBy('a.seat_number IS NULL', 'ASC', false)
+            ->orderBy('a.seat_number', 'ASC')
+            ->orderBy('r.id', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
+     * Counts of a roster: seated, present, absent, finished and pending
+     * ("Belum tes" and "Dijadwalkan ulang").
+     *
+     * @param list<array<string, mixed>> $roster rows of roster()
+     *
+     * @return array{seated: int, present: int, absent: int, finished: int, pending: int}
+     */
+    public static function counts(array $roster): array
+    {
+        $counts = ['seated' => count($roster), 'present' => 0, 'absent' => 0, 'finished' => 0, 'pending' => 0];
+
+        foreach ($roster as $row) {
+            $key = match ((string) $row['status']) {
+                TestAssignmentModel::PRESENT  => 'present',
+                TestAssignmentModel::ABSENT   => 'absent',
+                TestAssignmentModel::FINISHED => 'finished',
+                default                       => 'pending',
+            };
+            $counts[$key]++;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Seated participants of the academic year whose name contains $query (the
+     * column's collation ignores letter case; % and _ match literally), today's sessions first, then by
+     * date and time: registration_id, registration_number, full_name,
+     * session_id, test_date, starts_at, ends_at, room_name, label.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findByName(string $query, int $academicYearId, int $limit = 10): array
+    {
+        $today   = $this->db->escape(date('Y-m-d'));
+        $escape  = $this->db->likeEscapeChar;
+        $literal = str_replace([$escape, '%', '_'], [$escape . $escape, $escape . '%', $escape . '_'], $query);
+
+        return $this->db->table('test_assignments a')
+            ->select('a.registration_id, r.registration_number, s.full_name, ts.id AS session_id, ts.test_date, ts.starts_at, ts.ends_at, ts.label, rm.name AS room_name')
+            ->join('registrations r', 'r.id = a.registration_id')
+            ->join('students s', 's.id = r.student_id')
+            ->join('test_sessions ts', 'ts.id = a.session_id')
+            ->join('test_rooms rm', 'rm.id = ts.room_id')
+            ->where('r.deleted_at', null)
+            ->where('r.status <>', 'cancelled')
+            ->where('ts.deleted_at', null)
+            ->where('ts.academic_year_id', $academicYearId)
+            ->like('s.full_name', $literal)
+            ->orderBy('ts.test_date = ' . $today, 'DESC', false)
+            ->orderBy('ts.test_date', 'ASC')
+            ->orderBy('ts.starts_at', 'ASC')
+            ->orderBy('s.full_name', 'ASC')
+            ->limit($limit)
+            ->get()
+            ->getResultArray();
     }
 
     /**

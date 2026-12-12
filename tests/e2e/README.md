@@ -22,6 +22,20 @@ Keluarga as received on paper (once: the button is gone afterwards) and accepts 
 At 1280 and 390 px it opens the dashboard, the list, the backup form, the Berkas queue, the card list and a detail
 page (no browser errors, nothing wider than the screen) and saves screenshots to `tests/e2e/output/`.
 
+`tes.e2e.test.mjs` (stage 9) signs in once as the demo Admin Sekolah (`admin` / `Demo-SPMB-2027`, or `E2E_ADMIN` and
+`E2E_ADMIN_PASSWORD`; the accounts are in `fixtures.mjs`), adds a room `Ruang Uji <word>` and makes sessions
+`Uji <word> 1`, `Uji <word> 2` in it with Buat Banyak Sesi on three days 60 to 359 days ahead (preview, then create).
+It registers a Kelas Reguler child, runs Penjadwalan Otomatis from the first of those days (preview, then run) and
+checks the child in Peserta Tes; when the child landed in another session (an earlier run's room on the same days)
+or got no seat, it moves it or gives it a seat on its schedule page `/admin/pendaftar/<id>/tes`. On Kehadiran Tes it
+types the registration number, records Hadir in the scan panel and Selesai on the roster, and checks both the roster
+and Peserta Tes. At 1280 and 390 px it opens Ruang, Kalender, Sesi, Buat Banyak, Penjadwalan, Peserta, Riwayat
+Jadwal, Kehadiran, the session's attendance page and the child's schedule page (no browser errors, nothing wider than
+the screen; screenshots `tes-*.png`). Finally the demo Panitia opens Kehadiran and gets "akses ditolak" (403) on Ruang
+Tes. Each run makes a new room, label and dates, so it can run again on the same database. The sign-in form allows 10
+requests a minute per address (Shield `auth-rates`); `signedInState()` in `helpers.mjs` signs in once per account and
+waits for a free slot after a 429. Alone: `BASE_URL=http://localhost:8080 node --test tests/e2e/tes.e2e.test.mjs`.
+
 Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
 server-rendered page a click before React has taken over is lost.
 
@@ -55,6 +69,9 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
 - `daftar.e2e.test.mjs` — the registration scenarios.
 - `cek-status.e2e.test.mjs` — register → check status → edit → card → private link.
 - `situs.e2e.test.mjs` — every public page server-rendered in ID/EN/AR, no-JS reading and hydration at 390/1280 px.
+- `tes.e2e.test.mjs` — rooms → bulk sessions → scheduling → attendance (Hadir, Selesai), Tes pages at 390/1280 px,
+  Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
-- `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step.
+- `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step, and
+  names the demo accounts (`DEMO_ADMIN`, `DEMO_STAFF`).

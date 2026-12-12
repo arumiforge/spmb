@@ -1,29 +1,46 @@
 ## Melihat peserta tes
 
 1. Di menu kiri, pilih **Tes**, lalu **Peserta Tes**.
-2. Cari dengan nama atau nomor pendaftaran, atau pilih tanggal, sesi, status tes, dan gelombang.
-3. Tekan **Tampilkan**.
-4. Pilih **Belum dijadwalkan** pada status tes untuk melihat pendaftar yang belum punya kursi.
+2. Cari dengan nama atau nomor pendaftaran.
+3. Saring menurut tanggal tes, sesi, gelombang, kelas, atau kehadiran.
+4. Tekan judul kolom untuk mengurutkan, misalnya menurut nama atau kursi.
 
-## Memberi atau memindah jadwal tes
+Untuk melihat pendaftar yang belum punya kursi, ubah saringan **Jadwal** menjadi **Belum dapat jadwal**. Pilih **Semua pendaftar** untuk melihat semuanya.
 
-Gunakan ini untuk pendaftar susulan, atau bila orang tua meminta pindah hari.
+## Memberi jadwal tes
 
-1. Buka data pendaftar. Di bagian **Jadwal Tes**, tekan **Beri Jadwal** atau **Pindah Jadwal**.
-2. Pilih **Sesi tes tujuan**. Sisa kursi tiap sesi tampil di daftar.
-3. Tulis **Alasan**. Untuk pindah jadwal, alasan wajib diisi.
-4. Tekan **Simpan Jadwal** atau **Pindahkan**.
+Gunakan ini untuk pendaftar susulan yang belum punya kursi.
 
-> **Tips:** Bila sesi yang diinginkan sudah penuh tetapi ruangan masih muat, centang **Tetap masukkan walau sesi penuh**.
+1. Buka jadwal tes pendaftar dengan salah satu cara ini:
+   - Di **Peserta Tes**, tekan **Beri jadwal** di baris pendaftar.
+   - Di data pendaftar, buka tab **Tes**, lalu tekan **Beri jadwal tes**.
+2. Pilih **Sesi tes**. Sisa kursi tiap sesi tampil di daftar.
+3. Tulis **Alasan** bila perlu. Boleh dikosongkan.
+4. Tekan **Simpan Jadwal**.
 
+## Memindah jadwal tes
+
+Gunakan ini bila orang tua meminta pindah hari.
+
+1. Buka jadwal tes pendaftar: tekan **Atur jadwal** di **Peserta Tes**, atau **Ubah jadwal tes** di tab **Tes** data pendaftar.
+2. Tekan **Pindah jadwal**.
+3. Pilih sesi tujuan dan tulis **Alasan**, misalnya "Sakit, minta pindah ke hari lain". Alasan wajib diisi.
+4. Tekan **Pindahkan**.
+
+> **Catatan:** Setelah dipindah, kehadiran kembali menjadi belum tes di sesi yang baru.
+
+- Jika sesi tujuan tidak bisa dipilih karena penuh, maka pilih sesi lain atau minta Admin Sekolah.
 - Jika muncul pesan bahwa sesi khusus gelombang lain, maka pilih sesi untuk gelombang pendaftar atau sesi untuk semua gelombang.
 - Jika sesi tidak muncul di daftar, maka sesi itu sudah lewat, sedang tidak aktif, atau jatuh di hari libur tes.
+- Jika pendaftaran sudah dibatalkan, maka jadwalnya tidak bisa diubah.
 
 ## Riwayat perubahan jadwal
 
 Setiap pemberian, pemindahan, dan pengeluaran jadwal tercatat: siapa, kapan, dari sesi mana ke sesi mana, dan alasannya.
 
 1. Di menu kiri, pilih **Tes**, lalu **Riwayat Jadwal**.
-2. Saring menurut tanggal, jenis perubahan, atau cari nama dan nomor pendaftaran.
+2. Isi **Dari tanggal** dan **Sampai tanggal**, pilih jenis perubahan, atau cari nama dan nomor pendaftaran.
+
+Riwayat satu pendaftar juga tampil di halaman jadwal tesnya.
 
 > **Catatan:** "Sistem" berarti jadwal dibagikan otomatis lewat halaman Penjadwalan.
