@@ -125,8 +125,11 @@ export default function SesiBuatBanyak() {
                     >
                         <ol className="flex flex-col gap-3">
                             {slots.fields.map((field, index) => (
-                                <li key={field.id} className="grid grid-cols-[4.5rem_1fr_1fr_auto] items-end gap-2">
-                                    <span className="pb-2 text-sm font-medium">
+                                <li
+                                    key={field.id}
+                                    className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[4.5rem_1fr_1fr_auto]"
+                                >
+                                    <span className="col-span-3 text-sm font-medium sm:col-span-1 sm:pb-2">
                                         {t('TesJadwal.genSlotN', [index + 1])}
                                     </span>
                                     <div className="grid gap-1.5">

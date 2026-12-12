@@ -34,6 +34,9 @@ export default function Sesi() {
             cell: ({ row }) => (
                 <div className="flex min-w-40 flex-col gap-1">
                     <span className="font-medium whitespace-nowrap">{row.original.day}</span>
+                    <span className="text-muted-foreground md:hidden">
+                        {[row.original.time, row.original.label, row.original.room.name].filter(Boolean).join(' · ')}
+                    </span>
                     {row.original.past && (
                         <Badge variant="outline" className="w-fit text-muted-foreground">
                             {t('TesJadwal.sessionPast')}
@@ -64,7 +67,7 @@ export default function Sesi() {
             header: t('TesJadwal.colWave'),
             enableSorting: false,
             cell: ({ row }) => (
-                <span className="whitespace-nowrap">{row.original.wave?.name ?? t('TesJadwal.filterWaveNone')}</span>
+                <span className="whitespace-nowrap">{row.original.wave?.name ?? t('TesJadwal.sessionWaveAny')}</span>
             ),
         },
         {

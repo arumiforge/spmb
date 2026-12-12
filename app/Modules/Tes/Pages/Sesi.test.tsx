@@ -34,6 +34,7 @@ const t = {
         seatsLeft: '{0}/{1} kursi · sisa {2}',
         seatsFull: '{0}/{1} kursi · penuh',
         filterWaveNone: 'Untuk semua gelombang',
+        sessionWaveAny: 'Semua',
         roomOption: '{0} ({1} kursi)',
         roomAdd: 'Tambah Ruang',
         errEndBeforeStart: 'Jam selesai harus setelah jam mulai.',
@@ -138,7 +139,7 @@ describe('Sesi page', () => {
 
         expect(within(rows[1]!).getByText('Sabtu, 12 Juni 2027')).toBeInTheDocument();
         expect(within(rows[1]!).getByText('20/20 kursi · penuh')).toBeInTheDocument();
-        expect(within(rows[1]!).getByText('Untuk semua gelombang')).toBeInTheDocument();
+        expect(within(rows[1]!).getByText('Semua')).toBeInTheDocument();
         expect(within(rows[1]!).getByText('Menerima peserta')).toBeInTheDocument();
         expect(within(rows[2]!).getByText('3/20 kursi · sisa 17')).toBeInTheDocument();
         expect(within(rows[2]!).getByText('Sudah lewat')).toBeInTheDocument();

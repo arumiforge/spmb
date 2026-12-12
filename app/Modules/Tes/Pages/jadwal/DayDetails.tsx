@@ -53,7 +53,10 @@ export function DayDetails({
             )}
 
             {day ? (
-                <ul className="flex flex-col divide-y rounded-md border" aria-label={t('TesJadwal.sessionsTitle')}>
+                <ul
+                    className="flex max-h-[50dvh] flex-col divide-y overflow-y-auto rounded-md border"
+                    aria-label={t('TesJadwal.sessionsTitle')}
+                >
                     {day.sessions.map((session) => (
                         <li key={session.id} className="flex flex-col gap-1 px-3 py-2.5 text-sm">
                             <div className="flex flex-wrap items-center justify-between gap-2">
