@@ -3,16 +3,23 @@
 use CodeIgniter\Router\RouteCollection;
 
 /**
- * Routes of work package C (kehadiran), docs/phase-3-plan.md. Owned by package C.
- * Attendance, card scanning, the attendance sheet PDF.
+ * Routes of test attendance (FR-TEST-03, D-061): the session list, finding a participant, one session's
+ * roster with card scanning, recording, "mark the rest absent", moving a walk-in here, and the attendance
+ * sheet PDF. Everything needs tes.kehadiran (Admin Sekolah, Panitia, Petugas Tes; D-130).
  *
  * @var RouteCollection $routes
  */
 $routes->group('', ['namespace' => 'Modules\Tes\Controllers'], static function (RouteCollection $routes): void {
     $staff = ['filter' => 'permission:tes.kehadiran'];
 
-    // Attendance pages return with the React Tes pages (overhaul stage 9).
-    $routes->get('admin/tes/kehadiran', '\App\Controllers\Diperbarui::index', ['as' => 'tes.kehadiran'] + $staff);
-    $routes->get('admin/tes/kehadiran/sesi/(:num)', '\App\Controllers\Diperbarui::index', ['as' => 'tes.kehadiran.sesi'] + $staff);
+    $routes->get('admin/tes/kehadiran', 'Kehadiran::index', ['as' => 'tes.kehadiran'] + $staff);
+    $routes->post('admin/tes/kehadiran/cari', 'Kehadiran::find', ['as' => 'tes.kehadiran.cari'] + $staff);
+
+    $routes->get('admin/tes/kehadiran/sesi/(:num)', 'KehadiranSesi::show/$1', ['as' => 'tes.kehadiran.sesi'] + $staff);
+    $routes->post('admin/tes/kehadiran/sesi/(:num)/pindai', 'KehadiranSesi::scan/$1', ['as' => 'tes.kehadiran.pindai'] + $staff);
+    $routes->post('admin/tes/kehadiran/sesi/(:num)/catat', 'KehadiranSesi::record/$1', ['as' => 'tes.kehadiran.catat'] + $staff);
+    $routes->post('admin/tes/kehadiran/sesi/(:num)/sisa', 'KehadiranSesi::remaining/$1', ['as' => 'tes.kehadiran.sisa'] + $staff);
+    $routes->post('admin/tes/kehadiran/sesi/(:num)/pindahkan', 'KehadiranSesi::move/$1', ['as' => 'tes.kehadiran.pindah'] + $staff);
+
     $routes->get('admin/tes/sesi/(:num)/daftar-hadir', 'DaftarHadir::show/$1', ['as' => 'tes.daftarHadir'] + $staff);
 });
