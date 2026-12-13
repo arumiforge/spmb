@@ -239,7 +239,15 @@ class AuditPresenter
                 return implode(', ', array_map('strval', $value));
             }
 
-            return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            // Nested or keyed values read as "Label: value; Label: value", never as raw JSON.
+            $parts = [];
+
+            foreach ($value as $key => $item) {
+                $text    = $this->format(is_string($key) ? $key : $field, $item);
+                $parts[] = is_string($key) ? $this->fieldLabel($key) . ': ' . $text : $text;
+            }
+
+            return implode('; ', $parts);
         }
 
         $text = (string) $value;

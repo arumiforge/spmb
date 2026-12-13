@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Modules\Referensi\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Referensi\Libraries\SchoolImporter;
 use RuntimeException;
 
 /**
- * CSV/XLSX import of previous schools with a row-level report (FR-RPT-04).
+ * CSV/XLSX import of previous schools with a row-level report (FR-RPT-04). React page `Referensi/Impor`
+ * (overhaul stage 10): the report of the last upload comes back as flash data and is shown once.
  */
 class Impor extends BaseController
 {
@@ -22,18 +24,26 @@ class Impor extends BaseController
 
     private const MAX_BYTES = 5 * 1024 * 1024;
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        return view('Modules\Referensi\Views\impor', [
+        $report = session('import_report');
+
+        return Inertia::render('Referensi/Impor', [
             'title'       => lang('Referensi.importTitle'),
-            'subtitle'    => lang('Referensi.importIntro'),
+            'description' => lang('Referensi.importIntro'),
             'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => 'Sekolah Asal', 'url' => 'admin/referensi/sekolah'],
-                ['label' => 'Impor'],
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Referensi.title'), 'url' => url_to('referensi.sekolah')],
+                ['label' => lang('Referensi.importCrumb')],
             ],
-            'report' => session('import_report'),
-        ]);
+            'report' => is_array($report) ? $report : null,
+            'limits' => ['maxBytes' => self::MAX_BYTES],
+            'links'  => [
+                'upload'   => url_to('referensi.impor'),
+                'template' => url_to('referensi.impor.contoh'),
+                'schools'  => url_to('referensi.sekolah'),
+            ],
+        ], lang: ['Referensi', 'App']);
     }
 
     public function upload(): RedirectResponse

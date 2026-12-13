@@ -249,6 +249,35 @@ class SchoolModel extends Model
     }
 
     /**
+     * Provinces present in the list, for the filter (index on province, regency, district).
+     *
+     * @return list<string>
+     */
+    public function provinces(): array
+    {
+        $rows = $this->db->table($this->table)->distinct()->select('province')
+            ->where('province IS NOT NULL')->where('province !=', '')
+            ->orderBy('province', 'ASC')->get()->getResultArray();
+
+        return array_map('strval', array_column($rows, 'province'));
+    }
+
+    /**
+     * Regencies of one province, for the filter that appears once a province is chosen.
+     *
+     * @return list<string>
+     */
+    public function regenciesOf(string $province): array
+    {
+        $rows = $this->db->table($this->table)->distinct()->select('regency')
+            ->where('province', $province)
+            ->where('regency IS NOT NULL')->where('regency !=', '')
+            ->orderBy('regency', 'ASC')->get()->getResultArray();
+
+        return array_map('strval', array_column($rows, 'regency'));
+    }
+
+    /**
      * Cleans one row the way it is stored (see the class comment).
      *
      * @param array<string, mixed> $row

@@ -7,9 +7,9 @@ use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use Config\Services;
 use Modules\Riwayat\Libraries\AuditPresenter;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 
 /**
  * Audit log viewer (Riwayat Perubahan): permissions, filters, readable values.
@@ -21,6 +21,7 @@ final class RiwayatTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
 
     protected $namespace;
     protected $refresh = true;
@@ -55,25 +56,37 @@ final class RiwayatTest extends CIUnitTestCase
     public function testAdminSekolahSeesTheLog(): void
     {
         $admin = $this->makeUser('admin', 'Siti Aminah');
-        $this->log(['user_id' => $admin->id, 'event' => 'settings_updated', 'subject_type' => 'settings', 'subject_id' => 'School', 'description' => 'Identitas sekolah diubah']);
+        $id    = $this->log(['user_id' => $admin->id, 'event' => 'settings_updated', 'subject_type' => 'settings', 'subject_id' => 'School', 'description' => 'Identitas sekolah diubah']);
 
-        $result = $this->actingAs($admin)->get('admin/riwayat');
+        $this->assertInertia($this->actingAs($admin)->get('admin/riwayat'), 'Riwayat/Index', function (array $props) use ($id, $admin): void {
+            $this->assertSame('Riwayat Perubahan', $props['title']);
+            $this->assertSame('Riwayat Perubahan', $props['breadcrumbs'][1]['label']);
+            $row = $props['entries']['data'][0];
+            $this->assertSame($id, $row['id']);
+            $this->assertSame('Identitas sekolah diubah', $row['summary']);
+            $this->assertSame('Pengaturan · Identitas Sekolah', $row['subject']);
+            $this->assertSame('Pengaturan diubah', $row['event']['label']);
+            $this->assertSame('settings_updated', $row['event']['code']);
+            $this->assertStringStartsWith('10 Januari 2027, 09.30', $row['time']);
+            $this->assertSame('Siti Aminah', $row['who']);
+            $this->assertSame(url_to('riwayat.detail', $id), $row['url']);
+            $this->assertContains(['value' => (string) $admin->id, 'label' => 'Siti Aminah'], $props['options']['users']);
+            $this->assertContains(['value' => 'sistem', 'label' => lang('Riwayat.system')], $props['options']['users']);
+            $this->assertSame('-waktu', $props['entries']['meta']['sort']);
+            $this->assertNull($props['subject']);
+            $this->assertFalse($props['dateInvalid']);
+            $this->assertSame(lang('Riwayat.title'), $props['t']['Riwayat']['title']);
+        });
+    }
 
-        $result->assertOK();
-        $result->assertSee('Riwayat Perubahan');
-        $result->assertSee('Identitas sekolah diubah');
-        $result->assertSee('Pengaturan · Identitas Sekolah');
-        $result->assertSee('Pengaturan diubah');
-        $result->assertSee('10 Januari 2027, 09.30');
+    public function testSuperAdminSeesTheLog(): void
+    {
+        $this->assertInertia($this->actingAs($this->makeUser('superadmin', 'Budi Santoso'))->get('admin/riwayat'), 'Riwayat/Index');
     }
 
     public function testRolesWithoutPermissionAreTurnedAway(): void
     {
-        foreach (['panitia'] as $group) {
-            if (! isset(config('AuthGroups')->groups[$group])) {
-                continue;
-            }
-
+        foreach (['panitia', 'petugas_tes', 'pimpinan'] as $group) {
             $user = $this->makeUser($group, 'Petugas ' . $group);
             $this->actingAs($user)->get('admin/riwayat')->assertRedirectTo(site_url('admin/akses-ditolak'));
             $this->actingAs($user)->get('admin/riwayat/1')->assertRedirectTo(site_url('admin/akses-ditolak'));
@@ -83,6 +96,7 @@ final class RiwayatTest extends CIUnitTestCase
     public function testGuestIsSentToSignIn(): void
     {
         $this->get('admin/riwayat')->assertRedirectTo(site_url('masuk'));
+        $this->get('admin/riwayat/1')->assertRedirectTo(site_url('masuk'));
     }
 
     public function testFiltersNarrowTheList(): void
@@ -95,48 +109,54 @@ final class RiwayatTest extends CIUnitTestCase
 
         $this->actingAs($admin);
         $see = function (string $query, array $visible): void {
-            $body = $this->get('admin/riwayat?' . $query)->getBody();
-
-            foreach (['Catatan-A', 'Catatan-B', 'Catatan-C'] as $text) {
-                in_array($text, $visible, true)
-                    ? $this->assertStringContainsString($text, $body, $query)
-                    : $this->assertStringNotContainsString($text, $body, $query);
-            }
+            $this->assertInertia($this->get('admin/riwayat?' . $query), 'Riwayat/Index', function (array $props) use ($query, $visible): void {
+                // Creating the two staff accounts logs rows of its own; only the test notes count here.
+                $found = array_values(array_filter(array_column($props['entries']['data'], 'summary'), static fn (string $s): bool => str_starts_with($s, 'Catatan-')));
+                sort($found);
+                $this->assertSame($visible, $found, $query);
+            });
         };
 
-        $see('pengguna=' . $admin->id, ['Catatan-A']);
-        $see('pengguna=sistem', ['Catatan-C']);
-        $see('kegiatan=settings_updated', ['Catatan-B']);
-        $see('data=users', ['Catatan-A', 'Catatan-C']);
-        $see('data=users&id=' . $admin->id, ['Catatan-C']);
+        $see('filter[pengguna]=' . $admin->id, ['Catatan-A']);
+        $see('filter[pengguna]=sistem', ['Catatan-C']);
+        $see('filter[kegiatan]=settings_updated', ['Catatan-B']);
+        $see('filter[data]=users', ['Catatan-A', 'Catatan-C']);
+        $see('filter[data]=users&id=' . $admin->id, ['Catatan-C']);
+        $see('q=Catatan-B', ['Catatan-B']);
         $see('dari=2027-01-10&sampai=2027-01-31', ['Catatan-B']);
         $see('dari=2027-01-31&sampai=2027-01-10', ['Catatan-B']); // reversed range is swapped
         $see('sampai=2027-01-05', ['Catatan-A']);                  // end date includes the whole day
         $see('dari=31-01-2027', ['Catatan-A', 'Catatan-B', 'Catatan-C']); // bad date is ignored
+        $see('filter[pengguna]=99999', ['Catatan-A', 'Catatan-B', 'Catatan-C']); // unknown value is ignored
+
+        $this->assertInertia($this->get('admin/riwayat?filter[data]=users&id=' . $admin->id), 'Riwayat/Index', function (array $props): void {
+            $this->assertSame('Pengguna · Siti Aminah', $props['subject']['label']);
+            $this->assertSame(url_to('riwayat') . '?' . http_build_query(['filter' => ['data' => 'users']]), $props['subject']['clearUrl']);
+        });
+
+        $this->assertInertia($this->get('admin/riwayat?dari=2027-01-31&sampai=2027-01-10'), 'Riwayat/Index', function (array $props): void {
+            $this->assertSame(['dari' => '2027-01-10', 'sampai' => '2027-01-31'], $props['range']);
+        });
+    }
+
+    public function testOldFilterAddressesAreSentOn(): void
+    {
+        $this->actingAs($this->makeUser('admin', 'Siti Aminah'));
+
+        $this->get('admin/riwayat?pengguna=sistem&kegiatan=updated&dari=2027-01-01')
+            ->assertRedirectTo(url_to('riwayat') . '?' . http_build_query(['dari' => '2027-01-01', 'filter' => ['pengguna' => 'sistem', 'kegiatan' => 'updated']]));
     }
 
     public function testInvalidDateShowsAHint(): void
     {
-        $this->actingAs($this->makeUser('admin', 'Siti Aminah'))
-            ->get('admin/riwayat?dari=2027-02-30')
-            ->assertSee(lang('Riwayat.dateInvalid'));
+        $this->assertInertia($this->actingAs($this->makeUser('admin', 'Siti Aminah'))->get('admin/riwayat?dari=2027-02-30'), 'Riwayat/Index', function (array $props): void {
+            $this->assertTrue($props['dateInvalid']);
+            $this->assertSame('', $props['range']['dari']);
+            $this->assertSame(lang('Riwayat.dateInvalid'), $props['t']['Riwayat']['dateInvalid']);
+        });
     }
 
-    public function testEmptyStatesDifferWithAndWithoutFilters(): void
-    {
-        $admin = $this->makeUser('admin', 'Siti Aminah');
-        db_connect()->table('audit_logs')->truncate();
-
-        $empty = $this->actingAs($admin)->get('admin/riwayat');
-        $empty->assertSee(lang('Riwayat.emptyTitle'));
-        $empty->assertSee('state/kosong-riwayat.webp');
-
-        $filtered = $this->actingAs($admin)->get('admin/riwayat?kegiatan=deleted');
-        $filtered->assertSee(lang('Riwayat.emptyFilteredTitle'));
-        $filtered->assertSee('state/kosong-pencarian.webp');
-    }
-
-    public function testListIsPaginated(): void
+    public function testListIsPaginatedOnTheServer(): void
     {
         $admin = $this->makeUser('admin', 'Siti Aminah');
         db_connect()->table('audit_logs')->truncate();
@@ -145,16 +165,25 @@ final class RiwayatTest extends CIUnitTestCase
             $this->log(['user_id' => $admin->id, 'event' => 'updated', 'description' => sprintf('Baris-%02d', $i)]);
         }
 
-        $first = $this->actingAs($admin)->get('admin/riwayat')->getBody();
-        $this->assertStringContainsString('Baris-30', $first);
-        $this->assertStringNotContainsString('Baris-05', $first);
-        $this->assertStringContainsString('30 catatan', $first);
+        $this->actingAs($admin);
 
-        // The shared pager remembers the page of the first request; real requests start fresh.
-        Services::resetSingle('pager');
-        $second = $this->actingAs($admin)->get('admin/riwayat?page=2')->getBody();
-        $this->assertStringContainsString('Baris-05', $second);
-        $this->assertStringNotContainsString('Baris-30', $second);
+        $this->assertInertia($this->get('admin/riwayat?per_page=25'), 'Riwayat/Index', function (array $props): void {
+            $this->assertCount(25, $props['entries']['data']);
+            $this->assertSame('Baris-30', $props['entries']['data'][0]['summary']);
+            $this->assertSame(30, $props['entries']['meta']['total']);
+            $this->assertSame(2, $props['entries']['meta']['lastPage']);
+        });
+
+        $this->assertInertia($this->get('admin/riwayat?per_page=25&page=2'), 'Riwayat/Index', function (array $props): void {
+            $this->assertSame(['Baris-05', 'Baris-04', 'Baris-03', 'Baris-02', 'Baris-01'], array_column($props['entries']['data'], 'summary'));
+        });
+
+        // A partial reload asks only for the rows.
+        $partial = $this->withHeaders($this->inertiaHeaders(['X-Inertia-Partial-Component' => 'Riwayat/Index', 'X-Inertia-Partial-Data' => 'entries']))
+            ->get('admin/riwayat?sort=waktu');
+        $page = $this->inertiaPage($partial);
+        $this->assertArrayNotHasKey('options', $page['props']);
+        $this->assertSame('Baris-01', $page['props']['entries']['data'][0]['summary']);
     }
 
     public function testDetailShowsReadableOldAndNewValues(): void
@@ -166,20 +195,34 @@ final class RiwayatTest extends CIUnitTestCase
             'subject_type' => 'users',
             'subject_id'   => (string) $admin->id,
             'old_values'   => json_encode(['roles' => ['panitia'], 'password' => '[disembunyikan]']),
-            'new_values'   => json_encode(['roles' => ['admin', 'panitia'], 'password' => '[disembunyikan]']),
+            'new_values'   => json_encode(['roles' => ['admin', 'panitia'], 'password' => '[disembunyikan]', 'extra' => ['a' => 1]]),
             'ip_address'   => '10.0.0.7',
+            'url'          => 'http://localhost/admin/pengguna/1/ubah?x=1',
         ]);
 
-        $result = $this->actingAs($admin)->get('admin/riwayat/' . $id);
+        $this->assertInertia($this->actingAs($admin)->get('admin/riwayat/' . $id), 'Riwayat/Detail', function (array $props) use ($admin, $id): void {
+            $this->assertSame('Detail Perubahan', $props['title']);
+            $this->assertSame(lang('Riwayat.detailCrumb'), $props['breadcrumbs'][2]['label']);
+            $this->assertSame(url_to('riwayat'), $props['breadcrumbs'][1]['url']);
+            $this->assertSame($id, $props['entry']['id']);
+            $this->assertSame('10.0.0.7', $props['entry']['ip']);
+            $this->assertSame('/admin/pengguna/1/ubah', $props['entry']['page']);
+            $this->assertSame('Pengguna · Siti Aminah', $props['entry']['subject']);
+            $this->assertSame('Siti Aminah', $props['entry']['who']);
 
-        $result->assertOK();
-        $result->assertSee('Detail Perubahan');
-        $result->assertSee('Peran');
-        $result->assertSee('Admin Sekolah, Panitia');
-        $result->assertSee('(disembunyikan)');
-        $result->assertSee('10.0.0.7');
-        $result->assertSee('Pengguna · Siti Aminah');
-        $result->assertDontSee('[disembunyikan]');
+            $changes = array_column($props['changes'], null, 'field');
+            $this->assertSame('Peran', $changes['roles']['label']);
+            $this->assertSame('Panitia', $changes['roles']['old']);
+            $this->assertSame('Admin Sekolah, Panitia', $changes['roles']['new']);
+            $this->assertSame('(disembunyikan)', $changes['password']['new']);
+            $this->assertNull($changes['extra']['old']);
+            $this->assertSame('A: 1', $changes['extra']['new']);
+
+            $this->assertSame(url_to('riwayat') . '?' . http_build_query(['filter' => ['data' => 'users'], 'id' => (string) $admin->id]), $props['links']['subjectHistory']);
+            $this->assertSame(url_to('pengguna.ubah', $admin->id), $props['links']['openSubject']);
+        });
+
+        $this->assertStringNotContainsString('[disembunyikan]', (string) $this->get('admin/riwayat/' . $id)->response()->getBody());
     }
 
     public function testMissingEntryIsNotFound(): void
@@ -202,7 +245,8 @@ final class RiwayatTest extends CIUnitTestCase
         $this->assertSame('Tidak', $presenter->format('active', '0'));
         $this->assertSame('Data baru berisi Email', $presenter->summary(['event' => 'created', 'new_values' => json_encode(['email' => 'a@b.c'])]));
         $this->assertSame('Admin Sekolah', $presenter->format('roles', ['admin']));
-        $this->assertSame('{"a":1}', $presenter->format('extra', ['a' => 1]));
+        $this->assertSame('A: 1', $presenter->format('extra', ['a' => 1]));
+        $this->assertSame('Nama: Budi; Peran: Admin Sekolah', $presenter->format('extra', ['name' => 'Budi', 'roles' => ['admin']]));
         $this->assertSame('Mengubah Nama, Email, Website dan 1 lainnya', $presenter->summary([
             'event'      => 'updated',
             'new_values' => json_encode(['name' => 'x', 'email' => 'y', 'website' => 'z', 'phone' => 'w']),
