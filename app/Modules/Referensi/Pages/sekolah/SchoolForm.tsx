@@ -67,6 +67,7 @@ export function SchoolForm({
                     <RegionSearch<SchoolInput>
                         url={regionSearch}
                         fields={['province', 'regency', 'district', 'village']}
+                        className="sm:col-span-2"
                     />
                 )}
                 <InputField<SchoolInput> name="province" label={t('Referensi.field.province')} />

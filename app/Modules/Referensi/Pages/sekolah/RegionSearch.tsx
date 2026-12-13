@@ -20,7 +20,16 @@ type Level = 'province' | 'regency' | 'district' | 'village';
  * (province, regency, district and, when on the form, village) are filled with the official names from
  * GET /wilayah/cari. The fields stay editable; nothing but their text is posted (ref_sekolah stores names).
  */
-export function RegionSearch<T extends FieldValues>({ url, fields }: { url: string; fields: Level[] }) {
+export function RegionSearch<T extends FieldValues>({
+    url,
+    fields,
+    className = '',
+}: {
+    url: string;
+    fields: Level[];
+    /** Extra classes of the wrapper, e.g. a column span inside the form's grid. */
+    className?: string;
+}) {
     const t = useT();
     const { setValue } = useFormContext<T>();
     const [query, setQuery] = useState('');
@@ -106,7 +115,7 @@ export function RegionSearch<T extends FieldValues>({ url, fields }: { url: stri
                   : '';
 
     return (
-        <div className="flex flex-col gap-2 sm:col-span-2">
+        <div className={`flex flex-col gap-2 ${className}`}>
             <Label htmlFor={`${id}-input`}>{t('Referensi.regionFillLabel')}</Label>
             <div className="relative">
                 <Icon

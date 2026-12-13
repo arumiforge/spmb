@@ -32,39 +32,34 @@ export default function Index() {
             id: 'waktu',
             header: t('Riwayat.colTime'),
             cell: ({ row }) => (
-                <div className="flex flex-col gap-0.5">
-                    <span className="whitespace-nowrap">{row.original.time}</span>
+                <div className="flex w-28 flex-col gap-0.5 whitespace-normal sm:w-auto sm:min-w-44">
+                    <span>{row.original.time}</span>
                     <span className="text-xs text-muted-foreground">{row.original.who}</span>
                 </div>
             ),
         },
         {
-            id: 'kegiatan',
-            header: t('Riwayat.colEvent'),
-            enableSorting: false,
-            cell: ({ row }) => (
-                <StatusBadge
-                    group="audit"
-                    status={row.original.event.code}
-                    label={row.original.event.label}
-                    tone={row.original.event.tone}
-                />
-            ),
-        },
-        {
+            // One column for the event, the summary and the record, so a phone shows all of it without scrolling.
             id: 'keterangan',
             header: t('Riwayat.colSummary'),
             enableSorting: false,
             cell: ({ row }) => (
-                <div className="flex max-w-xl min-w-56 flex-col gap-0.5 whitespace-normal">
+                <div className="flex max-w-xl min-w-0 flex-col items-start gap-1 whitespace-normal">
+                    <StatusBadge
+                        group="audit"
+                        status={row.original.event.code}
+                        label={row.original.event.label}
+                        tone={row.original.event.tone}
+                        className="max-w-full whitespace-normal"
+                    />
                     <a
                         href={row.original.url}
-                        className="line-clamp-2 font-medium underline-offset-4 hover:underline focus-visible:underline"
+                        className="line-clamp-2 font-medium break-words underline-offset-4 hover:underline focus-visible:underline"
                         aria-label={t('Riwayat.openDetail', [row.original.summary])}
                     >
                         {row.original.summary}
                     </a>
-                    <span className="text-xs text-muted-foreground">{row.original.subject}</span>
+                    <span className="text-xs break-words text-muted-foreground">{row.original.subject}</span>
                 </div>
             ),
         },
