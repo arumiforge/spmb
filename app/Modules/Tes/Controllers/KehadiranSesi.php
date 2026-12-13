@@ -137,7 +137,7 @@ class KehadiranSesi extends BaseController
         $applicant = model(RegistrationModel::class, false)->withStudent($registrationId);
 
         if ($applicant === null || $applicant['status'] === 'cancelled'
-            || model(TestAssignmentModel::class, false)->forRegistration($registrationId) === null) {
+                                || model(TestAssignmentModel::class, false)->forRegistration($registrationId) === null) {
             return null;
         }
 
