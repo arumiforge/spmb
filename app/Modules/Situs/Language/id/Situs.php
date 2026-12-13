@@ -156,6 +156,10 @@ return [
     'qaAnswerRequired'    => 'Isi jawabannya.',
     'qaAnswerTooLong'     => 'Jawaban paling panjang 5.000 huruf.',
     'qaPlaceholderError'  => 'Jawaban masih berisi bagian [ISI SEKOLAH]. Ganti bagian itu dengan informasi dari sekolah sebelum ditampilkan.',
+    'qaSummary'           => '{0} pertanyaan dalam {1} topik',
+    'qaOrderHint'         => 'Urutan di sini sama dengan urutan di website. Seret tanda titik-titik untuk memindahkan topik atau pertanyaan, atau pakai tombol panah.',
+    'qaTopicsList'        => 'Daftar topik',
+    'qaQuestionsOf'       => 'Pertanyaan topik {0}',
 
     // Shared by the website admin pages.
     'fieldStartsOn' => 'Tampil mulai',
@@ -177,6 +181,10 @@ return [
     'switchOff'     => 'Mati',
     'viewSite'      => 'Lihat website',
     'opensNewTab'   => '(membuka tab baru)',
+    'actionsFor'    => 'Pilihan untuk {0}',
+    'orderHint'     => 'Urutan di sini sama dengan urutan di website. Seret tanda titik-titik atau pakai tombol panah untuk memindahkan.',
+    'orderSaved'    => 'Urutan baru sudah disimpan.',
+    'orderInvalid'  => 'Urutan belum bisa disimpan karena daftarnya baru saja berubah. Muat ulang halaman, lalu coba lagi.',
     'externalLink'  => 'Tautan ke website lain',
 
     // Public: news ticker under the header.

@@ -16,10 +16,10 @@ $routes->group('admin/tanya-jawab', ['namespace' => 'Modules\Situs\Controllers',
     $routes->get('/', 'TanyaJawab::index', ['as' => 'situs.tanya-jawab.admin']);
     $routes->get('tambah', 'TanyaJawab::new', ['as' => 'situs.tanya-jawab.tambah']);
     $routes->post('tambah', 'TanyaJawab::create');
-    $routes->post('topik/pindah', 'TanyaJawab::moveTopic', ['as' => 'situs.tanya-jawab.topik-pindah']);
+    $routes->post('urutkan', 'TanyaJawab::reorder', ['as' => 'situs.tanya-jawab.urutkan']);
+    $routes->post('topik/urutkan', 'TanyaJawab::reorderTopics', ['as' => 'situs.tanya-jawab.topik-urutkan']);
     $routes->get('(:num)/ubah', 'TanyaJawab::edit/$1', ['as' => 'situs.tanya-jawab.ubah']);
     $routes->post('(:num)/ubah', 'TanyaJawab::update/$1');
-    $routes->post('(:num)/pindah', 'TanyaJawab::move/$1', ['as' => 'situs.tanya-jawab.pindah']);
     $routes->post('(:num)/tampilkan', 'TanyaJawab::publish/$1', ['as' => 'situs.tanya-jawab.tampilkan']);
     $routes->post('(:num)/hapus', 'TanyaJawab::delete/$1', ['as' => 'situs.tanya-jawab.hapus']);
 });
@@ -33,9 +33,9 @@ $routes->group('admin/berita-singkat', ['namespace' => 'Modules\Situs\Controller
     $routes->post('pengaturan', 'BeritaSingkat::updateSettings', ['as' => 'situs.berita.pengaturan']);
     $routes->get('tambah', 'BeritaSingkat::new', ['as' => 'situs.berita.tambah']);
     $routes->post('tambah', 'BeritaSingkat::create');
+    $routes->post('urutkan', 'BeritaSingkat::reorder', ['as' => 'situs.berita.urutkan']);
     $routes->get('(:num)/ubah', 'BeritaSingkat::edit/$1', ['as' => 'situs.berita.ubah']);
     $routes->post('(:num)/ubah', 'BeritaSingkat::update/$1');
-    $routes->post('(:num)/pindah', 'BeritaSingkat::move/$1', ['as' => 'situs.berita.pindah']);
     $routes->post('(:num)/aktifkan', 'BeritaSingkat::activate/$1', ['as' => 'situs.berita.aktifkan']);
     $routes->post('(:num)/hapus', 'BeritaSingkat::delete/$1', ['as' => 'situs.berita.hapus']);
 });
@@ -50,9 +50,9 @@ $routes->group('admin/tautan-footer', ['namespace' => 'Modules\Situs\Controllers
     $routes->get('tambah', 'TautanFooter::new', ['as' => 'situs.tautan.tambah']);
     $routes->post('tambah', 'TautanFooter::create');
     $routes->post('kembalikan', 'TautanFooter::reset', ['as' => 'situs.tautan.kembalikan']);
+    $routes->post('urutkan', 'TautanFooter::reorder', ['as' => 'situs.tautan.urutkan']);
     $routes->get('(:num)/ubah', 'TautanFooter::edit/$1', ['as' => 'situs.tautan.ubah']);
     $routes->post('(:num)/ubah', 'TautanFooter::update/$1');
-    $routes->post('(:num)/pindah', 'TautanFooter::move/$1', ['as' => 'situs.tautan.pindah']);
     $routes->post('(:num)/tampilkan', 'TautanFooter::publish/$1', ['as' => 'situs.tautan.tampilkan']);
     $routes->post('(:num)/hapus', 'TautanFooter::delete/$1', ['as' => 'situs.tautan.hapus']);
 });

@@ -106,59 +106,51 @@ class SiteQuestionModel extends Model
     }
 
     /**
-     * Moves a question one place up or down inside its topic.
+     * Puts the questions of one topic in the order of $ids (every id of that topic, each once) and
+     * renumbers the list in one transaction. False when the ids are not exactly one topic's questions.
+     *
+     * @param list<int> $ids
      */
-    public function moveQuestion(int $id, bool $up): bool
+    public function reorderTopic(array $ids): bool
     {
         $groups = self::group($this->ordered());
 
-        foreach ($groups as &$group) {
-            $ids   = array_map('intval', array_column($group['items'], 'id'));
-            $index = array_search($id, $ids, true);
+        foreach ($groups as $index => $group) {
+            $byId = array_column($group['items'], null, 'id');
 
-            if ($index === false) {
+            if (count($byId) !== count($ids) || array_diff($ids, array_map('intval', array_keys($byId))) !== []) {
                 continue;
             }
 
-            $target = $up ? $index - 1 : $index + 1;
+            $groups[$index]['items'] = array_map(static fn (int $id): array => $byId[$id], $ids);
 
-            if (! isset($group['items'][$target])) {
-                return false;
-            }
-
-            [$group['items'][$index], $group['items'][$target]] = [$group['items'][$target], $group['items'][$index]];
-            unset($group);
-            $this->normalise(self::flatten($groups));
-
-            return true;
+            return $this->normaliseInTransaction(self::flatten($groups));
         }
 
         return false;
     }
 
     /**
-     * Moves a whole topic one place up or down.
+     * Puts whole topics in the order of $topics (every topic once, case and spacing ignored) and renumbers
+     * the list in one transaction. False when the names are not exactly the current topics.
+     *
+     * @param list<string> $topics
      */
-    public function moveTopic(string $topic, bool $up): bool
+    public function reorderTopics(array $topics): bool
     {
-        $groups = self::group($this->ordered());
-        $keys   = array_map(self::topicKey(...), array_column($groups, 'topic'));
-        $index  = array_search(self::topicKey($topic), $keys, true);
+        $groups = [];
 
-        if ($index === false) {
+        foreach (self::group($this->ordered()) as $group) {
+            $groups[self::topicKey($group['topic'])] = $group;
+        }
+
+        $keys = array_map(self::topicKey(...), $topics);
+
+        if (count($keys) !== count($groups) || count(array_unique($keys)) !== count($keys) || array_diff($keys, array_keys($groups)) !== []) {
             return false;
         }
 
-        $target = $up ? $index - 1 : $index + 1;
-
-        if (! isset($groups[$target])) {
-            return false;
-        }
-
-        [$groups[$index], $groups[$target]] = [$groups[$target], $groups[$index]];
-        $this->normalise(self::flatten($groups));
-
-        return true;
+        return $this->normaliseInTransaction(self::flatten(array_map(static fn (string $key): array => $groups[$key], $keys)));
     }
 
     /**
@@ -191,6 +183,20 @@ class SiteQuestionModel extends Model
     }
 
     /**
+     * normalise() in one transaction (the audit rows go with it).
+     *
+     * @param list<array<string, mixed>> $list
+     */
+    private function normaliseInTransaction(array $list): bool
+    {
+        $this->db->transException(true)->transStart();
+        $this->normalise($list);
+        $this->db->transComplete();
+
+        return true;
+    }
+
+    /**
      * @param list<array{topic: string, items: list<array<string, mixed>>}> $groups
      *
      * @return list<array<string, mixed>>
@@ -200,7 +206,7 @@ class SiteQuestionModel extends Model
         return array_merge([], ...array_column($groups, 'items'));
     }
 
-    private static function topicKey(string $topic): string
+    public static function topicKey(string $topic): string
     {
         return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($topic)));
     }
