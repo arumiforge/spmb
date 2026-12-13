@@ -57,6 +57,35 @@ beforeEach(() => {
 afterEach(() => resetPage());
 
 describe('DataTable', () => {
+    it('shows one card per row on phones when a card layout is given', () => {
+        render(
+            <DataTable
+                columns={columns}
+                result={result()}
+                prop="pengguna"
+                caption="Daftar pengguna"
+                card={(row) => <p>Kartu {row.nama}</p>}
+            />,
+        );
+
+        const cards = screen.getByRole('list', { name: 'Daftar pengguna' });
+        expect(cards).toHaveClass('md:hidden');
+        expect(within(cards).getAllByRole('listitem')).toHaveLength(2);
+        expect(within(cards).getByText('Kartu Budi Santoso')).toBeInTheDocument();
+        expect(screen.getByRole('table', { name: 'Daftar pengguna' }).parentElement?.parentElement).toHaveClass(
+            'hidden',
+            'md:block',
+        );
+    });
+
+    it('keeps the table on every width without a card layout or without rows', () => {
+        const { rerender } = render(<DataTable columns={columns} result={result()} prop="pengguna" caption="Daftar" />);
+        expect(screen.queryByRole('list', { name: 'Daftar' })).not.toBeInTheDocument();
+
+        rerender(<DataTable columns={columns} result={result([])} prop="pengguna" caption="Daftar" card={() => 'x'} />);
+        expect(screen.queryByRole('list', { name: 'Daftar' })).not.toBeInTheDocument();
+    });
+
     it('renders rows, the range and sort state', () => {
         render(<DataTable columns={columns} result={result()} prop="pengguna" caption="Daftar pengguna" />);
 

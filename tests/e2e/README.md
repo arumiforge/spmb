@@ -36,6 +36,21 @@ Tes. Each run makes a new room, label and dates, so it can run again on the same
 requests a minute per address (Shield `auth-rates`); `signedInState()` in `helpers.mjs` signs in once per account and
 waits for a free slot after a 429. Alone: `BASE_URL=http://localhost:8080 node --test tests/e2e/tes.e2e.test.mjs`.
 
+`situs-admin.e2e.test.mjs` (stage 10) signs in as the demo Admin Sekolah and opens Tanya Jawab, Berita Singkat,
+Popup, Tautan Footer and the Tanya Asisten pages at 1280 and 390 px (no browser errors, nothing wider than the
+screen). On each it does one real thing: a dialog save, a settings save or a new order by dragging. The AI
+connections page needs a Super Admin (`E2E_SUPERADMIN`, `E2E_SUPERADMIN_PASSWORD`) and is skipped without one.
+
+`referensi-riwayat.e2e.test.mjs` (stage 10) adds a school `SD Uji <word>` on Sekolah Asal, finds it, deactivates it,
+imports a one-row CSV file, searches Sekolah Lain and its mapping page, opens the dry-run preview of Alamat pendaftar
+(nothing is saved) and opens the new school's entries in Riwayat Perubahan, at 1280 and 390 px.
+
+`statistik-panduan.e2e.test.mjs` (stage 10) opens Statistik, Pengunjung and the staff guides as the demo Admin
+Sekolah and as the demo Pimpinan (`pimpinan` / `Demo-SPMB-2027`, or `E2E_PIMPINAN` and `E2E_PIMPINAN_PASSWORD`) at
+1280 and 390 px. It applies a Statistik filter, opens a chart as a table, downloads a CSV as Pimpinan, switches the
+Pengunjung range, saves the settings as Admin Sekolah (Pimpinan sees none), searches the guides and checks that
+Pimpinan cannot open another role's guide. The three stage 10 files create nothing that a rerun trips over.
+
 Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
 server-rendered page a click before React has taken over is lost.
 
@@ -69,6 +84,9 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
 - `daftar.e2e.test.mjs` — the registration scenarios.
 - `cek-status.e2e.test.mjs` — register → check status → edit → card → private link.
 - `situs.e2e.test.mjs` — every public page server-rendered in ID/EN/AR, no-JS reading and hydration at 390/1280 px.
+- `petugas.e2e.test.mjs` — the staff registration flow (stage 8).
+- `situs-admin.e2e.test.mjs`, `referensi-riwayat.e2e.test.mjs`, `statistik-panduan.e2e.test.mjs` — the stage 10
+  admin pages.
 - `tes.e2e.test.mjs` — rooms → bulk sessions → scheduling → attendance (Hadir, Selesai), Tes pages at 390/1280 px,
   Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.

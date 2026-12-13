@@ -156,6 +156,7 @@ final class KartuTest extends CIUnitTestCase
             $this->assertSame('Kelas Reguler', $props['check']['className']);
             $this->assertNull($props['check']['staffLink']);
             $this->assertSame(['state', 'number', 'name', 'className', 'wave', 'staffLink'], array_keys($props['check']));
+            $this->assertNull($props['attendance']);
         });
     }
 

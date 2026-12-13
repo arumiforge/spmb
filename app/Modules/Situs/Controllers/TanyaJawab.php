@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace Modules\Situs\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
+use Modules\Situs\Libraries\AdminPage;
 use Modules\Situs\Models\SiteQuestionModel;
 
 /**
- * Admin screen for the public /tanya-jawab page (D-072): add, edit, reorder,
- * hide and delete questions. Permission situs.kelola. Changes go through the
- * audited SiteQuestionModel.
+ * Admin screen for the public /tanya-jawab page (D-072), the React page `Situs/Admin/TanyaJawab`: questions
+ * grouped by topic, add and edit in a dialog (`tambah` and `<id>/ubah` open it), show or hide, delete, and
+ * drag to order questions inside a topic and whole topics (`urutkan`, `topik/urutkan`). Permission
+ * situs.kelola. Changes go through the audited SiteQuestionModel.
  */
 class TanyaJawab extends BaseController
 {
+    public const TOPIC_MAX    = 80;
+    public const QUESTION_MAX = 200;
+    public const ANSWER_MAX   = 5000;
+
     private SiteQuestionModel $questions;
 
     public function __construct()
@@ -23,22 +31,18 @@ class TanyaJawab extends BaseController
         $this->questions = model(SiteQuestionModel::class);
     }
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        $all = $this->questions->ordered();
-
-        return view('Modules\Situs\Views\admin\tanya_jawab', [
-            'title'       => lang('Situs.qaAdminTitle'),
-            'subtitle'    => lang('Situs.qaAdminIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Situs.qaMenuGroup')], ['label' => lang('Situs.qaAdminTitle')]],
-            'groups'      => SiteQuestionModel::group($all),
-            'incomplete'  => count(array_filter($all, SiteQuestionModel::needsSchoolInput(...))),
-        ]);
+        return $this->page(null);
     }
 
-    public function new(): string
+    /**
+     * GET tambah: the list with the add dialog open. ?topik= and ?pertanyaan= fill it in ("Tambah ke topik
+     * ini", and "Jadikan tanya jawab" from Tanya Asisten, D-110).
+     */
+    public function new(): ResponseInterface
     {
-        return $this->form(null);
+        return $this->page('new');
     }
 
     public function create(): RedirectResponse
@@ -56,15 +60,16 @@ class TanyaJawab extends BaseController
         return redirect()->route('situs.tanya-jawab.admin')->with('message', lang('Situs.qaSaved'));
     }
 
-    public function edit(int $id): RedirectResponse|string
+    /**
+     * GET <id>/ubah: the list with the question's edit dialog open.
+     */
+    public function edit(int $id): RedirectResponse|ResponseInterface
     {
-        $question = $this->questions->find($id);
-
-        if ($question === null) {
+        if ($this->questions->find($id) === null) {
             return redirect()->route('situs.tanya-jawab.admin')->with('error', lang('Situs.qaNotFound'));
         }
 
-        return $this->form($question);
+        return $this->page($id);
     }
 
     public function update(int $id): RedirectResponse
@@ -86,28 +91,33 @@ class TanyaJawab extends BaseController
     }
 
     /**
-     * Moves a question one place up or down inside its topic (arah = naik | turun).
+     * POST urutkan: the questions of one topic in a new order (ids = every question id of that topic).
      */
-    public function move(int $id): RedirectResponse
+    public function reorder(): RedirectResponse
     {
-        if ($this->questions->find($id) === null) {
-            return redirect()->route('situs.tanya-jawab.admin')->with('error', lang('Situs.qaNotFound'));
-        }
+        $ids = $this->request->getPost('ids');
+        $ok  = is_array($ids) && array_is_list($ids) && $ids !== []
+            && array_filter($ids, static fn ($id): bool => ! is_string($id) || ! ctype_digit($id)) === []
+            && $this->questions->reorderTopic(array_map('intval', $ids));
 
-        $this->questions->moveQuestion($id, $this->request->getPost('arah') === 'naik');
-
-        return redirect()->to(url_to('situs.tanya-jawab.admin') . '#pertanyaan-' . $id);
+        return $ok
+            ? redirect()->route('situs.tanya-jawab.admin')->with('message', lang('Situs.orderSaved'))
+            : redirect()->route('situs.tanya-jawab.admin')->with('error', lang('Situs.orderInvalid'));
     }
 
     /**
-     * Moves a whole topic one place up or down (topik, arah = naik | turun).
+     * POST topik/urutkan: whole topics in a new order (ids = every topic name).
      */
-    public function moveTopic(): RedirectResponse
+    public function reorderTopics(): RedirectResponse
     {
-        $topic = trim((string) $this->request->getPost('topik'));
-        $this->questions->moveTopic($topic, $this->request->getPost('arah') === 'naik');
+        $topics = $this->request->getPost('ids');
+        $ok     = is_array($topics) && array_is_list($topics) && $topics !== []
+            && array_filter($topics, static fn ($topic): bool => ! is_string($topic)) === []
+            && $this->questions->reorderTopics($topics);
 
-        return redirect()->route('situs.tanya-jawab.admin');
+        return $ok
+            ? redirect()->route('situs.tanya-jawab.admin')->with('message', lang('Situs.orderSaved'))
+            : redirect()->route('situs.tanya-jawab.admin')->with('error', lang('Situs.orderInvalid'));
     }
 
     /**
@@ -146,25 +156,66 @@ class TanyaJawab extends BaseController
     }
 
     /**
-     * @param array<string, mixed>|null $question
+     * @param 'new'|int|null $editing question id whose dialog opens, 'new' for the add dialog
      */
-    private function form(?array $question): string
+    private function page(int|string|null $editing): ResponseInterface
     {
-        $isNew = $question === null;
+        $all    = $this->questions->ordered();
+        $fields = ['topic', 'question', 'answer'];
+        $groups = array_map(static fn (array $group): array => [
+            'topic' => $group['topic'],
+            'items' => array_map(static fn (array $row): array => [
+                'id'         => (int) $row['id'],
+                'question'   => (string) $row['question'],
+                'preview'    => self::preview((string) $row['answer']),
+                'published'  => (bool) $row['is_published'],
+                'incomplete' => SiteQuestionModel::needsSchoolInput($row),
+                'values'     => [
+                    'topic'        => (string) $row['topic'],
+                    'question'     => (string) $row['question'],
+                    'answer'       => (string) $row['answer'],
+                    'is_published' => (bool) $row['is_published'],
+                ] + AdminPage::translations($row, $fields),
+                'links' => [
+                    'update'  => url_to('situs.tanya-jawab.ubah', (int) $row['id']),
+                    'publish' => url_to('situs.tanya-jawab.tampilkan', (int) $row['id']),
+                    'delete'  => url_to('situs.tanya-jawab.hapus', (int) $row['id']),
+                ],
+            ], $group['items']),
+        ], SiteQuestionModel::group($all));
 
-        return view('Modules\Situs\Views\admin\tanya_jawab_form', [
-            'title'       => lang($isNew ? 'Situs.qaAddTitle' : 'Situs.qaEditTitle'),
-            'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => lang('Situs.qaMenuGroup')],
-                ['label' => lang('Situs.qaAdminTitle'), 'url' => 'admin/tanya-jawab'],
-                ['label' => lang($isNew ? 'Situs.qaCrumbAdd' : 'Situs.qaCrumbEdit')],
+        return Inertia::render('Situs/Admin/TanyaJawab', [
+            'title'       => lang('Situs.qaAdminTitle'),
+            'description' => lang('Situs.qaAdminIntro'),
+            'breadcrumbs' => AdminPage::breadcrumbs(lang('Situs.qaAdminTitle')),
+            'groups'      => $groups,
+            'incomplete'  => count(array_filter($all, SiteQuestionModel::needsSchoolInput(...))),
+            'editing'     => $editing,
+            // ?topik= and ?pertanyaan= fill in a new question.
+            'prefill' => [
+                'topic'    => mb_substr(trim((string) $this->request->getGet('topik')), 0, self::TOPIC_MAX),
+                'question' => mb_substr(trim((string) $this->request->getGet('pertanyaan')), 0, self::QUESTION_MAX),
             ],
-            // ?topik= and ?pertanyaan= prefill a new question ("Jadikan tanya jawab" from Tanya Asisten, D-110).
-            'question' => $question ?? ['topic' => (string) $this->request->getGet('topik'), 'question' => mb_substr(trim((string) $this->request->getGet('pertanyaan')), 0, 200), 'answer' => '', 'is_published' => 1],
-            'topics'   => $this->questions->topics(),
-            'isNew'    => $isNew,
-        ]);
+            'locales' => AdminPage::locales(),
+            'limits'  => ['topic' => self::TOPIC_MAX, 'question' => self::QUESTION_MAX, 'answer' => self::ANSWER_MAX],
+            'links'   => [
+                'index'      => url_to('situs.tanya-jawab.admin'),
+                'create'     => url_to('situs.tanya-jawab.tambah'),
+                'order'      => url_to('situs.tanya-jawab.urutkan'),
+                'topicOrder' => url_to('situs.tanya-jawab.topik-urutkan'),
+                'site'       => url_to('situs.tanya-jawab'),
+            ],
+        ], lang: ['Situs', 'App']);
+    }
+
+    /**
+     * The answer as one short line of plain text for the list.
+     */
+    private static function preview(string $markdown): string
+    {
+        $text = trim((string) preg_replace(['/\[([^\]]*)\]\([^)]*\)/', '/[*_`#>]+/', '/\s+/u'], ['$1', '', ' '], $markdown));
+
+        return mb_strlen($text) > 160 ? rtrim(mb_substr($text, 0, 157)) . '…' : $text;
     }
 
     /**
@@ -182,16 +233,16 @@ class TanyaJawab extends BaseController
         ];
 
         $rules = [
-            'topic'    => ['label' => lang('Situs.qaFieldTopic'), 'rules' => 'required|max_length[80]', 'errors' => ['required' => lang('Situs.qaTopicRequired'), 'max_length' => lang('Situs.qaTopicTooLong')]],
-            'question' => ['label' => lang('Situs.qaFieldQuestion'), 'rules' => 'required|max_length[200]', 'errors' => ['required' => lang('Situs.qaQuestionRequired'), 'max_length' => lang('Situs.qaQuestionTooLong')]],
-            'answer'   => ['label' => lang('Situs.qaFieldAnswer'), 'rules' => 'required|max_length[5000]', 'errors' => ['required' => lang('Situs.qaAnswerRequired'), 'max_length' => lang('Situs.qaAnswerTooLong')]],
+            'topic'    => ['label' => lang('Situs.qaFieldTopic'), 'rules' => 'required|max_length[' . self::TOPIC_MAX . ']', 'errors' => ['required' => lang('Situs.qaTopicRequired'), 'max_length' => lang('Situs.qaTopicTooLong')]],
+            'question' => ['label' => lang('Situs.qaFieldQuestion'), 'rules' => 'required|max_length[' . self::QUESTION_MAX . ']', 'errors' => ['required' => lang('Situs.qaQuestionRequired'), 'max_length' => lang('Situs.qaQuestionTooLong')]],
+            'answer'   => ['label' => lang('Situs.qaFieldAnswer'), 'rules' => 'required|max_length[' . self::ANSWER_MAX . ']', 'errors' => ['required' => lang('Situs.qaAnswerRequired'), 'max_length' => lang('Situs.qaAnswerTooLong')]],
         ];
 
         // Optional English/Arabic versions (D-109).
         [$translations, $translationRules] = TranslationInput::read($this->request, [
-            'topic'    => ['max' => 80],
-            'question' => ['max' => 200],
-            'answer'   => ['max' => 5000, 'multiline' => true],
+            'topic'    => ['max' => self::TOPIC_MAX],
+            'question' => ['max' => self::QUESTION_MAX],
+            'answer'   => ['max' => self::ANSWER_MAX, 'multiline' => true],
         ]);
         $post += $translations;
 

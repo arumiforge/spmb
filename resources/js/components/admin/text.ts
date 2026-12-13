@@ -15,6 +15,8 @@ export const shellText = {
     darkMode: 'Tampilan gelap',
     lightMode: 'Tampilan terang',
     skipToContent: 'Langsung ke isi halaman',
+    /** D-087: plain text, no link, at the end of the dashboard footer. */
+    developedBy: 'Developed by : Mr. F',
 } as const;
 
 /** One or two letters for the avatar: first letters of the first and last name. */

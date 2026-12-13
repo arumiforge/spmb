@@ -16,7 +16,7 @@ use League\CommonMark\CommonMarkConverter;
 class GuideBuilder
 {
     /**
-     * @param array<string, array{title: string, description: string, group: string|null, icon: string}> $roles
+     * @param array<string, array{title: string, description: string, group: string|null, hugeicon: string}> $roles
      */
     public function __construct(
         private readonly ModuleRegistry $modules,
@@ -25,7 +25,7 @@ class GuideBuilder
     }
 
     /**
-     * @return array<string, array{title: string, description: string, group: string|null, icon: string}>
+     * @return array<string, array{title: string, description: string, group: string|null, hugeicon: string}>
      */
     public function roles(): array
     {

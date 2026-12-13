@@ -10,12 +10,14 @@ use Modules\Statistik\Libraries\StatistikFilter;
 use Modules\Statistik\Libraries\StatistikQuery;
 use Modules\Statistik\Libraries\StatistikReport;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
  * Statistik (D-111): aggregates (location drill-down, origin schools, income
- * order, cross-tabs, filters), small-count masking, access, CSV download and
- * the module switch.
+ * order, cross-tabs, filters), small-count masking, access (Admin Sekolah and
+ * the read-only Pimpinan; Panitia and Petugas Tes denied), the React page
+ * props, CSV download and the module switch.
  *
  * @internal
  */
@@ -24,6 +26,7 @@ final class StatistikTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use PendaftaranFixtures;
 
     protected $namespace;
@@ -249,50 +252,100 @@ final class StatistikTest extends CIUnitTestCase
             $this->applicant(['gender' => $gender]);
         }
 
-        $page = $this->actingAs($this->makeUser('admin'))->get('admin/statistik');
-        $page->assertOK();
-        $body = (string) $page->getBody();
-        $this->assertMatchesRegularExpression('#Perempuan</span>.*?<td[^>]*>&lt; 3</td>\s*<td[^>]*></td>#s', $body);
-        // The HTML minifier may switch the attribute to single quotes.
-        preg_match_all('/data-chart=(?:"([^"]+)"|\'([^\']+)\')/', $body, $charts);
-        $charts = array_filter([...$charts[1], ...$charts[2]]);
-        $this->assertNotEmpty($charts);
+        $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/statistik'), 'Statistik/Index', function (array $props): void {
+            $cards  = array_merge(...array_column($props['sections'], 'cards'));
+            $gender = array_values(array_filter($cards, static fn (array $c): bool => $c['id'] === 'jenis-kelamin'))[0];
+            $rows   = array_column($gender['rows'], null, 'label');
 
-        foreach ($charts as $json) {
-            $this->assertSame(3, json_decode(html_entity_decode($json, ENT_QUOTES), true)['spmb']['mask'] ?? null, 'chart tooltips hide small numbers too');
-        }
+            $this->assertSame(['value' => null, 'text' => '< 3'], ['value' => $rows['Perempuan']['value'], 'text' => $rows['Perempuan']['text']], 'the exact small number is not sent');
+            $this->assertSame('', $rows['Perempuan']['percent']);
+            $this->assertSame(4, $rows['Laki-laki']['value']);
+            $this->assertSame('67%', $rows['Laki-laki']['percent']);
 
-        $this->assertStringNotContainsString('Calon 1', $body, 'no names on the page');
+            foreach ($cards as $card) {
+                foreach ([...$card['rows'], ...$card['chartRows']] as $row) {
+                    $this->assertFalse(is_int($row['value']) && $row['value'] > 0 && $row['value'] < 3, 'no count of 1 or 2 in ' . $card['id']);
+                }
+
+                foreach ($card['groups'] ?? [] as $group) {
+                    foreach ($group['cells'] as $cell) {
+                        $this->assertFalse(is_int($cell['value']) && $cell['value'] > 0 && $cell['value'] < 3, 'no small cell in ' . $card['id']);
+                    }
+                }
+
+                $this->assertNotSame('', $card['summary'], 'every chart has a text alternative');
+            }
+
+            $this->assertStringNotContainsString('Calon 1', json_encode($props, JSON_THROW_ON_ERROR), 'no names on the page');
+        });
     }
 
     public function testAccessByPermission(): void
     {
         $this->get('admin/statistik')->assertRedirectTo(site_url('masuk'));
 
-        $panitia = $this->makeUser('panitia');
-        $this->actingAs($panitia)->get('admin/statistik')->assertRedirectTo(site_url('admin/akses-ditolak'));
-        $this->actingAs($panitia)->get('admin/statistik/unduh/asal')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        foreach (['panitia', 'petugas_tes'] as $group) {
+            $user = $this->makeUser($group);
+            $this->actingAs($user)->get('admin/statistik')->assertRedirectTo(site_url('admin/akses-ditolak'));
+            $this->actingAs($user)->get('admin/statistik/unduh/asal')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        }
 
         $this->seedPlaces();
-        $page = $this->actingAs($this->makeUser('admin'))->get('admin/statistik?kab=t%3Akudus');
-        $page->assertOK();
-        $page->assertSee('Statistik pendaftar');
-        $page->assertSee('Tempat tinggal');
-        $page->assertSee('Semua kabupaten/kota');
-        $page->assertSee('Penghasilan per kecamatan');
-        $page->assertSee('Unduh CSV');
-        $this->assertStringContainsString('href="' . site_url('admin/statistik') . '?kab=t%3Akudus&amp;kec=', (string) $page->getBody(), 'districts link to their villages');
-        $this->assertStringContainsString('href="' . site_url('admin/statistik/unduh/asal') . '?kab=t%3Akudus"', (string) $page->getBody(), 'the download keeps the view');
-        $this->assertStringContainsString('data-chart=', (string) $page->getBody());
+        $page = $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/statistik?kab=t%3Akudus'), 'Statistik/Index', function (array $props): void {
+            $this->assertSame('Statistik pendaftar', $props['title']);
+            $this->assertSame(['Asal calon murid', 'Orang tua dan wali', 'Calon murid', 'Pendaftaran', 'Perbandingan'], array_column($props['sections'], 'title'));
+            $this->assertSame(['kab' => 't:kudus'], $props['filter']['keep'], 'the drill-down stays when the filters change');
+            $this->assertSame(site_url('admin/statistik/unduh/asal') . '?kab=t%3Akudus', $props['sections'][0]['download'], 'the download keeps the view');
+
+            $location = $props['sections'][0]['cards'][0];
+            $this->assertSame('tempat-tinggal', $location['id']);
+            $this->assertSame('Semua kabupaten/kota', $location['trail'][0]['label']);
+            $this->assertStringStartsWith(site_url('admin/statistik') . '?kab=t%3Akudus&kec=', (string) $location['rows'][0]['url'], 'districts link to their villages');
+            $this->assertContains('Penghasilan per kecamatan', array_column($props['sections'][4]['cards'], 'title'));
+            $this->assertSame('Unduh CSV', $props['t']['Statistik']['download']);
+            $this->assertSame(['Jumlah pendaftar', 'Daftar online', 'Daftar di sekolah', 'Berkas lengkap'], array_column($props['tiles'], 'label'));
+        });
+        $this->assertSame('Laporan', $page['props']['breadcrumbs'][1]['label']);
+    }
+
+    public function testPimpinanReadsAndDownloads(): void
+    {
+        $this->seedPlaces();
+        $pimpinan = $this->makeUser('pimpinan');
+
+        $this->assertInertia($this->actingAs($pimpinan)->get('admin/statistik'), 'Statistik/Index', function (array $props): void {
+            $this->assertCount(5, $props['sections']);
+            $this->assertNotNull($props['sections'][0]['download']);
+            $this->assertContains('laporan.export', $props['can']);
+            $this->assertNotContains('pengaturan.sekolah', $props['can']);
+        });
+
+        $csv = $this->actingAs($pimpinan)->get('admin/statistik/unduh/murid');
+        $csv->assertOK();
+        $this->assertStringStartsWith('text/csv', $csv->response()->getHeaderLine('Content-Type'));
+    }
+
+    public function testNoDownloadsWithoutExport(): void
+    {
+        $this->seedPlaces();
+        // Laporan.view alone, given per user (no role has it without laporan.export today).
+        $user = $this->makeUser('bendahara');
+        $user->addPermission('laporan.view');
+
+        $this->assertInertia($this->actingAs($user)->get('admin/statistik'), 'Statistik/Index', function (array $props): void {
+            $this->assertSame([null], array_values(array_unique(array_column($props['sections'], 'download'))));
+        });
+        $this->actingAs($user)->get('admin/statistik/unduh/asal')->assertRedirectTo(site_url('admin/akses-ditolak'));
     }
 
     public function testEmptyYearShowsTheEmptyState(): void
     {
-        $page = $this->actingAs($this->makeUser('admin'))->get('admin/statistik');
-
-        $page->assertOK();
-        $page->assertSee('Belum ada pendaftar');
-        $this->assertStringNotContainsString('data-chart=', (string) $page->getBody());
+        $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/statistik'), 'Statistik/Index', function (array $props): void {
+            $this->assertSame([], $props['sections']);
+            $this->assertSame('0', $props['tiles'][0]['value']['text']);
+            $this->assertFalse($props['filter']['filtered']);
+            $this->assertSame('Belum ada pendaftar', $props['t']['Statistik']['emptyTitle']);
+        });
     }
 
     public function testCsvDownload(): void

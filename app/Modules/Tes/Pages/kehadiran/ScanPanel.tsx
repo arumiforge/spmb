@@ -61,7 +61,14 @@ function ScanResultCard({
             }
         >
             <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                {applicant.photo && (
+                    <img
+                        src={applicant.photo}
+                        alt={t('TesKehadiran.photoAlt', [applicant.name])}
+                        className="h-24 w-18 shrink-0 rounded-md border object-cover"
+                    />
+                )}
+                <div className="min-w-0 flex-1">
                     <p className="text-lg leading-tight font-semibold break-words">{applicant.name}</p>
                     <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
                 </div>

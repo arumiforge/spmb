@@ -5,15 +5,15 @@ declare(strict_types=1);
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Test\TestResponse;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 use Tests\Support\ViewerAccounts;
 
 /**
- * Dashboard layout (D-081, D-087): the mobile bottom bar per role, the raised
- * "Cari" button and its quick search, and the developer credit in the footer. Checked on the PHP
- * "akses ditolak" page, which every signed-in user can open, since the dashboard home is React (stage 8).
+ * "Akses ditolak" (`admin/akses-ditolak`, where Shield sends a user without the permission a page needs): the React
+ * error page `App/Error` with status 403 for every staff role of D-130, on a full page load and on an Inertia visit.
+ * The old PHP dashboard layout with its bottom bar is gone (D-137, overhaul stage 10).
  *
  * @internal
  */
@@ -22,6 +22,7 @@ final class AdminLayoutTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use PendaftaranFixtures;
     use ViewerAccounts;
 
@@ -41,75 +42,31 @@ final class AdminLayoutTest extends CIUnitTestCase
         parent::tearDown();
     }
 
-    /**
-     * Labels of the bottom bar items, in order.
-     *
-     * @return list<string>
-     */
-    private function bottomBar(TestResponse $result): array
+    public function testEveryStaffRoleGetsTheReact403Page(): void
     {
-        $this->assertSame(1, preg_match('#<nav class="nav-bawah[^"]*"[^>]*>(.*?)</nav>#s', $result->getBody(), $nav), 'bottom bar missing');
-        // The raised middle button has no visible text; its name is in a screen-reader-only span.
-        preg_match_all('#<span class="(?:nav-bawah-label|sr-only)">([^<]*)</span>#', $nav[1], $labels);
-
-        return array_map(static fn (string $label): string => html_entity_decode($label), $labels[1]);
-    }
-
-    public function testAdminSekolahBottomBar(): void
-    {
-        $result = $this->actingAs($this->makeUser('admin'))->get('admin/akses-ditolak');
-
-        $result->assertStatus(403);
-        // The last slot is Pengaturan (D-095), pointing at the first settings page this role may open.
-        $this->assertSame(['Dasbor', 'Pendaftar', 'Cari', 'Berkas', 'Pengaturan'], $this->bottomBar($result));
-        $this->assertMatchesRegularExpression('#<nav class="nav-bawah.*?href="[^"]*admin/pengaturan/sekolah"#s', $result->getBody());
-        $result->assertSee('data-dialog-open="cari-cepat"');
-        // A link back to the public website (D-095).
-        $result->assertSee('Lihat halaman depan');
-    }
-
-    public function testPanitiaBottomBar(): void
-    {
-        $result = $this->actingAs($this->makeUser('panitia'))->get('admin/akses-ditolak');
-
-        $result->assertStatus(403);
-        $this->assertSame(['Dasbor', 'Pendaftar', 'Cari', 'Berkas', 'Menu'], $this->bottomBar($result));
-    }
-
-    public function testNoSearchButtonWithoutApplicantList(): void
-    {
-        // Test attendance only: the free slots take the attendance pages, no "Cari".
-        $result = $this->actingAs($this->viewer('kehadiran', ['dasbor.view', 'tes.kehadiran']))->get('admin/akses-ditolak');
-
-        $result->assertStatus(403);
-        $this->assertSame(['Dasbor', 'Kehadiran', 'Peserta', 'Menu'], $this->bottomBar($result));
-        $result->assertDontSee('data-dialog-open="cari-cepat"');
-        $result->assertDontSee('id="cari-cepat"');
-    }
-
-    public function testSearchButtonWithApplicantListOnly(): void
-    {
-        $result = $this->actingAs($this->viewer('lihat'))->get('admin/akses-ditolak');
-
-        $result->assertStatus(403);
-        $this->assertContains('Cari', $this->bottomBar($result));
-        $result->assertSee('id="cari-cepat"');
-    }
-
-    public function testQuickSearchGoesToApplicantList(): void
-    {
-        $page = $this->actingAs($this->makeUser('panitia'))->get('admin/akses-ditolak');
-        $this->assertSame(1, preg_match('#<dialog id="cari-cepat".*?<form method="get" action="([^"]+)".*?</dialog>#s', $page->getBody(), $form));
-        $this->assertStringEndsWith('admin/pendaftar', $form[1]);
-        $this->assertMatchesRegularExpression('#<dialog id="cari-cepat".*?<input type="search" id="cari-cepat-q" name="q"#s', $page->getBody());
-    }
-
-    public function testFooterCredit(): void
-    {
-        foreach (['admin', 'panitia'] as $group) {
+        foreach (['admin', 'panitia', 'bendahara', 'pimpinan', 'petugas_tes', 'petugas_perlengkapan'] as $group) {
             $result = $this->actingAs($this->makeUser($group))->get('admin/akses-ditolak');
-            $result->assertSee('Developed by : Mr. F');
-            $this->assertMatchesRegularExpression('#<footer[^>]*>.*Developed by : Mr\. F.*</footer>#s', $result->getBody());
+
+            $result->assertStatus(403);
+            $page = $this->inertiaPage($result);
+            $this->assertSame('App/Error', $page['component'], $group);
+            $this->assertSame(403, $page['props']['status'], $group);
+            $result->assertDontSee('nav-bawah');
         }
+    }
+
+    public function testInertiaVisitGetsTheSamePage(): void
+    {
+        $result = $this->actingAs($this->viewer('kehadiran', ['dasbor.view', 'tes.kehadiran']))
+            ->withHeaders($this->inertiaHeaders())
+            ->get('admin/akses-ditolak');
+
+        $result->assertStatus(403);
+        $this->assertSame('App/Error', $this->inertiaPage($result)['component']);
+    }
+
+    public function testGuestIsSentToSignIn(): void
+    {
+        $this->get('admin/akses-ditolak')->assertRedirectTo(site_url('masuk'));
     }
 }

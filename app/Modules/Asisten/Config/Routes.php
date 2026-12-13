@@ -25,10 +25,10 @@ $routes->group('admin/asisten', ['namespace' => 'Modules\Asisten\Controllers'], 
     $routes->post('gambar/hapus', 'Pengaturan::removePicture', ['as' => 'asisten.gambar.hapus'] + $atur);
     $routes->get('pilihan/tambah', 'Pengaturan::newChoice', ['as' => 'asisten.pilihan.tambah'] + $atur);
     $routes->post('pilihan/tambah', 'Pengaturan::createChoice', $atur);
+    $routes->post('pilihan/urutkan', 'Pengaturan::reorderChoices', ['as' => 'asisten.pilihan.urutkan'] + $atur);
     $routes->post('pilihan/kembalikan', 'Pengaturan::resetChoices', ['as' => 'asisten.pilihan.kembalikan'] + $atur);
     $routes->get('pilihan/(:num)/ubah', 'Pengaturan::editChoice/$1', ['as' => 'asisten.pilihan.ubah'] + $atur);
     $routes->post('pilihan/(:num)/ubah', 'Pengaturan::updateChoice/$1', $atur);
-    $routes->post('pilihan/(:num)/pindah', 'Pengaturan::moveChoice/$1', ['as' => 'asisten.pilihan.pindah'] + $atur);
     $routes->post('pilihan/(:num)/hapus', 'Pengaturan::deleteChoice/$1', ['as' => 'asisten.pilihan.hapus'] + $atur);
 
     $routes->get('pertanyaan', 'Pertanyaan::index', ['as' => 'asisten.pertanyaan'] + $atur);
@@ -38,9 +38,9 @@ $routes->group('admin/asisten', ['namespace' => 'Modules\Asisten\Controllers'], 
     $routes->post('ai', 'KoneksiAi::update', $ai);
     $routes->get('ai/koneksi/tambah', 'KoneksiAi::new', ['as' => 'asisten.koneksi.tambah'] + $ai);
     $routes->post('ai/koneksi/tambah', 'KoneksiAi::create', $ai);
+    $routes->post('ai/koneksi/urutkan', 'KoneksiAi::reorder', ['as' => 'asisten.koneksi.urutkan'] + $ai);
     $routes->get('ai/koneksi/(:num)/ubah', 'KoneksiAi::edit/$1', ['as' => 'asisten.koneksi.ubah'] + $ai);
     $routes->post('ai/koneksi/(:num)/ubah', 'KoneksiAi::updateProvider/$1', $ai);
-    $routes->post('ai/koneksi/(:num)/pindah', 'KoneksiAi::move/$1', ['as' => 'asisten.koneksi.pindah'] + $ai);
     $routes->post('ai/koneksi/(:num)/aktifkan', 'KoneksiAi::toggle/$1', ['as' => 'asisten.koneksi.aktifkan'] + $ai);
     $routes->post('ai/koneksi/(:num)/tes', 'KoneksiAi::test/$1', ['as' => 'asisten.koneksi.tes'] + $ai);
     $routes->post('ai/koneksi/(:num)/hapus', 'KoneksiAi::delete/$1', ['as' => 'asisten.koneksi.hapus'] + $ai);

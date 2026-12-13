@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Libraries\Inertia\PublicProps;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
@@ -111,24 +112,64 @@ final class AnalitikTest extends CIUnitTestCase
         db_connect()->table('analytics_daily')->insert(['date' => date('Y-m-d'), 'page_views' => 7, 'visitors' => 3]);
         db_connect()->table('analytics_daily_pages')->insert(['date' => date('Y-m-d'), 'path' => 'tanya-jawab', 'views' => 7]);
 
-        $page = $this->actingAs($this->makeUser('admin'))->get('admin/pengunjung?rentang=7');
-        $page->assertOK();
-        $page->assertSee('Pengunjung website');
-        $page->assertSee('Halaman paling sering dibuka');
-        $page->assertSee('Tanya jawab');
-        $page->assertSee('tanpa menyimpan data pribadi');
-        $page->assertSee('Pengaturan statistik');
-        $this->assertStringContainsString('aria-current="page"', (string) $page->getBody());
-        $this->assertStringContainsString('data-chart=', (string) $page->getBody());
+        $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/pengunjung?rentang=7'), 'Analitik/Index', function (array $props): void {
+            $this->assertSame('Pengunjung website', $props['title']);
+            $this->assertSame(['visitors' => 3, 'views' => 7], $props['totals']['today']);
+            $this->assertCount(7, $props['daily']);
+            $this->assertSame(7, $props['range']);
+            $this->assertSame([7], array_column(array_filter($props['ranges'], static fn (array $r): bool => $r['active']), 'days'));
+            $this->assertSame([['path' => '/tanya-jawab', 'name' => 'Tanya jawab', 'views' => 7]], $props['pages']);
+            $this->assertStringContainsString('3 pengunjung dan 7 halaman dibuka', $props['chartSummary']);
+            $this->assertStringContainsString('tanpa menyimpan data pribadi', implode(' ', $props['t']['Analitik']['howItems']));
+            $this->assertTrue($props['canSettings']);
+            $this->assertSame(['showInFooter' => true, 'retentionDays' => 400], $props['settings']);
+            $this->assertSame(site_url('admin/pengunjung/pengaturan'), $props['links']['action']);
+        });
+
+        $this->assertInertia($this->actingAs($this->makeUser('superadmin'))->get('admin/pengunjung?rentang=5'), 'Analitik/Index', function (array $props): void {
+            $this->assertSame(30, $props['range'], 'an unknown range falls back to 30 days');
+        });
+    }
+
+    public function testPetugasTesIsDenied(): void
+    {
+        $this->actingAs($this->makeUser('petugas_tes'))->get('admin/pengunjung')->assertRedirectTo(site_url('admin/akses-ditolak'));
+    }
+
+    public function testPimpinanReadsWithoutTheSettings(): void
+    {
+        db_connect()->table('analytics_daily')->insert(['date' => date('Y-m-d'), 'page_views' => 7, 'visitors' => 3]);
+        $pimpinan = $this->makeUser('pimpinan');
+
+        $this->assertInertia($this->actingAs($pimpinan)->get('admin/pengunjung'), 'Analitik/Index', function (array $props): void {
+            $this->assertSame(3, $props['totals']['today']['visitors']);
+            $this->assertCount(30, $props['daily']);
+            $this->assertFalse($props['canSettings']);
+            $this->assertNull($props['settings']);
+            $this->assertNull($props['links']['action']);
+        });
+
+        $this->actingAs($pimpinan)->post('admin/pengunjung/pengaturan', ['showInFooter' => '0', 'retentionDays' => '90'])->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->assertTrue(setting('Analitik.showInFooter'));
     }
 
     public function testEmptyPage(): void
     {
-        $page = $this->actingAs($this->makeUser('admin'))->get('admin/pengunjung');
+        $this->assertInertia($this->actingAs($this->makeUser('admin'))->get('admin/pengunjung'), 'Analitik/Index', function (array $props): void {
+            $this->assertSame(0, $props['totals']['total']['views']);
+            $this->assertSame([], $props['pages']);
+            $this->assertSame('Belum ada pengunjung', $props['t']['Analitik']['emptyTitle']);
+            $this->assertStringContainsString('belum ada pengunjung', $props['chartSummary']);
+        });
+    }
 
-        $page->assertOK();
-        $page->assertSee('Belum ada pengunjung');
-        $this->assertStringNotContainsString('data-chart=', (string) $page->getBody());
+    public function testInvalidSettingsComeBackAsFieldErrors(): void
+    {
+        $admin = $this->makeUser('admin');
+        $this->actingAs($admin)->withHeaders($this->inertiaHeaders())
+            ->post('admin/pengunjung/pengaturan', ['showInFooter' => '1', 'retentionDays' => '5'])
+            ->assertRedirect();
+        $this->assertArrayHasKey('retentionDays', session('errors') ?? []);
     }
 
     public function testSettingsAreSavedAndAudited(): void
@@ -163,12 +204,11 @@ final class AnalitikTest extends CIUnitTestCase
     {
         db_connect()->table('analytics_daily')->insert(['date' => date('Y-m-d'), 'page_views' => 2500, 'visitors' => 1234]);
 
-        $html = view('Modules\Analitik\Views\panels\public_footer', [], ['saveData' => false]);
-        $this->assertStringContainsString('Pengunjung hari ini', $html);
-        $this->assertStringContainsString('1.234', $html);
+        $site = PublicProps::site();
+        $this->assertSame('1.234', $site['visitors']['today']);
+        $this->assertSame('Pengunjung hari ini', $site['visitors']['labels']['today']);
 
         setting('Analitik.showInFooter', false);
-        $this->assertStringNotContainsString('Pengunjung hari ini', view('Modules\Analitik\Views\panels\public_footer', [], ['saveData' => false]));
-        $this->assertStringNotContainsString('Pengunjung hari ini', module_panels('public_footer'));
+        $this->assertNull(PublicProps::site()['visitors']);
     }
 }

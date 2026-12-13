@@ -14,7 +14,7 @@ score entry.
 
 | URL | Permission | Content |
 | --- | --- | --- |
-| `GET /admin/statistik` | `laporan.view` | Filters, summary tiles, five groups of folding cards (below) |
+| `GET /admin/statistik` | `laporan.view` | React page `Statistik/Index` (overhaul stage 10): filters, summary tiles, five groups of cards (below); read only, Pimpinan included |
 | `GET /admin/statistik/unduh/{asal\|keluarga\|murid\|pendaftaran\|perbandingan}` | `laporan.export` | CSV of one group with the same filters and view switches; unknown group → 404 |
 
 Sidebar: group **Laporan**, "Statistik", icon `chart-column`. No dashboard panel (the dashboard is
@@ -22,7 +22,7 @@ busy enough). Admin Sekolah and Super Admin have `laporan.*`; Panitia has neithe
 
 ## Filters and view switches (query string)
 
-All links and forms are plain GET; the page works without JavaScript (charts aside).
+All links and the filter form are GET visits (Inertia); the view switches are links.
 
 | Key | Values | Default |
 | --- | --- | --- |
@@ -51,14 +51,16 @@ Forms (dataviz skill): ranked horizontal bars in one brand hue for categories (t
 "Lainnya (n kelompok)" bar; "Belum diisi" is grey too, full list in the table); ordered categories
 (income in the order of `Pendaftaran.incomeOptions`, age buckets "Di bawah 11 tahun" … "15 tahun atau
 lebih") keep their order and are never folded; columns for registrations over time; small splits as a
-table with a meter bar per row (no chart script); cross-tabs as 100% stacked horizontal bars with a
-light → dark brand ramp (income is ordinal) and grey "Belum diisi", and a count table with row
-percentages. Every chart has `role="img"` with a summary `aria-label` and its table under
-"Lihat tabel" (the location table is open by default because it holds the drill-down links).
+table with a meter bar per row (no chart); cross-tabs as 100% stacked horizontal bars with a
+light → dark brand ramp (`sequentialColor()` in `resources/js/components/ui/chart.tsx`: income is ordinal) and
+grey "Belum diisi", and a count table with row percentages. Charts are Recharts through the shared chart primitive
+(colours from theme tokens, so they follow the school's colour and dark mode). Every chart is hidden from screen
+readers and carries a text summary (`summary` prop, top three groups) as its caption, and its table behind
+"Lihat sebagai tabel" (the location table is open by default because it holds the drill-down links).
 
 Layout: summary page rule of D-102 — cards two per row from `xl`, three from `2xl`; wide cards
 (location, origin schools, timeline, cross-tabs) span the row. Group links at the top jump to each
-group; "Buka semua / Tutup semua" (D-100).
+group. Cards no longer fold (no "Buka semua / Tutup semua").
 
 ## Location grouping
 
@@ -85,8 +87,8 @@ form one group "Sekolah lain (belum ada di daftar)" in the place modes and keep 
 
 - Staff only; no names, numbers or other personal data anywhere on the page or in the CSV.
 - Any count of 1 or 2 is written "< 3" in tables, tiles, chart tooltips and CSV files, and gets no
-  percentage (`Libraries/Angka`). Charts may still draw small bars (D-111) but never print the number:
-  each chart passes `spmb.mask: 3` and `charts.js` formats tooltips and data labels.
+  percentage (`Libraries/Angka`). The exact number of a hidden count never reaches the browser: its
+  `value` is `null` (text "< 3"), so the chart draws no bar for it and the table shows "< 3".
 - Known limit: a hidden cell can sometimes be worked out from the row total minus the other cells.
   Totals are kept because staff need them; the page is staff-only.
 
@@ -109,15 +111,14 @@ Jumlah). Counts are masked like on the page. The button sits next to each group 
 
 `Libraries/StatistikFilter` (query string), `Libraries/StatistikQuery` (SQL aggregates),
 `Libraries/StatistikReport` (cards for the page and the CSV), `Libraries/Angka` (masking and
-numbers), `Controllers/Statistik`, `Views/index.php`, `Views/_kartu.php`, `Language/id/Statistik.php`,
-`Guide/admin-sekolah.md`. Empty state image `state/kosong-statistik` (Codex brief 079), falling back to
-`state/kosong-data`.
-
-`resources/js/charts.js` gained optional page options under the key `spmb`: `mask`, `links`,
-`sequential`, `gap`, `percentAxis` (documented at the top of the file).
+numbers), `Controllers/Statistik` (props: `Pages/statistik/types.ts`), `Pages/Index.tsx`,
+`Pages/statistik/{StatCardView,charts}.tsx`, `Language/id/Statistik.php`, `Guide/admin-sekolah.md`,
+`Guide/pimpinan.md`. Empty state: the `chart-histogram` icon (painted states come later, D-135/D-141).
 
 ## Tests
 
 `tests/feature/StatistikTest.php`: location drill-down (text and code columns), origin school
 grouping, income order, cross-tabs, ages and timeline, filters, masking, access (Panitia denied, Admin
-allowed), CSV download, module off (and Pendaftaran off) → 404 and no menu entry.
+allowed, Pimpinan reads and downloads, Petugas Tes denied, `laporan.view` without `laporan.export` has no
+downloads), CSV download, module off (and Pendaftaran off) → 404 and no menu entry; page props via
+`assertInertia`. `Pages/Index.test.tsx`: tiles, downloads, table view with "< 3", filters keep the view switches.

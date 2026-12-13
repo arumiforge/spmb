@@ -5,40 +5,40 @@ declare(strict_types=1);
 namespace Modules\Situs\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
+use Modules\Situs\Libraries\AdminPage;
 use Modules\Situs\Libraries\FooterLinks;
 use Modules\Situs\Libraries\SiteLink;
 
 /**
- * Admin screen for the "Tautan" column of the public footer (FooterLinks,
- * setting Situs.footerLinks). Links are addressed by their position (1-based).
+ * Admin screen for the "Tautan" column of the public footer (FooterLinks, setting Situs.footerLinks), the
+ * React page `Situs/Admin/TautanFooter`: add and edit in a dialog, show or hide, delete, back to the
+ * default list and drag to order (`urutkan`). Links are addressed by their position (1-based).
  * Permission situs.kelola; every change is logged.
  */
 class TautanFooter extends BaseController
 {
-    public function index(): string
-    {
-        $nav   = public_nav();
-        $links = array_map(static fn (array $link): array => $link + ['available' => FooterLinks::available($link['url'], $nav)], FooterLinks::all());
+    public const LABEL_MAX = 40;
+    public const URL_MAX   = 255;
 
-        return view('Modules\Situs\Views\admin\tautan', [
-            'title'       => lang('Situs.linksAdminTitle'),
-            'subtitle'    => lang('Situs.linksAdminIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Situs.qaMenuGroup')], ['label' => lang('Situs.linksAdminTitle')]],
-            'links'       => $links,
-            'custom'      => FooterLinks::isCustom(),
-            'full'        => count(FooterLinks::all()) >= FooterLinks::MAX,
-        ]);
+    public function index(): ResponseInterface
+    {
+        return $this->page(null);
     }
 
-    public function new(): RedirectResponse|string
+    /**
+     * GET tambah: the list with the add dialog open (not while the list is full).
+     */
+    public function new(): RedirectResponse|ResponseInterface
     {
         if (count(FooterLinks::all()) >= FooterLinks::MAX) {
             return redirect()->route('situs.tautan.admin')->with('error', lang('Situs.linksFull', [FooterLinks::MAX]));
         }
 
-        return $this->form(null, ['label' => '', 'url' => '', 'active' => true]);
+        return $this->page('new');
     }
 
     public function create(): RedirectResponse
@@ -61,11 +61,12 @@ class TautanFooter extends BaseController
         return redirect()->route('situs.tautan.admin')->with('message', lang('Situs.linkSaved'));
     }
 
-    public function edit(int $position): RedirectResponse|string
+    /**
+     * GET <position>/ubah: the list with the link's edit dialog open.
+     */
+    public function edit(int $position): RedirectResponse|ResponseInterface
     {
-        $link = FooterLinks::all()[$position - 1] ?? null;
-
-        return $link === null ? $this->notFound() : $this->form($position, $link);
+        return isset(FooterLinks::all()[$position - 1]) ? $this->page($position) : $this->notFound();
     }
 
     public function update(int $position): RedirectResponse
@@ -90,24 +91,20 @@ class TautanFooter extends BaseController
     }
 
     /**
-     * Moves a link one place up or down (arah = naik | turun).
+     * POST urutkan: every position (1-based, as the page shows them) in the new order, saved at once.
      */
-    public function move(int $position): RedirectResponse
+    public function reorder(): RedirectResponse
     {
-        $links  = FooterLinks::all();
-        $index  = $position - 1;
-        $target = $this->request->getPost('arah') === 'naik' ? $index - 1 : $index + 1;
+        $links = FooterLinks::all();
+        $order = AdminPage::order($this->request->getPost('ids'), range(1, max(count($links), 1)));
 
-        if (! isset($links[$index])) {
-            return $this->notFound();
+        if ($order === null || $links === []) {
+            return redirect()->route('situs.tautan.admin')->with('error', lang('Situs.orderInvalid'));
         }
 
-        if (isset($links[$target])) {
-            [$links[$index], $links[$target]] = [$links[$target], $links[$index]];
-            FooterLinks::save($links, 'Urutan tautan bawah website diubah');
-        }
+        FooterLinks::save(array_map(static fn (int $position): array => $links[$position - 1], $order), 'Urutan tautan bawah website diubah');
 
-        return redirect()->to(url_to('situs.tautan.admin') . '#tautan-' . (isset($links[$target]) ? $target + 1 : $position));
+        return redirect()->route('situs.tautan.admin')->with('message', lang('Situs.orderSaved'));
     }
 
     /**
@@ -158,23 +155,49 @@ class TautanFooter extends BaseController
     }
 
     /**
-     * @param array{label: string, url: string, active: bool} $link
+     * @param 'new'|int|null $editing position whose dialog opens, 'new' for the add dialog
      */
-    private function form(?int $position, array $link): string
+    private function page(int|string|null $editing): ResponseInterface
     {
-        $isNew = $position === null;
+        $nav   = public_nav();
+        $all   = FooterLinks::all();
+        $links = [];
 
-        return view('Modules\Situs\Views\admin\tautan_form', [
-            'title'       => lang($isNew ? 'Situs.linkAddTitle' : 'Situs.linkEditTitle'),
-            'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => lang('Situs.qaMenuGroup')],
-                ['label' => lang('Situs.linksAdminTitle'), 'url' => 'admin/tautan-footer'],
-                ['label' => lang($isNew ? 'Situs.qaCrumbAdd' : 'Situs.qaCrumbEdit')],
+        foreach ($all as $index => $link) {
+            $position = $index + 1;
+            $links[]  = [
+                'id'        => $position,
+                'label'     => $link['label'],
+                'url'       => $link['url'],
+                'active'    => $link['active'],
+                'available' => FooterLinks::available($link['url'], $nav),
+                'values'    => ['label' => $link['label'], 'url' => $link['url'], 'active' => $link['active']] + AdminPage::translations($link, ['label']),
+                'links'     => [
+                    'update'  => url_to('situs.tautan.ubah', $position),
+                    'publish' => url_to('situs.tautan.tampilkan', $position),
+                    'delete'  => url_to('situs.tautan.hapus', $position),
+                ],
+            ];
+        }
+
+        return Inertia::render('Situs/Admin/TautanFooter', [
+            'title'       => lang('Situs.linksAdminTitle'),
+            'description' => lang('Situs.linksAdminIntro'),
+            'breadcrumbs' => AdminPage::breadcrumbs(lang('Situs.linksAdminTitle')),
+            'items'       => $links,
+            'custom'      => FooterLinks::isCustom(),
+            'full'        => count($all) >= FooterLinks::MAX,
+            'max'         => FooterLinks::MAX,
+            'editing'     => $editing,
+            'locales'     => AdminPage::locales(),
+            'limits'      => ['label' => self::LABEL_MAX, 'url' => self::URL_MAX],
+            'links'       => [
+                'index'  => url_to('situs.tautan.admin'),
+                'create' => url_to('situs.tautan.tambah'),
+                'order'  => url_to('situs.tautan.urutkan'),
+                'reset'  => url_to('situs.tautan.kembalikan'),
             ],
-            'link'     => $link,
-            'position' => $position,
-        ]);
+        ], lang: ['Situs', 'App']);
     }
 
     /**
@@ -191,12 +214,12 @@ class TautanFooter extends BaseController
         ];
 
         $rules = [
-            'label' => ['label' => lang('Situs.linkFieldLabel'), 'rules' => 'required|max_length[40]', 'errors' => ['required' => lang('Situs.linkLabelRequired'), 'max_length' => lang('Situs.linkLabelTooLong')]],
-            'url'   => ['label' => lang('Situs.linkFieldUrl'), 'rules' => 'required|max_length[255]', 'errors' => ['required' => lang('Situs.linkUrlRequired'), 'max_length' => lang('Situs.linkInvalid')]],
+            'label' => ['label' => lang('Situs.linkFieldLabel'), 'rules' => 'required|max_length[' . self::LABEL_MAX . ']', 'errors' => ['required' => lang('Situs.linkLabelRequired'), 'max_length' => lang('Situs.linkLabelTooLong')]],
+            'url'   => ['label' => lang('Situs.linkFieldUrl'), 'rules' => 'required|max_length[' . self::URL_MAX . ']', 'errors' => ['required' => lang('Situs.linkUrlRequired'), 'max_length' => lang('Situs.linkInvalid')]],
         ];
 
         // Optional English/Arabic versions of the link text (D-109).
-        [$translations, $translationRules] = TranslationInput::read($this->request, ['label' => ['max' => 40]], false);
+        [$translations, $translationRules] = TranslationInput::read($this->request, ['label' => ['max' => self::LABEL_MAX]], false);
         $post += $translations;
 
         if (! $this->validateData($post, $rules + $translationRules)) {

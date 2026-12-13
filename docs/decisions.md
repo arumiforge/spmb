@@ -936,3 +936,28 @@ Consequences: Petugas Tes does not see the applicant's photo while scanning (the
 `pendaftar.view`); a read-only photo route under `tes.kehadiran` is a follow-up. The "Catat Hadir" button on
 `/kartu/<token>` (D-061) is not back yet (Kartu). A guide for the Petugas Tes role comes with stage 10.
 
+## D-152 — Stage 10 choices for the remaining ports (2026-12-13)
+Status: accepted (overhaul stage 10; refines D-061, D-087, D-097, D-110, D-111, D-130)
+Context: Stage 10 ported the last admin pages (Situs, Asisten, Referensi, Riwayat, Statistik, Analitik, dashboard
+Panduan) to React with three sub-agents (D-114) and removed the PHP views no page uses.
+Decision:
+- Lists with a manual order (Tanya Jawab, Tautan Footer, Asisten choices) use the `SortableList` kit (dnd-kit, with
+  keyboard support). One `urutkan` route per list takes the full list of ids, refuses anything but the exact set,
+  saves in one transaction and writes one audit entry; the old one-step `pindah` routes are gone.
+- AI connection keys are never sent to the browser; the page only learns whether a key is saved (`keySaved`).
+- Referensi: saving returns to the list the user came from; old filter parameters redirect to `filter[...]`; the
+  regency filter needs a province. Riwayat shows readable before/after values, never raw JSON.
+- Statistik: groups of 1–2 people are not sent to the browser at all (value null, shown "< 3"), stricter than
+  D-111. Charts use Recharts through `components/ui/chart.tsx`, colours from theme tokens, each with a text summary
+  and a table view. Pimpinan reads Statistik and Pengunjung and downloads with `laporan.export`; the Pengunjung
+  settings need `pengaturan.sekolah`.
+- Dashboard guides: `/admin/panduan` always shows the list, own guides first; search covers the text of all guides
+  the user may read; other roles' guides are listed by name without a link and stay 404 (D-097). The old slug
+  `kepala-sekolah` now points to `pimpinan`.
+- Error pages (403/404/500) render the React error page on full loads too; visitors get a WhatsApp button.
+- Attendance staff (`tes.kehadiran`) get a read-only applicant photo route for the scan panel, and the card check
+  page `/kartu/<token>` shows the seat with "Catat Hadir", which records through the roster's own route.
+- The demo install has a Pimpinan account.
+Consequences: no admin page renders a PHP view; only PDFs, emails and `inertia.php` remain in PHP views. The PHP
+icon helper stays for the Asisten avatar fallback.
+

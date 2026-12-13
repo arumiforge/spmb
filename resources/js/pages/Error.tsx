@@ -5,7 +5,8 @@ import { Icon, type IconName } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
 import type { PageProps } from '@/types';
 
-type ErrorProps = PageProps<{ status: 403 | 404 | 500 }>;
+/** `whatsapp`: wa.me digits for visitors (never for signed-in staff), empty without a number. */
+type ErrorProps = PageProps<{ status: 403 | 404 | 500; whatsapp?: string }>;
 
 const pages: Record<ErrorProps['status'], { icon: IconName; title: string; text: string }> = {
     403: { icon: 'square-lock-02:rounded-bulk', title: 'App.deniedTitle', text: 'App.deniedText' },
@@ -19,7 +20,7 @@ const pages: Record<ErrorProps['status'], { icon: IconName; title: string; text:
  * loads keep the PHP error pages.
  */
 export default function ErrorPage() {
-    const { status, auth, urls } = usePage<ErrorProps>().props;
+    const { status, auth, urls, whatsapp } = usePage<ErrorProps>().props;
     const t = useT();
     const page = pages[status] ?? pages[500];
     const staff = auth.user !== null;
@@ -48,6 +49,14 @@ export default function ErrorPage() {
                         <Button variant="outline" onClick={() => window.history.back()}>
                             <Icon name="arrow-left-01-round" flipRtl />
                             {t('App.back')}
+                        </Button>
+                    )}
+                    {!staff && whatsapp && (
+                        <Button variant="outline" asChild>
+                            <a href={`https://wa.me/${whatsapp}`} rel="noopener">
+                                <Icon name="whatsapp" />
+                                {t('App.contactWhatsapp')}
+                            </a>
                         </Button>
                     )}
                 </div>

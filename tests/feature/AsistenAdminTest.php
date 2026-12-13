@@ -16,6 +16,7 @@ use Modules\Asisten\Models\QuestionLogModel;
 use Tests\Support\Asisten\AsistenFixtures;
 use Tests\Support\Asisten\FakeAiHttp;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Pendaftaran\PendaftaranFixtures;
 
 /**
@@ -31,6 +32,7 @@ final class AsistenAdminTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use PendaftaranFixtures;
     use StreamFilterTrait;
 
@@ -68,17 +70,26 @@ final class AsistenAdminTest extends CIUnitTestCase
         $this->actingAs($panitia)->get('admin/asisten/pertanyaan')->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->actingAs($panitia)->post('admin/asisten', ['enabled' => '1'])->assertRedirectTo(site_url('admin/akses-ditolak'));
 
+        $this->actingAs($panitia)->post('admin/asisten/pilihan/urutkan', ['ids' => ['1']])->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($this->makeUser('petugas_tes'))->get('admin/asisten')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($this->makeUser('pimpinan'))->get('admin/asisten/pertanyaan')->assertRedirectTo(site_url('admin/akses-ditolak'));
+
         $admin = $this->makeUser('admin');
-        $this->actingAs($admin)->get('admin/asisten')->assertOK();
-        $this->actingAs($admin)->get('admin/asisten/pertanyaan')->assertOK();
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten'), 'Asisten/Admin/Pengaturan');
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten/pertanyaan'), 'Asisten/Admin/Pertanyaan');
         $this->actingAs($admin)->get('admin/asisten/ai')->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->actingAs($admin)->post('admin/asisten/ai', ['aiEnabled' => '1'])->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->actingAs($admin)->get('admin/asisten/ai/koneksi/tambah')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($admin)->post('admin/asisten/ai/koneksi/urutkan', ['ids' => []])->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->assertFalse((bool) setting('Asisten.aiEnabled'));
 
         $super = $this->makeUser('superadmin');
-        $this->actingAs($super)->get('admin/asisten')->assertOK();
-        $this->actingAs($super)->get('admin/asisten/ai')->assertOK();
+        $this->assertInertia($this->actingAs($super)->get('admin/asisten'), 'Asisten/Admin/Pengaturan', function (array $props): void {
+            $this->assertSame(site_url('admin/asisten/ai'), $props['links']['ai']);
+        });
+        $this->assertInertia($this->actingAs($super)->get('admin/asisten/ai'), 'Asisten/Admin/Ai', function (array $props): void {
+            $this->assertSame(['Dasbor', 'Pengaturan', 'Koneksi AI'], array_column($props['breadcrumbs'], 'label'));
+        });
 
         $this->assertTrue($admin->can('asisten.atur'));
         $this->assertFalse($admin->can('asisten.ai'));
@@ -89,10 +100,16 @@ final class AsistenAdminTest extends CIUnitTestCase
     public function testAdminSwitchesTheWidgetOnAndEditsTheGreeting(): void
     {
         $admin = $this->makeUser('admin');
-        $page  = $this->actingAs($admin)->get('admin/asisten');
-        $page->assertSee('Tanya Asisten belum tampil di website.');
-        $page->assertSee('Jawaban AI mati');
-        $this->assertStringNotContainsString(url_to('asisten.ai'), $this->body($page), 'no link to the Super Admin page');
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten'), 'Asisten/Admin/Pengaturan', function (array $props): void {
+            $this->assertSame(['Dasbor', 'Website', 'Tanya Asisten'], array_column($props['breadcrumbs'], 'label'));
+            $this->assertFalse($props['enabled']);
+            $this->assertFalse($props['aiOn']);
+            $this->assertNull($props['links']['ai'], 'no link to the Super Admin page');
+            $this->assertNull($props['picture']);
+            $this->assertCount(6, $props['choices']);
+            $this->assertFalse($props['custom']);
+            $this->assertNotEmpty($props['how']);
+        });
 
         $result = $this->actingAs($admin)->post('admin/asisten', ['enabled' => '1', 'greeting' => 'Halo, ada yang bisa dibantu?', 'greeting_en' => 'Hello, how can we help?']);
         $result->assertRedirectTo(site_url('admin/asisten'));
@@ -123,7 +140,24 @@ final class AsistenAdminTest extends CIUnitTestCase
         $this->actingAs($admin)->post('admin/asisten/pilihan/2/ubah', ['kind' => 'link', 'label' => 'Syarat', 'url' => 'persyaratan'])->assertRedirectTo(site_url('admin/asisten'));
         $this->assertSame(['kind' => 'link', 'label' => 'Syarat', 'url' => '/persyaratan'], QuickChoices::find(2));
 
-        $this->actingAs($admin)->post('admin/asisten/pilihan/7/pindah', ['arah' => 'naik']);
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten/pilihan/7/ubah'), 'Asisten/Admin/Pengaturan', function (array $props): void {
+            $this->assertSame(7, $props['editing']);
+            $this->assertTrue($props['custom']);
+            $this->assertSame(['kind' => 'answer', 'label' => 'Seragam', 'url' => '', 'answer' => 'Seragam dibagikan saat daftar ulang.'], array_intersect_key($props['choices'][6]['values'], array_flip(['kind', 'label', 'url', 'answer'])));
+            $this->assertSame('Uniform', $props['choices'][6]['values']['label_en']);
+        });
+        $this->assertSame('new', $this->assertInertia($this->actingAs($admin)->get('admin/asisten/pilihan/tambah'), 'Asisten/Admin/Pengaturan')['props']['editing']);
+
+        // Move "Seragam" (7) above "Cek status" (6).
+        $this->actingAs($admin)->post('admin/asisten/pilihan/urutkan', ['ids' => ['1', '2', '3', '4', '5', '7', '6']])->assertRedirectTo(site_url('admin/asisten'));
+        $this->assertSame('Urutan baru sudah disimpan.', session('message'));
+        $this->assertSame('Seragam', QuickChoices::find(6)['label']);
+
+        foreach ([['1', '2', '3', '4', '5', '6'], ['1', '2', '3', '4', '5', '6', '6'], ['1', '2', '3', '4', '5', '6', '8']] as $bad) {
+            $_SESSION = [];
+            $this->actingAs($admin)->post('admin/asisten/pilihan/urutkan', ['ids' => $bad])->assertRedirectTo(site_url('admin/asisten'));
+            $this->assertNotNull(session('error'));
+        }
         $this->assertSame('Seragam', QuickChoices::find(6)['label']);
 
         $this->actingAs($admin)->post('admin/asisten/pilihan/6/hapus');
@@ -162,13 +196,17 @@ final class AsistenAdminTest extends CIUnitTestCase
         $this->assertSame(self::KEY, ProviderKeys::decrypt($row['api_key']));
 
         $list = $this->actingAs($super)->get('admin/asisten/ai');
-        $list->assertSee('Utama');
-        $list->assertSee('••••wxyz');
+        $this->assertInertia($list, 'Asisten/Admin/Ai', function (array $props): void {
+            $this->assertSame('Utama', $props['providers'][0]['name']);
+            $this->assertTrue($props['providers'][0]['keySaved']);
+            $this->assertSame('', $props['providers'][0]['values']['api_key']);
+        });
         $this->assertStringNotContainsString('SUPERSECRET', $this->body($list));
+        $this->assertStringNotContainsString('wxyz', $this->body($list), 'not even the last characters');
         $this->assertStringNotContainsString((string) $row['api_key'], $this->body($list));
 
         $edit = $this->actingAs($super)->get('admin/asisten/ai/koneksi/' . $row['id'] . '/ubah');
-        $edit->assertOK();
+        $this->assertSame((int) $row['id'], $this->assertInertia($edit, 'Asisten/Admin/Ai')['props']['editing']);
         $this->assertStringNotContainsString('SUPERSECRET', $this->body($edit));
         $this->assertStringNotContainsString((string) $row['api_key'], $this->body($edit));
 
@@ -233,7 +271,13 @@ final class AsistenAdminTest extends CIUnitTestCase
         $this->actingAs($super)->post('admin/asisten/ai/koneksi/' . $first . '/aktifkan', ['aktif' => '0']);
         $this->assertSame('0', (string) model(ProviderModel::class)->find($first)['is_active']);
 
-        $this->actingAs($super)->post('admin/asisten/ai/koneksi/' . $first . '/pindah', ['arah' => 'turun']);
+        $second = (int) model(ProviderModel::class)->where('name', 'Dua')->first()['id'];
+        $this->actingAs($super)->post('admin/asisten/ai/koneksi/urutkan', ['ids' => [(string) $second, (string) $first]])->assertRedirectTo(site_url('admin/asisten/ai'));
+        $this->assertSame(['Dua', 'Satu'], array_column(model(ProviderModel::class)->ordered(), 'name'));
+        $this->seeInDatabase('audit_logs', ['event' => 'settings_updated', 'subject_id' => 'AsistenProviders']);
+
+        $this->actingAs($super)->post('admin/asisten/ai/koneksi/urutkan', ['ids' => [(string) $second, '999']]);
+        $this->assertNotNull(session('error'));
         $this->assertSame(['Dua', 'Satu'], array_column(model(ProviderModel::class)->ordered(), 'name'));
 
         $this->actingAs($super)->post('admin/asisten/ai/koneksi/' . $first . '/hapus');
@@ -249,19 +293,25 @@ final class AsistenAdminTest extends CIUnitTestCase
         $log->record('Biaya', 'id', 'chip', ['choice_label' => 'Biaya']);
 
         $admin = $this->makeUser('admin');
-        $page  = $this->actingAs($admin)->get('admin/asisten/pertanyaan');
-        $page->assertOK();
-        $page->assertSee('Paling sering ditanyakan, belum ada di Tanya Jawab');
-        $page->assertSee('Ditanyakan 2 kali');
-        $page->assertSee('Jadikan tanya jawab');
-        $this->assertStringContainsString(site_url('admin/tanya-jawab/tambah') . '?pertanyaan=asrama+ada%3F', $this->body($page));
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten/pertanyaan'), 'Asisten/Admin/Pertanyaan', function (array $props): void {
+            $this->assertSame(30, $props['range']);
+            $this->assertSame(4, $props['total']);
+            $this->assertSame([1, 1, 1, 1], array_column($props['tiles'], 'value'));
+            $this->assertCount(1, $props['top']);
+            $this->assertSame(2, $props['top'][0]['count']);
+            $this->assertSame(site_url('admin/tanya-jawab/tambah') . '?pertanyaan=asrama+ada%3F', $props['top'][0]['makeQa']);
+            $this->assertSame(['Biaya', 'Berapa biaya?', 'asrama ada?', 'Apakah ada asrama?'], array_column($props['rows']['data'], 'question'));
+            $this->assertSame(site_url('admin/tanya-jawab/1/ubah'), $props['rows']['data'][1]['qaUrl']);
+        });
 
-        $form = $this->actingAs($admin)->get('admin/tanya-jawab/tambah?pertanyaan=asrama+ada%3F');
-        $form->assertOK();
-        $this->assertStringContainsString('value="asrama ada?"', $this->body($form));
+        $this->assertInertia($this->actingAs($admin)->get('admin/tanya-jawab/tambah?pertanyaan=asrama+ada%3F'), 'Situs/Admin/TanyaJawab', function (array $props): void {
+            $this->assertSame('asrama ada?', $props['prefill']['question']);
+        });
 
-        $filtered = $this->actingAs($admin)->get('admin/asisten/pertanyaan?jenis=chip');
-        $filtered->assertSee('Pilihan cepat');
+        $this->assertInertia($this->actingAs($admin)->get('admin/asisten/pertanyaan?filter%5Bjenis%5D=chip&rentang=7'), 'Asisten/Admin/Pertanyaan', function (array $props): void {
+            $this->assertSame(7, $props['range']);
+            $this->assertSame(['Biaya'], array_column($props['rows']['data'], 'question'));
+        });
 
         $this->actingAs($admin)->post('admin/asisten/pertanyaan/pengaturan', ['retentionDays' => '3'])->assertSessionHas('errors');
         db_connect()->table('asisten_questions')->where('answered_by', 'chip')->update(['created_at' => date('Y-m-d H:i:s', strtotime('-20 days'))]);

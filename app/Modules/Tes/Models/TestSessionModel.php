@@ -46,7 +46,7 @@ class TestSessionModel extends Model
      * Filters: academic_year_id (default: the current academic year), date,
      * date_from, date_to, wave_id ('none' = sessions for every wave), room_id,
      * active (bool). Each row adds room_name, room_location, filled, present,
-     * absent, pending (pending + rescheduled), assigned (every assignment row,
+     * absent, finished, pending (pending + rescheduled), assigned (every assignment row,
      * cancelled applicants included) and free (quota - filled, min 0).
      *
      * @param array<string, mixed> $filters
@@ -77,7 +77,7 @@ class TestSessionModel extends Model
         $year    = (int) ($filters['academic_year_id'] ?? model(AcademicYearModel::class, false)->currentId());
         $builder = $this->db->table('test_sessions s')
             ->select('s.*, r.name AS room_name, r.location AS room_location, r.sort_order AS room_order')
-            ->select("COUNT(ap.id) AS filled, COUNT(a.id) AS assigned, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'present'), 0) AS present, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'absent'), 0) AS absent, COALESCE(SUM(ap.id IS NOT NULL AND a.status IN ('pending', 'rescheduled')), 0) AS pending", false)
+            ->select("COUNT(ap.id) AS filled, COUNT(a.id) AS assigned, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'present'), 0) AS present, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'absent'), 0) AS absent, COALESCE(SUM(ap.id IS NOT NULL AND a.status = 'finished'), 0) AS finished, COALESCE(SUM(ap.id IS NOT NULL AND a.status IN ('pending', 'rescheduled')), 0) AS pending", false)
             ->join('test_rooms r', 'r.id = s.room_id')
             ->join('test_assignments a', 'a.session_id = s.id', 'left')
             ->join('registrations ap', "ap.id = a.registration_id AND ap.deleted_at IS NULL AND ap.status != 'cancelled'", 'left')
@@ -113,7 +113,7 @@ class TestSessionModel extends Model
      */
     public static function statsRow(array $row): array
     {
-        foreach (['filled', 'assigned', 'present', 'absent', 'pending'] as $count) {
+        foreach (['filled', 'assigned', 'present', 'absent', 'finished', 'pending'] as $count) {
             $row[$count] = (int) ($row[$count] ?? 0);
         }
 

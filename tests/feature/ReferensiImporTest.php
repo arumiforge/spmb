@@ -6,6 +6,7 @@ use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\Database\FastDatabase;
+use Tests\Support\InertiaAssertions;
 use Tests\Support\Referensi\ReferensiFixtures;
 
 /**
@@ -18,6 +19,7 @@ final class ReferensiImporTest extends CIUnitTestCase
     use AuthenticationTesting;
     use FastDatabase;
     use FeatureTestTrait;
+    use InertiaAssertions;
     use ReferensiFixtures;
 
     protected $namespace;
@@ -52,9 +54,14 @@ final class ReferensiImporTest extends CIUnitTestCase
     {
         $admin = $this->makeStaff('admin1', 'admin');
 
-        $page = $this->actingAs($admin)->get('admin/referensi/sekolah/impor');
-        $page->assertOK();
-        $page->assertSee(lang('Referensi.importSubmit'));
+        $this->assertInertia($this->actingAs($admin)->get('admin/referensi/sekolah/impor'), 'Referensi/Impor', function (array $props): void {
+            $this->assertSame(lang('Referensi.importTitle'), $props['title']);
+            $this->assertNull($props['report']);
+            $this->assertSame(url_to('referensi.impor'), $props['links']['upload']);
+            $this->assertSame(url_to('referensi.impor.contoh'), $props['links']['template']);
+            $this->assertGreaterThan(0, $props['limits']['maxBytes']);
+            $this->assertSame(lang('Referensi.importSubmit'), $props['t']['Referensi']['importSubmit']);
+        });
 
         $csv = $this->actingAs($admin)->get('admin/referensi/sekolah/impor/contoh');
         $csv->assertOK();
@@ -78,8 +85,12 @@ final class ReferensiImporTest extends CIUnitTestCase
         $this->seeInDatabase('audit_logs', ['event' => 'schools_imported', 'subject_type' => 'ref_sekolah']);
 
         $page = $this->actingAs($admin)->withSession(['import_report' => $report])->get('admin/referensi/sekolah/impor');
-        $page->assertSee(lang('Referensi.importErrorsTitle'));
-        $page->assertSee(lang('Referensi.rowBadNpsn'));
+        $this->assertInertia($page, 'Referensi/Impor', function (array $props) use ($report): void {
+            $this->assertSame($report['created'], $props['report']['created']);
+            $this->assertSame('sekolah.csv', $props['report']['file']);
+            $this->assertCount(3, $props['report']['errors']);
+            $this->assertStringContainsString(lang('Referensi.rowBadNpsn'), json_encode($props['report']['errors'], JSON_UNESCAPED_UNICODE));
+        });
     }
 
     public function testWrongFilesAreRefusedKindly(): void

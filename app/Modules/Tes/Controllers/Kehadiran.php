@@ -133,11 +133,10 @@ class Kehadiran extends BaseController
             'active'   => (bool) $row['is_active'],
             'state'    => Attendance::hasEnded($row) ? 'ended' : (Attendance::isRunning($row) ? 'now' : 'later'),
             'counts'   => [
-                'seated'  => $filled,
-                'present' => $present,
-                'absent'  => $absent,
-                // withStats() has no "finished" count: every other seated participant has finished.
-                'finished' => max(0, $filled - $present - $absent - $pending),
+                'seated'   => $filled,
+                'present'  => $present,
+                'absent'   => $absent,
+                'finished' => (int) $row['finished'],
                 'pending'  => $pending,
             ],
             'url' => url_to('tes.kehadiran.sesi', (int) $row['id']),

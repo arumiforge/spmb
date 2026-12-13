@@ -21,7 +21,8 @@ return [
     'rangeDays'    => '{0} hari',
     'chartSummary' => 'Grafik {0} hari terakhir: {1} pengunjung dan {2} halaman dibuka. Hari paling ramai {3} dengan {4} pengunjung.',
     'chartEmpty'   => 'Grafik {0} hari terakhir: belum ada pengunjung.',
-    'tableToggle'  => 'Lihat angka per hari',
+    'tableToggle'  => 'Lihat sebagai tabel',
+    'tableHide'    => 'Sembunyikan tabel',
     'colDate'      => 'Tanggal',
 
     'pagesTitle' => 'Halaman paling sering dibuka',
@@ -46,6 +47,7 @@ return [
     'showInFooter'      => 'Tampilkan jumlah pengunjung di bagian bawah website',
     'showInFooterHelp'  => 'Pengunjung hari ini, bulan ini, dan sejak awal tampil kecil di bagian paling bawah setiap halaman website.',
     'retentionDays'     => 'Simpan data per halaman selama (hari)',
+    'retentionRange'    => 'Isi angka {0} sampai {1}.',
     'retentionDaysHelp' => 'Jumlah pengunjung per hari selalu disimpan. Angka per halaman yang lebih lama dari ini dihapus otomatis. Bawaan: 400 hari.',
     'save'              => 'Simpan pengaturan',
     'settingsSaved'     => 'Pengaturan statistik pengunjung berhasil disimpan.',

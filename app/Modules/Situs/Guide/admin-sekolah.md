@@ -3,12 +3,12 @@
 Halaman [Tanya Jawab](/tanya-jawab) berisi pertanyaan yang sering diajukan orang tua, dikelompokkan per topik. Halaman ini muncul di menu website setelah ada pertanyaan yang ditampilkan.
 
 1. Di menu kiri, pilih **Tanya jawab** di bagian Website.
-2. Tekan **Tambah pertanyaan**, atau **Ubah** pada pertanyaan yang sudah ada.
+2. Tekan **Tambah pertanyaan**. Untuk mengubah pertanyaan yang sudah ada, tekan tombol titik tiga di sampingnya, lalu pilih **Ubah**.
 3. Pilih topik yang sudah ada atau tulis topik baru.
 4. Tulis pertanyaan seperti orang tua bertanya, lalu tulis jawabannya.
 5. Centang **Tampilkan di website** jika jawabannya sudah siap dibaca.
 6. Tekan **Simpan pertanyaan**.
-7. Atur urutan dengan tombol panah. Panah di samping nama topik memindahkan seluruh topik.
+7. Atur urutan dengan menyeret pegangan (ikon titik-titik) di kiri pertanyaan, atau tekan tombol panah. Pegangan dan panah di samping nama topik memindahkan seluruh topik. Urutan baru langsung tersimpan.
 
 > **Tips:** Jawaban yang baik itu singkat. Jika informasinya sudah ada di halaman lain, tulis tautannya, misalnya `[jadwal pendaftaran](/jadwal)`. Dengan begitu jawaban selalu sesuai dengan data terbaru.
 
@@ -20,7 +20,7 @@ Cara menulis jawaban:
 - `{nama_sekolah}` diganti nama sekolah dan `{tahun_ajaran}` diganti tahun ajaran.
 
 - Jika pertanyaan bertanda **Perlu dilengkapi**, maka jawabannya masih berisi bagian `[ISI SEKOLAH: ...]`. Ganti bagian itu dengan informasi dari sekolah, lalu tampilkan.
-- Jika sebuah pertanyaan sementara tidak berlaku, tekan **Sembunyikan**. Pertanyaan tetap tersimpan dan bisa ditampilkan lagi.
+- Jika sebuah pertanyaan sementara tidak berlaku, tekan tombol titik tiga di sampingnya, lalu pilih **Sembunyikan**. Pertanyaan tetap tersimpan dan bisa ditampilkan lagi.
 
 
 ## Menampilkan berita singkat di website
@@ -35,12 +35,12 @@ Berita singkat adalah kabar pendek yang muncul di bawah menu, di semua halaman w
 6. Tekan **Simpan berita**.
 7. Di bagian **Tampilan**, nyalakan **Tampilkan berita singkat di website**, lalu tekan **Simpan tampilan**.
 
-Atur urutan berita dengan tombol panah. **Lama tiap berita** menentukan berapa detik satu berita tampil sebelum berganti (bawaan 5 detik).
+Atur urutan berita dengan menyeret pegangan (ikon titik-titik) atau dengan tombol panah. Urutan baru langsung tersimpan. **Lama tiap berita** menentukan berapa detik satu berita tampil sebelum berganti (bawaan 5 detik).
 
 > **Tips:** Tulis berita sesingkat mungkin. Di layar HP, berita yang lebih dari tiga baris terpotong.
 
 - Jika berita tidak muncul di website, maka periksa apakah berita singkat sudah dinyalakan, berita berstatus **Tampil**, dan tanggal hari ini ada di antara tanggal tampilnya.
-- Jika sebuah berita sementara tidak berlaku, tekan **Sembunyikan**. Berita tetap tersimpan dan bisa ditampilkan lagi.
+- Jika sebuah berita sementara tidak berlaku, tekan tombol titik tiga di sampingnya, lalu pilih **Sembunyikan**. Berita tetap tersimpan dan bisa ditampilkan lagi.
 
 ## Membuat popup di halaman depan
 
@@ -74,7 +74,7 @@ Di bagian paling bawah setiap halaman website ada kolom **Tautan**. Bawaannya be
 3. Isi **Tulisan tautan**, misalnya "Website yayasan".
 4. Isi **Alamat tautan**: halaman di website ini, misalnya `/jadwal`, atau alamat lengkap yang diawali `https://`.
 5. Tekan **Simpan tautan**.
-6. Atur urutan dengan tombol panah, atau tekan **Sembunyikan** untuk menyembunyikan tautan.
+6. Atur urutan dengan menyeret pegangan (ikon titik-titik) atau dengan tombol panah. Untuk menyembunyikan, mengubah, atau menghapus tautan, tekan tombol titik tiga di sampingnya.
 
 Tekan **Kembalikan ke bawaan** jika ingin memakai daftar bawaan lagi.
 

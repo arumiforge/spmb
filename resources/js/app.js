@@ -9,7 +9,6 @@ import { initLipatan } from './lipatan.js';
 import { initGuardianChoice, initWizards } from './wizard.js';
 import { initBerita } from './berita.js';
 import { initPopup } from './popup.js';
-import { initWilayah } from './wilayah.js';
 import { initAsisten } from './asisten.js';
 
 const storage = {
@@ -139,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initDialogs();
     initTanggal();
     initGuardianChoice();
-    initWilayah();
     initWizards();
     initFolds();
     initLipatan();

@@ -15,7 +15,8 @@ use Tests\Support\Database\FastDatabase;
 use Tests\Support\InertiaAssertions;
 
 /**
- * Friendly Indonesian 404 and 500 pages.
+ * Friendly 403, 404 and 500 pages: the React page `App/Error` for full loads and Inertia visits, and the
+ * self-contained fallback.
  *
  * @internal
  */
@@ -52,30 +53,44 @@ final class ErrorPagesTest extends CIUnitTestCase
         return $user;
     }
 
-    public function testVisitorSeesFriendlyNotFoundPageInPublicLayout(): void
+    /**
+     * The Inertia page object inside a full HTML page.
+     *
+     * @return array<string, mixed>
+     */
+    private function pageIn(string $html): array
+    {
+        $this->assertSame(1, preg_match('#<script data-page="app" type="application/json">(.*?)</script>#s', $html, $m), 'no Inertia page object');
+
+        return json_decode($m[1], true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    public function testVisitorSeesTheReactNotFoundPageWithWhatsApp(): void
     {
         setting('School.whatsapp', '0812 3456 7890');
 
         $result = $this->get('halaman-yang-tidak-ada');
 
         $result->assertStatus(404);
-        $result->assertSee(lang('App.notFoundTitle'));
-        $result->assertSee(lang('App.backHome'));
-        $result->assertSee(lang('App.staffLogin')); // public footer
-        $result->assertSee('https://wa.me/6281234567890');
-        $result->assertSee('assets/img/state/tidak-ditemukan.webp');
+        $result->assertSee(lang('App.notFoundTitle')); // <title>
         $result->assertDontSee('PageNotFoundException');
+        $page = $this->pageIn($result->getBody());
+        $this->assertSame('App/Error', $page['component']);
+        $this->assertSame(404, $page['props']['status']);
+        $this->assertSame('6281234567890', $page['props']['whatsapp']);
     }
 
-    public function testSignedInStaffSeesNotFoundPageInAdminLayout(): void
+    public function testSignedInStaffGetTheSamePageWithoutWhatsApp(): void
     {
+        setting('School.whatsapp', '0812 3456 7890');
+
         $result = $this->actingAs($this->makeStaff())->get('admin/halaman-yang-tidak-ada');
 
         $result->assertStatus(404);
-        $result->assertSee(lang('App.notFoundTitle'));
-        $result->assertSee(lang('App.backDashboard'));
-        $result->assertSee(lang('App.mainMenu')); // admin sidebar
-        $result->assertDontSee('wa.me');
+        $page = $this->pageIn($result->getBody());
+        $this->assertSame('App/Error', $page['component']);
+        $this->assertSame('', $page['props']['whatsapp']);
+        $result->assertDontSee('nav-bawah');
     }
 
     public function testNotFoundThrownByAControllerUsesTheSamePage(): void
@@ -88,7 +103,7 @@ final class ErrorPagesTest extends CIUnitTestCase
         $result = $this->actingAs($admin)->get('admin/pengguna/999999/ubah');
 
         $result->assertStatus(404);
-        $result->assertSee(lang('App.notFoundTitle'));
+        $this->assertSame(404, $this->pageIn($result->getBody())['props']['status']);
     }
 
     public function testServerErrorPageIsFriendlyAndHidesDetails(): void
@@ -100,9 +115,7 @@ final class ErrorPagesTest extends CIUnitTestCase
         $html = (string) ob_get_clean();
 
         $this->assertStringContainsString(lang('App.serverErrorTitle'), $html);
-        $this->assertStringContainsString(lang('App.reload'), $html);
-        $this->assertStringContainsString('assets/img/state/gangguan-sistem.webp', $html);
-        $this->assertStringContainsString(lang('App.staffLogin'), $html); // public layout, not the fallback
+        $this->assertSame(500, $this->pageIn($html)['props']['status']); // the React page, not the fallback
         $this->assertStringNotContainsString('Exception', $html);
     }
 
@@ -139,12 +152,13 @@ final class ErrorPagesTest extends CIUnitTestCase
         $this->assertReactError($this->actingAs($this->makeStaff())->withHeaders($this->inertiaHeaders())->get('admin/akses-ditolak')->response(), 403);
     }
 
-    public function testDeniedPageForFullVisitsStaysPhp(): void
+    public function testDeniedPageForFullVisitsIsTheReactPage(): void
     {
         $html = $this->actingAs($this->makeStaff())->get('admin/akses-ditolak');
         $html->assertStatus(403);
         $html->assertSee(lang('App.deniedTitle'));
         $this->assertSame('', $html->response()->getHeaderLine('X-Inertia'));
+        $this->assertSame('App/Error', $this->pageIn($html->getBody())['component']);
     }
 
     public function testServerErrorOnInertiaVisitGetsTheReactErrorPage(): void

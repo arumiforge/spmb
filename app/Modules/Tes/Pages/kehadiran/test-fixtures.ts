@@ -39,6 +39,7 @@ export const scanHere = (overrides: Partial<ScanResult['applicant']> = {}): Scan
         seat: 1,
         status: 'pending',
         attendedAt: null,
+        photo: null,
         ...overrides,
     },
     message: null,

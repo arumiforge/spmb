@@ -58,6 +58,11 @@ export interface DataTableProps<TData extends RowData> {
     /** Accessible name of the table, e.g. "Daftar pengguna". */
     caption?: string;
     getRowId?: (row: TData, index: number) => string;
+    /**
+     * Card layout for phones: when given, screens below `md` show one card per row (this content) instead of
+     * the table, which then only shows from `md` up. Without it the table scrolls sideways in its border.
+     */
+    card?: (row: TData) => ReactNode;
     className?: string;
 }
 
@@ -81,6 +86,7 @@ export function DataTable<TData extends RowData>({
     empty,
     caption,
     getRowId,
+    card,
     className,
 }: DataTableProps<TData>) {
     const k = useKitText();
@@ -227,7 +233,25 @@ export function DataTable<TData extends RowData>({
                 {toolbar && <div className="ms-auto flex flex-wrap items-center gap-2">{toolbar}</div>}
             </div>
 
-            <div className="overflow-hidden rounded-md border" aria-busy={loading || undefined}>
+            {card && data.length > 0 && (
+                <ul
+                    aria-label={caption}
+                    aria-busy={loading || undefined}
+                    data-slot="data-table-cards"
+                    className={cn('divide-y rounded-md border transition-opacity md:hidden', loading && 'opacity-60')}
+                >
+                    {table.getRowModel().rows.map((row) => (
+                        <li key={row.id} className="px-4 py-3">
+                            {card(row.original)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div
+                className={cn('overflow-hidden rounded-md border', card && data.length > 0 && 'hidden md:block')}
+                aria-busy={loading || undefined}
+            >
                 <Table aria-label={caption} className={cn('transition-opacity', loading && 'opacity-60')}>
                     <TableHeader>
                         {table.getHeaderGroups().map((group) => (

@@ -65,6 +65,8 @@ Bundled into `public/build/assets/` by Vite:
 | zod | MIT | Form validation schemas (stage 2) |
 | @tanstack/react-table, @tanstack/table-core | MIT | DataTable kit, server-side pagination/sort/filter (stage 2) |
 | sonner | MIT | Toaster for flash messages (stage 2) |
+| recharts | MIT | Charts on Statistik and Analitik (stage 10) |
+| @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities | MIT | Drag to order on the Situs and Asisten admin lists (stage 10) |
 | shadcn/ui component sources | MIT | Base primitives written into `resources/js/components/ui` following shadcn/ui (new-york, Radix) |
 
 Development only (build, types, lint, tests; not shipped): vite, @vitejs/plugin-react, @tailwindcss/vite,

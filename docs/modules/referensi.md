@@ -14,17 +14,17 @@ districts, villages) used for the applicant's address: table `ref_wilayah`, mode
 
 | Route | Permission | Purpose |
 | --- | --- | --- |
-| `GET /admin/referensi/sekolah` | `referensi.kelola` | List; filters `q` (name, NPSN, district, regency), `jenjang`, `kabupaten`, `status` (`aktif`/`nonaktif`); 25 per page |
-| `GET/POST /admin/referensi/sekolah/tambah` | `referensi.kelola` | Add one school (source `manual`) |
-| `GET/POST /admin/referensi/sekolah/{id}/ubah` | `referensi.kelola` | Edit; shows how many applicants chose it |
-| `POST /admin/referensi/sekolah/{id}/nonaktifkan`, `…/aktifkan` | `referensi.kelola` | Hide from / show again in the search (never deleted) |
-| `GET/POST /admin/referensi/sekolah/impor` | `referensi.kelola` | CSV/XLSX upload (max 5 MB, 25 000 rows) with a row-level report |
+| `GET /admin/referensi/sekolah` | `referensi.kelola` | React page `Referensi/Sekolah`: server-paged table (TableParams): `q` (name, NPSN, district, regency), `filter[jenjang]`, `filter[provinsi]`, `filter[kabupaten]` (only inside a chosen province), `filter[status]` (`aktif`/`nonaktif`), `sort` `nama`/`npsn`; old `?jenjang=`/`kabupaten=`/`status=` addresses redirect to the new keys |
+| `GET/POST /admin/referensi/sekolah/tambah` | `referensi.kelola` | Add one school (source `manual`); the GET opens the list with the add dialog |
+| `GET/POST /admin/referensi/sekolah/{id}/ubah` | `referensi.kelola` | Edit; the GET opens the list with the edit dialog (state, source, how many applicants chose it); saving returns to the list address in `Referer` (same search and page), else the plain list |
+| `POST /admin/referensi/sekolah/{id}/nonaktifkan`, `…/aktifkan` | `referensi.kelola` | Hide from / show again in the search (never deleted); back to the list like an edit |
+| `GET/POST /admin/referensi/sekolah/impor` | `referensi.kelola` | React page `Referensi/Impor`: CSV/XLSX upload (FileDrop, max 5 MB, 25 000 rows) with a row-level report (prop `report`, from the session after the POST) |
 | `GET /admin/referensi/sekolah/impor/contoh` | `referensi.kelola` | Example CSV |
-| `GET /admin/referensi/sekolah-lain` | `referensi.kelola` | School names typed by applicants (`previous_school_id` null), grouped with counts |
-| `GET/POST /admin/referensi/sekolah-lain/petakan` | `referensi.kelola` | Map one typed name to a list entry: all unmapped applicants with that name get `previous_school_id` |
+| `GET /admin/referensi/sekolah-lain` | `referensi.kelola` | React page `Referensi/SekolahLain`: school names typed by applicants (`origin_school_id` null), grouped with counts; server-paged, search `q`, `sort` `jumlah`/`nama` |
+| `GET/POST /admin/referensi/sekolah-lain/petakan` | `referensi.kelola` | React page `Referensi/Petakan`: map one typed name to a list entry (suggestions from `SchoolModel::search()`, more through `/sekolah-asal/cari`); all unmapped applicants with that name get `origin_school_id` |
 | `POST /admin/referensi/sekolah-lain/tambah` | `referensi.kelola` | Add the school to the list and map it in one step |
 | `GET /sekolah-asal/cari?q=` | public | JSON search for the registration form (below) |
-| `GET /admin/referensi/alamat` | `referensi.kelola` | Alamat pendaftar: state of the region list, applicants with/without region codes; `?pratinjau=1` previews the matching of typed addresses |
+| `GET /admin/referensi/alamat` | `referensi.kelola` | React page `Referensi/Alamat` (Alamat pendaftar): state of the region list, applicants with/without region codes; `?pratinjau=1` previews the matching of typed addresses |
 | `POST /admin/referensi/alamat` | `referensi.kelola` | Saves the matching (AddressBackfill); `mirip=0` = exact names only |
 | `GET /wilayah/daftar?induk=` | public | JSON children of a region (no `induk`: provinces) for the address picker |
 | `GET /wilayah/cari?q=` | public | JSON search of districts and villages with the full path |
@@ -33,6 +33,14 @@ Audit: list edits go through `SchoolModel` (`Auditable`). Imports write in bulk 
 `schools_imported` event (counts, source, file name). Mapping updates applicants through
 `ApplicantModel` (one `updated` entry per applicant) and logs `school_mapped` on the school.
 
+## Admin pages (React, overhaul stage 10)
+
+`app/Modules/Referensi/Pages/`: `Sekolah.tsx` (table, filters, add/edit dialog with `sekolah/SchoolForm.tsx`,
+row menu), `Impor.tsx`, `SekolahLain.tsx`, `Petakan.tsx`, `Alamat.tsx`; helpers in `Pages/sekolah/`. Vitest tests sit
+next to each page. The school list never loads the 177k rows: one COUNT plus one LIMIT query on `ref_sekolah`, the
+province list from a DISTINCT on `province`, regencies only for the chosen province, and the applicant count per
+school in one grouped query for the rows on the page.
+
 ## Interface for other modules
 
 - `GET /sekolah-asal/cari?q=<text>` → `[{"id", "npsn", "name", "level", "district", "regency", "label"}]`.
@@ -40,11 +48,8 @@ Audit: list edits go through `SchoolModel` (`Auditable`). Imports write in bulk 
   first, then names starting with the text, then names matching more words. Every word must start
   a word of the name, district or regency (or the start of the NPSN); `sdn`/`min`/`mis` are expanded.
   Throttled per IP: `Referensi.searchPerMinute` (30) → HTTP 429 `{"message"}`.
-- View `Modules\Referensi\Views\partials\school_picker` with one array
-  `picker = ['id' => ?int, 'name' => ?string, 'error' => ?string, 'required' => bool]`.
-  Posts `previous_school_id` (hidden) and `previous_school_name` (text). Without JavaScript it is
-  a plain text field; with JavaScript an ARIA 1.2 combobox (arrow keys, Enter, Escape) with a last
-  option "Sekolah saya tidak ada di daftar". One picker per page. `old()` values win.
+- The registration form's own React school picker (`Modules/Pendaftaran/Pages/daftar`) posts `origin_school_id`
+  and `origin_school_name`; the PHP partial `school_picker` was removed in overhaul stage 10.
 - `SchoolModel::fromPicker($id, $name)` → `['previous_school_id' => ?int, 'previous_school_name' => ?string]`:
   keeps the id only if the school is active and the text is still its name or label (an edited
   text becomes free text); an exact name of exactly one active school counts as chosen.
@@ -204,27 +209,13 @@ The full list of Indonesian administrative regions ships as default data, like t
   (`School.regionCode`), districts before villages. Words written together are tried when nothing matches
   ("getas pejaten" → "Getaspejaten"). Throttled: `Referensi.regionSearchPerMinute` (60); cached for an hour.
 
-### Address picker (`Views/partials/region_picker.php`, `resources/js/wilayah.js`)
+### Address picker
 
-Used by Pendaftaran's `applicant_fields` partial in the address section of the public form, the offline add/edit form
-and the applicant's correction page, when `RegionInput::available()` (module on and the list loaded).
-
-- Four selects, province → regency/city → district → village, posted as `province_code`, `regency_code`,
-  `district_code`, `village_code`; each loads its options when the one above changes. Above them a
-  "Cari desa atau kelurahan" combobox (ARIA 1.2: arrow keys, Enter, Escape) fills all four at once.
-- Progressive enhancement: the selects and the search are rendered `disabled` inside a `hidden` block and the old
-  text fields (`province`, `regency`, `district`, `village`) show. The script switches the selects on and the text
-  fields off ("pilih" mode). "Tempat saya tidak ada di daftar, ketik sendiri" switches to the text fields ("ketik"
-  mode; chosen names are copied into empty fields) and back. A disabled control is not posted, so the server gets
-  codes or text, never both. A text round trip opens in "ketik" mode. A saved address typed by hand (text without
-  codes) is matched with exact names first: the matching levels are preselected, and the picker opens in "pilih" mode
-  when every typed level matched, otherwise in "ketik" mode with the text.
-- Options are rendered on the server for the chosen codes (after a validation error, for a saved applicant, or the
-  school's own province and regency on a fresh form when `School.regionCode` is set), so the picker is complete
-  before the script loads anything.
-- A level is required when its field or a field below it is required (Pendaftaran field modes). Levels hidden by the
-  settings but needed as parents of a shown level still show as selects; their codes are saved, their text is not.
-- The wizard summary reads the selects; the search box is skipped (`data-ringkas-lewati`).
+The PHP partial `Views/partials/region_picker.php` was removed in overhaul stage 10; the registration forms use the
+React region picker of `Modules/Pendaftaran/Pages/daftar`, which posts the same `province_code` … `village_code`
+fields (or the typed text) read by `RegionInput`. The admin school form (`Referensi/Sekolah`, `Referensi/Petakan`)
+stores names, not codes, so it has a single "Cari kecamatan atau desa" search (`/wilayah/cari`) that fills the
+province, regency, district and village text fields.
 
 ### Reading the post (`Libraries/RegionInput.php`)
 

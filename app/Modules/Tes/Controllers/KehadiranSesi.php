@@ -10,6 +10,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use DomainException;
+use Modules\Kartu\Services\CardPdf;
 use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
@@ -100,6 +101,49 @@ class KehadiranSesi extends BaseController
         }
 
         return self::openWith($id, (int) $found['applicant']['id']);
+    }
+
+    /**
+     * GET admin/tes/kehadiran/foto/{registration id}: the card photo (JPEG) of a test participant, so staff with
+     * tes.kehadiran only can compare the face while scanning. Only for a registration with a test seat that is
+     * not cancelled; never cached by the browser or a proxy. 404 otherwise (no photo, Berkas or Kartu off).
+     */
+    public function photo(int $registrationId): ResponseInterface
+    {
+        $path = self::photoPath($registrationId);
+
+        if ($path === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $this->response->removeHeader('Cache-Control');
+
+        return $this->response
+            ->setHeader('Content-Type', 'image/jpeg')
+            ->setHeader('Cache-Control', 'private, no-store')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setBody((string) file_get_contents($path));
+    }
+
+    /**
+     * Absolute path of the card photo of a seated, not cancelled participant, or null.
+     */
+    private static function photoPath(int $registrationId): ?string
+    {
+        if (! service('modules')->isEnabled('Kartu')) {
+            return null;
+        }
+
+        $applicant = model(RegistrationModel::class, false)->withStudent($registrationId);
+
+        if ($applicant === null || $applicant['status'] === 'cancelled'
+                                || model(TestAssignmentModel::class, false)->forRegistration($registrationId) === null) {
+            return null;
+        }
+
+        $path = CardPdf::photoPath($applicant);
+
+        return $path !== null && is_file($path) ? $path : null;
     }
 
     /**
@@ -222,6 +266,7 @@ class KehadiranSesi extends BaseController
                 'seat'       => $here && $seat['seat_number'] !== null ? (int) $seat['seat_number'] : null,
                 'status'     => $here ? (string) $seat['status'] : null,
                 'attendedAt' => $here && $seat['attended_at'] !== null ? self::clock((string) $seat['attended_at']) : null,
+                'photo'      => $seat !== null && self::photoPath($registrationId) !== null ? url_to('tes.kehadiran.foto', $registrationId) : null,
             ],
             'message' => match ($state) {
                 'elsewhere'   => lang('TesKehadiran.scanElsewhere', [$name]),

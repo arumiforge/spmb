@@ -45,11 +45,13 @@ class Auth extends ShieldAuth
      * --------------------------------------------------------------------
      * View files
      * --------------------------------------------------------------------
+     * Sign-in and the TOTP step are React pages (App/Auth/*, D-142); the old PHP views and layout are gone
+     * (overhaul stage 10), so Shield's own views stay configured for the routes it would still serve.
      */
     public array $views = [
-        'login'                       => 'auth/login',
+        'login'                       => '\CodeIgniter\Shield\Views\login',
         'register'                    => '\CodeIgniter\Shield\Views\register',
-        'layout'                      => 'layouts/auth',
+        'layout'                      => '\CodeIgniter\Shield\Views\layout',
         'action_email_2fa'            => '\CodeIgniter\Shield\Views\email_2fa_show',
         'action_email_2fa_verify'     => '\CodeIgniter\Shield\Views\email_2fa_verify',
         'action_email_2fa_email'      => '\CodeIgniter\Shield\Views\Email\email_2fa_email',
