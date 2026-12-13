@@ -24,7 +24,7 @@ import { Icon } from '@/icons/Icon';
 import { cn } from '@/lib/utils';
 
 /** Texts of the kit in plain Indonesian; `{label}`, `{position}` and `{total}` are filled in. */
-export const sortableDefaults = {
+const sortableDefaults = {
     handle: 'Seret untuk mengurutkan: {label}',
     moveUp: 'Pindah ke atas: {label}',
     moveDown: 'Pindah ke bawah: {label}',
