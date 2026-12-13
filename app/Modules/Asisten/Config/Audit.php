@@ -8,6 +8,7 @@ return [
     'settingGroups' => [
         'Asisten'             => 'Tanya Asisten',
         'AsistenQuickChoices' => 'Pilihan cepat Tanya Asisten',
+        'AsistenProviders'    => 'Koneksi AI',
     ],
     'boolFields' => ['enabled', 'aiEnabled', 'is_active'],
     'fields'     => [
@@ -22,6 +23,7 @@ return [
         'maxLength'         => 'Panjang pertanyaan paling banyak',
         'extraInstructions' => 'Instruksi tambahan untuk AI',
         'choices'           => 'Daftar pilihan cepat',
+        'order'             => 'Urutan',
         'base_url'          => 'Alamat dasar (base URL)',
         'model'             => 'Model',
         'api_key'           => 'API key',

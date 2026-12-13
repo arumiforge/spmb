@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace Modules\Situs\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\TranslationInput;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
+use Modules\Situs\Libraries\AdminPage;
 use Modules\Situs\Libraries\PopupFiles;
 use Modules\Situs\Libraries\SiteLink;
 use Modules\Situs\Services\HomePopup;
 
 /**
- * The home page popup: admin form (permission situs.kelola, settings
- * Situs.popup*) and the public routes that serve its image and attachment
- * from writable/uploads/situs/.
+ * The home page popup: admin form (React page `Situs/Admin/Popup`, permission situs.kelola, settings
+ * Situs.popup*) and the public routes that serve its image and attachment from writable/uploads/situs/.
  */
 class Popup extends BaseController
 {
@@ -32,19 +33,44 @@ class Popup extends BaseController
     private const ATTACHMENT_MIMES = 'application/pdf,application/msword,application/vnd.ms-office,application/vnd.ms-excel,application/CDFV2,application/x-ole-storage,'
         . 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip';
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
         $s = HomePopup::settings();
 
-        return view('Modules\Situs\Views\admin\popup', [
+        return Inertia::render('Situs/Admin/Popup', [
             'title'       => lang('Situs.popupAdminTitle'),
-            'subtitle'    => lang('Situs.popupAdminIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => lang('Situs.qaMenuGroup')], ['label' => lang('Situs.popupAdminTitle')]],
-            'popup'       => $s,
-            'live'        => HomePopup::isLive(),
-            'imageUrl'    => PopupFiles::path($s['image']) !== null ? site_url('popup/gambar') . '?v=' . substr(md5($s['image']), 0, 8) : null,
-            'attachment'  => PopupFiles::path($s['attachment']) !== null ? PopupFiles::downloadName($s['attachmentName'], $s['attachment']) : null,
-        ]);
+            'description' => lang('Situs.popupAdminIntro'),
+            'breadcrumbs' => AdminPage::breadcrumbs(lang('Situs.popupAdminTitle')),
+            'values'      => [
+                'enabled'     => $s['enabled'],
+                'title'       => $s['title'],
+                'text'        => $s['text'],
+                'buttonLabel' => $s['buttonLabel'],
+                'buttonUrl'   => $s['buttonUrl'],
+                'startsOn'    => $s['startsOn'],
+                'endsOn'      => $s['endsOn'],
+                'frequency'   => $s['frequency'],
+            ] + AdminPage::translations($s, ['title', 'text', 'buttonLabel']),
+            'state'      => HomePopup::isLive() ? 'live' : ($s['enabled'] ? 'waiting' : 'off'),
+            'image'      => PopupFiles::path($s['image']) !== null ? site_url('popup/gambar') . '?v=' . substr(md5($s['image']), 0, 8) : null,
+            'attachment' => PopupFiles::path($s['attachment']) !== null
+                ? ['name' => PopupFiles::downloadName($s['attachmentName'], $s['attachment']), 'url' => url_to('situs.popup.lampiran')]
+                : null,
+            'frequencies' => array_map(static fn (string $key, string $label): array => ['value' => $key, 'label' => lang('Situs.' . $label)], array_keys(HomePopup::FREQUENCIES), HomePopup::FREQUENCIES),
+            'locales'     => AdminPage::locales(),
+            'limits'      => [
+                'title'        => 120,
+                'text'         => 3000,
+                'buttonLabel'  => 40,
+                'buttonUrl'    => 255,
+                'imageKb'      => PopupFiles::IMAGE_MAX_KB,
+                'attachmentKb' => PopupFiles::ATTACHMENT_MAX_KB,
+            ],
+            'links' => [
+                'action'  => url_to('situs.popup.admin'),
+                'preview' => site_url('/') . '?popup=pratinjau',
+            ],
+        ], lang: ['Situs', 'App']);
     }
 
     public function update(): RedirectResponse

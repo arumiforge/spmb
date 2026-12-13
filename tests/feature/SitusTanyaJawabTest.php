@@ -118,21 +118,32 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         $this->actingAs($panitia)->post("admin/tanya-jawab/{$id}/tampilkan", ['tampil' => '0'])->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->seeInDatabase('site_questions', ['id' => $id, 'deleted_at' => null, 'is_published' => 1]);
 
-        $page = $this->actingAs($this->makeUser('admin1', 'admin'))->get('admin/tanya-jawab');
-        $page->assertOK();
-        $page->assertSee('Tanya jawab');
-        $page->assertSee('aria-label="Breadcrumb"');
-        $page->assertSee('Berapa biayanya?');
-        $page->assertSee('Perlu dilengkapi');
-        $page->assertSee('1 pertanyaan masih punya bagian [ISI SEKOLAH]');
-        $this->assertLessThan(strpos($page->getBody(), 'Biaya</h2>'), strpos($page->getBody(), 'Pendaftaran</h2>'));
+        $this->actingAs($this->makeUser('tes1', 'petugas_tes'))->get('admin/tanya-jawab')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($this->makeUser('pimpinan1', 'pimpinan'))->get('admin/tanya-jawab')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($panitia)->post('admin/tanya-jawab/urutkan', ['ids' => [(string) $id]])->assertRedirectTo(site_url('admin/akses-ditolak'));
+
+        $this->assertInertia($this->actingAs($this->makeUser('super1', 'superadmin'))->get('admin/tanya-jawab'), 'Situs/Admin/TanyaJawab');
+        $this->assertInertia($this->actingAs($this->makeUser('admin1', 'admin'))->get('admin/tanya-jawab'), 'Situs/Admin/TanyaJawab', function (array $props) use ($id): void {
+            $this->assertSame('Tanya jawab', $props['title']);
+            $this->assertSame(['Dasbor', 'Website', 'Tanya jawab'], array_column($props['breadcrumbs'], 'label'));
+            $this->assertSame(['Pendaftaran', 'Biaya'], array_column($props['groups'], 'topic'));
+            $this->assertSame(['Berapa biayanya?', 'Ada beasiswa?'], array_column($props['groups'][1]['items'], 'question'));
+            $this->assertSame(1, $props['incomplete']);
+            $this->assertTrue($props['groups'][1]['items'][1]['incomplete']);
+            $this->assertSame($id, $props['groups'][1]['items'][0]['id']);
+            $this->assertSame(site_url("admin/tanya-jawab/{$id}/ubah"), $props['groups'][1]['items'][0]['links']['update']);
+            $this->assertNull($props['editing']);
+            $this->assertSame(site_url('admin/tanya-jawab/urutkan'), $props['links']['order']);
+            $this->assertSame(site_url('admin/tanya-jawab/topik/urutkan'), $props['links']['topicOrder']);
+        });
     }
 
     public function testAdminEmptyState(): void
     {
-        $page = $this->actingAs($this->makeUser('admin1', 'admin'))->get('admin/tanya-jawab');
-        $page->assertOK();
-        $page->assertSee('Belum ada pertanyaan');
+        $this->assertInertia($this->actingAs($this->makeUser('admin1', 'admin'))->get('admin/tanya-jawab'), 'Situs/Admin/TanyaJawab', function (array $props): void {
+            $this->assertSame([], $props['groups']);
+            $this->assertSame(0, $props['incomplete']);
+        });
     }
 
     public function testAdminAddsAQuestionIntoItsTopicAndItIsAudited(): void
@@ -140,7 +151,10 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         $this->seed();
         $admin = $this->makeUser('admin1', 'admin');
 
-        $this->actingAs($admin)->get('admin/tanya-jawab/tambah?topik=Biaya')->assertSee('value="Biaya"', null, false);
+        $this->assertInertia($this->actingAs($admin)->get('admin/tanya-jawab/tambah?topik=Biaya'), 'Situs/Admin/TanyaJawab', function (array $props): void {
+            $this->assertSame('new', $props['editing']);
+            $this->assertSame(['topic' => 'Biaya', 'question' => ''], $props['prefill']);
+        });
         $this->actingAs($admin)->post('admin/tanya-jawab/tambah', [
             'topic' => '  pendaftaran ', 'question' => 'Bisa lewat HP?', 'answer' => 'Bisa.', 'is_published' => '1',
         ])->assertRedirectTo(site_url('admin/tanya-jawab'));
@@ -196,23 +210,51 @@ final class SitusTanyaJawabTest extends CIUnitTestCase
         $this->assertSame('Pertanyaan tidak ditemukan. Mungkin sudah dihapus.', session('error'));
     }
 
+    public function testEditRouteOpensTheDialogWithTheQuestion(): void
+    {
+        $id = $this->seed()['Ada beasiswa?'];
+
+        $this->assertInertia($this->actingAs($this->makeUser('admin1', 'admin'))->get("admin/tanya-jawab/{$id}/ubah"), 'Situs/Admin/TanyaJawab', function (array $props) use ($id): void {
+            $this->assertSame($id, $props['editing']);
+            $row = $props['groups'][1]['items'][1];
+            $this->assertSame(['topic' => 'Biaya', 'question' => 'Ada beasiswa?', 'answer' => '[ISI SEKOLAH: jenis beasiswa]', 'is_published' => false], array_intersect_key($row['values'], array_flip(['topic', 'question', 'answer', 'is_published'])));
+        });
+    }
+
     public function testReorderQuestionsAndTopics(): void
     {
         $ids   = $this->seed();
         $admin = $this->makeUser('admin1', 'admin');
 
         // Inside a topic.
-        $this->actingAs($admin)->post('admin/tanya-jawab/' . $ids['Perlu membuat akun?'] . '/pindah', ['arah' => 'naik']);
+        $this->actingAs($admin)->post('admin/tanya-jawab/urutkan', ['ids' => [(string) $ids['Perlu membuat akun?'], (string) $ids['Bagaimana cara mendaftar?']]])
+            ->assertRedirectTo(site_url('admin/tanya-jawab'));
+        $this->assertSame('Urutan baru sudah disimpan.', session('message'));
+        $this->assertSame(['Perlu membuat akun?', 'Bagaimana cara mendaftar?', 'Berapa biayanya?', 'Ada beasiswa?'], $this->orderedQuestions());
+        $this->seeInDatabase('audit_logs', ['event' => 'updated', 'subject_type' => 'site_questions', 'subject_id' => (string) $ids['Perlu membuat akun?']]);
+
+        // Never across topics, never a part of a topic, never unknown ids.
+        foreach ([
+            [$ids['Bagaimana cara mendaftar?'], $ids['Berapa biayanya?']],
+            [$ids['Bagaimana cara mendaftar?']],
+            [$ids['Bagaimana cara mendaftar?'], $ids['Perlu membuat akun?'], 999],
+            [],
+        ] as $bad) {
+            $_SESSION = [];
+            $this->actingAs($admin)->post('admin/tanya-jawab/urutkan', ['ids' => array_map('strval', $bad)])->assertRedirectTo(site_url('admin/tanya-jawab'));
+            $this->assertNotNull(session('error'));
+        }
         $this->assertSame(['Perlu membuat akun?', 'Bagaimana cara mendaftar?', 'Berapa biayanya?', 'Ada beasiswa?'], $this->orderedQuestions());
 
-        // Never across topics.
-        $this->actingAs($admin)->post('admin/tanya-jawab/' . $ids['Bagaimana cara mendaftar?'] . '/pindah', ['arah' => 'turun']);
-        $this->assertSame(['Perlu membuat akun?', 'Bagaimana cara mendaftar?', 'Berapa biayanya?', 'Ada beasiswa?'], $this->orderedQuestions());
-
-        // Whole topic.
-        $this->actingAs($admin)->post('admin/tanya-jawab/topik/pindah', ['topik' => 'biaya', 'arah' => 'naik'])->assertRedirectTo(site_url('admin/tanya-jawab'));
+        // Whole topics.
+        $this->actingAs($admin)->post('admin/tanya-jawab/topik/urutkan', ['ids' => ['Biaya', 'Pendaftaran']])->assertRedirectTo(site_url('admin/tanya-jawab'));
         $this->assertSame(['Berapa biayanya?', 'Ada beasiswa?', 'Perlu membuat akun?', 'Bagaimana cara mendaftar?'], $this->orderedQuestions());
         $this->assertSame([10, 20, 30, 40], array_map('intval', array_column($this->questions->ordered(), 'sort_order')));
+
+        $_SESSION = [];
+        $this->actingAs($admin)->post('admin/tanya-jawab/topik/urutkan', ['ids' => ['Biaya']]);
+        $this->assertNotNull(session('error'));
+        $this->assertSame(['Berapa biayanya?', 'Ada beasiswa?', 'Perlu membuat akun?', 'Bagaimana cara mendaftar?'], $this->orderedQuestions());
     }
 
     /**

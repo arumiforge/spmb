@@ -5,60 +5,34 @@ declare(strict_types=1);
 namespace Modules\Asisten\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\Inertia\Inertia;
 use App\Libraries\Locales;
 use App\Libraries\TranslationInput;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Asisten\Libraries\AiGateway;
 use Modules\Asisten\Libraries\AvatarStorage;
 use Modules\Asisten\Libraries\QuickChoices;
+use Modules\Situs\Libraries\AdminPage;
 use Modules\Situs\Libraries\FooterLinks;
 use Modules\Situs\Libraries\SiteLink;
 use RuntimeException;
 
 /**
- * Website → Tanya Asisten (asisten.atur, Admin Sekolah, D-110): switch the widget on or off, the
- * greeting (with optional English/Arabic), the assistant picture and the quick choices. Changes are
+ * Website → Tanya Asisten (asisten.atur, Admin Sekolah, D-110; React page `Asisten/Admin/Pengaturan`): switch the
+ * widget on or off, the greeting (with optional English/Arabic), the assistant picture and the quick choices
+ * (added and edited in a dialog, put in order by dragging). Changes are
  * audited as settings_updated (groups Asisten and AsistenQuickChoices).
  */
 class Pengaturan extends BaseController
 {
-    private const LABEL_MAX  = 40;
-    private const ANSWER_MAX = 2000;
+    private const GREETING_MAX = 300;
+    private const LABEL_MAX    = 40;
+    private const ANSWER_MAX   = 2000;
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        $nav     = public_nav();
-        $choices = [];
-
-        foreach (QuickChoices::all() as $choice) {
-            $choices[] = $choice + ['available' => match ($choice['kind']) {
-                'link'     => FooterLinks::available((string) ($choice['url'] ?? ''), $nav),
-                'whatsapp' => (string) setting('School.whatsapp') !== '',
-                default    => true,
-            }];
-        }
-
-        $user = auth()->user();
-
-        return view('Modules\Asisten\Views\admin\pengaturan', [
-            'title'       => lang('Asisten.adminTitle'),
-            'subtitle'    => lang('Asisten.adminIntro'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Website'], ['label' => lang('Asisten.adminTitle')]],
-            'values'      => [
-                'enabled'     => setting('Asisten.enabled') ? '1' : '0',
-                'greeting'    => (string) setting('Asisten.greeting'),
-                'greeting_en' => (string) setting('Asisten.greeting_en'),
-                'greeting_ar' => (string) setting('Asisten.greeting_ar'),
-            ],
-            'greetingDefault' => lang('Asisten.greetingDefault', [(string) setting('School.name')]),
-            'picture'         => AvatarStorage::url(),
-            'choices'         => $choices,
-            'custom'          => QuickChoices::isCustom(),
-            'full'            => count($choices) >= QuickChoices::MAX,
-            'aiOn'            => AiGateway::available(),
-            'canAi'           => $user !== null && $user->can('asisten.ai'),
-            'hasWhatsapp'     => (string) setting('School.whatsapp') !== '',
-        ]);
+        return $this->page(null);
     }
 
     public function update(): RedirectResponse
@@ -67,9 +41,9 @@ class Pengaturan extends BaseController
             'greeting' => trim(str_replace("\r\n", "\n", (string) $this->request->getPost('greeting'))),
         ];
         $rules = [
-            'greeting' => ['label' => lang('Asisten.fieldGreeting'), 'rules' => 'permit_empty|max_length[300]'],
+            'greeting' => ['label' => lang('Asisten.fieldGreeting'), 'rules' => 'permit_empty|max_length[' . self::GREETING_MAX . ']', 'errors' => ['max_length' => lang('Asisten.greetingTooLong', [self::GREETING_MAX])]],
         ];
-        [$translations, $translationRules] = TranslationInput::read($this->request, ['greeting' => ['max' => 300, 'multiline' => true]], false);
+        [$translations, $translationRules] = TranslationInput::read($this->request, ['greeting' => ['max' => self::GREETING_MAX, 'multiline' => true]], false);
         $post += $translations;
 
         $picture = $this->request->getFile('avatar');
@@ -123,13 +97,16 @@ class Pengaturan extends BaseController
         return redirect()->route('asisten.admin')->with('message', lang('Asisten.pictureRemoved'));
     }
 
-    public function newChoice(): RedirectResponse|string
+    /**
+     * The page with the "Tambah pilihan" dialog open.
+     */
+    public function newChoice(): RedirectResponse|ResponseInterface
     {
         if (count(QuickChoices::all()) >= QuickChoices::MAX) {
             return redirect()->route('asisten.admin')->with('error', lang('Asisten.choicesFull', [QuickChoices::MAX]));
         }
 
-        return $this->choiceForm(null, ['kind' => 'link', 'label' => '', 'url' => '', 'answer' => '']);
+        return $this->page('new');
     }
 
     public function createChoice(): RedirectResponse
@@ -152,15 +129,16 @@ class Pengaturan extends BaseController
         return redirect()->route('asisten.admin')->with('message', lang('Asisten.choiceSaved'));
     }
 
-    public function editChoice(int $position): RedirectResponse|string
+    /**
+     * The page with the "Ubah pilihan" dialog of the choice at $position open.
+     */
+    public function editChoice(int $position): RedirectResponse|ResponseInterface
     {
-        $choice = QuickChoices::find($position);
-
-        if ($choice === null) {
+        if (QuickChoices::find($position) === null) {
             return redirect()->route('asisten.admin')->with('error', lang('Asisten.choiceNotFound'));
         }
 
-        return $this->choiceForm($position, $choice);
+        return $this->page($position);
     }
 
     public function updateChoice(int $position): RedirectResponse
@@ -192,18 +170,21 @@ class Pengaturan extends BaseController
         return redirect()->route('asisten.admin')->with('message', lang('Asisten.choiceSaved'));
     }
 
-    public function moveChoice(int $position): RedirectResponse
+    /**
+     * New order of the quick choices: `ids` are all positions (1-based) in the new order.
+     */
+    public function reorderChoices(): RedirectResponse
     {
         $choices = QuickChoices::all();
-        $index   = $position - 1;
-        $target  = $this->request->getPost('arah') === 'naik' ? $index - 1 : $index + 1;
+        $order   = AdminPage::order($this->request->getPost('ids'), range(1, max(count($choices), 1)));
 
-        if (isset($choices[$index], $choices[$target])) {
-            [$choices[$index], $choices[$target]] = [$choices[$target], $choices[$index]];
-            QuickChoices::save($choices, 'Urutan pilihan cepat Tanya Asisten diubah');
+        if ($order === null || $choices === []) {
+            return redirect()->route('asisten.admin')->with('error', lang('Asisten.orderInvalid'));
         }
 
-        return redirect()->to(url_to('asisten.admin') . '#pilihan-' . ($target + 1));
+        QuickChoices::save(array_map(static fn (int $position): array => $choices[$position - 1], $order), 'Urutan pilihan cepat Tanya Asisten diubah');
+
+        return redirect()->route('asisten.admin')->with('message', lang('Asisten.orderSaved'));
     }
 
     public function deleteChoice(int $position): RedirectResponse
@@ -229,23 +210,78 @@ class Pengaturan extends BaseController
     }
 
     /**
-     * @param array<string, string> $choice
+     * The React page `Asisten/Admin/Pengaturan`; $editing opens the add ('new') or edit (position) dialog.
      */
-    private function choiceForm(?int $position, array $choice): string
+    private function page(int|string|null $editing): ResponseInterface
     {
-        $isNew = $position === null;
+        $nav     = public_nav();
+        $choices = [];
+        $all     = QuickChoices::all();
+        $hasWa   = (string) setting('School.whatsapp') !== '';
 
-        return view('Modules\Asisten\Views\admin\pilihan_form', [
-            'title'       => lang($isNew ? 'Asisten.choiceAddTitle' : 'Asisten.choiceEditTitle'),
+        foreach ($all as $index => $choice) {
+            $position  = $index + 1;
+            $choices[] = [
+                'id'        => $position,
+                'kind'      => $choice['kind'],
+                'label'     => $choice['label'],
+                'url'       => (string) ($choice['url'] ?? ''),
+                'preview'   => mb_strimwidth((string) ($choice['answer'] ?? ''), 0, 110, '…'),
+                'available' => match ($choice['kind']) {
+                    'link'     => FooterLinks::available((string) ($choice['url'] ?? ''), $nav),
+                    'whatsapp' => $hasWa,
+                    default    => true,
+                },
+                'values' => [
+                    'kind'   => $choice['kind'],
+                    'label'  => $choice['label'],
+                    'url'    => (string) ($choice['url'] ?? ''),
+                    'answer' => (string) ($choice['answer'] ?? ''),
+                ] + AdminPage::translations($choice, ['label', 'answer']),
+                'links' => [
+                    'update' => url_to('asisten.pilihan.ubah', $position),
+                    'delete' => url_to('asisten.pilihan.hapus', $position),
+                ],
+            ];
+        }
+
+        $user = auth()->user();
+
+        return Inertia::render('Asisten/Admin/Pengaturan', [
+            'title'       => lang('Asisten.adminTitle'),
+            'description' => lang('Asisten.adminIntro'),
             'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
                 ['label' => 'Website'],
-                ['label' => lang('Asisten.adminTitle'), 'url' => 'admin/asisten'],
-                ['label' => lang($isNew ? 'Asisten.choiceCrumbAdd' : 'Asisten.choiceCrumbEdit')],
+                ['label' => lang('Asisten.adminTitle')],
             ],
-            'choice'   => $choice,
-            'position' => $position,
-        ]);
+            'values' => [
+                'enabled'  => (bool) setting('Asisten.enabled'),
+                'greeting' => (string) setting('Asisten.greeting'),
+            ] + AdminPage::translations(['greeting_en' => setting('Asisten.greeting_en'), 'greeting_ar' => setting('Asisten.greeting_ar')], ['greeting']),
+            'enabled'         => (bool) setting('Asisten.enabled'),
+            'greetingDefault' => lang('Asisten.greetingDefault', [(string) setting('School.name')]),
+            'picture'         => AvatarStorage::url(),
+            'choices'         => $choices,
+            'custom'          => QuickChoices::isCustom(),
+            'full'            => count($all) >= QuickChoices::MAX,
+            'max'             => QuickChoices::MAX,
+            'editing'         => $editing,
+            'aiOn'            => AiGateway::available(),
+            'hasWhatsapp'     => $hasWa,
+            'how'             => array_values((array) lang('Asisten.howItems')),
+            'locales'         => AdminPage::locales(),
+            'limits'          => ['greeting' => self::GREETING_MAX, 'label' => self::LABEL_MAX, 'answer' => self::ANSWER_MAX, 'url' => 255, 'pictureKb' => AvatarStorage::MAX_KB],
+            'links'           => [
+                'action'        => url_to('asisten.admin'),
+                'removePicture' => url_to('asisten.gambar.hapus'),
+                'create'        => url_to('asisten.pilihan.tambah'),
+                'order'         => url_to('asisten.pilihan.urutkan'),
+                'reset'         => url_to('asisten.pilihan.kembalikan'),
+                'ai'            => $user !== null && $user->can('asisten.ai') ? url_to('asisten.ai') : null,
+                'log'           => url_to('asisten.pertanyaan'),
+            ],
+        ], lang: ['Asisten', 'App']);
     }
 
     /**

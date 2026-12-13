@@ -30,13 +30,20 @@ the audited `SiteQuestionModel` (audit subject `site_questions`, labels in `Conf
 
 | URL | Action |
 | --- | --- |
-| `GET /admin/tanya-jawab` | List grouped by topic, badges *Tampil* / *Disembunyikan* / *Perlu dilengkapi*, empty state |
-| `GET/POST /admin/tanya-jawab/tambah` | Add (`?topik=` prefills the topic) |
-| `GET/POST /admin/tanya-jawab/{id}/ubah` | Edit |
-| `POST /admin/tanya-jawab/{id}/pindah` | `arah=naik\|turun`, inside the topic only |
-| `POST /admin/tanya-jawab/topik/pindah` | `topik`, `arah`: moves the whole topic |
+| `GET /admin/tanya-jawab` | React page `Situs/Admin/TanyaJawab`: topic cards with their questions, badges *Tampil* / *Disembunyikan* / *Perlu dilengkapi*, empty state |
+| `GET/POST /admin/tanya-jawab/tambah` | Add in a dialog (the GET opens the page with the dialog; `?topik=` and `?pertanyaan=` prefill it) |
+| `GET/POST /admin/tanya-jawab/{id}/ubah` | Edit in a dialog |
+| `POST /admin/tanya-jawab/urutkan` | `ids[]`: the new order of one topic's questions (all of them, nothing else) |
+| `POST /admin/tanya-jawab/topik/urutkan` | `ids[]`: every topic name in the new order |
 | `POST /admin/tanya-jawab/{id}/tampilkan` | `tampil=1\|0` show or hide |
 | `POST /admin/tanya-jawab/{id}/hapus` | Soft delete |
+
+Ordering (overhaul stage 10): the lists are put in order by dragging the handle, with the keyboard (Space,
+arrows, Space) or the move buttons (`SortableList` kit). Each drop posts the whole new order to the list's
+`urutkan` route; `Libraries/AdminPage::order()` accepts it only when the ids are exactly the list's current ids
+(otherwise the page says the list has just changed and asks to reload), and the order is saved in one transaction (audited per changed row for
+questions and news, one `settings_updated` for footer links). The older one-step `pindah` routes are gone.
+The add/edit forms are dialogs; their optional English/Arabic fields (D-109) fold under "Terjemahan (tidak wajib)".
 
 ## Table `site_questions`
 
@@ -69,11 +76,11 @@ Internal paths are printed with `site_url()`; external links open in a new tab.
 
 | URL | Action |
 | --- | --- |
-| `GET /admin/berita-singkat` | Switch and speed card, then the list with badges *Tampil* / *Disembunyikan* / *Belum waktunya* / *Sudah lewat* and the dates |
+| `GET /admin/berita-singkat` | React page `Situs/Admin/BeritaSingkat`: switch and speed card, then the list with badges *Tampil* / *Disembunyikan* / *Belum waktunya* / *Sudah lewat* and the dates |
 | `POST /admin/berita-singkat/pengaturan` | `enabled` (0/1) → `Situs.newsEnabled` (default off), `interval` 3–30 seconds → `Situs.newsInterval` (default 5) |
-| `GET/POST /admin/berita-singkat/tambah` | Add: `text` (max 160), `url` (optional), `starts_on` / `ends_on` (optional, inclusive), `is_active` |
-| `GET/POST /admin/berita-singkat/{id}/ubah` | Edit |
-| `POST /admin/berita-singkat/{id}/pindah` | `arah=naik\|turun` |
+| `GET/POST /admin/berita-singkat/tambah` | Add in a dialog: `text` (max 160), `url` (optional), `starts_on` / `ends_on` (optional, inclusive), `is_active` |
+| `GET/POST /admin/berita-singkat/{id}/ubah` | Edit in a dialog |
+| `POST /admin/berita-singkat/urutkan` | `ids[]`: every item id in the new order |
 | `POST /admin/berita-singkat/{id}/aktifkan` | `aktif=1\|0` |
 | `POST /admin/berita-singkat/{id}/hapus` | Soft delete |
 
@@ -99,7 +106,7 @@ the longest item (no layout shift); on phones an item is cut after three lines. 
 
 | URL | Action |
 | --- | --- |
-| `GET /admin/popup` | Form with the current state (shows today / switched on but outside its dates / off) and a "Pratinjau" link to `/?popup=pratinjau` |
+| `GET /admin/popup` | React page `Situs/Admin/Popup`: one form (content, image/button/attachment, schedule) sent as multipart, with the current state (shows today / switched on but outside its dates / off) and a "Pratinjau" link to `/?popup=pratinjau` |
 | `POST /admin/popup` | Saves the popup; every save raises `Situs.popupVersion` |
 | `GET /popup/gambar` | The image (public while the popup shows today, always for `situs.kelola`) |
 | `GET /popup/lampiran` | The attachment as a download with its original name (same rule) |
@@ -126,10 +133,10 @@ preview always opens and stores nothing.
 
 | URL | Action |
 | --- | --- |
-| `GET /admin/tautan-footer` | List by position, badges, "Kembalikan ke bawaan" while the list is customised |
-| `GET/POST /admin/tautan-footer/tambah` | Add: `label` (max 40), `url`, `active` (max 12 links) |
-| `GET/POST /admin/tautan-footer/{n}/ubah` | Edit the link at position `n` (1-based) |
-| `POST /admin/tautan-footer/{n}/pindah` | `arah=naik\|turun` |
+| `GET /admin/tautan-footer` | React page `Situs/Admin/TautanFooter`: list by position, badges, "Kembalikan ke bawaan" while the list is customised |
+| `GET/POST /admin/tautan-footer/tambah` | Add in a dialog: `label` (max 40), `url`, `active` (max 12 links) |
+| `GET/POST /admin/tautan-footer/{n}/ubah` | Edit the link at position `n` (1-based) in a dialog |
+| `POST /admin/tautan-footer/urutkan` | `ids[]`: every position in the new order |
 | `POST /admin/tautan-footer/{n}/tampilkan` | `tampil=1\|0` |
 | `POST /admin/tautan-footer/{n}/hapus` | Remove |
 | `POST /admin/tautan-footer/kembalikan` | Back to the default list |

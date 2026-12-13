@@ -60,20 +60,6 @@ class SiteNewsModel extends Model
         }
     }
 
-    /**
-     * Whether an item shows today: active and inside its dates.
-     *
-     * @param array<string, mixed> $item
-     */
-    public static function isShowing(array $item, ?string $today = null): bool
-    {
-        $today ??= Time::today()->toDateString();
-        $from  = (string) ($item['starts_on'] ?? '');
-        $until = (string) ($item['ends_on'] ?? '');
-
-        return (bool) $item['is_active'] && ($from === '' || $from <= $today) && ($until === '' || $until >= $today);
-    }
-
     public function nextSortOrder(): int
     {
         $row = $this->builder()->selectMax('sort_order', 'max')->where('deleted_at', null)->get()->getRowArray();
@@ -97,24 +83,5 @@ class SiteNewsModel extends Model
                 $this->update((int) $row['id'], ['sort_order' => $order]);
             }
         }
-    }
-
-    /**
-     * Moves an item one place up or down. False at either end or for an unknown id.
-     */
-    public function move(int $id, bool $up): bool
-    {
-        $list   = $this->ordered();
-        $index  = array_search($id, array_map('intval', array_column($list, 'id')), true);
-        $target = $index === false ? null : ($up ? $index - 1 : $index + 1);
-
-        if ($target === null || ! isset($list[$target])) {
-            return false;
-        }
-
-        [$list[$index], $list[$target]] = [$list[$target], $list[$index]];
-        $this->normalise($list);
-
-        return true;
     }
 }
