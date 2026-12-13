@@ -21,5 +21,8 @@ $routes->group('', ['namespace' => 'Modules\Tes\Controllers'], static function (
     $routes->post('admin/tes/kehadiran/sesi/(:num)/sisa', 'KehadiranSesi::remaining/$1', ['as' => 'tes.kehadiran.sisa'] + $staff);
     $routes->post('admin/tes/kehadiran/sesi/(:num)/pindahkan', 'KehadiranSesi::move/$1', ['as' => 'tes.kehadiran.pindah'] + $staff);
 
+    // Read-only card photo for the face check while scanning (the Berkas file route needs pendaftar.view).
+    $routes->get('admin/tes/kehadiran/foto/(:num)', 'KehadiranSesi::photo/$1', ['as' => 'tes.kehadiran.foto'] + $staff);
+
     $routes->get('admin/tes/sesi/(:num)/daftar-hadir', 'DaftarHadir::show/$1', ['as' => 'tes.daftarHadir'] + $staff);
 });

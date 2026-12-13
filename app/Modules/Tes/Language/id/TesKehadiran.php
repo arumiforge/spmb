@@ -74,6 +74,7 @@ return [
     'openOther'       => 'Buka Sesinya',
     'recordPresent'   => 'Catat Hadir',
     'close'           => 'Tutup',
+    'photoAlt'        => 'Foto {0}',
     'moveHere'        => 'Pindahkan ke Sesi Ini dan Catat Hadir',
     'assignHere'      => 'Masukkan ke Sesi Ini dan Catat Hadir',
     'moveReason'      => 'Hadir di sesi lain',

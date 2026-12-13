@@ -75,6 +75,8 @@ export interface ScanResult {
         seat: number | null;
         status: AttendanceStatus | null;
         attendedAt: string | null;
+        /** Card photo for the face check (tes.kehadiran.foto), null without one. */
+        photo: string | null;
     };
     message: string | null;
     other: { label: string; url: string } | null;

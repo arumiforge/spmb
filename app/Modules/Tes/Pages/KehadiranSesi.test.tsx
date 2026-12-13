@@ -152,6 +152,15 @@ describe('Tes/KehadiranSesi', () => {
         ).toHaveClass('ring-2');
     });
 
+    it('shows the card photo for the face check when there is one', () => {
+        show({ scan: scanHere({ photo: '/admin/tes/kehadiran/foto/1' }) });
+        render(<KehadiranSesi />);
+        expect(screen.getByRole('img', { name: 'TesKehadiran.photoAlt' })).toHaveAttribute(
+            'src',
+            '/admin/tes/kehadiran/foto/1',
+        );
+    });
+
     it('shows that a participant is already present, and closes the card', async () => {
         const user = userEvent.setup();
         show({ scan: scanHere({ status: 'present', attendedAt: '07.42' }) });

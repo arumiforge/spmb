@@ -231,7 +231,7 @@ final class TesKehadiranTest extends CIUnitTestCase
         // The page shows them in the scan panel.
         $this->assertInertia($this->actingAs($panitia)->get('admin/tes/kehadiran/sesi/' . $session . '?peserta=' . $id), 'Tes/KehadiranSesi', function (array $props) use ($id, $applicant): void {
             $this->assertSame('here', $props['scan']['state']);
-            $this->assertSame(['id' => $id, 'number' => $applicant['registration_number'], 'name' => 'Budi Santoso', 'gender' => 'P', 'className' => 'Kelas Reguler', 'seat' => 4, 'status' => 'pending', 'attendedAt' => null], $props['scan']['applicant']);
+            $this->assertSame(['id' => $id, 'number' => $applicant['registration_number'], 'name' => 'Budi Santoso', 'gender' => 'P', 'className' => 'Kelas Reguler', 'seat' => 4, 'status' => 'pending', 'attendedAt' => null, 'photo' => null], $props['scan']['applicant']);
             $this->assertNull($props['scan']['other']);
         });
     }
