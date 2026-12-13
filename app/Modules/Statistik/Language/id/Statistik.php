@@ -47,6 +47,8 @@ return [
     'groupRegistration' => 'Pendaftaran',
     'groupCross'        => 'Perbandingan',
     'download'          => 'Unduh CSV',
+    'downloadsTitle'    => 'Unduh tabel',
+    'downloadsIntro'    => 'Setiap bagian bisa diunduh sebagai file CSV dengan pilihan data yang sama. File ini bisa dibuka di Excel atau Google Sheets.',
     'downloadLabel'     => 'Unduh tabel bagian {0} sebagai CSV',
 
     // Common table words
@@ -54,7 +56,8 @@ return [
     'colPercent'   => 'Persen',
     'colTotal'     => 'Jumlah',
     'rowTotal'     => 'Semua',
-    'tableToggle'  => 'Lihat tabel',
+    'tableToggle'  => 'Lihat sebagai tabel',
+    'tableHide'    => 'Sembunyikan tabel',
     'tableAll'     => 'Lihat tabel lengkap ({0} baris)',
     'otherGroups'  => 'Lainnya ({0} kelompok)',
     'notFilled'    => 'Belum diisi',
