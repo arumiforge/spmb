@@ -104,7 +104,14 @@ final class ReferensiWilayahTest extends CIUnitTestCase
     public function testAddressPageNeedsThePermission(): void
     {
         $this->get('admin/referensi/alamat')->assertRedirectTo(site_url('masuk'));
-        $this->actingAs($this->makeStaff('panitia1', 'panitia'))->get('admin/referensi/alamat')->assertRedirectTo(site_url('admin/akses-ditolak'));
+
+        foreach (['panitia', 'petugas_tes', 'pimpinan'] as $group) {
+            $staff = $this->makeStaff('u-' . $group, $group);
+            $this->actingAs($staff)->get('admin/referensi/alamat')->assertRedirectTo(site_url('admin/akses-ditolak'));
+            $this->actingAs($staff)->post('admin/referensi/alamat')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        }
+
+        $this->assertInertia($this->actingAs($this->makeStaff('super1', 'superadmin'))->get('admin/referensi/alamat'), 'Referensi/Alamat');
     }
 
     public function testAdminPreviewsAndSavesTheMatching(): void
@@ -112,20 +119,31 @@ final class ReferensiWilayahTest extends CIUnitTestCase
         $id    = $this->makeStudentAt(['village' => 'Ds. Getas Pejaten', 'district' => 'Kec. Jati', 'regency' => 'Kudus', 'province' => 'Jawa Tengah']);
         $admin = $this->makeStaff('admin1', 'admin');
 
-        $page = $this->actingAs($admin)->get('admin/referensi/alamat');
-        $page->assertOK();
-        $page->assertSee(lang('Referensi.addressPreview'));
-        $page->assertSee(lang('Referensi.addressRegionHint'));
+        $this->assertInertia($this->actingAs($admin)->get('admin/referensi/alamat'), 'Referensi/Alamat', function (array $props): void {
+            $this->assertSame(lang('Referensi.addressTitle'), $props['title']);
+            $this->assertTrue($props['available']);
+            $this->assertNull($props['preview']);
+            $this->assertFalse($props['regionSet']);
+            $this->assertSame(1, $props['pending']);
+            $this->assertSame(['total' => 1, 'coded' => 0], $props['counts']);
+            $this->assertSame(url_to('referensi.alamat') . '?pratinjau=1', $props['links']['preview']);
+            $this->assertSame(lang('Referensi.addressRegionHint'), $props['t']['Referensi']['addressRegionHint']);
+        });
 
-        $preview = $this->actingAs($admin)->get('admin/referensi/alamat?pratinjau=1');
-        $preview->assertSee('Getaspejaten, Jati, Kab. Kudus, Jawa Tengah');
-        $preview->assertSee(lang('Referensi.addressSave'));
+        $this->assertInertia($this->actingAs($admin)->get('admin/referensi/alamat?pratinjau=1'), 'Referensi/Alamat', function (array $props): void {
+            $this->assertSame('Getaspejaten, Jati, Kab. Kudus, Jawa Tengah', $props['preview']['rows'][0]['result']);
+            $this->assertSame([], $props['preview']['rows'][0]['unmatched']);
+            $this->assertFalse($props['preview']['limited']);
+        });
         $this->assertNull(model(StudentModel::class, false)->find($id)['village_code']);
 
         $this->actingAs($admin)->post('admin/referensi/alamat')->assertRedirectTo(site_url('admin/referensi/alamat'));
         $this->assertSame('33.19.03.2008', model(StudentModel::class, false)->find($id)['village_code']);
 
-        $this->actingAs($admin)->get('admin/referensi/sekolah')->assertSee(lang('Referensi.addressButton'));
+        $this->assertInertia($this->actingAs($admin)->get('admin/referensi/sekolah'), 'Referensi/Sekolah', function (array $props): void {
+            $this->assertSame(url_to('referensi.alamat'), $props['links']['address']);
+            $this->assertSame(url_to('referensi.wilayah.cari'), $props['links']['regionSearch']);
+        });
     }
 
     public function testSchoolRegionIsChosenInIdentitasSekolah(): void

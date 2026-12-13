@@ -72,33 +72,4 @@ final class ReferensiCariTest extends CIUnitTestCase
         $blocked->assertStatus(429);
         $this->assertSame(lang('Referensi.tooMany'), json_decode($blocked->getJSON(), true)['message']);
     }
-
-    public function testPickerWorksWithoutJavaScript(): void
-    {
-        $html = view('Modules\Referensi\Views\partials\school_picker', ['picker' => ['id' => null, 'name' => 'SD Swasta Pati', 'error' => null, 'required' => true]]);
-        $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
-
-        $this->assertStringContainsString('name="origin_school_name" value="SD Swasta Pati"', $html);
-        $this->assertStringContainsString('name="origin_school_id" value=""', $html);
-        $this->assertStringContainsString('role="combobox"', $html);
-        $this->assertStringContainsString(' required', $html);
-        $this->assertStringContainsString(lang('Referensi.pickerNotListed'), $html);
-        $this->assertStringContainsString(site_url('sekolah-asal/cari'), $html);
-    }
-
-    public function testPickerShowsChosenSchoolAndError(): void
-    {
-        $id   = $this->makeSchool(['name' => 'SD NEGERI 1 JATI KULON', 'district' => 'Jati']);
-        $html = view('Modules\Referensi\Views\partials\school_picker', ['picker' => ['id' => $id, 'name' => null, 'error' => 'Sekolah asal wajib diisi.', 'required' => false]]);
-        $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
-
-        $this->assertStringContainsString('value="SD NEGERI 1 JATI KULON — Kec. Jati, Kab. Kudus"', $html);
-        $this->assertStringContainsString('name="origin_school_id" value="' . $id . '"', $html);
-        $this->assertStringContainsString('aria-invalid="true"', $html);
-        $this->assertStringContainsString('Sekolah asal wajib diisi.', $html);
-        $this->assertStringContainsString(lang('App.optional'), $html);
-
-        $unknown = view('Modules\Referensi\Views\partials\school_picker', ['picker' => ['id' => 999, 'name' => 'Ketikan', 'required' => false]]);
-        $this->assertStringContainsString('name="origin_school_id" value=""', $unknown);
-    }
 }

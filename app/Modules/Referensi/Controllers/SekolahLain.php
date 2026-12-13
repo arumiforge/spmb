@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace Modules\Referensi\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\DataTable\TableParams;
+use App\Libraries\Inertia\Inertia;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Pendaftaran\Models\RegistrationModel;
+use Modules\Referensi\Libraries\RegionInput;
 use Modules\Referensi\Models\SchoolModel;
 
 /**
  * Schools typed during registration because they were not in the list ("Sekolah lain").
  * Staff map each typed name to a list entry (or add it to the list); the
  * registrations are updated through RegistrationModel, so every change is audited.
+ * React pages `Referensi/SekolahLain` (server-paged groups) and `Referensi/Petakan`
+ * (school search against `referensi.cari`, add-and-assign form), overhaul stage 10.
  */
 class SekolahLain extends BaseController
 {
-    private const PER_PAGE = 25;
-
     /**
      * Number of registrations still waiting for a mapping (0 when Pendaftaran has no table yet).
      */
@@ -32,33 +36,40 @@ class SekolahLain extends BaseController
         return self::unmapped($db->table('registrations'))->countAllResults();
     }
 
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        $builder = self::unmapped(db_connect()->table('registrations'))
-            ->select('MIN(TRIM(origin_school_name)) AS name, COUNT(*) AS total')
-            ->groupBy('TRIM(origin_school_name)')
-            ->orderBy('total', 'DESC')
-            ->orderBy('name', 'ASC');
+        $table = TableParams::make()
+            ->sortable(['jumlah' => 'total', 'nama' => 'name'], default: '-jumlah')
+            ->tiebreaker('name')
+            ->searchable(['origin_school_name'])
+            ->fromRequest($this->request);
 
-        $page   = max(1, (int) $this->request->getGet('page'));
-        $total  = count((clone $builder)->get()->getResultArray());
-        $groups = $builder->limit(self::PER_PAGE, ($page - 1) * self::PER_PAGE)->get()->getResultArray();
+        $rows = static function () use ($table): array {
+            $builder = self::unmapped(db_connect()->table('registrations'))
+                ->select('MIN(TRIM(origin_school_name)) AS name, COUNT(*) AS total')
+                ->groupBy('TRIM(origin_school_name)');
 
-        return view('Modules\Referensi\Views\sekolah_lain\index', [
+            return $table->paginate($builder, static fn (array $group): array => [
+                'name'  => (string) $group['name'],
+                'total' => (int) $group['total'],
+                'url'   => url_to('referensi.lain.petakan') . '?' . http_build_query(['nama' => (string) $group['name']]),
+            ]);
+        };
+
+        return Inertia::render('Referensi/SekolahLain', [
             'title'       => lang('Referensi.othersTitle'),
-            'subtitle'    => lang('Referensi.othersIntro'),
+            'description' => lang('Referensi.othersIntro'),
             'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => 'Sekolah Asal', 'url' => 'admin/referensi/sekolah'],
-                ['label' => 'Sekolah Lain'],
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Referensi.title'), 'url' => url_to('referensi.sekolah')],
+                ['label' => lang('Referensi.others')],
             ],
-            'groups'     => $groups,
-            'groupTotal' => $total,
-            'links'      => service('pager')->makeLinks($page, self::PER_PAGE, $total),
-        ]);
+            'groups' => $rows,
+            'links'  => ['schools' => url_to('referensi.sekolah')],
+        ], lang: ['Referensi', 'App']);
     }
 
-    public function map(): RedirectResponse|string
+    public function map(): RedirectResponse|ResponseInterface
     {
         $name = $this->typedName((string) $this->request->getGet('nama'));
 
@@ -72,26 +83,42 @@ class SekolahLain extends BaseController
             return redirect()->route('referensi.lain')->with('warning', lang('Referensi.mapNothing'));
         }
 
-        $q          = trim((string) ($this->request->getGet('q') ?? $name));
-        $candidates = model(SchoolModel::class)->search($q);
+        $q          = mb_substr(trim((string) ($this->request->getGet('q') ?? $name)), 0, 100);
+        $suggested  = SchoolModel::normaliseName($name);
+        $candidates = array_map(static fn (array $school): array => [
+            'id'    => (int) $school['id'],
+            'npsn'  => (string) ($school['npsn'] ?? ''),
+            'name'  => (string) $school['name'],
+            'level' => (string) $school['level'],
+            'label' => (string) $school['label'],
+        ], model(SchoolModel::class)->search($q));
 
-        return view('Modules\Referensi\Views\sekolah_lain\map', [
+        return Inertia::render('Referensi/Petakan', [
             'title'       => lang('Referensi.mapTitle'),
-            'subtitle'    => $name,
+            'description' => lang('Referensi.mapIntro'),
             'breadcrumbs' => [
-                ['label' => 'Dasbor', 'url' => 'admin'],
-                ['label' => 'Sekolah Asal', 'url' => 'admin/referensi/sekolah'],
-                ['label' => 'Sekolah Lain', 'url' => 'admin/referensi/sekolah-lain'],
-                ['label' => 'Petakan'],
+                ['label' => lang('App.dashboard'), 'url' => site_url('admin')],
+                ['label' => lang('Referensi.title'), 'url' => url_to('referensi.sekolah')],
+                ['label' => lang('Referensi.others'), 'url' => url_to('referensi.lain')],
+                ['label' => lang('Referensi.othersMap')],
             ],
-            'map' => [
-                'name'       => $name,
-                'count'      => $count,
-                'q'          => $q,
-                'candidates' => $candidates,
-                'provinces'  => array_values(array_map('strval', (array) setting('Referensi.provinces'))),
+            'typed'      => ['name' => $name, 'count' => $count],
+            'q'          => $q,
+            'candidates' => $candidates,
+            'levels'     => SchoolModel::LEVELS,
+            'newSchool'  => [
+                'name'     => $suggested,
+                'level'    => str_starts_with(mb_strtoupper($suggested), 'MI') ? 'MI' : 'SD',
+                'province' => array_values(array_map('strval', (array) setting('Referensi.provinces')))[0] ?? '',
             ],
-        ]);
+            'links' => [
+                'assign'       => url_to('referensi.lain.petakan'),
+                'add'          => url_to('referensi.lain.tambah'),
+                'search'       => url_to('referensi.cari'),
+                'back'         => url_to('referensi.lain'),
+                'regionSearch' => RegionInput::available() ? url_to('referensi.wilayah.cari') : null,
+            ],
+        ], lang: ['Referensi', 'App']);
     }
 
     public function assign(): RedirectResponse
