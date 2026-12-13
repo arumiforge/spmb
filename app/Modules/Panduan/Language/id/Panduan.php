@@ -18,6 +18,21 @@ return [
     'searchClear'   => 'Hapus pencarian',
     'whatsappHelp'  => 'Tanya panitia lewat WhatsApp',
     'pageTitle'     => 'Panduan {0}',
+    // Staff guide list in the dashboard (D-097).
+    'mineTitle'      => 'Panduan untuk peran Anda',
+    'moreTitle'      => 'Panduan peran lain yang bisa Anda buka',
+    'lockedTitle'    => 'Panduan peran lain',
+    'lockedNote'     => 'Panduan ini hanya terbuka untuk petugas dengan peran tersebut. Bila Anda perlu, minta Admin Sekolah menambahkan peran itu ke akun Anda.',
+    'lockedBadge'    => 'Khusus peran ini',
+    'sectionsCount'  => '{0} bagian',
+    'searchAllLabel' => 'Cari di semua panduan Anda',
+    'searchAllHint'  => 'Ketik kata, misalnya "kartu" atau "kehadiran"',
+    'searchAllFound' => '{n} bagian cocok.',
+    'searchAllNone'  => 'Tidak ada bagian yang cocok. Coba kata lain yang lebih pendek.',
+    'resultsTitle'   => 'Hasil pencarian',
+    'allGuides'      => 'Semua panduan',
+    'noGuideTitle'   => 'Belum ada panduan untuk peran Anda',
+    'noGuideText'    => 'Tanyakan kepada Admin Sekolah peran apa yang dipasang di akun Anda.',
     // Public guides in the page's language (D-109); staff guides keep the titles in Config/Roles.php.
     'roles' => [
         'calon-murid' => ['title' => 'Calon Murid dan Orang Tua', 'description' => 'Cara mendaftar, mengunggah berkas, dan mencetak kartu.'],

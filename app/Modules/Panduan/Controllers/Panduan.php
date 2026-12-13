@@ -25,7 +25,6 @@ class Panduan extends BaseController
      */
     public const MOVED = [
         'panitia-pendaftaran'  => 'panitia',
-        'petugas-tes'          => 'panitia',
         'petugas-daftar-ulang' => 'panitia',
         'petugas-seragam'      => 'panitia',
         'kepala-sekolah'       => 'admin-sekolah',
