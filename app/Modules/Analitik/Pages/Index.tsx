@@ -227,15 +227,22 @@ function DailyCard() {
                                 <caption className="sr-only">{t('Analitik.chartTitle')}</caption>
                                 <TableHeader className="sticky top-0 bg-muted">
                                     <TableRow>
-                                        <TableHead>{t('Analitik.colDate')}</TableHead>
-                                        <TableHead className="text-end">{t('Analitik.visitors')}</TableHead>
-                                        <TableHead className="text-end">{t('Analitik.views')}</TableHead>
+                                        <TableHead className="whitespace-normal">{t('Analitik.colDate')}</TableHead>
+                                        <TableHead className="text-end whitespace-normal">
+                                            {t('Analitik.visitors')}
+                                        </TableHead>
+                                        <TableHead className="text-end whitespace-normal">
+                                            {t('Analitik.views')}
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {[...daily].reverse().map((day) => (
                                         <TableRow key={day.date}>
-                                            <TableHead scope="row" className="font-normal text-foreground">
+                                            <TableHead
+                                                scope="row"
+                                                className="font-normal whitespace-normal text-foreground"
+                                            >
                                                 {day.label}
                                             </TableHead>
                                             <TableCell className="text-end tabular-nums">
