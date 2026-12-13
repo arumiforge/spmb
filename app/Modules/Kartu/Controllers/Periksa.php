@@ -11,6 +11,8 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Modules\Kartu\Models\CardTokenModel;
 use Modules\Kartu\Services\CardPdf;
 use Modules\Pendaftaran\Models\RegistrationModel;
+use Modules\Tes\Libraries\TestSchedule;
+use Modules\Tes\Models\TestAssignmentModel;
 
 /**
  * The public page a QR code opens (/kartu/<token>, minimal data, FR-CARD-02). Staff find a card by its
@@ -64,7 +66,8 @@ class Periksa extends BaseController
                 'wave'      => $card['wave'] ?? null,
                 'staffLink' => $id !== null && $user !== null && $user->can('pendaftar.view') ? url_to('pendaftar.detail', $id) : null,
             ],
-            'links' => ['home' => site_url('/')],
+            'attendance' => $state === 'valid' && $id !== null && $user !== null && $user->can('tes.kehadiran') ? self::attendance($id) : null,
+            'links'      => ['home' => site_url('/')],
         ]), lang: PublicProps::lang(['Kartu']), viewData: ['title' => lang('Kartu.checkTitle') . ' · ' . setting('School.name')]);
 
         $response->setHeader('Cache-Control', 'private, no-store')->setHeader('X-Robots-Tag', 'noindex');
@@ -74,5 +77,35 @@ class Periksa extends BaseController
             'invalid'   => $response->setStatusCode(404),
             default     => $response,
         };
+    }
+
+    /**
+     * Test attendance for signed-in staff with tes.kehadiran (D-061): the participant's session and state, the
+     * "Catat Hadir" action (posts to the session's roster, which then shows the participant) and the roster link.
+     * Null when the Tes module is off.
+     *
+     * @return array{session: string|null, status: string|null, recordUrl: string|null, rosterUrl: string|null, registrationId: int}|null
+     */
+    private static function attendance(int $registrationId): ?array
+    {
+        if (! service('modules')->isEnabled('Tes')) {
+            return null;
+        }
+
+        $seat = model(TestAssignmentModel::class, false)->forRegistration($registrationId);
+
+        if ($seat === null) {
+            return ['session' => null, 'status' => null, 'recordUrl' => null, 'rosterUrl' => null, 'registrationId' => $registrationId];
+        }
+
+        $session = (int) $seat['session_id'];
+
+        return [
+            'session'        => TestSchedule::sessionLabel($seat),
+            'status'         => (string) $seat['status'],
+            'recordUrl'      => url_to('tes.kehadiran.catat', $session),
+            'rosterUrl'      => url_to('tes.kehadiran.sesi', $session) . '?peserta=' . $registrationId,
+            'registrationId' => $registrationId,
+        ];
     }
 }

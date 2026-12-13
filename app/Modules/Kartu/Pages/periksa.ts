@@ -13,8 +13,26 @@ export type PeriksaProps = PublicPageProps<{
         /** Staff with pendaftar.view only. */
         staffLink: string | null;
     };
+    /** Signed-in staff with tes.kehadiran and Tes switched on (D-061); null otherwise. */
+    attendance: {
+        /** Session label, null when the participant has no test seat. */
+        session: string | null;
+        status: 'pending' | 'rescheduled' | 'present' | 'absent' | 'finished' | null;
+        recordUrl: string | null;
+        rosterUrl: string | null;
+        registrationId: number;
+    } | null;
     links: { home: string };
 }>;
+
+/** "Catat Hadir" is offered while the participant is not yet present or finished. */
+export function canRecordPresent(attendance: PeriksaProps['attendance']): boolean {
+    return (
+        attendance !== null &&
+        attendance.recordUrl !== null &&
+        (attendance.status === 'pending' || attendance.status === 'rescheduled' || attendance.status === 'absent')
+    );
+}
 
 /** The facts shown for a card: never more than number, name, class and wave (UU PDP). */
 export function cardFacts(check: PeriksaProps['check']): { key: string; value: string }[] {

@@ -236,6 +236,42 @@ final class TesKehadiranTest extends CIUnitTestCase
         });
     }
 
+    public function testCardCheckPageOffersCatatHadirToAttendanceStaff(): void
+    {
+        $session   = $this->todaySession();
+        $applicant = $this->makeApplicant(['full_name' => 'Budi Santoso']);
+        $id        = (int) $applicant['id'];
+        $this->makeAssignment($id, $session, ['seat_number' => 4]);
+        $url = 'kartu/' . (new CardTokenService())->tokenFor($id);
+
+        // Guests and staff without tes.kehadiran get no attendance block.
+        $this->assertInertia($this->get($url), 'Kartu/Periksa', fn (array $props) => $this->assertNull($props['attendance']));
+        $this->assertInertia($this->actingAs($this->staff('pimpinan'))->get($url), 'Kartu/Periksa', fn (array $props) => $this->assertNull($props['attendance']));
+
+        $this->fresh();
+        $officer = $this->staff('petugas_tes');
+        $this->assertInertia($this->actingAs($officer)->get($url), 'Kartu/Periksa', function (array $props) use ($id, $session): void {
+            $this->assertSame('pending', $props['attendance']['status']);
+            $this->assertSame(site_url('admin/tes/kehadiran/sesi/' . $session . '/catat'), $props['attendance']['recordUrl']);
+            $this->assertSame(site_url('admin/tes/kehadiran/sesi/' . $session) . '?peserta=' . $id, $props['attendance']['rosterUrl']);
+            $this->assertSame($id, $props['attendance']['registrationId']);
+            $this->assertNotNull($props['attendance']['session']);
+        });
+
+        // The button posts to the roster's record action and lands on the session with the participant shown.
+        $this->actingAs($officer)->post('admin/tes/kehadiran/sesi/' . $session . '/catat', ['registration_id' => $id, 'status' => 'present', 'pindai' => '1'])
+            ->assertRedirectTo(site_url('admin/tes/kehadiran/sesi/' . $session));
+        $this->assertSame('present', $this->seat($id)['status']);
+        $this->assertInertia($this->actingAs($officer)->get($url), 'Kartu/Periksa', fn (array $props) => $this->assertSame('present', $props['attendance']['status']));
+
+        // Without a seat: the block says so and offers nothing to record.
+        $other = $this->makeApplicant();
+        $this->assertInertia($this->actingAs($officer)->get('kartu/' . (new CardTokenService())->tokenFor((int) $other['id'])), 'Kartu/Periksa', function (array $props): void {
+            $this->assertNull($props['attendance']['session']);
+            $this->assertNull($props['attendance']['recordUrl']);
+        });
+    }
+
     public function testScanRefusalsAreFriendly(): void
     {
         $session = $this->todaySession();
