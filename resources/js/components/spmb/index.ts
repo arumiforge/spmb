@@ -8,6 +8,13 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { FileDrop, type FileDropProps } from './FileDrop';
 export { describeAccept, formatBytes, matchesAccept } from './file-rules';
 export { showFlash } from './flash';
+export {
+    SortableList,
+    sortableDefaults,
+    type SortableControls,
+    type SortableListProps,
+    type SortableListTexts,
+} from './SortableList';
 export * from './form';
 export { kitDefaults, kitText, useKitText, type KitKey } from './kit-text';
 export { statusTone, statusTones, type StatusTone } from './status';
