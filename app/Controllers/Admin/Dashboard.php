@@ -73,21 +73,11 @@ class Dashboard extends BaseController
     }
 
     /**
-     * Shown when a page needs a permission the user does not have.
+     * Shown when a page needs a permission the user does not have: the React error page with status 403.
      */
-    public function denied(): ResponseInterface|string
+    public function denied(): ResponseInterface
     {
-        // From a React page (Inertia visit) the answer is the React error page with the same status.
-        if (Inertia::isInertiaRequest()) {
-            return Errors::inertia(403);
-        }
-
-        $this->response->setStatusCode(403);
-
-        return view('admin/denied', [
-            'title'       => lang('App.deniedTitle'),
-            'breadcrumbs' => [['label' => 'Dasbor', 'url' => 'admin'], ['label' => 'Akses Ditolak']],
-        ]);
+        return Errors::inertia(403);
     }
 
     /**

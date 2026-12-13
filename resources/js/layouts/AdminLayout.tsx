@@ -82,6 +82,7 @@ export default function AdminLayout({ children, title, description, actions }: A
                     )}
                     {children}
                 </main>
+                <footer className="px-4 pb-4 text-xs text-muted-foreground sm:px-6">{shellText.developedBy}</footer>
             </SidebarInset>
             <Toaster />
         </SidebarProvider>
