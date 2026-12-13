@@ -19,7 +19,7 @@ Beberapa koneksi dipakai bergantian. Jika satu koneksi gagal (kuota habis, error
 ## Menyalakan jawaban AI dan mengatur batas
 
 1. Buka **Pengaturan → Koneksi AI**.
-2. Centang **Nyalakan jawaban AI**. Jika dimatikan, asisten tetap menjawab dengan pilihan cepat dan pencarian Tanya Jawab.
+2. Geser sakelar **Nyalakan jawaban AI** ke posisi menyala. Jika dimatikan, asisten tetap menjawab dengan pilihan cepat dan pencarian Tanya Jawab.
 3. Atur **Jawaban AI per pengunjung per hari** (bawaan 10) dan **Jawaban AI seluruh website per hari** (bawaan 300). Hanya jawaban AI yang dihitung.
 4. Atur **Pertanyaan per pengunjung per menit** untuk mencegah penyalahgunaan, dan **Panjang pertanyaan paling banyak**.
 5. Jika perlu, tulis **Instruksi tambahan untuk AI**, misalnya gaya bahasa. Aturan dasar tetap berlaku: AI hanya menjawab soal SPMB sekolah ini, tidak meminta data pribadi, dan tidak bisa melihat data pendaftar.
