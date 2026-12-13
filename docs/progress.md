@@ -16,7 +16,8 @@ view, Pimpinan read-only, counts < 3 never sent), dashboard Panduan with search 
 Petugas Tes and Petugas Perlengkapan. Coordinator: React 403/404/500 on full loads, "Developed by" credit, photo
 route for Petugas Tes, "Catat Hadir" on `/kartu/<token>`, `finished` count, DataTable card layout, demo Pimpinan
 account; every PHP layout, partial, module panel and their helpers removed (only PDFs, emails and `inertia.php`
-remain). STAGE10_COUNTS
+remain). 855 PHP + 562 Vitest tests green; Playwright 40 pass, 1 skipped (AI page needs a Super Admin), with
+the three new files `situs-admin`, `referensi-riwayat` and `statistik-panduan`.
 Next: stage 11, wave 1 hardening + go/no-go (`docs/next-session.md`).
 
 **Stage 9 (Tes) done** on
@@ -281,7 +282,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
-- 2026-12-13 · session overhaul-10 · `claude/overhaul-10-ports` — stage 10 with three sub-agents (Situs + Asisten admin / Referensi + Riwayat / Statistik + Analitik + Panduan dashboard and new role guides); coordinator: icons, Recharts + dnd-kit, React error pages, credit footer, Tes photo route, Kartu "Catat Hadir", `finished` count, DataTable card layout, demo Pimpinan, old PHP layouts/partials/panels/helpers removed, D-152. STAGE10_LOG PR #79 into `react`. Next: stage 11, wave 1 hardening + go/no-go.
+- 2026-12-13 · session overhaul-10 · `claude/overhaul-10-ports` — stage 10 with three sub-agents (Situs + Asisten admin / Referensi + Riwayat / Statistik + Analitik + Panduan dashboard and new role guides); coordinator: icons, Recharts + dnd-kit, React error pages, credit footer, Tes photo route, Kartu "Catat Hadir", `finished` count, DataTable card layout, demo Pimpinan, old PHP layouts/partials/panels/helpers removed, D-152; 855 PHP + 562 Vitest + 40 Playwright tests green. PR #79 into `react`. Next: stage 11, wave 1 hardening + go/no-go.
 - 2026-12-13 · session overhaul-9 · `nty/eloquent-einstein-2dy5rk` — stage 9 with three sub-agents (rooms + calendar + sessions / scheduling + participants + history + seat page / attendance + PDF) and one for the Playwright flow; coordinator: icons, D-151, CHANGELOG, `tes.md`, Kartu throttle test made deterministic (CI race); 848 PHP + 474 Vitest + 12 Playwright tests green. PR #78 into `react`. Next: stage 10, remaining ports.
 - 2026-12-12 · session overhaul-8 · `claude/project-thread-jc0xl0` — stage 8 with three sub-agents (list + detail / backup form + changes / Berkas + paper receipt + Kartu) after shared routes and prop contracts; coordinator: dashboard home per permission, `/admin/baru` and the PHP dashboard panels removed, old Pendaftaran language keys removed, `pendaftaran.md` rewritten, Playwright staff flow, D-150; 810 PHP + 386 Vitest + 3 new Playwright tests green. PR #77 into `react`. Next: stage 9, Tes.
 - 2026-12-10 · session overhaul-7 · `claude/project-thread-r51zsa` — stage 7 with three sub-agents (home + info pages / Tanya Jawab + guides + search / Asisten widget): public site in React with SSR in three languages, `PublicSite` props, SEO head, `/baru` and the old views removed, hydration fix in the HTML minifier, `ModuleFileLocator` (no double command load in tests), D-149; 756 PHP + 342 Vitest + 9 Playwright tests green; Lighthouse mobile 98 (`/`) and 95 (`/daftar`) behind gzip. PR #76 into `react`. Next: stage 8, admin registrations.
