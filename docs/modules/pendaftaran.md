@@ -186,7 +186,7 @@ as the fallback without JavaScript and for places not in the list. Details in [r
 - The public form never shows another applicant's data: a possible duplicate is only flagged (`possible_duplicate`) and every success page carries the same neutral hint (D-032).
 - The private-link token (32 random bytes, base64url) is shown once; only its SHA-256 is stored. Staff can issue a new one.
 - Applicants see NIK and KK numbers masked on their own page. Staff lists show a masked NISN; the detail page shows NIK, NISN and KK in full only with `pendaftar.edit`.
-- The previous school uses the Referensi picker (`Modules\Referensi\Views\partials\school_picker`) when that module is on and the view exists; otherwise free text.
+- The previous school uses the React `SchoolPicker` (search in the SD/MI list through `/sekolah-asal/cari`) when Referensi is on; otherwise free text.
 - `Database/Seeds/DemoSeeder`: three waves (first open today), 30 applicants and one complete example applicant
   **"Contoh Lengkap - Aisyah Putri Ramadhani"** (`DemoSeeder::EXAMPLE_NAME`): every field filled in (optional ones,
   guardian, occupations, incomes, staff note), a school from the SD/MI list (a Kudus school first), status verified and,
