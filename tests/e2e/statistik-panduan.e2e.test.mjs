@@ -4,9 +4,8 @@
 // panduan-*). Actions: Statistik applies the filter and opens a chart's table, and Pimpinan downloads a CSV;
 // Pengunjung switches the range, Admin Sekolah saves the settings unchanged and Pimpinan sees no settings; the guide
 // list searches across the guides and opens a matching section, and Pimpinan cannot open another role's guide.
-// Needs the demo install (`php spark spmb:install --demo`: account admin / Demo-SPMB-2027) and an account in the
-// Shield group `pimpinan` (E2E_PIMPINAN / E2E_PIMPINAN_PASSWORD, default pimpinan / Demo-SPMB-2027). Nothing is
-// created, so it can run again on the same database.
+// Needs the demo install (`php spark spmb:install --demo`: accounts admin and pimpinan / Demo-SPMB-2027; other
+// accounts through E2E_PIMPINAN / E2E_PIMPINAN_PASSWORD). Nothing is created, so it can run again on the same database.
 // Run: node --test tests/e2e/statistik-panduan.e2e.test.mjs (BASE_URL defaults to http://localhost:8080).
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';

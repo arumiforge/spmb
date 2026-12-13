@@ -4,20 +4,6 @@ declare(strict_types=1);
 use App\Libraries\BrandingAssets;
 
 /** View helpers shared by all layouts and modules. */
-if (! function_exists('asset_url')) {
-    /**
-     * URL of a built asset in public/build/, with a version query for cache busting.
-     */
-    function asset_url(string $file): string
-    {
-        $file = ltrim($file, '/');
-        $path = FCPATH . 'build/' . $file;
-        $ver  = is_file($path) ? (string) filemtime($path) : '0';
-
-        return base_url('build/' . $file) . '?v=' . $ver;
-    }
-}
-
 if (! function_exists('illustration')) {
     /**
      * Painted illustration from public/assets/img (D-027), with its dark-mode variant
@@ -84,16 +70,6 @@ if (! function_exists('valid_hex_color')) {
         }
 
         return null;
-    }
-}
-
-if (! function_exists('brand_color')) {
-    /**
-     * School brand colour from settings, safe to print inside a <style> block.
-     */
-    function brand_color(): string
-    {
-        return valid_hex_color((string) setting('School.primaryColor')) ?? '#2563eb';
     }
 }
 
@@ -195,53 +171,6 @@ if (! function_exists('icon_exists')) {
     }
 }
 
-if (! function_exists('lipatan_buka')) {
-    /**
-     * Opens a folding card (partials/lipatan_buka, D-100). Use this helper instead of
-     * view(): it does not leak `title` and friends into the page's view data.
-     *
-     * @param array{id: string, title: string, intro?: string|null, icon?: string|null, badge?: string|null, open?: bool, class?: string|null, heading?: string} $card
-     */
-    function lipatan_buka(array $card): string
-    {
-        // Every option is passed: the renderer still holds data from earlier views (e.g. a `badge` array).
-        $card += ['intro' => null, 'icon' => null, 'badge' => null, 'open' => true, 'class' => null, 'heading' => 'h2'];
-
-        return view('partials/lipatan_buka', $card, ['saveData' => false]);
-    }
-}
-
-if (! function_exists('lipatan_tutup')) {
-    /**
-     * Closes a folding card opened with lipatan_buka().
-     */
-    function lipatan_tutup(): string
-    {
-        return view('partials/lipatan_tutup', [], ['saveData' => false]);
-    }
-}
-
-if (! function_exists('module_panels')) {
-    /**
-     * Renders the panel <name> of every enabled module that provides
-     * Views/panels/<name>.php, in module order. Each panel receives $data
-     * (e.g. ['applicant' => [...], 'context' => 'admin']) and must render
-     * nothing when it has nothing to show. See docs/phase-2-plan.md, "Panels".
-     *
-     * @param array<string, mixed> $data
-     */
-    function module_panels(string $name, array $data = []): string
-    {
-        $html = '';
-
-        foreach (service('modules')->panels($name) as $view) {
-            $html .= view($view, $data, ['saveData' => false]);
-        }
-
-        return $html;
-    }
-}
-
 if (! function_exists('status_badge_for')) {
     /**
      * Badge data for a shared status code, for partials/status_badge:
@@ -267,37 +196,6 @@ if (! function_exists('status_badge_for')) {
             'label' => $label === $key ? $code : $label,
             'color' => $colors[$type][$code] ?? 'gray',
         ];
-    }
-}
-
-if (! function_exists('brand_asset_url')) {
-    /**
-     * Public URL of a brand image (logoWide, logoWideDark, partnerLogo, icon,
-     * shareImage, ...; see App\Libraries\BrandingAssets), or null when not set.
-     */
-    function brand_asset_url(string $key): ?string
-    {
-        return BrandingAssets::url($key);
-    }
-}
-
-if (! function_exists('social_icon')) {
-    /**
-     * Brand mark of a social network (instagram, facebook, youtube, tiktok, whatsapp) from Simple Icons
-     * (CC0), copied into lucide_icons.php by `npm run icons`. Filled with currentColor.
-     */
-    function social_icon(string $network, string $class = 'h-5 w-5'): string
-    {
-        static $set = null;
-        $set ??= require __DIR__ . '/lucide_icons.php';
-        $path = $set['brands'][$network] ?? null;
-
-        if ($path === null) {
-            return icon('external-link', $class);
-        }
-
-        return '<svg class="' . esc($class) . '" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">'
-            . '<path d="' . esc($path, 'attr') . '"/></svg>';
     }
 }
 
@@ -412,64 +310,5 @@ if (! function_exists('public_nav')) {
                 'active' => $item['url'] === '/' ? $current === '' : ($current === $url || str_starts_with($current . '/', $url . '/')),
             ];
         }, $nav);
-    }
-}
-
-if (! function_exists('public_bottom_nav')) {
-    /**
-     * Mobile bottom bar of the public site (D-081): Beranda · Persyaratan · DAFTAR · Jadwal · Cek Status.
-     * A slot whose module is off takes the next unused fallback, so the bar keeps its shape.
-     *
-     * @param list<array{label: string, url: string, icon: string, active: bool}> $nav public_nav()
-     *
-     * @return list<array{label: string, url: string, icon: string, active: bool, center: bool}>
-     */
-    function public_bottom_nav(array $nav): array
-    {
-        $byUrl  = array_column($nav, null, 'url');
-        $used   = [];
-        $bottom = [];
-
-        foreach ([['/'], ['persyaratan', 'panduan', 'tanya-jawab'], ['daftar'], ['jadwal', 'tanya-jawab', 'panduan'], ['cek-status', 'panduan', 'tanya-jawab']] as $wanted) {
-            foreach ($wanted as $url) {
-                if (isset($byUrl[$url]) && ! in_array($url, $used, true)) {
-                    $used[]   = $url;
-                    $bottom[] = $byUrl[$url] + ['center' => $url === 'daftar', 'art' => $url === 'daftar' ? 'ikon/ikon-daftar' : null];
-                    if ($url === 'daftar') {
-                        $bottom[array_key_last($bottom)]['label'] = lang('App.navRegister');
-                    }
-
-                    // A shorter label where the menu text is long in another language (D-109).
-                    $short = lang('App.navShort.' . $url);
-
-                    if (is_string($short) && $short !== 'App.navShort.' . $url) {
-                        $bottom[array_key_last($bottom)]['label'] = $short;
-                    }
-
-                    break;
-                }
-            }
-        }
-
-        return $bottom;
-    }
-}
-
-if (! function_exists('art_icon')) {
-    /**
-     * A Codex painted icon (public/assets/img/<path>.webp, D-082) inside a three.js-ready holder
-     * ([data-ikon-3d]: it floats and tilts once ikon3d.js runs). While the painting is not delivered
-     * yet, the Lucide icon $fallback (or a brand icon such as "whatsapp") is shown instead, without 3D.
-     */
-    function art_icon(string $path, string $fallback, string $class = 'h-20 w-20', string $alt = ''): string
-    {
-        $picture = illustration($path, $alt, 'h-full w-full object-contain');
-
-        if ($picture === '') {
-            return '<span class="ikon-cadangan inline-flex ' . esc($class) . ' items-center justify-center text-primary-600 dark:text-primary-400" aria-hidden="true">'
-                . (icon_exists($fallback) ? icon($fallback, 'h-3/5 w-3/5') : social_icon($fallback, 'h-1/2 w-1/2')) . '</span>';
-        }
-
-        return '<span class="ikon-3d ' . esc($class) . '" data-ikon-3d' . ($alt === '' ? ' aria-hidden="true"' : '') . '>' . $picture . '</span>';
     }
 }

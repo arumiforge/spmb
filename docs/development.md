@@ -114,6 +114,7 @@ Password `Demo-SPMB-2027` unless `--demo-password` is given. Sign in with the em
 | --- | --- |
 | admin@demo.test | Admin Sekolah |
 | panitia@demo.test | Panitia |
+| pimpinan@demo.test | Pimpinan |
 
 ## Claude cloud environment (per account)
 

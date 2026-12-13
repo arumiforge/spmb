@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Libraries\Inertia\PublicProps;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
@@ -203,12 +204,11 @@ final class AnalitikTest extends CIUnitTestCase
     {
         db_connect()->table('analytics_daily')->insert(['date' => date('Y-m-d'), 'page_views' => 2500, 'visitors' => 1234]);
 
-        $html = view('Modules\Analitik\Views\panels\public_footer', [], ['saveData' => false]);
-        $this->assertStringContainsString('Pengunjung hari ini', $html);
-        $this->assertStringContainsString('1.234', $html);
+        $site = PublicProps::site();
+        $this->assertSame('1.234', $site['visitors']['today']);
+        $this->assertSame('Pengunjung hari ini', $site['visitors']['labels']['today']);
 
         setting('Analitik.showInFooter', false);
-        $this->assertStringNotContainsString('Pengunjung hari ini', view('Modules\Analitik\Views\panels\public_footer', [], ['saveData' => false]));
-        $this->assertStringNotContainsString('Pengunjung hari ini', module_panels('public_footer'));
+        $this->assertNull(PublicProps::site()['visitors']);
     }
 }

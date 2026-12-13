@@ -27,7 +27,7 @@ class Panduan extends BaseController
         'panitia-pendaftaran'  => 'panitia',
         'petugas-daftar-ulang' => 'panitia',
         'petugas-seragam'      => 'panitia',
-        'kepala-sekolah'       => 'admin-sekolah',
+        'kepala-sekolah'       => 'pimpinan',
     ];
 
     private GuideBuilder $guides;

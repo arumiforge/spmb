@@ -12,7 +12,7 @@ Indonesian guide pages per role. Core module. Staff guides live inside the dashb
 Roles and slugs: `Config/Roles.php` (`calon-murid`, `admin-sekolah`, `panitia`, `pimpinan`, `bendahara`,
 `petugas-tes`, `petugas-perlengkapan`, `super-admin`; D-063, D-130), each with a Hugeicons `icon`; `group`
 `null` means public. Old slugs (`panitia-pendaftaran`, `petugas-daftar-ulang`, `petugas-seragam` →
-`panitia`, `kepala-sekolah` → `admin-sekolah`) redirect with 301 to the dashboard address.
+`panitia`, `kepala-sekolah` → `pimpinan`) redirect with 301 to the dashboard address.
 `Modules\Panduan\Libraries\GuideBuilder` concatenates `Guide/<slug>.md` and then `Guide/<slug>/*.md`
 (file name order) from every enabled module (Panduan first, then by module name); staff guides also get `Guide/semua-petugas.md`, the Super Admin
 guide also gets `admin-sekolah.md`. Markdown is rendered with league/commonmark (raw HTML stripped);

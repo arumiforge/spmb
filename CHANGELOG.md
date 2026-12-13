@@ -140,8 +140,33 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
     English and Arabic `TesPenjadwalan` language files are removed.
   - Tests: feature tests per page with the roles of D-130, Vitest for the pages and dialogs, Playwright
     `tests/e2e/tes.e2e.test.mjs`.
+- Overhaul stage 10, remaining ports (D-152), built by three sub-agents:
+  - Website admin in React: Tanya Jawab (drag to order), Berita Singkat, Popup and Tautan Footer (drag to order);
+    Tanya Asisten settings, quick choices, questions and AI connections. New `SortableList` kit (dnd-kit); one
+    `urutkan` route per list saves the whole order in one step with one audit entry. API keys never reach the
+    browser.
+  - Sekolah Asal (Referensi) in React: SD/MI list with dialogs, import with a file upload and a report, Sekolah
+    Lain with mapping to a school, and the address matching preview. Riwayat Perubahan in React: list with filters
+    and a readable detail.
+  - Statistik and Pengunjung (Analitik) in React with charts in the school colour (Recharts through
+    `components/ui/chart.tsx`), a text summary and "Lihat sebagai tabel" for every chart, downloads only with
+    `laporan.export`, and a read-only view for Pimpinan (no settings form).
+  - Staff guides in the dashboard in React: the list always opens, own guides first, search across all readable
+    guides. New guides for Pimpinan, Bendahara, Petugas Tes and Petugas Perlengkapan.
+  - 403/404/500 pages are the React error page on every load, with a WhatsApp button for visitors. The admin shell
+    shows the "Developed by" credit (D-087).
+  - Petugas Tes sees the applicant's photo while scanning (read-only photo route under `tes.kehadiran`). The card
+    check page `/kartu/<token>` offers "Catat Hadir" to attendance staff (D-061). Session counts include "Selesai".
+  - DataTable takes an optional card layout for phones.
+  - Demo install adds a Pimpinan account.
+  - Tests: feature tests per page with the roles of D-130, Vitest for pages and kits, Playwright
+    `situs-admin`, `referensi-riwayat` and `statistik-panduan`.
 
 ### Changed
+- Stage 10: no admin page renders a PHP view any more. The PHP layouts, partials, module panels, the Referensi
+  pickers, the old error, sign-in and denied views and their unused helpers (`lipatan_*`, `module_panels`,
+  `social_icon`, `art_icon`, `public_bottom_nav`, …) are removed; PDFs, emails and `inertia.php` remain. The old
+  guide address `/panduan/kepala-sekolah` now goes to the Pimpinan guide.
 - Stage 8: `/admin` is the React dashboard and `/admin/baru` is gone; the PHP dashboard, its setup partial, the Tes
   and Analitik dashboard panels and the PHP card lookup are removed with their tests (layout tests now run on the
   PHP access-denied page). The menu says "Formulir Cadangan" and "Daftar Kartu". Unused keys of the old

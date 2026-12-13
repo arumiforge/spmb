@@ -91,12 +91,4 @@ return [
     'languageSuggest'   => 'You last viewed this website in English.',
     'languageSuggestGo' => 'Continue in English',
     'defaultTagline'    => 'New Student Admission System (SPMB)',
-
-    'stepper' => [
-        'counter'  => 'Step {0} of {1}',
-        'done'     => 'done',
-        'current'  => 'current step',
-        'upcoming' => 'not filled in yet',
-        'error'    => 'some answers need fixing',
-    ],
 ];

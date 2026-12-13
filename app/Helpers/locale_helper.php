@@ -58,16 +58,6 @@ if (! function_exists('setting_localized')) {
     }
 }
 
-if (! function_exists('locale_url')) {
-    /**
-     * The current page in another language (switcher and hreflang links).
-     */
-    function locale_url(string $locale): string
-    {
-        return Locales::currentUrlIn($locale);
-    }
-}
-
 if (! function_exists('locale_month_names')) {
     /**
      * Month names 1–12 in a language (Gregorian calendar).

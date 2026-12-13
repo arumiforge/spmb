@@ -21,8 +21,9 @@ class DemoUserSeeder extends Seeder
      * username => group
      */
     public const ACCOUNTS = [
-        'admin'   => 'admin',
-        'panitia' => 'panitia',
+        'admin'    => 'admin',
+        'panitia'  => 'panitia',
+        'pimpinan' => 'pimpinan',
     ];
 
     public function run(): void

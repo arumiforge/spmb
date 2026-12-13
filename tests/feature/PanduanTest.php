@@ -165,7 +165,7 @@ final class PanduanTest extends CIUnitTestCase
         $this->get('panduan/petugas-daftar-ulang')->assertRedirectTo(site_url('admin/panduan/panitia'));
         // Petugas Tes is a role again (D-130): its old public address leads to its own guide.
         $this->get('panduan/petugas-tes')->assertRedirectTo(site_url('admin/panduan/petugas-tes'));
-        $this->get('panduan/kepala-sekolah')->assertRedirectTo(site_url('admin/panduan/admin-sekolah'));
+        $this->get('panduan/kepala-sekolah')->assertRedirectTo(site_url('admin/panduan/pimpinan'));
     }
 
     /**
