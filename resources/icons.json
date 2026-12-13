@@ -350,6 +350,92 @@
         {
             "name": "calendar-03",
             "style": "rounded-bulk"
+        },
+        "bot",
+        "api",
+        "connect",
+        "unlink-02",
+        "message-multiple-01",
+        "bubble-chat",
+        "bubble-chat-question",
+        "database-01",
+        "database-import",
+        "file-import",
+        "map-pin",
+        "eye",
+        "chart-bar-line",
+        "chart-increase",
+        "chart-histogram",
+        "chart-evaluation",
+        "sort-by-down-01",
+        "book-02",
+        "book-open-02",
+        "global",
+        "global-search",
+        "cursor-01",
+        "mouse-left-click-01",
+        "left-to-right-list-bullet",
+        "hierarchy-square-01",
+        "location-check-01",
+        "user-shield-01",
+        "crown",
+        "money-01",
+        "wallet-01",
+        "package",
+        "test-tube-01",
+        "time-quarter-pass",
+        "restore-bin",
+        "link-backward",
+        "text-wrap",
+        "quote-up",
+        {
+            "name": "bot",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "message-multiple-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "chart-histogram",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "news",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "link-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "analytics-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "time-quarter-pass",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "database-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "map-pin",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "chart-bar-line",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "book-open-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "school",
+            "style": "rounded-bulk",
+            "category": "Building Landmark Places"
         }
     ]
 }
