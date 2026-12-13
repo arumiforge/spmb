@@ -7,19 +7,15 @@ namespace App\Controllers;
 use App\Libraries\Inertia\Inertia;
 use App\Libraries\Locales;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 use Throwable;
 
 /**
- * Friendly error pages (404 and 500) in the page's language (D-109).
- *
- * Signed-in staff see the page inside the admin layout; everyone else sees the
- * public layout. If the layout itself cannot be rendered (for example the
- * database is down), a self-contained page without settings is shown instead.
+ * Friendly error pages (403, 404 and 500) in the page's language (D-109): the React page `App/Error` with the
+ * same status, as JSON for an Inertia visit (D-142) and as a full page otherwise (overhaul stage 10; the PHP
+ * layouts are gone). If it cannot be rendered (for example the database is down), a self-contained page
+ * without settings is shown instead.
  *
  * Used as the 404 override (Config\Routing) and by app/Views/errors/html/*.php.
- * Inertia visits (a click inside a React page) get the React page `App/Error` with the same status
- * instead (D-142), so the client shows a page rather than a pop-up with HTML.
  */
 class Errors extends BaseController
 {
@@ -35,17 +31,23 @@ class Errors extends BaseController
     }
 
     /**
-     * React error page for an Inertia visit: 403 (no access), 404 or 500, with that HTTP status.
+     * React error page `App/Error` (403, 404 or 500) with that HTTP status: JSON for an Inertia visit, the full
+     * HTML page otherwise. Visitors (not signed-in staff) also get the school's WhatsApp contact.
      */
     public static function inertia(int $code): ResponseInterface
     {
         $code = in_array($code, [403, 404, 500], true) ? $code : 500;
 
-        return Inertia::render('App/Error', ['status' => $code], lang: ['App'])->setStatusCode($code);
+        return Inertia::render('App/Error', ['status' => $code, 'whatsapp' => self::whatsapp()], lang: ['App'], viewData: ['title' => lang(match ($code) {
+            403     => 'App.deniedTitle',
+            404     => 'App.notFoundTitle',
+            default => 'App.serverErrorTitle',
+        })])->setStatusCode($code);
     }
 
     /**
-     * Full HTML page for an error status (404 or 500).
+     * Full HTML page for an error status (404 or 500): the React error page, or the self-contained fallback when
+     * that cannot be rendered (for example the database is down).
      */
     public static function render(int $code): string
     {
@@ -53,61 +55,35 @@ class Errors extends BaseController
         $level = ob_get_level();
 
         try {
-            return Services::renderer(null, null, false)
-                ->setData(self::data($code), 'raw')
-                ->render('errors/friendly', null, false);
+            return (string) self::inertia($code)->getBody();
         } catch (Throwable $e) {
             // A failed render can leave output buffers open with half a page in them.
             while (ob_get_level() > $level) {
                 ob_end_clean();
             }
 
-            log_message('error', 'Error page could not use the layout: ' . $e->getMessage());
+            log_message('error', 'Error page could not be rendered: ' . $e->getMessage());
 
             return self::fallback($code);
         }
     }
 
     /**
-     * @return array<string, mixed>
+     * The school's WhatsApp number as wa.me digits for visitors; empty for signed-in staff or without a number.
      */
-    private static function data(int $code): array
+    private static function whatsapp(): string
     {
-        $staff = false;
-
         try {
-            // On an English or Arabic address the visitor sees the public layout in that language (D-109).
-            $staff = auth()->loggedIn() && Locales::isDefault();
+            if (auth()->loggedIn() && Locales::isDefault()) {
+                return '';
+            }
+
+            $digits = preg_replace('/\D/', '', (string) setting('School.whatsapp')) ?? '';
         } catch (Throwable) {
-            $staff = false;
+            return '';
         }
 
-        $title = lang($code === 404 ? 'App.notFoundTitle' : 'App.serverErrorTitle');
-
-        $whatsapp = '';
-
-        try {
-            $whatsapp = preg_replace('/\D/', '', (string) setting('School.whatsapp')) ?? '';
-        } catch (Throwable) {
-            $whatsapp = '';
-        }
-
-        if (str_starts_with($whatsapp, '0')) {
-            $whatsapp = '62' . substr($whatsapp, 1);
-        }
-
-        return [
-            'title'       => $title,
-            'staff'       => $staff,
-            'breadcrumbs' => [['label' => $staff ? lang('App.dashboard') : lang('App.home'), 'url' => $staff ? 'admin' : '/'], ['label' => $title]],
-            'error'       => [
-                'code'     => $code,
-                'title'    => $title,
-                'text'     => lang($code === 404 ? 'App.notFoundText' : 'App.serverErrorText'),
-                'icon'     => $code === 404 ? 'compass' : 'warning',
-                'whatsapp' => $staff ? '' : $whatsapp,
-            ],
-        ];
+        return str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits;
     }
 
     /**
