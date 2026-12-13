@@ -224,7 +224,7 @@ function DailyCard() {
                     table={
                         <div className="max-h-80 overflow-auto rounded-md border">
                             <Table>
-                                <caption className="sr-only">{chartSummary}</caption>
+                                <caption className="sr-only">{t('Analitik.chartTitle')}</caption>
                                 <TableHeader className="sticky top-0 bg-muted">
                                     <TableRow>
                                         <TableHead>{t('Analitik.colDate')}</TableHead>
