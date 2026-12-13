@@ -53,8 +53,9 @@ Tanya Jawab search keep working.
 
 `asisten_providers`: name, base URL (`https://` only), model, API key, timeout, max tokens,
 temperature, on/off, order. The key is encrypted with CodeIgniter's Encryption service
-(`Libraries/ProviderKeys`, base64 of the ciphertext); only its last 4 characters (`key_hint`) are
-shown, an empty key field keeps the saved key, a failed form never keeps the typed key in the session,
+(`Libraries/ProviderKeys`, base64 of the ciphertext); the key never goes back to the page, not even
+its last characters: each connection only carries `keySaved` ("API key tersimpan"). An empty key field keeps
+the saved key, a failed form never keeps the typed key in the session,
 and the audit log records only `api_key: [disembunyikan]`. Requests: `POST {base}/chat/completions`
 (standard `messages`, `max_tokens`, `temperature`) through `service('curlrequest')` with
 `http_errors => false`; the answer is `choices[0].message.content`, tokens from `usage`.
@@ -85,9 +86,20 @@ usage rows older than yesterday are pruned on the first question of each day and
 | `POST /asisten/tanya` | public | `pertanyaan` (+ `mode=ai`), `pilihan=<n>` or `ulang=1`; JSON with the next CSRF token |
 | `GET /asisten/buka/<n>` | public | count a quick choice link (not for bots) and redirect |
 | `GET /asisten/gambar` | public | the uploaded assistant picture (never prefixed, `Locales::FILE_PATHS`) |
-| `/admin/asisten` (+ `pilihan/…`, `gambar/hapus`) | `asisten.atur` | widget switch, greeting, picture, quick choices |
+| `/admin/asisten` (+ `pilihan/…`, `pilihan/urutkan`, `gambar/hapus`) | `asisten.atur` | widget switch, greeting, picture, quick choices |
 | `/admin/asisten/pertanyaan` (+ `pengaturan`) | `asisten.atur` | question log and retention |
-| `/admin/asisten/ai` (+ `koneksi/…`) | `asisten.ai` | AI switch, limits, extra instruction, connections |
+| `/admin/asisten/ai` (+ `koneksi/…`, `koneksi/urutkan`) | `asisten.ai` | AI switch, limits, extra instruction, connections |
+
+### Admin pages (React, overhaul stage 10)
+
+The three admin pages are Inertia pages in `Pages/Admin/` (`Pengaturan`, `Pertanyaan`, `Ai`) on `AdminLayout`.
+Adding and editing a quick choice or a connection happen in a dialog; the old `…/tambah` and `…/<n>/ubah` GET
+routes render the same page with the dialog open (`editing`), and a failed save reopens it with the errors.
+Row actions sit in a three-dot menu. Both lists use the shared `SortableList` kit (drag handle, keyboard,
+move buttons); a new order is posted once as `ids[]` to the `urutkan` route, which accepts only an exact
+permutation of the current ids (`Situs\Libraries\AdminPage::order`). Quick choices are saved as one JSON
+setting; connections are renumbered in one transaction with one audit entry (`AsistenProviders`, field
+`order`). The old `pindah` routes are gone.
 
 Public endpoints answer 404 while the module or the widget is off, and work under `/en/` and `/ar/`
 (the prefix sets the answer language).

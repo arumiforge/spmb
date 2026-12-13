@@ -5,13 +5,13 @@ Jawaban AI dipakai Tanya Asisten hanya jika pertanyaan pengunjung tidak cocok de
 1. Di menu kiri, pada bagian **Pengaturan**, pilih **Koneksi AI**.
 2. Tekan **Tambah koneksi**.
 3. Isi **Nama koneksi**, **Alamat dasar (base URL)** yang diawali `https://` (tanpa `/chat/completions`), dan **Model**.
-4. Tempel **API key**. Key disimpan terenkripsi dan tidak ditampilkan lagi; halaman hanya menunjukkan 4 huruf terakhirnya.
+4. Tempel **API key**. Key disimpan terenkripsi dan tidak ditampilkan lagi. Daftar koneksi hanya menunjukkan tulisan **API key tersimpan**.
 5. Atur **Batas waktu**, **Token jawaban paling banyak**, dan **Temperature** bila perlu. Nilai bawaan sudah cukup untuk jawaban pendek.
-6. Tekan **Simpan koneksi**, lalu tekan **Tes koneksi** di daftar untuk memastikan koneksinya berjalan.
+6. Tekan **Simpan koneksi**, lalu tekan tombol titik tiga di samping koneksi dan pilih **Tes koneksi** untuk memastikan koneksinya berjalan.
 
-Beberapa koneksi dipakai bergantian. Jika satu koneksi gagal (kuota habis, error server, waktu habis), koneksi berikutnya langsung dicoba dan yang gagal **istirahat** beberapa menit. Atur urutannya dengan tombol panah, dan matikan koneksi yang tidak dipakai dengan **Matikan**.
+Beberapa koneksi dipakai bergantian. Jika satu koneksi gagal (kuota habis, error server, waktu habis), koneksi berikutnya langsung dicoba dan yang gagal **istirahat** beberapa menit. Atur urutannya dengan menyeret pegangan (ikon titik-titik) atau dengan tombol panah. Matikan koneksi yang tidak dipakai lewat tombol titik tiga, lalu pilih **Matikan**.
 
-> **Tips:** Untuk mengganti API key, buka **Ubah** lalu tempel key baru. Biarkan kolom API key kosong untuk tetap memakai key yang tersimpan.
+> **Tips:** Untuk mengganti API key, tekan tombol titik tiga, pilih **Ubah**, lalu tempel key baru. Biarkan kolom API key kosong untuk tetap memakai key yang tersimpan.
 
 - Jika muncul peringatan kunci enkripsi belum diisi, maka isi `encryption.key` di `.env` server (`php spark key:generate`) sebelum menyimpan API key. Jangan mengganti kunci ini setelah API key tersimpan, karena key lama tidak bisa dibaca lagi.
 - Jika **Tes koneksi** gagal dengan "API key ditolak", maka periksa key dan saldo di penyedia. Jika gagal dengan "Alamat atau model tidak ditemukan", maka periksa alamat dasar dan nama model.
