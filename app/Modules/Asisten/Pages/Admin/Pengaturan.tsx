@@ -137,9 +137,9 @@ export default function Pengaturan() {
                                 <div className="pt-0.5">{controls.handle}</div>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-medium break-words">{choice.label}</p>
-                                    <p className="mt-1 flex items-start gap-1.5 text-sm break-all text-muted-foreground">
+                                    <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
                                         <Icon name={kindIcon[choice.kind]} className="mt-0.5 size-4 shrink-0" />
-                                        <span className="min-w-0">{detail(choice)}</span>
+                                        <span className="min-w-0 [overflow-wrap:anywhere]">{detail(choice)}</span>
                                     </p>
                                     {!choice.available && (
                                         <div className="mt-2 flex flex-wrap items-center gap-2">
