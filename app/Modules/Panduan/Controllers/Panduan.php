@@ -25,7 +25,6 @@ class Panduan extends BaseController
      */
     public const MOVED = [
         'panitia-pendaftaran'  => 'panitia',
-        'petugas-tes'          => 'panitia',
         'petugas-daftar-ulang' => 'panitia',
         'petugas-seragam'      => 'panitia',
         'kepala-sekolah'       => 'admin-sekolah',
@@ -41,9 +40,9 @@ class Panduan extends BaseController
     /**
      * Titles and descriptions of the public guides in the page's language (Panduan.roles.<slug>, D-109).
      *
-     * @param array<string, array{title: string, description: string, group: string|null, icon: string}> $roles
+     * @param array<string, array{title: string, description: string, group: string|null, hugeicon: string}> $roles
      *
-     * @return array<string, array{title: string, description: string, group: string|null, icon: string}>
+     * @return array<string, array{title: string, description: string, group: string|null, hugeicon: string}>
      */
     private static function translatedRoles(array $roles): array
     {
@@ -124,7 +123,7 @@ class Panduan extends BaseController
     }
 
     /**
-     * @return array<string, array{title: string, description: string, group: string|null, icon: string}>
+     * @return array<string, array{title: string, description: string, group: string|null, hugeicon: string}>
      */
     private function publicGuides(): array
     {

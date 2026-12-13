@@ -6,8 +6,8 @@ Halaman **Statistik** menunjukkan dari mana calon murid berasal dan seperti apa 
 2. Di kotak paling atas, pilih **Tahun ajaran**, **Gelombang**, dan **Status pendaftar**, lalu tekan **Tampilkan**. Bawaannya: tahun ajaran yang sedang berjalan, semua gelombang, dan semua pendaftar kecuali yang dibatalkan.
 3. Lihat kotak ringkasan: jumlah pendaftar, yang mendaftar online, yang mendaftar di sekolah, dan yang berkasnya sudah lengkap.
 4. Tekan nama bagian di bawah ringkasan (**Asal calon murid**, **Orang tua dan wali**, **Calon murid**, **Pendaftaran**, **Perbandingan**) untuk langsung menuju bagian itu.
-5. Tekan judul kotak untuk membuka atau menutupnya. **Buka semua** dan **Tutup semua** membuka atau menutup semua kotak sekaligus.
-6. Tekan **Lihat tabel** di bawah grafik untuk melihat angkanya dalam bentuk tabel.
+5. Tekan **Lihat sebagai tabel** di bawah grafik untuk melihat angkanya dalam bentuk tabel. Tekan **Sembunyikan tabel** untuk menutupnya lagi.
+6. Arahkan penunjuk ke batang grafik (di HP: sentuh batangnya) untuk melihat jumlah dan persentasenya.
 
 > **Tips:** Kelompok yang hanya berisi 1 atau 2 orang ditulis **< 3**, dan persentasenya tidak ditampilkan. Ini supaya tidak ada calon murid yang bisa dikenali dari angkanya.
 

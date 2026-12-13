@@ -49,7 +49,7 @@ in plain Indonesian ("Cara menghitung").
 
 | URL | Permission | Content |
 | --- | --- | --- |
-| `GET /admin/pengunjung` | `analitik.view` | Tiles (Hari ini, Kemarin, 7 hari terakhir, 30 hari terakhir, Sejak awal: visitors + page views), area/line chart per day (`?rentang=7\|30\|90`, default 30; ApexCharts via `charts.js`, datetime axis with an Indonesian locale, table view in a `<details>`), the 10 most opened pages of the last 30 days with friendly names (`Analitik.pages` in the language file; unknown paths show "Halaman lain" + the path), "Cara menghitung", and the settings card for `pengaturan.sekolah` |
+| `GET /admin/pengunjung` | `analitik.view` | Tiles (Hari ini, Kemarin, 7 hari terakhir, 30 hari terakhir, Sejak awal: visitors + page views), React page `Analitik/Index` (overhaul stage 10); visitors (area, brand colour) and page views (neutral line) per day in one Recharts chart on one axis (`?rentang=7\|30\|90`, default 30; shared chart primitive, text summary, table newest first behind "Lihat sebagai tabel"), the 10 most opened pages of the last 30 days with friendly names (`Analitik.pages` in the language file; unknown paths show "Halaman lain" + the path), "Cara menghitung", and the settings card only for `pengaturan.sekolah` (`canSettings`; Pimpinan and other `analitik.view` users read only, `settings` and `links.action` are null). Invalid settings come back as field errors. |
 | `POST /admin/pengunjung/pengaturan` | `pengaturan.sekolah` | Saves the settings below; audited as `settings_updated` / `settings` / `Analitik` |
 
 Sidebar: group **Website**, "Pengunjung", icon `chart-line`.
@@ -106,3 +106,7 @@ detail by design.
 ## Guide
 
 `Guide/admin-sekolah.md`: reading the page and the dashboard card, the footer setting and retention.
+`Guide/pimpinan.md`: reading the page (no settings).
+
+`Views/panels/public_footer.php` stays a PHP panel: the PHP public layout still renders the `public_footer`
+slot (`app/Views/layouts/public.php`, used by `errors/friendly.php`).
