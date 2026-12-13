@@ -144,20 +144,33 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->actingAs($panitia)->post('admin/tautan-footer/kembalikan')->assertRedirectTo(site_url('admin/akses-ditolak'));
         $this->assertFalse((bool) setting('Situs.popupEnabled'));
 
-        $admin = $this->admin();
+        foreach (['petugas_tes', 'pimpinan'] as $group) {
+            $this->actingAs($this->makeUser($group . '1', $group))->get('admin/popup')->assertRedirectTo(site_url('admin/akses-ditolak'));
+        }
+        $this->actingAs($panitia)->post('admin/berita-singkat/urutkan', ['ids' => []])->assertRedirectTo(site_url('admin/akses-ditolak'));
+        $this->actingAs($panitia)->post('admin/tautan-footer/urutkan', ['ids' => ['1']])->assertRedirectTo(site_url('admin/akses-ditolak'));
 
-        foreach (['admin/berita-singkat' => 'Berita singkat', 'admin/popup' => 'Popup beranda', 'admin/tautan-footer' => 'Tautan bawah website'] as $url => $title) {
-            $page = $this->actingAs($admin)->get($url);
-            $page->assertOK();
-            $page->assertSee($title);
-            $page->assertSee('aria-label="Breadcrumb"');
+        $pages = ['admin/berita-singkat' => ['Situs/Admin/BeritaSingkat', 'Berita singkat'], 'admin/popup' => ['Situs/Admin/Popup', 'Popup beranda'], 'admin/tautan-footer' => ['Situs/Admin/TautanFooter', 'Tautan bawah website']];
+
+        foreach (['superadmin', 'admin'] as $group) {
+            $user = $this->makeUser($group . '2', $group);
+
+            foreach ($pages as $url => [$component, $title]) {
+                $this->assertInertia($this->actingAs($user)->get($url), $component, function (array $props) use ($title): void {
+                    $this->assertSame($title, $props['title']);
+                    $this->assertSame(['Dasbor', 'Website', $title], array_column($props['breadcrumbs'], 'label'));
+                });
+            }
         }
 
         // The sidebar lists the three pages in the Website group.
-        $page = $this->actingAs($admin)->get('admin/tanya-jawab');
-        $page->assertSee(site_url('admin/berita-singkat'));
-        $page->assertSee(site_url('admin/popup'));
-        $page->assertSee(site_url('admin/tautan-footer'));
+        $this->assertInertia($this->actingAs($this->admin())->get('admin/tanya-jawab'), 'Situs/Admin/TanyaJawab', function (array $props): void {
+            $menu = json_encode($props['menu'], JSON_UNESCAPED_SLASHES);
+
+            foreach (['admin/berita-singkat', 'admin/popup', 'admin/tautan-footer'] as $url) {
+                $this->assertStringContainsString(site_url($url), $menu);
+            }
+        });
     }
 
     // ---------- News ticker ----------
@@ -205,7 +218,9 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->assertSame(['url' => 'https://example.org/brosur', 'external' => true], array_intersect_key($ticker['items'][2], ['url' => 1, 'external' => 1]));
 
         // Moving the second item up changes the public order.
-        $this->actingAs($this->admin())->post("admin/berita-singkat/{$second}/pindah", ['arah' => 'naik'])->assertRedirect();
+        $ids = array_map('intval', array_column($this->news->ordered(), 'id'));
+        $this->actingAs($this->admin())->post('admin/berita-singkat/urutkan', ['ids' => array_map('strval', [$second, $first, ...array_slice($ids, 2)])])
+            ->assertRedirectTo(site_url('admin/berita-singkat'));
         $this->assertSame([$second, $first], array_slice(array_map('intval', array_column($this->news->ordered(), 'id')), 0, 2));
 
         $this->assertSame(['Berita kedua', 'Berita pertama', 'Berita luar'], array_column($this->site('persyaratan')['ticker']['items'], 'text'));
@@ -250,6 +265,20 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->seeInDatabase('audit_logs', ['event' => 'settings_updated', 'subject_type' => 'settings', 'subject_id' => 'News']);
         $this->actingAs($admin)->post('admin/berita-singkat/pengaturan', ['enabled' => '1', 'interval' => '99'])->assertSessionHas('errors');
         $this->assertSame(8, (int) setting('Situs.newsInterval'));
+
+        $this->assertInertia($this->actingAs($admin)->get("admin/berita-singkat/{$id}/ubah"), 'Situs/Admin/BeritaSingkat', function (array $props) use ($id): void {
+            $this->assertSame($id, $props['editing']);
+            $this->assertSame(['enabled' => true, 'interval' => '8'], $props['settings']);
+            $this->assertSame(['Tes seleksi diundur'], array_column($props['items'], 'text'));
+            $this->assertSame('hidden', $props['items'][0]['state']);
+            $this->assertSame(0, $props['showing']);
+            $this->assertSame(site_url("admin/berita-singkat/{$id}/aktifkan"), $props['items'][0]['links']['toggle']);
+        });
+        $this->assertSame('new', $this->assertInertia($this->actingAs($admin)->get('admin/berita-singkat/tambah'), 'Situs/Admin/BeritaSingkat')['props']['editing']);
+
+        // The order must list exactly the items there are.
+        $this->actingAs($admin)->post('admin/berita-singkat/urutkan', ['ids' => [(string) $id, '999']])->assertRedirectTo(site_url('admin/berita-singkat'));
+        $this->assertNotNull(session('error'));
 
         $this->actingAs($admin)->post("admin/berita-singkat/{$id}/hapus")->assertRedirect();
         $this->assertNull($this->news->find($id));
@@ -378,6 +407,15 @@ final class SitusWebsiteTest extends CIUnitTestCase
         $this->get('popup/gambar')->assertStatus(404);
         $this->actingAs($admin)->get('popup/gambar')->assertOK();
 
+        // The admin page shows both files and says the popup is off.
+        $this->assertInertia($this->actingAs($admin)->get('admin/popup'), 'Situs/Admin/Popup', function (array $props): void {
+            $this->assertSame('off', $props['state']);
+            $this->assertFalse($props['values']['enabled']);
+            $this->assertStringStartsWith(site_url('popup/gambar') . '?v=', (string) $props['image']);
+            $this->assertSame(['name' => 'Brosur PPDB.pdf', 'url' => site_url('popup/lampiran')], $props['attachment']);
+            $this->assertSame(['once', 'daily', 'always'], array_column($props['frequencies'], 'value'));
+        });
+
         // Removing the image deletes the file.
         $this->actingAs($admin)->post('admin/popup', $this->popupPost(['remove_image' => '1']))->assertRedirect();
         $this->assertSame('', setting('Situs.popupImage'));
@@ -420,11 +458,23 @@ final class SitusWebsiteTest extends CIUnitTestCase
 
         // The admin list says which link is not shown yet and why.
         $admin = $this->admin();
-        $this->actingAs($admin)->get('admin/tautan-footer')->assertSee('Belum tampil');
+        $this->assertSame([true, false, true], $this->footerAvailability($admin));
 
         model(SiteQuestionModel::class, false)->insert(['topic' => 'Umum', 'question' => 'Kapan dibuka?', 'answer' => 'Januari.', 'sort_order' => 10, 'is_published' => 1]);
         $this->assertSame(['Cek Status', 'Tanya Jawab', 'Panduan'], $this->footerLinkLabels('jadwal'));
-        $this->actingAs($admin)->get('admin/tautan-footer')->assertDontSee('Belum tampil');
+        $this->assertSame([true, true, true], $this->footerAvailability($admin));
+    }
+
+    /**
+     * Whether each footer link of the admin page leads to a page that exists right now.
+     *
+     * @return list<bool>
+     */
+    private function footerAvailability(User $admin): array
+    {
+        $page = $this->assertInertia($this->actingAs($admin)->get('admin/tautan-footer'), 'Situs/Admin/TautanFooter');
+
+        return array_column($page['props']['items'], 'available');
     }
 
     public function testAdminEditsFooterLinksAndRestoresTheDefault(): void
@@ -441,9 +491,23 @@ final class SitusWebsiteTest extends CIUnitTestCase
         // Hide Panduan, move Jadwal to the top, rename Cek Status.
         $this->actingAs($admin)->post('admin/tautan-footer/3/tampilkan', ['tampil' => '0'])->assertRedirect();
 
-        foreach ([5, 4, 3, 2] as $position) {
-            $this->actingAs($admin)->post("admin/tautan-footer/{$position}/pindah", ['arah' => 'naik'])->assertRedirect();
+        $this->actingAs($admin)->post('admin/tautan-footer/urutkan', ['ids' => ['5', '1', '2', '3', '4']])->assertRedirectTo(site_url('admin/tautan-footer'));
+        $this->assertSame('Urutan baru sudah disimpan.', session('message'));
+
+        foreach ([['1', '2', '3', '4'], ['1', '1', '2', '3', '4'], ['1', '2', '3', '4', '6'], 'x'] as $bad) {
+            $_SESSION = [];
+            $this->actingAs($admin)->post('admin/tautan-footer/urutkan', ['ids' => $bad])->assertRedirectTo(site_url('admin/tautan-footer'));
+            $this->assertNotNull(session('error'));
         }
+        $this->assertSame(['/jadwal', '/cek-status', '/tanya-jawab', '/panduan', 'https://example.org'], array_column(FooterLinks::all(), 'url'));
+
+        $this->assertInertia($this->actingAs($admin)->get('admin/tautan-footer/2/ubah'), 'Situs/Admin/TautanFooter', function (array $props): void {
+            $this->assertSame(2, $props['editing']);
+            $this->assertTrue($props['custom']);
+            $this->assertSame([1, 2, 3, 4, 5], array_column($props['items'], 'id'));
+            $this->assertSame(['label' => 'Cek Status', 'url' => '/cek-status', 'active' => true], array_intersect_key($props['items'][1]['values'], array_flip(['label', 'url', 'active'])));
+            $this->assertFalse($props['items'][3]['active']);
+        });
         $this->actingAs($admin)->post('admin/tautan-footer/2/ubah', ['label' => 'Cek status pendaftaran', 'url' => '/cek-status', 'active' => '1'])->assertRedirect();
 
         $links = $this->site('persyaratan')['footerLinks'];

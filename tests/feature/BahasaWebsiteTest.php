@@ -290,9 +290,11 @@ final class BahasaWebsiteTest extends CIUnitTestCase
         $this->assertSame('Is it free?', $row['question_en']);
         $this->assertNull($row['question_ar']);
 
-        $form = $this->actingAs($admin)->get('admin/tanya-jawab/' . $row['id'] . '/ubah');
-        $form->assertSee('Terjemahan (tidak wajib)');
-        $this->assertStringContainsString('name="question_ar"', (string) $form->getBody());
+        $this->assertInertia($this->actingAs($admin)->get('admin/tanya-jawab/' . $row['id'] . '/ubah'), 'Situs/Admin/TanyaJawab', function (array $props): void {
+            $this->assertSame(['en', 'ar'], $props['locales']);
+            $values = $props['groups'][0]['items'][0]['values'];
+            $this->assertSame(['Is it free?', '', 'Yes.'], [$values['question_en'], $values['question_ar'], $values['answer_en']]);
+        });
     }
 
     public function testAdminSwitchesALanguageOff(): void
