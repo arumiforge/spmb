@@ -39,7 +39,7 @@ class PanduanPetugas extends BaseController
                 'slug'        => $slug,
                 'title'       => lang('Panduan.pageTitle', [$role['title']]),
                 'description' => $role['description'],
-                'icon'        => $role['icon'],
+                'icon'        => $role['hugeicon'],
                 'url'         => url_to('panduan.petugas.peran', $slug),
                 'mine'        => $this->isMine($role),
                 'sections'    => array_map(static fn (array $section): array => [
@@ -52,9 +52,9 @@ class PanduanPetugas extends BaseController
 
         foreach ($this->guides->roles() as $slug => $role) {
             if ($role['group'] === null) {
-                $public[] = ['slug' => $slug, 'title' => lang('Panduan.pageTitle', [$role['title']]), 'description' => $role['description'], 'icon' => $role['icon'], 'url' => url_to('panduan.peran', $slug)];
+                $public[] = ['slug' => $slug, 'title' => lang('Panduan.pageTitle', [$role['title']]), 'description' => $role['description'], 'icon' => $role['hugeicon'], 'url' => url_to('panduan.peran', $slug)];
             } elseif (! isset($readable[$slug])) {
-                $locked[] = ['slug' => $slug, 'title' => lang('Panduan.pageTitle', [$role['title']]), 'description' => $role['description'], 'icon' => $role['icon']];
+                $locked[] = ['slug' => $slug, 'title' => lang('Panduan.pageTitle', [$role['title']]), 'description' => $role['description'], 'icon' => $role['hugeicon']];
             }
         }
 
@@ -117,7 +117,7 @@ class PanduanPetugas extends BaseController
      * Staff guides this user may read: the guides of their own roles first, then (Super Admin) the others, each
      * part in the order of Config/Roles.php.
      *
-     * @return array<string, array{title: string, description: string, group: string|null, icon: string}>
+     * @return array<string, array{title: string, description: string, group: string|null, hugeicon: string}>
      */
     private function allowed(): array
     {
