@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+import type * as Recharts from 'recharts';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/components/spmb/test-dom';
@@ -17,7 +18,7 @@ import {
 
 // jsdom has no layout: the responsive box would measure 0 and draw nothing, so it just renders its children.
 vi.mock('recharts', async (original) => ({
-    ...(await original<typeof import('recharts')>()),
+    ...(await original<typeof Recharts>()),
     ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
