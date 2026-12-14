@@ -1,0 +1,104 @@
+{
+    "_catatan": [
+        "Dimuat oleh: php spark spmb:branding clients/smp-nu-al-maruf-kudus/branding (README.md).",
+        "Sudah diputuskan: kelas Reguler (kode 1) dan Tahfidz (kode 2) dengan pernyataan siap mondok (D-115, D-116), format nomor YYGCNNN dengan satu urutan per tahun ajaran (D-117), berkas: surat dari SD/MI dan pas foto diunggah di formulir, KK, akta, rapor/SKL di atas kertas (D-118).",
+        "Masih perlu dikonfirmasi ke sekolah: tanggal dan jam gelombang 2027/2028 (usulan dari dokumen sekolah; jam buka gelombang 1 belum dipilih, sementara 00.00 WIB), kuota per gelombang (sementara tanpa batas), jadwal pengumuman dan daftar ulang per gelombang (belum diisi), dan keterangan Kelas Tahfidz.",
+        "KTP ayah, KTP ibu, KTP/KIA anak dan piagam (D-118) belum ada sebagai jenis berkas; tambahkan di Pengaturan > Daftar Berkas."
+    ],
+    "classes": [
+        {
+            "code": 1,
+            "name": "Kelas Reguler",
+            "name_en": "Regular class",
+            "name_ar": "الفصل العادي",
+            "description": "Kelas umum dengan kurikulum sekolah.",
+            "description_en": "The general class with the school curriculum.",
+            "description_ar": "الفصل العام بمنهج المدرسة.",
+            "is_active": true,
+            "sort_order": 1
+        },
+        {
+            "code": 2,
+            "name": "Kelas Tahfidz",
+            "name_en": "Qur'an memorisation class",
+            "name_ar": "فصل تحفيظ القرآن",
+            "description": "Kelas dengan program hafalan Al-Qur'an. Murid tinggal di pondok.",
+            "description_en": "A class with a Qur'an memorisation programme. Pupils live at the boarding school.",
+            "description_ar": "فصل ببرنامج لتحفيظ القرآن الكريم، ويقيم الطلاب في المعهد.",
+            "_catatan": "Keterangan kelas ini masih usulan; minta sekolah memeriksanya.",
+            "is_active": true,
+            "sort_order": 2,
+            "statements": [
+                {
+                    "code": "siap_mondok",
+                    "text": "Saya siap dan bersedia untuk mondok.",
+                    "text_en": "I am ready and willing to live at the boarding school.",
+                    "text_ar": "أنا مستعد وراغب في الإقامة في المعهد.",
+                    "is_required": true,
+                    "is_active": true,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "statements": [
+        {
+            "code": "data_benar",
+            "text": "Saya menyatakan bahwa data yang saya isikan benar.",
+            "text_en": "I declare that the data I have entered is true.",
+            "text_ar": "أُقِرُّ بأن البيانات التي أدخلتُها صحيحة.",
+            "is_required": true,
+            "is_active": true,
+            "sort_order": 1
+        }
+    ],
+    "registration": {
+        "numberFormat": "{YY}{G}{K}{NNN}",
+        "numberScope": "year"
+    },
+    "documentTypes": [
+        { "code": "sk-aktif", "kind": "upload", "in_form": true, "due_self": "registration", "due_assisted": "registration", "show_on_card": false, "is_required": true, "max_size_kb": 5120 },
+        { "code": "foto", "kind": "upload", "in_form": true, "due_self": "registration", "due_assisted": "registration", "show_on_card": true, "is_required": true, "max_size_kb": 2048 },
+        { "code": "kk", "kind": "paper", "in_form": false, "due_self": "reregistration", "due_assisted": "registration", "show_on_card": false, "is_required": true },
+        { "code": "akta", "kind": "paper", "in_form": false, "due_self": "reregistration", "due_assisted": "registration", "show_on_card": false, "is_required": true },
+        { "code": "rapor-skl", "kind": "paper", "in_form": false, "due_self": "reregistration", "due_assisted": "registration", "show_on_card": false, "is_required": true }
+    ],
+    "waves": {
+        "2027/2028": [
+            {
+                "_catatan": "Usulan dokumen sekolah: 1 Januari sampai 28 Februari 2027; tes 20-21 Maret, pengumuman 23 Maret. Jam buka belum dipilih (00.00 atau 08.00 WIB).",
+                "number": 1,
+                "name": "Gelombang 1",
+                "name_en": "Wave 1",
+                "name_ar": "الدفعة الأولى",
+                "opens_at": "2027-01-01 00:00",
+                "closes_at": "2027-02-28 23:59",
+                "quota_mode": "none",
+                "is_active": true
+            },
+            {
+                "_catatan": "Dari dokumen sekolah: 24 Maret sampai 30 April 2027; tes 2 Mei, pengumuman 4 Mei.",
+                "number": 2,
+                "name": "Gelombang 2",
+                "name_en": "Wave 2",
+                "name_ar": "الدفعة الثانية",
+                "opens_at": "2027-03-24 00:00",
+                "closes_at": "2027-04-30 23:59",
+                "quota_mode": "none",
+                "is_active": true
+            },
+            {
+                "_catatan": "Usulan dokumen sekolah: 1 Mei sampai 31 Juli 2027; tes dan pengumuman bersyarat, kartu tanpa jadwal tes.",
+                "number": 3,
+                "name": "Gelombang 3",
+                "name_en": "Wave 3",
+                "name_ar": "الدفعة الثالثة",
+                "opens_at": "2027-05-01 00:00",
+                "closes_at": "2027-07-31 23:59",
+                "quota_mode": "none",
+                "test_schedule_pending": true,
+                "is_active": true
+            }
+        ]
+    }
+}
