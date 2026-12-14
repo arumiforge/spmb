@@ -274,6 +274,7 @@ Changed tables: `test_sessions.academic_year` (VARCHAR) → `academic_year_id` I
 | --- | --- | --- | --- | --- |
 | registration_id | INT UNSIGNED | no | | → registrations, CASCADE |
 | component_id | INT UNSIGNED | no | | → test_components, RESTRICT; unique with registration_id |
+| session_id | INT UNSIGNED | yes | | → test_sessions, SET NULL; roster the value was entered from (stage 12) |
 | score | DECIMAL(6,2) | yes | | |
 | grade | VARCHAR(10) | yes | | |
 | note | VARCHAR(255) | yes | | |
@@ -284,7 +285,8 @@ Changed tables: `test_sessions.academic_year` (VARCHAR) → `academic_year_id` I
 
 ### `test_result_versions` (C)
 
-test_result_id (→ test_results, CASCADE), version, score, grade, status, note, changed_by (→ users, SET NULL).
+test_result_id (→ test_results, CASCADE), version (unique with test_result_id), score, grade, status, note, reason
+(why an approved or published value was reopened; stage 12), changed_by (→ users, SET NULL). Insert-only.
 
 ### `test_summaries` (T)
 
