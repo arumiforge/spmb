@@ -405,6 +405,14 @@ The stack must be running (deploy first on a new server).
 | Branding pack | `clients/smp-nu-al-maruf-kudus/branding` (logos, favicon, app icon, share image, green `#005c2f`, LP Ma'arif NU footer logo) |
 | VPS | `spmb-prod`, Ubuntu 24.04.5, NAT VPS with no public IP of its own (the provider forwards only the SSH port; the site, staging and Cockpit are reached only through the Cloudflare Tunnel), sshd on a provider-set custom port, root with a password from Bitvise, **no provider console**; IP and port are in the provider panel, not in the repository |
 
+### School setup from the pack (D-153)
+
+`spmb spark <env> spmb:branding clients/<school>/branding` also loads the school's setup from
+`clients/<school>/setup.json` (classes, statements, number format, document kinds, waves). It only adds what is
+missing and keeps what staff changed; add `--perbarui-setup` to make the file win. If it prints
+`setup.json ditolak: …`, nothing from the file was written: fix the named problem (often a wave that overlaps an
+existing one in Pengaturan → Gelombang) and run it again. The academic year of the waves must exist first.
+
 ### Go-live checklist
 
 The school checks the site on its own domain before registration opens; it enters its waves itself
