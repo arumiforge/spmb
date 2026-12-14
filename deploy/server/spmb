@@ -52,7 +52,7 @@ Usage: spmb <command> [arguments]
   up <env> [domain] [ref]     All in one, safe to repeat: init when needed, deploy when not running,
                               first Super Admin when there is none, health check. Start here.
   init <env> <domain>         Prepare an environment (staging | production): folder, passwords,
-                              encryption key, a free local port, daily backup timer.
+                              encryption key, a free local port, daily backup timer, hourly tasks.
   deploy staging [ref]        Fetch, build the images of <ref> (default origin/main), back up,
                               start, migrate, import bundled data, health check.
   deploy production [ref]     Promote the image running on staging (default), or build <ref>.
@@ -63,6 +63,8 @@ Usage: spmb <command> [arguments]
                               an encrypted copy off-site when `offsite setup` was done.
   restore <env> <file>        Restore a backup made by `spmb backup` (asks first).
   spark <env> <args...>       Run `php spark <args...>` in the app container.
+  tasks <env>                 Routine jobs (also hourly via spmb-tasks@<env>.timer): remove upload
+                              drafts never sent with a registration, prune old visitor and assistant rows.
   domain <env> <domain>       Change the domain of an environment (stack.env, app.baseURL), restart
                               the app and check it; prints the Cloudflare steps.
   offsite setup               Connect off-site backups (restic, encrypted) to an S3 bucket such as
@@ -165,6 +167,29 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT
+    cat > /etc/systemd/system/spmb-tasks@.service <<'UNIT'
+[Unit]
+Description=SPMB routine jobs (%i)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/spmb tasks %i
+Nice=10
+UNIT
+    cat > /etc/systemd/system/spmb-tasks@.timer <<'UNIT'
+[Unit]
+Description=SPMB routine jobs (%i), hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
     systemctl daemon-reload
 }
 
@@ -174,6 +199,18 @@ enable_backup_timer() {
         say "   Daily backup timer: spmb-backup@$1.timer"
     else
         warn "Could not enable spmb-backup@$1.timer."
+    fi
+}
+
+# Hourly routine jobs (spmb tasks). Also called by every deploy, so servers set up before the timer
+# existed get it on their next deploy.
+enable_tasks_timer() {
+    [ -d /run/systemd/system ] || return 0
+    systemctl is-enabled --quiet "spmb-tasks@$1.timer" 2>/dev/null && return 0
+    if systemctl enable --now "spmb-tasks@$1.timer" >/dev/null 2>&1; then
+        say "   Hourly tasks timer: spmb-tasks@$1.timer"
+    else
+        warn "Could not enable spmb-tasks@$1.timer."
     fi
 }
 
@@ -272,6 +309,7 @@ APPENV
 
     install_host_bits
     enable_backup_timer "$env"
+    enable_tasks_timer "$env"
 
     local port; port="$(get_var "$dir/stack.env" SPMB_PORT)"
     say
@@ -453,6 +491,7 @@ cmd_deploy() {
     require_init "$env"
     lock
     install_host_bits
+    enable_tasks_timer "$env"
     fetch_src
 
     if [ "$env" = staging ]; then
@@ -657,6 +696,25 @@ cmd_logs() {
     check_env "$env"
     require_init "$env"
     dc "$env" logs --tail 200 -f "$@"
+}
+
+# Routine jobs, run hourly by spmb-tasks@<env>.timer. Each command is tried on its own, so one failure
+# does not stop the others; commands that an older image does not have are skipped.
+cmd_tasks() {
+    local env="${1:-}" job failed=0
+    check_env "$env"
+    require_init "$env"
+    stack_running "$env" || { say "spmb-$env is not running; nothing to do."; return 0; }
+    for job in spmb:bersihkan-draf analitik:prune asisten:prune; do
+        if ! dc "$env" exec -T app php spark list --simple 2>/dev/null | grep -qx "$job"; then
+            continue
+        fi
+        if ! dc "$env" exec -T app php spark "$job"; then
+            warn "$env: $job failed."
+            failed=1
+        fi
+    done
+    return "$failed"
 }
 
 cmd_spark() {
@@ -905,6 +963,7 @@ case "$cmd" in
     backup)   cmd_backup "$@" ;;
     restore)  cmd_restore "$@" ;;
     spark)    cmd_spark "$@" ;;
+    tasks)    cmd_tasks "$@" ;;
     domain)   cmd_domain "$@" ;;
     offsite)  cmd_offsite "$@" ;;
     ''|help)  usage ;;
