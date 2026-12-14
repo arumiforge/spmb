@@ -9,5 +9,9 @@ return [
     ['label' => 'Kalender Tes', 'url' => 'admin/tes/kalender', 'icon' => 'calendar', 'permission' => 'tes.atur', 'group' => 'Tes', 'order' => 50],
     ['label' => 'Ruang Tes', 'url' => 'admin/tes/ruang', 'icon' => 'home', 'permission' => 'tes.atur', 'group' => 'Tes', 'order' => 60],
     ['label' => 'Riwayat Jadwal', 'url' => 'admin/tes/riwayat-jadwal', 'icon' => 'inbox', 'permission' => 'tes.kehadiran', 'group' => 'Tes', 'order' => 70],
+    // Overhaul stage 12 (D-154): scores.
+    ['label' => 'Isi Nilai', 'url' => 'admin/tes/nilai', 'icon' => 'pencil', 'permission' => 'nilai.input', 'group' => 'Nilai', 'order' => 10],
+    ['label' => 'Persetujuan Nilai', 'url' => 'admin/tes/nilai/persetujuan', 'icon' => 'check', 'permission' => 'nilai.setujui', 'group' => 'Nilai', 'order' => 20],
+    ['label' => 'Komponen Nilai', 'url' => 'admin/pengaturan/nilai', 'icon' => 'clipboard', 'permission' => 'nilai.atur', 'group' => 'Pengaturan', 'order' => 29],
     ['label' => 'Tes', 'url' => 'admin/pengaturan/tes', 'icon' => 'cog', 'permission' => 'tes.atur', 'group' => 'Pengaturan', 'order' => 28],
 ];

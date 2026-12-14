@@ -7,8 +7,9 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-153)**: stages 0–10 merged into `react` (#64–#79). **Stage 11 (wave 1 hardening) done** on
-`claude/overhaul-11-hardening`, PR #80 into `react` (two sub-agents, D-153). **Waiting for the owner's go/no-go.**
+**Overhaul (D-115…D-153)**: stages 0–10 merged into `react` (#64–#79). **Go given 2026-12-14 (D-154)**; stage 12 (scores) in progress on `claude/overhaul-12-scores`.
+**Stage 11 (wave 1 hardening) done** on
+`claude/overhaul-11-hardening`, merged into `react` (#80, two sub-agents, D-153).
 No server access from the cloud session, so the server CLI ran against local Docker stacks in production mode
 (`SPMB_ROOT`): `main` with 930 registrations as "production", `react` on staging. Found and fixed: the first
 `react` deploy fails under `main`'s CLI (no SSR image; auto rollback worked) → one manual checkout step in
@@ -148,7 +149,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | PR open (#80) into `react`; waiting for go/no-go |
+| `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents | in progress |
+| `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
 | `claude/overhaul-10-ports` | session overhaul-10 (coordinator) | Overhaul stage 10: remaining ports (Situs admin, Asisten admin, Referensi, Riwayat, Analitik, Statistik, Panduan dashboard), old PHP views removed, 3 sub-agents (D-152) | merged into `react` (#79) |
 | `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents + e2e (D-151) | merged into `react` (#78) |
 | `claude/project-thread-jc0xl0` | session overhaul-8 (coordinator) | Overhaul stage 8: dashboard home, Pendaftar list/detail/backup form/changes, Berkas review + paper receipt, Kartu list (3 sub-agents, D-150) | merged into `react` (#77) |

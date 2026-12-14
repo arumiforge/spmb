@@ -994,3 +994,13 @@ D-118 kinds (confirmed) and the 2027/2028 wave dates from the school's document 
 on `main` are kept by number). KTP ayah/ibu, KTP/KIA anak and piagam are added by the school in Daftar Berkas.
 The real staging deploy and `spmb rehearse production` on `spmb-prod` are left to the owner (no server access
 from a cloud session).
+
+## D-154 — Go at the stage 11 checkpoint (2026-12-14)
+Status: accepted (owner, 2026-12-14; answers the go/no-go report of stage 11, `docs/progress.md`)
+Decision: **Go.** The owner gave the go on 2026-12-14 and merged PR #80 into `react` the same day. Wave 1 opens on
+the React system from `react` (switch per stage 19); the no-go fallback on `main` (overhaul-plan section 6) is
+dropped. Stages 12–18 follow as one-day sessions from 14 December; every module is on at the switch (D-139), so
+the switch waits for all of them.
+Consequences: there is no later fallback. The owner still runs the stage 11 server steps on `spmb-prod` before
+20 December (checkout step, `spmb deploy staging origin/react`, `spmb rehearse production`, `spmb check`) and
+reports the output in a session.
