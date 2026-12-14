@@ -96,10 +96,10 @@ class ScoreSummary
      */
     public static function compute(array $components, array $results): array
     {
-        $total       = null;
-        $weightedSum = 0.0;
-        $weightSum   = 0.0;
-        $allApproved = $components !== [];
+        $total        = null;
+        $weightedSum  = 0.0;
+        $weightSum    = 0.0;
+        $allApproved  = $components !== [];
         $allPublished = $components !== [];
 
         foreach ($components as $component) {
