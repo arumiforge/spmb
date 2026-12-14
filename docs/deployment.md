@@ -233,13 +233,16 @@ Server IPs, ports and passwords stay out of the repository.
 | Off-site backups | `spmb offsite setup` · `spmb offsite status` · `spmb offsite get <env> [snapshot]` |
 | Restore | `spmb restore <env> /opt/apps/spmb/<env>/backups/<file>.tar` |
 | Spark command | `spmb spark <env> <command> [args]`, e.g. `spmb spark production spmb:install` |
+| Routine jobs now (also hourly by timer) | `spmb tasks <env>` |
 | Change a domain | `spmb domain <env> <new domain>` (production asks; see "Changing a domain") |
 | Edit settings (`.env`) | `nano /opt/apps/spmb/<env>/app.env`, then `docker restart spmb-<env>-app-1` |
 
 ### What `spmb deploy` does
 
 1. `git fetch` in `/opt/apps/spmb/src`, resolve the ref (staging default `origin/main`).
-2. Build `spmb-app:<tag>` and `spmb-web:<tag>` from `git archive <commit>` (skipped when they exist). The build
+2. Build `spmb-app:<tag>`, `spmb-web:<tag>` and, from the commit that added it, `spmb-ssr:<tag>` (D-142)
+   from `git archive <commit>` (skipped when they exist). Compose never pulls these images (`pull_policy:
+   never`): a missing image stops the start at once. The build
    runs `npm ci && npm run build` (minified CSS/JS, svgo SVGs) and `composer install --no-dev` with an optimised
    autoloader; HTML is minified at request time by the `minifyhtml` filter. Nothing to run by hand.
    Production without a ref reuses staging's image — **same image, no rebuild**.
@@ -254,6 +257,22 @@ Server IPs, ports and passwords stay out of the repository.
 
 If step 6, 7 or 8 fails, the stack switches back to the previous image automatically. Migrations that
 already ran are **not** undone: if the old version misbehaves, restore the backup made in step 5.
+
+Every deploy also enables `spmb-tasks@<env>.timer` when it is off (see "Routine jobs").
+
+**First deploy of the `react` branch (overhaul, D-132…D-139): once, by hand.** The checkout follows what
+staging runs, so `spmb deploy staging origin/react` on a server that still runs `main` is executed by
+`main`'s CLI, which does not build `spmb-ssr`; the start then fails and staging rolls back by itself
+(rehearsed 2026-12-14). Move the checkout first, then deploy:
+
+```bash
+git -C /opt/apps/spmb/src fetch origin
+git -C /opt/apps/spmb/src checkout -q --detach origin/react
+spmb deploy staging origin/react
+```
+
+The same applies to production at the switch only if production is deployed with a ref before staging
+runs `react`; the normal path (staging first, then `spmb deploy production`) needs nothing extra.
 
 Deploys and rollbacks are logged in `/opt/apps/spmb/<env>/deploys.log`. Only one `spmb` command runs at a
 time (lock file).
@@ -272,6 +291,15 @@ spmb spark <env> referensi:cocokkan-alamat             # save; every change is i
 Admin Sekolah can do the same without a shell: Sekolah Asal → Alamat pendaftar → "Lihat hasil pencocokan" →
 "Simpan hasil pencocokan". It is not run automatically because it rewrites applicant data. Running it again is safe.
 Ask the school to choose its regency/city in Identitas Sekolah, so the form starts with the school's region.
+
+## Routine jobs
+
+`spmb tasks <env>` runs the app's routine commands, each on its own so one failure does not stop the
+others: `spmb:bersihkan-draf` (files uploaded in the registration form but never sent with a registration,
+older than 24 hours, D-118), `analitik:prune` and `asisten:prune` (retention of visitor and assistant
+rows). `spmb-tasks@<env>.timer` runs it hourly (± 5 min); `spmb init` and every `spmb deploy` enable it,
+and `spmb check` reports it when it is off. Later stages add their scheduled work (announcements,
+WhatsApp queue) to the same command.
 
 ## Backups
 
