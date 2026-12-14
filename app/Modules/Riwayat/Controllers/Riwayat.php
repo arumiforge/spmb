@@ -152,7 +152,7 @@ class Riwayat extends BaseController
         }
 
         $names      = $this->userNames($ids);
-        $changes    = $presenter->changes($row);
+        $changes    = $presenter->changes($row, $presenter->idNames($row));
         $hasSubject = $row['subject_type'] !== null && $row['subject_id'] !== null;
         $openUrl    = $row['subject_type'] === 'users' && isset($names[(int) $row['subject_id']]) && auth()->user()?->can('pengguna.edit')
             ? url_to('pengguna.ubah', (int) $row['subject_id'])
