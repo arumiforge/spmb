@@ -63,6 +63,9 @@ Usage: spmb <command> [arguments]
                               an encrypted copy off-site when `offsite setup` was done.
   restore <env> <file>        Restore a backup made by `spmb backup` (asks first).
   spark <env> <args...>       Run `php spark <args...>` in the app container.
+  rehearse <env> [tag]        Try the migrations of an image (default: what staging runs) on a throwaway
+                              copy of <env>'s database inside <env>'s own MySQL; counts and timings, then
+                              the copy is dropped. The running stack is not touched (D-153).
   tasks <env>                 Routine jobs (also hourly via spmb-tasks@<env>.timer): remove upload
                               drafts never sent with a registration, prune old visitor and assistant rows.
   domain <env> <domain>       Change the domain of an environment (stack.env, app.baseURL), restart
@@ -698,6 +701,97 @@ cmd_logs() {
     dc "$env" logs --tail 200 -f "$@"
 }
 
+# --- rehearse -------------------------------------------------------------------------------
+# Migrations of a new image on a copy of an environment's database (D-153). The copy lives in the same
+# MySQL container as the original and is dropped at the end, so production data never leaves production
+# (D-067: it is never restored on staging). The new image runs as a one-off container on the stack's
+# network with the copy's name and MySQL's root account; nothing of the running stack changes.
+REHEARSAL_DB=spmb_rehearsal
+
+root_sql() {
+    local env="$1"; shift
+    dc "$env" exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$@"' sh "$@" \
+        2> >(grep -v 'Using a password' >&2)
+}
+
+rehearsal_counts() {
+    local env="$1" db="$2" table q=""
+    for table in settings users auth_groups_users applicants waves applicant_documents academic_years \
+        registration_waves class_types students guardians registrations interviews student_documents \
+        student_document_versions test_sessions test_assignments card_tokens audit_logs; do
+        if [ -n "$(root_sql "$env" -N -e "SHOW TABLES FROM \`$db\` LIKE '$table'")" ]; then
+            q+="SELECT '$table', COUNT(*) FROM \`$db\`.\`$table\` UNION ALL "
+        fi
+    done
+    [ -n "$q" ] || return 0
+    root_sql "$env" -N -e "${q% UNION ALL }" | awk '{printf "   %-26s %s\n", $1, $2}'
+}
+
+cmd_rehearse() {
+    local env="${1:-}" tag="${2:-}" dir work pass before after t0 t1 t2 rc=0
+    check_env "$env"
+    need_root
+    require_init "$env"
+    lock
+    stack_running "$env" || die "spmb-$env is not running."
+    dir="$(env_dir "$env")"
+    [ -n "$tag" ] || tag="$(get_var "$(env_dir staging)/stack.env" SPMB_TAG)"
+    [ -n "$tag" ] && image_exists "spmb-app:$tag" \
+        || die "Image spmb-app:${tag:-?} is missing: deploy the ref on staging first, or give a tag (spmb status)."
+
+    step "Rehearsal: migrations of $tag on a copy of the $env database"
+    say "   $(git -C "$SRC" log -1 --format='%h %cs %s' "$(image_commit "$tag")" 2>/dev/null || echo "$tag")"
+    say "   Now:"
+    rehearsal_counts "$env" spmb
+    before="$(root_sql "$env" -N -e 'SELECT COUNT(*) FROM spmb.migrations')"
+
+    # Two guards keep the one-off container away from the real database: its .env names the copy, and its
+    # MySQL account (made here, dropped below) has rights on the copy only.
+    pass="$(openssl rand -hex 24)"
+    t0=$(date +%s)
+    root_sql "$env" -e "DROP DATABASE IF EXISTS \`$REHEARSAL_DB\`; CREATE DATABASE \`$REHEARSAL_DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+        DROP USER IF EXISTS '$REHEARSAL_DB'@'%'; CREATE USER '$REHEARSAL_DB'@'%' IDENTIFIED BY '$pass';
+        GRANT ALL PRIVILEGES ON \`$REHEARSAL_DB\`.* TO '$REHEARSAL_DB'@'%';" \
+        || die "Could not create the copy $REHEARSAL_DB."
+    if ! dc "$env" exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "$MYSQL_DATABASE" | mysql -uroot -p"$MYSQL_ROOT_PASSWORD" '"$REHEARSAL_DB" \
+        2> >(grep -v 'Using a password' >&2); then
+        rehearsal_drop "$env"
+        die "Copying the database failed; the copy was dropped."
+    fi
+    t1=$(date +%s)
+    say "   Copy made in $((t1 - t0)) s. Running php spark migrate --all with spmb-app:$tag ..."
+
+    work="$(mktemp -d "$dir/.rehearse.XXXXXX")"
+    chmod 0750 "$work"
+    grep -v '^[[:space:]]*database\.default\.\(database\|username\|password\)[[:space:]]*=' "$dir/app.env" > "$work/app.env"
+    printf "database.default.database = %s\ndatabase.default.username = %s\ndatabase.default.password = '%s'\n" \
+        "$REHEARSAL_DB" "$REHEARSAL_DB" "$pass" >> "$work/app.env"
+    chown root:33 "$work/app.env"
+    chmod 0640 "$work/app.env"
+    docker run --rm --network "spmb-${env}_default" -e TZ=Asia/Jakarta \
+        -v "$work/app.env:/var/www/html/.env:ro" "spmb-app:$tag" php spark migrate --all || rc=$?
+    rm -rf "$work"
+    t2=$(date +%s)
+
+    after="$(root_sql "$env" -N -e 'SELECT COUNT(*) FROM spmb.migrations')"
+    [ "$before" = "$after" ] || warn "The real $env database changed during the rehearsal ($before -> $after migrations): restore the backup made before it."
+
+    if [ "$rc" -eq 0 ]; then
+        say "   Migrations finished in $((t2 - t1)) s. After:"
+        rehearsal_counts "$env" "$REHEARSAL_DB"
+    else
+        warn "Migrations failed (exit $rc) after $((t2 - t1)) s; see the output above."
+    fi
+    rehearsal_drop "$env"
+    say "   Copy and its account dropped. spmb-$env was not changed."
+    return "$rc"
+}
+
+rehearsal_drop() {
+    root_sql "$1" -e "DROP DATABASE IF EXISTS \`$REHEARSAL_DB\`; DROP USER IF EXISTS '$REHEARSAL_DB'@'%';" \
+        || warn "Drop the database and user $REHEARSAL_DB by hand."
+}
+
 # Routine jobs, run hourly by spmb-tasks@<env>.timer. Each command is tried on its own, so one failure
 # does not stop the others; commands that an older image does not have are skipped.
 cmd_tasks() {
@@ -964,6 +1058,7 @@ case "$cmd" in
     restore)  cmd_restore "$@" ;;
     spark)    cmd_spark "$@" ;;
     tasks)    cmd_tasks "$@" ;;
+    rehearse) cmd_rehearse "$@" ;;
     domain)   cmd_domain "$@" ;;
     offsite)  cmd_offsite "$@" ;;
     ''|help)  usage ;;

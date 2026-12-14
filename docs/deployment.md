@@ -234,6 +234,7 @@ Server IPs, ports and passwords stay out of the repository.
 | Restore | `spmb restore <env> /opt/apps/spmb/<env>/backups/<file>.tar` |
 | Spark command | `spmb spark <env> <command> [args]`, e.g. `spmb spark production spmb:install` |
 | Routine jobs now (also hourly by timer) | `spmb tasks <env>` |
+| Try a new image's migrations on a throwaway copy of the database (D-153) | `spmb rehearse <env> [tag]` |
 | Change a domain | `spmb domain <env> <new domain>` (production asks; see "Changing a domain") |
 | Edit settings (`.env`) | `nano /opt/apps/spmb/<env>/app.env`, then `docker restart spmb-<env>-app-1` |
 
@@ -291,6 +292,23 @@ spmb spark <env> referensi:cocokkan-alamat             # save; every change is i
 Admin Sekolah can do the same without a shell: Sekolah Asal → Alamat pendaftar → "Lihat hasil pencocokan" →
 "Simpan hasil pencocokan". It is not run automatically because it rewrites applicant data. Running it again is safe.
 Ask the school to choose its regency/city in Identitas Sekolah, so the form starts with the school's region.
+
+## Migration rehearsal (D-153)
+
+`spmb rehearse production` tries the migrations of the image staging runs (or `spmb rehearse <env> <tag>`)
+on a copy of that environment's database: the copy `spmb_rehearsal` is made inside the environment's own
+MySQL container, the new image runs `php spark migrate --all` as a one-off container on the stack's network,
+and the command prints the row counts before and after and the timings, then drops the copy. Production
+data never leaves production (D-067: `spmb restore` still refuses a production backup on staging). Two
+guards keep the one-off container away from the real database: its `.env` names the copy, and its MySQL
+account (made for the run, dropped after it) has rights on the copy only; the command also warns if the real
+database's migration count changed. The running stack is not touched; nothing is backed up or restarted.
+
+Rehearsed in a cloud container on 2026-12-14 with `main` on "production" (930 registrations, 3 waves,
+53 documents, 30 test seats, the first client's branding pack) and `react` (#79) on staging: copy 7 s,
+migrations 3 s, 17 s in all; afterwards 930 students and registrations, 1,890 guardians, 30 interviews
+(only rows with occupation or income answers), 53 documents with 44 versions, 3 waves, 1 academic year.
+`spmb restore` of the same backup onto a stack already running `react` (restore + migrate) took 14 s.
 
 ## Routine jobs
 
