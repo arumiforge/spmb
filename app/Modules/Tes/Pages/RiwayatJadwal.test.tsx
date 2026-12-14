@@ -20,6 +20,9 @@ const t = {
         from: 'Dari',
         to: 'Ke',
         none: '—',
+        colReason: 'Alasan',
+        colBy: 'Oleh',
+        colWhen: 'Waktu',
     },
 };
 
@@ -66,6 +69,29 @@ beforeEach(() => router.get.mockReset());
 afterEach(() => resetPage());
 
 describe('Tes/RiwayatJadwal', () => {
+    it('shows each change as a card for phones', () => {
+        show([moved, { ...moved, id: 10, kind: 'removed', kindLabel: 'Dikeluarkan', to: null, reason: null }]);
+        render(<RiwayatJadwal />);
+
+        const [card, removed] = within(screen.getByRole('list', { name: 'Daftar perubahan jadwal tes' })).getAllByRole(
+            'listitem',
+        );
+        expect(within(card!).getByRole('link', { name: 'Dewi Sartika' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/4/tes',
+        );
+        expect(within(card!).getByText('2711004')).toBeInTheDocument();
+        expect(within(card!).getByText('Dipindah jadwal')).toHaveAttribute('data-tone', 'warning');
+        expect(within(card!).getByText('Sabtu, 12 Juni 2027 · Ruang Mawar')).toHaveClass('line-through');
+        expect(within(card!).getByText('Minggu, 13 Juni 2027 · Ruang Melati')).toBeInTheDocument();
+        expect(within(card!).getByText('Ada acara keluarga')).toBeInTheDocument();
+        expect(within(card!).getByText('Bu Sari')).toBeInTheDocument();
+        expect(within(card!).getByText('3 Juni 2027, 08.15 WIB')).toBeInTheDocument();
+
+        expect(within(removed!).getByText('Sabtu, 12 Juni 2027 · Ruang Mawar')).not.toHaveClass('line-through');
+        expect(within(removed!).getByText('—')).toBeInTheDocument();
+    });
+
     it('shows when, who, from → to, why and by whom', () => {
         show([moved]);
         render(<RiwayatJadwal />);
