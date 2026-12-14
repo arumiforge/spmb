@@ -138,7 +138,7 @@ for (const viewport of [DESKTOP, PHONE]) {
 
             // The detail page of the newest registration.
             await open(page, '/admin/pendaftar?sort=-daftar');
-            await page.locator('main table tbody a').first().click();
+            await page.locator('main table tbody a, [data-slot="data-table-cards"] a').locator('visible=true').first().click();
             await page.waitForURL(/\/admin\/pendaftar\/\d+/);
             await page.locator('#app[data-ready="true"]').waitFor({ state: 'attached' });
             await shoot(page, 'detail', viewport);
