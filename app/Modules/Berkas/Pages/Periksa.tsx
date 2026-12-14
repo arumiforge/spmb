@@ -21,6 +21,38 @@ export type BerkasPeriksaProps = PageProps<{
 }>;
 
 /**
+ * One upload as a card on phones (DataTable `card`): applicant, document, file, sent time, status and the
+ * review button.
+ */
+function QueueCard({ row, action }: { row: QueueRow; action: ReactNode }) {
+    return (
+        <article className="flex flex-col gap-2" data-slot="queue-card">
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                    <a href={row.registration.url} className="font-medium break-words hover:underline">
+                        {row.registration.name}
+                    </a>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {row.registration.number}
+                    </span>
+                </div>
+                <StatusBadge group="document" status={row.status} label={row.statusLabel} className="shrink-0" />
+            </div>
+            <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+                <span className="font-medium">{row.type.name}</span>
+                {row.file && (
+                    <span className="truncate text-muted-foreground">
+                        {row.file.name} · {row.file.size}
+                    </span>
+                )}
+                {row.file?.uploadedAt && <span className="text-xs text-muted-foreground">{row.file.uploadedAt}</span>}
+            </div>
+            {action && <div className="flex justify-end">{action}</div>}
+        </article>
+    );
+}
+
+/**
  * Periksa Berkas (/admin/berkas): uploads of the current academic year, waiting ones first by default and
  * oldest first. "Periksa" opens the shared review dialog; after a verdict the table reloads and, when
  * chosen, the next waiting upload opens.
@@ -30,6 +62,25 @@ export default function Periksa() {
     const t = useT();
     const [target, setTarget] = useState<ReviewTarget | null>(null);
     const [continueNext, setContinueNext] = useState(true);
+
+    const reviewButton = (row: QueueRow) => {
+        const next = rowTarget(row);
+
+        return (
+            next && (
+                <Button
+                    type="button"
+                    size="sm"
+                    variant={row.status === 'diunggah' ? 'default' : 'outline'}
+                    onClick={() => setTarget(next)}
+                    aria-label={`${t('Berkas.actionReview')} ${row.type.name} ${row.registration.name}`}
+                >
+                    <Icon name="file-verified" />
+                    {t('Berkas.actionReview')}
+                </Button>
+            )
+        );
+    };
 
     const columns: DataTableColumn<QueueRow>[] = [
         {
@@ -81,26 +132,7 @@ export default function Periksa() {
             id: 'aksi',
             header: () => <span className="sr-only">{t('Berkas.colActions')}</span>,
             enableSorting: false,
-            cell: ({ row }) => {
-                const next = rowTarget(row.original);
-
-                return (
-                    <div className="text-end">
-                        {next && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant={row.original.status === 'diunggah' ? 'default' : 'outline'}
-                                onClick={() => setTarget(next)}
-                                aria-label={`${t('Berkas.actionReview')} ${row.original.type.name} ${row.original.registration.name}`}
-                            >
-                                <Icon name="file-verified" />
-                                {t('Berkas.actionReview')}
-                            </Button>
-                        )}
-                    </div>
-                );
-            },
+            cell: ({ row }) => <div className="text-end">{reviewButton(row.original)}</div>,
         },
     ];
 
@@ -113,6 +145,7 @@ export default function Periksa() {
                 caption={t('Berkas.queueTable')}
                 searchPlaceholder={t('Berkas.searchLabel')}
                 getRowId={(row) => String(row.id)}
+                card={(row) => <QueueCard row={row} action={reviewButton(row)} />}
                 filters={[
                     {
                         key: 'status',
