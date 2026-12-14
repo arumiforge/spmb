@@ -51,6 +51,14 @@ Sekolah and as the demo Pimpinan (`pimpinan` / `Demo-SPMB-2027`, or `E2E_PIMPINA
 Pengunjung range, saves the settings as Admin Sekolah (Pimpinan sees none), searches the guides and checks that
 Pimpinan cannot open another role's guide. The three stage 10 files create nothing that a rerun trips over.
 
+`ponsel-360.e2e.test.mjs` (stage 11) opens the wave 1 path on a small phone (360×740): `/`, `/persyaratan`,
+`/jadwal`, `/tanya-jawab`, `/daftar` (class choice, then the first form step after choosing Kelas Reguler) and
+`/cek-status`, then, signed in once as the demo Admin Sekolah, the dashboard, Data Pendaftar (cards, not the table),
+the detail of the first applicant in the list, Periksa Berkas, Sesi Tes, Peserta Tes, Riwayat Jadwal and Kehadiran
+Tes. Every page must load without browser errors and be no wider than the screen; all pages are checked before it
+fails, and the failure names each page that is too wide with the elements that stick out. Screenshots
+`ponsel-360-*.png`. It creates nothing.
+
 Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
 server-rendered page a click before React has taken over is lost.
 
