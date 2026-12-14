@@ -33,6 +33,12 @@ return [
         'finished'    => 'انتهى الاختبار',
         'rescheduled' => 'أُعيدت جدولته',
     ],
+    // Test scores (D-123, overhaul stage 12): test_results.status and test_summaries.status.
+    'score' => [
+        'draft'     => 'مسودة',
+        'approved'  => 'معتمدة',
+        'published' => 'منشورة',
+    ],
     'gender' => [
         'L' => 'ذكر',
         'P' => 'أنثى',

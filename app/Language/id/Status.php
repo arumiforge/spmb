@@ -37,6 +37,12 @@ return [
         'finished'    => 'Selesai tes',
         'rescheduled' => 'Dijadwalkan ulang',
     ],
+    // Test scores (D-123, overhaul stage 12): test_results.status and test_summaries.status.
+    'score' => [
+        'draft'     => 'Draf',
+        'approved'  => 'Disetujui',
+        'published' => 'Diumumkan',
+    ],
     'gender' => [
         'L' => 'Laki-laki',
         'P' => 'Perempuan',

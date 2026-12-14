@@ -33,6 +33,12 @@ return [
         'finished'    => 'Test finished',
         'rescheduled' => 'Rescheduled',
     ],
+    // Test scores (D-123, overhaul stage 12): test_results.status and test_summaries.status.
+    'score' => [
+        'draft'     => 'Draft',
+        'approved'  => 'Approved',
+        'published' => 'Published',
+    ],
     'gender' => [
         'L' => 'Male',
         'P' => 'Female',
