@@ -13,6 +13,8 @@ vi.mock('@inertiajs/react', () => import('@/components/spmb/test-inertia'));
 
 const t = {
     TesJadwal: {
+        sessionsTitle: 'Sesi Tes',
+        colWave: 'Gelombang',
         sessionAdd: 'Tambah Sesi',
         sessionAddTitle: 'Tambah Sesi Tes',
         sessionEditTitle: 'Ubah Sesi Tes',
@@ -147,6 +149,25 @@ describe('Sesi page', () => {
         expect(within(rows[2]!).getByText('Tidak menerima peserta')).toBeInTheDocument();
     });
 
+    it('shows each session as a card for phones with its menu', async () => {
+        show();
+        const cards = within(screen.getByRole('list', { name: 'Sesi Tes' })).getAllByRole('listitem');
+
+        expect(cards).toHaveLength(2);
+        expect(within(cards[0]!).getByText('Sabtu, 12 Juni 2027')).toBeInTheDocument();
+        expect(within(cards[0]!).getByText('07.30–09.30 WIB · Sesi 1 · Ruang Mawar')).toBeInTheDocument();
+        expect(within(cards[0]!).getByText('Gelombang: Semua')).toBeInTheDocument();
+        expect(within(cards[0]!).getByText('20/20 kursi · penuh')).toBeInTheDocument();
+        expect(within(cards[0]!).getByText('Menerima peserta')).toBeInTheDocument();
+        expect(within(cards[1]!).getByText('07.30–09.30 WIB · Ruang Mawar')).toBeInTheDocument();
+        expect(within(cards[1]!).getByText('Gelombang: Gelombang 2')).toBeInTheDocument();
+        expect(within(cards[1]!).getByText('Sudah lewat')).toBeInTheDocument();
+
+        await userEvent.click(within(cards[0]!).getByRole('button', { name: /Pilihan untuk Sesi 1/ }));
+        await userEvent.click(screen.getByRole('menuitem', { name: 'Berhenti menerima peserta' }));
+        expect(router.post).toHaveBeenCalledWith('/admin/tes/sesi/5/nonaktifkan', {}, { preserveScroll: true });
+    });
+
     it('shows the right empty state', () => {
         show({ sessions: { data: [], meta: { ...meta, total: 0 } }, hasAny: false });
         expect(screen.getByText('Belum ada sesi tes')).toBeInTheDocument();
@@ -212,7 +233,8 @@ describe('Sesi page', () => {
 
     it('switches a session off from the row menu and hides delete while seats are used', async () => {
         show();
-        await userEvent.click(screen.getByRole('button', { name: /Pilihan untuk Sesi 1/ }));
+        const table = screen.getByRole('table');
+        await userEvent.click(within(table).getByRole('button', { name: /Pilihan untuk Sesi 1/ }));
         expect(screen.queryByRole('menuitem', { name: 'Hapus' })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole('menuitem', { name: 'Berhenti menerima peserta' }));
         expect(router.post).toHaveBeenCalledWith('/admin/tes/sesi/5/nonaktifkan', {}, { preserveScroll: true });

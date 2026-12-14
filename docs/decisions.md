@@ -961,3 +961,36 @@ Decision:
 Consequences: no admin page renders a PHP view; only PDFs, emails and `inertia.php` remain in PHP views. The PHP
 icon helper stays for the Asisten avatar fallback.
 
+
+## D-153 — Stage 11 choices: switch rehearsal, routine jobs, school setup from the pack (2026-12-14)
+Status: accepted (overhaul stage 11; refines D-054, D-067, D-112, D-117, D-118, D-121, D-142)
+Context: Stage 11 had to deploy `react` to staging, rehearse the data move on a copy of production and check the
+wave 1 path. The session had no access to `spmb-prod`, so the server CLI was run against local Docker stacks
+(`SPMB_ROOT`) in production mode: `main` with 930 registrations as "production", `react` as staging. That showed
+that the first `react` deploy fails under `main`'s CLI, that nothing ran the upload-draft clean-up, that a
+production copy may not go to staging (D-067), and that the client pack could not carry the school's setup.
+Decision:
+- **Migration rehearsal stays inside the environment.** `spmb rehearse <env> [tag]` copies the database into
+  `spmb_rehearsal` in the environment's own MySQL, runs `migrate --all` with the new image as a one-off container
+  whose `.env` names the copy and whose MySQL account (made for the run) can reach the copy only, prints counts
+  and timings, warns if the real database's migration count changed, and drops the copy and the account.
+  `spmb restore` keeps refusing a production backup on staging.
+- **Routine jobs run from the host.** `spmb tasks <env>` runs `spmb:bersihkan-draf`, `analitik:prune` and
+  `asisten:prune` (each on its own); `spmb-tasks@<env>.timer` runs it hourly and is enabled by `spmb init` and
+  every `spmb deploy`. Later scheduled work (announcements, WhatsApp queue) joins this command.
+- Compose never pulls `spmb-app`, `spmb-ssr` or `spmb-web` (`pull_policy: never`).
+- **First `react` deploy:** move `/opt/apps/spmb/src` to `origin/react` by hand first (the checkout follows
+  staging, so `main`'s CLI would otherwise run the deploy and miss the SSR image).
+- **School setup comes from the client pack.** `spmb:branding` also reads `setup.json` (pack or client folder):
+  classes with their statements, statements for every class, number format and counter scope, document type
+  kinds and due dates, and waves per academic year. Loading only adds what is missing: a row that exists (even a
+  deleted one) is kept, document types and settings change only while they still hold the install or config
+  default; `--perbarui-setup` lets the file win. The file is validated in full and written in one transaction
+  (nothing written on any error). Document types are never created or deleted from the pack.
+- Riwayat shows stored codes, yes/no values, dates and linked records in words; DataTable phone cards are used
+  for Data Pendaftar, Periksa Berkas, Sesi Tes, Peserta Tes and Riwayat Jadwal; the error page has "Baca Panduan".
+Consequences: the first client's `setup.json` holds Kelas Tahfidz with "siap mondok", `{YY}{G}{K}{NNN}` and the
+D-118 kinds (confirmed) and the 2027/2028 wave dates from the school's document (to confirm; waves already made
+on `main` are kept by number). KTP ayah/ibu, KTP/KIA anak and piagam are added by the school in Daftar Berkas.
+The real staging deploy and `spmb rehearse production` on `spmb-prod` are left to the owner (no server access
+from a cloud session).

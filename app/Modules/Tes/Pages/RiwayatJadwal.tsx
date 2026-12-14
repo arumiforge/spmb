@@ -9,6 +9,7 @@ import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 
+import { ChangeCard } from './penjadwalan/ChangeCard';
 import { ChangeLine } from './penjadwalan/ChangeLine';
 import { kindTones, rangeUrl } from './penjadwalan/logic';
 import type { ChangeRow, RiwayatJadwalProps } from './penjadwalan/types';
@@ -107,6 +108,7 @@ export default function RiwayatJadwal() {
             caption={t('TesPenjadwalan.logTable')}
             searchPlaceholder={t('TesPenjadwalan.searchLabel')}
             getRowId={(row) => String(row.id)}
+            card={(row) => <ChangeCard row={row} />}
             filters={[
                 {
                     key: 'jenis',

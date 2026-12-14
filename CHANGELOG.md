@@ -161,6 +161,19 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   - Demo install adds a Pimpinan account.
   - Tests: feature tests per page with the roles of D-130, Vitest for pages and kits, Playwright
     `situs-admin`, `referensi-riwayat` and `statistik-panduan`.
+- Overhaul stage 11, wave 1 hardening and go/no-go (D-153), with two sub-agents:
+  - `spmb rehearse <env> [tag]`: a new image's migrations on a throwaway copy of the database inside the
+    environment's own MySQL (scoped account, copy dropped after; production data never goes to staging).
+  - `spmb tasks <env>` and the hourly `spmb-tasks@<env>.timer`: removes upload drafts never sent with a
+    registration and prunes old visitor and assistant rows; enabled by `spmb init` and every deploy.
+  - `spmb:branding` loads the school's setup from `setup.json`: classes and statements, number format and
+    counter scope, document kinds and due dates, waves with times; insert-only unless `--perbarui-setup`, refused
+    as a whole on any problem. First client pack: Kelas Tahfidz with "siap mondok", YYGCNNN, D-118 kinds,
+    2027/2028 waves still to confirm.
+  - Phone card layout for Data Pendaftar, Periksa Berkas, Sesi Tes, Peserta Tes and Riwayat Jadwal; "Baca
+    Panduan" on the error page; Playwright `ponsel-360` checks the wave 1 pages at 360×740.
+  - Switch rehearsed on local Docker stacks in production mode: `main` with 930 registrations → `react` in
+    13–17 s, SSR on every public page in three languages, gzip on HTML and JS, uploads outside `public/`.
 
 ### Changed
 - Stage 10: no admin page renders a PHP view any more. The PHP layouts, partials, module panels, the Referensi
@@ -248,6 +261,10 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   limits, question log; managed by Admin Sekolah and Super Admin.
 
 ### Fixed
+- Closing the add/edit school dialog on Sekolah Asal returns the address to the list.
+- Riwayat Perubahan shows stored codes, yes/no values, dates and linked records in plain Indonesian; module
+  yes/no field lists no longer drop entries when merged.
+- Compose never pulls the locally built `spmb-app`, `spmb-ssr` and `spmb-web` images (`pull_policy: never`).
 - Pages of a module switched off in Fitur answer 404 (module routes are no longer auto-discovered).
 
 ### Added

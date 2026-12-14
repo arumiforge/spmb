@@ -11,6 +11,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 
 import { exportUrl } from './list/export-url';
+import { RegistrationCard } from './list/RegistrationCard';
 import type { IndexProps, RegistrationRow } from './list/types';
 
 const STATUS = ['registered', 'verified', 'cancelled'];
@@ -192,6 +193,7 @@ export default function Index() {
                 caption={t('Pendaftar.tableLabel')}
                 searchPlaceholder={t('Pendaftar.searchLabel')}
                 getRowId={(row) => String(row.id)}
+                card={(row) => <RegistrationCard row={row} show={show} />}
                 filters={filters}
                 toolbar={
                     (links.create || links.export) && (

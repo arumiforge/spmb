@@ -75,6 +75,28 @@ Audit events: `registration_created`, `duplicate_reviewed`, `private_link_create
 year is the current row of `academic_years` (the old `academicYear` setting is retired). Waves carry `quota`,
 `quota_mode` (`none` | `close` | `online_limit`) and `online_quota` (D-047).
 
+## School setup from the client pack (`setup.json`)
+
+`php spark spmb:branding <pack>` also loads `setup.json` from the pack folder or its parent (the client folder),
+through `App\Libraries\Branding\SetupLoader`: `classes` (code, name/name_en/name_ar, descriptions, `is_active`,
+`sort_order`, nested `statements`), `statements` for every class, `registration` (`numberFormat`, `numberScope`),
+`documentTypes` (by code: `kind`, `in_form`, `due_self`, `due_assisted`, `show_on_card`, `is_required`,
+`may_follow`, `max_size_kb`) and `waves` per academic year code (`{"2027/2028": [{"number": 1, "opens_at":
+"2027-01-01 00:00", "closes_at": "2027-02-28 23:59", …}]}`; a closing time without seconds ends at `:59`). Keys
+starting with `_` are notes; unknown keys are refused.
+
+- A class (by code), statement (by class + code) or wave (by year + number) is added only when missing; deleted
+  rows count as present. An existing row is left as it is ("sudah ada, tidak diubah").
+- Document types are never created or deleted: a missing code is skipped with a note, and a field changes only
+  while it still holds the install default (`Berkas\Database\Seeds\InstallSeeder`). D-145's rules apply (paper
+  types never in the form or on the card, form types due at registration, one JPG/PNG card photo).
+- `numberFormat` and `numberScope` change only while they still hold the config default.
+- `--perbarui-setup` lets the file change existing rows and settings (changed fields only; waves through
+  `WaveRules`).
+- The whole file is checked first and written in one transaction, settings last; any problem (bad value, wave
+  overlap, missing academic year) refuses the file with "setup.json ditolak: … Tidak ada yang diubah." Rows are
+  written through the audited models, settings with `settings_updated` like the settings page.
+
 ## Guardian question ("Ada wali?")
 
 The parents section is grouped (Ayah, Ibu, Wali, Kontak orang tua atau wali). Before the guardian fields

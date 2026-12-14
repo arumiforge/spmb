@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
+use App\Libraries\Branding\SetupLoader;
+use App\Libraries\Branding\SetupRejected;
 use App\Libraries\BrandingAssets;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
@@ -38,14 +40,21 @@ use Throwable;
  * The Tanya Asisten picture (D-110) comes from asisten.webp (or .png/.jpg) next to branding.json;
  * asisten-<School.illustrationAccent>.webp is preferred when it exists. It is installed only while
  * the school has no picture of its own, and the same file again changes nothing.
+ *
+ * The school's setup (classes and their statements, number format, document kinds, waves with times;
+ * D-115…D-121) comes from setup.json next to branding.json or in its parent folder (the client folder);
+ * see App\Libraries\Branding\SetupLoader. Rows are only added when missing, so what staff changed stays;
+ * --perbarui-setup makes existing rows and settings take the file's values. A file with any problem is
+ * refused as a whole and nothing of it is written.
  */
 class Branding extends BaseCommand
 {
     protected $group       = 'SPMB';
     protected $name        = 'spmb:branding';
     protected $description = 'Load a school branding pack (branding.json + images) into the settings.';
-    protected $usage       = 'spmb:branding <folder>';
+    protected $usage       = 'spmb:branding <folder> [--perbarui-setup]';
     protected $arguments   = ['folder' => 'Folder with branding.json, e.g. clients/<school>/branding'];
+    protected $options     = ['--perbarui-setup' => 'Let setup.json change classes, statements, waves, document types and settings that already exist.'];
 
     public function run(array $params)
     {
@@ -134,9 +143,64 @@ class Branding extends BaseCommand
         CLI::write('Branding loaded: ' . count($new) . ' setting(s) changed.', 'green');
 
         $result = $this->loadQuestions($dir);
+        $result = $result === EXIT_SUCCESS ? $this->loadSetup($dir, array_key_exists('perbarui-setup', $params)) : $result;
         $result = $result === EXIT_SUCCESS ? $this->loadTemplates($dir) : $result;
 
         return $result === EXIT_SUCCESS ? $this->loadAssistantPicture($dir) : $result;
+    }
+
+    /**
+     * Loads setup.json from the pack folder or its parent, if present (SetupLoader).
+     */
+    private function loadSetup(string $dir, bool $update): int
+    {
+        $file = null;
+
+        foreach ([$dir, dirname($dir)] as $folder) {
+            if (is_file($folder . '/setup.json')) {
+                $file = $folder . '/setup.json';
+
+                break;
+            }
+        }
+
+        if ($file === null) {
+            return EXIT_SUCCESS;
+        }
+
+        $data = json_decode((string) file_get_contents($file), true);
+
+        if (! is_array($data) || ($data !== [] && array_is_list($data))) {
+            CLI::error('setup.json ditolak: isinya bukan JSON yang valid. Tidak ada yang diubah.');
+
+            return EXIT_ERROR;
+        }
+
+        $loader = new SetupLoader($update);
+
+        try {
+            $loader->load($data);
+        } catch (SetupRejected $e) {
+            CLI::error('setup.json ditolak: ' . $e->getMessage() . ' Tidak ada yang diubah.');
+
+            return EXIT_ERROR;
+        }
+
+        foreach ($loader->lines() as [$line, $colour]) {
+            CLI::write($line, $colour);
+        }
+
+        $counts = $loader->counts();
+        CLI::write(sprintf(
+            'Setup dimuat: %d ditambahkan, %d diperbarui, %d sudah ada (tidak diubah), %d sudah sesuai, %d dilewati.',
+            $counts[SetupLoader::STATUS_ADDED],
+            $counts[SetupLoader::STATUS_UPDATED],
+            $counts[SetupLoader::STATUS_KEPT],
+            $counts[SetupLoader::STATUS_SAME],
+            $counts[SetupLoader::STATUS_SKIPPED],
+        ), 'green');
+
+        return EXIT_SUCCESS;
     }
 
     /**

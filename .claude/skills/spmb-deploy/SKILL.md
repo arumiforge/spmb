@@ -25,7 +25,7 @@ Other apps on the same server follow the playbook's rules and `deploy/templates/
 | `docker/php/spmb.ini`, `docker/php/www.conf` | PHP limits (upload 10M / post 12M, D-043), OPcache, FPM pool |
 | `docker/nginx/*.conf` | Real IP from `CF-Connecting-IP`, HTTPS flag from `X-Forwarded-Proto`, caching, only `index.php` runs |
 | `.dockerignore` | Keeps `flowbite/` (licensed, D-018), `.git`, tests, docs, `.env`, `writable/*` out of the context |
-| `deploy/compose.yaml` | `db` (mysql:8.4), `app`, `web` on `127.0.0.1:${SPMB_PORT}`; volumes `db`, `writable`; `app.env` mounted read-only |
+| `deploy/compose.yaml` | `db` (mysql:8.4), `app`, `ssr` (internal only, D-142), `web` on `127.0.0.1:${SPMB_PORT}`; volumes `db`, `writable`; `app.env` mounted read-only; own images never pulled (`pull_policy: never`) |
 | `deploy/server/check.sh` | Read-only state check (S0…S9 + next command); also `spmb check` |
 | `deploy/server/setup.sh` | Server preparation (Docker, cloudflared, Cockpit, ufw, updates, swap), idempotent; fresh or in-use servers (keeps Docker packages, merges `daemon.json`, no Docker restart while containers run, `ALLOW_PORTS` / `FIREWALL`) |
 | `deploy/server/spmb` | Server CLI: `check`, `up`, `init`, `deploy`, `rollback`, `status`, `logs`, `backup`, `restore`, `spark`, `domain`, `offsite` |
@@ -50,6 +50,9 @@ Other apps on the same server follow the playbook's rules and `deploy/templates/
 - Production personal data never goes to staging (`spmb restore` refuses it; UU PDP).
 - No `spark optimize` in images (it rewrites `app/Config/Optimize.php`).
 - Runtime file writes only under `writable/` (a volume). Uploads stay outside `public/`.
+- Scheduled app work goes into `spmb tasks` (hourly timer), not a cron file inside a container.
+- The checkout follows staging, so the CLI that runs is the one of what staging runs: the first deploy of a
+  branch whose CLI changed (e.g. `react`, D-153) needs `git checkout --detach <ref>` in the checkout first.
 
 ## Typical tasks
 
@@ -67,6 +70,7 @@ spmb deploy staging <branch|tag|sha>
 spmb deploy production              # promote staging's image (asks; --yes)
 spmb rollback production            # previous image; database not rolled back
 spmb backup production              # also daily via spmb-backup@production.timer
+spmb tasks production               # routine jobs (upload drafts, pruning); hourly via spmb-tasks@<env>.timer
 spmb restore production /opt/apps/spmb/production/backups/spmb-production-<time>.tar
 spmb spark production spmb:install  # any spark command in the app container
 spmb domain production <domain>     # change a domain (stack.env + app.baseURL, restart, check)

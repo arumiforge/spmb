@@ -340,6 +340,9 @@ for env in staging production; do
     if [ -d /run/systemd/system ] && ! systemctl is-enabled --quiet "spmb-backup@$env.timer" 2>/dev/null; then
         bad "$env: daily backup timer is off (spmb init $env ${ENVDOMAIN[$env]} turns it on again)."
     fi
+    if [ -d /run/systemd/system ] && ! systemctl is-enabled --quiet "spmb-tasks@$env.timer" 2>/dev/null; then
+        todo "$env: hourly tasks timer is off (the next spmb deploy $env turns it on)."
+    fi
 done
 if [ "${INIT[production]}" = 1 ] && [ ! -f "$APP_DIR/offsite.env" ]; then
     todo "Off-site backups not set up (spmb offsite setup, docs/deployment.md)."

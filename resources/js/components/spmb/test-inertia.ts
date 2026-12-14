@@ -42,6 +42,7 @@ export const router = {
     patch: vi.fn(),
     delete: vi.fn(),
     visit: vi.fn(),
+    replace: vi.fn(),
     reload: vi.fn(),
     replaceProp: vi.fn(),
     on: vi.fn(() => () => {}),

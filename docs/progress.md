@@ -7,7 +7,53 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-152)**: stages 0–10 merged into `react` (#64–#79). **Stage 10 (remaining ports) done** on
+**Overhaul (D-115…D-153)**: stages 0–10 merged into `react` (#64–#79). **Stage 11 (wave 1 hardening) done** on
+`claude/overhaul-11-hardening`, PR #80 into `react` (two sub-agents, D-153). **Waiting for the owner's go/no-go.**
+No server access from the cloud session, so the server CLI ran against local Docker stacks in production mode
+(`SPMB_ROOT`): `main` with 930 registrations as "production", `react` on staging. Found and fixed: the first
+`react` deploy fails under `main`'s CLI (no SSR image; auto rollback worked) → one manual checkout step in
+`docs/deployment.md`; nothing ran the upload-draft clean-up → `spmb tasks` + hourly timer; a production copy may
+not go to staging (D-067) → `spmb rehearse`; the client pack could not carry classes/statements/number
+format/waves → `setup.json` in `spmb:branding`. Plus: phone cards on the busiest tables, readable Riwayat values,
+Referensi dialog address, "Baca Panduan" on the error page, Playwright `ponsel-360`. 873 PHP + 574 Vitest tests,
+CI green; Playwright 42 pass, 1 skipped.
+
+### Go/no-go report (20 December checkpoint, overhaul-plan section 6)
+
+**Works (checked on production-mode Docker stacks built by `spmb deploy` from this branch):**
+- Switch path of stage 19: backup → deploy staging → promote production → 24 migrations moved 930
+  registrations, 1,890 guardians, 53 documents, 3 waves, test seats and roles in 13 s (`spmb rehearse` on a copy:
+  17 s, copy 7 s + migrations 3 s; `spmb restore` + migrate: 14 s) → client pack loaded Kelas Tahfidz, its
+  statement and `{YY}{G}{K}{NNN}` → registrations numbered `2711032`, `2711033` (Reguler), `2712034` (Tahfidz).
+- SSR (`data-server-rendered`) on `/`, persyaratan, jadwal, tanya jawab, panduan, daftar, cek-status in ID/EN/AR;
+  gzip on HTML (66.9 → 16.3 kB) and JS (immutable cache); uploads in the `writable` volume, not reachable by URL;
+  the web container has no `writable/`. `spmb tasks` runs the three routine jobs.
+- Playwright against the staging stack (nginx + SSR, production mode, migrated data): 40 of 41 — `/daftar` both
+  classes with uploads and statements, Cek Status + edit + card PDF + private link, staff review + paper receipt +
+  upload accepted, Referensi, Riwayat, Situs admin, AI connections (Super Admin), Statistik/Panduan as Pimpinan,
+  public pages in three languages at 390 px without JS, Tes pages and Panitia attendance. The one failure was test
+  data: Penjadwalan Otomatis filled the test's new sessions with 60 of the 900 unscheduled migrated applicants, so
+  the child had no free seat (full sessions are correctly not offered). Final suite on the demo install with SSR
+  (all 12 files incl. `ponsel-360`): 42 pass, 0 fail, 1 skipped (AI connections without `E2E_SUPERADMIN`).
+
+**Open (none blocks a go):**
+1. Owner, on `spmb-prod` before 20 Dec: the one-time checkout step, `spmb deploy staging origin/react` (or this
+   branch), check `/` for `data-server-rendered`, `spmb rehearse production` (counts and timings), `spmb check`
+   (tasks timer). Report the output in the next session.
+2. School: confirm the 2027/2028 wave dates and wave 1 opening hour in `clients/smp-nu-al-maruf-kudus/setup.json`
+   (from the school's document; waves already made on `main` are kept by number); Kelas Tahfidz description;
+   add KTP ayah/ibu, KTP/KIA anak and piagam in Daftar Berkas.
+3. No isometric art delivered (86 briefs open); pages keep neutral placeholders.
+4. Small: dialog address stays after closing on Sesi Tes, Ruang Tes and Tanya Jawab; Riwayat's subject column
+   shows "#id" for most records; date fields in Riwayat Jadwal show the browser's mm/dd/yyyy hint on phones.
+
+**Schedule:** stage 11 was planned for 18–20 Dec and is done on 14 Dec (stages run 3–4 days ahead). Stages 12–18
+are seven one-day sessions: from 15 Dec they end about 21–22 Dec against the 28 Dec target, leaving the 29–31 Dec
+switch and buffer intact. **Recommendation: go**, with item 1 done on the server before 20 Dec. No-go fallback
+(plan section 6): two sessions on `main` (class choice + statements, number tokens, two uploads in the form,
+wave times), React continues on `react` and switches before the tests in March.
+
+**Stage 10 (remaining ports) done** on
 `claude/overhaul-10-ports`, PR #79 into `react` (three sub-agents, D-152): Situs admin (Tanya Jawab and Tautan
 Footer with drag to order via the new `SortableList` kit, Berita Singkat, Popup), Asisten admin (settings, choices,
 questions, AI connections; keys never reach the browser), Referensi (SD/MI list, import, Sekolah Lain mapping,
@@ -102,6 +148,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | PR open (#80) into `react`; waiting for go/no-go |
 | `claude/overhaul-10-ports` | session overhaul-10 (coordinator) | Overhaul stage 10: remaining ports (Situs admin, Asisten admin, Referensi, Riwayat, Analitik, Statistik, Panduan dashboard), old PHP views removed, 3 sub-agents (D-152) | merged into `react` (#79) |
 | `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents + e2e (D-151) | merged into `react` (#78) |
 | `claude/project-thread-jc0xl0` | session overhaul-8 (coordinator) | Overhaul stage 8: dashboard home, Pendaftar list/detail/backup form/changes, Berkas review + paper receipt, Kartu list (3 sub-agents, D-150) | merged into `react` (#77) |
@@ -140,7 +187,7 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-1. **Total overhaul (D-115…D-152)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–10 done (10 in PR #79); next stage 11 (wave 1 hardening + go/no-go on 20 December) from `origin/react`; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+1. **Total overhaul (D-115…D-153)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–11 done (11 in PR #80, go/no-go report above); next: the owner's go/no-go, then stage 12 (scores) from `origin/react` on a go, or the fallback sessions on `main`; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
    Stage 10 follow-ups: the Referensi dialog URL stays after closing the dialog; Riwayat detail shows some raw values
    (e.g. "Sumber data: import"); Asisten painting 073 not delivered (the page shows the bot icon); the DataTable card
    layout is not yet used by any page; App/Error has no "Baca panduan" button; the Pimpinan guide lists the shared
@@ -270,6 +317,7 @@ when the container idles).
 
 ## Blockers / waiting on
 
+- **Go/no-go (stage 11, D-134)**: the owner decides from the report under *Current phase*. Server steps only the owner can run (cloud sessions have no access to `spmb-prod`): first-deploy checkout, `spmb deploy staging origin/react`, `spmb rehearse production`, `spmb check`.
 - **Total overhaul by wave 1 (D-132…D-135, D-134 risk accepted)**: React + TypeScript via Inertia on CI4, shadcn studio + Hugeicons (`pro/`, D-136), schema restructured to the school's ERD, all school features of D-115…D-130, 3D isometric art; deadline about 1 January 2027. Round 3 open items (production data, art people/colours, exact opening time) unanswered: build with the defaults in `docs/interview/round-03.md`.
 - School still to confirm (phase 3 works with any answer): test days, sessions per day, rooms and capacity; tests per wave or after all waves.
 - Each Claude account needs its cloud environment set up once from `docs/cloud-environment.md` (old inline scripts fail on PHP 8.5.13).
@@ -282,6 +330,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-14 · session overhaul-11 · `claude/overhaul-11-hardening` — stage 11: switch rehearsed with the server CLI on local Docker stacks (`main` + 930 registrations → `react`), first-deploy step documented, `spmb tasks` + hourly timer, `spmb rehearse`, compose `pull_policy: never`; sub-agents: setup from the client pack (`setup.json`), stage 10 follow-ups + phone cards + `ponsel-360`; D-153; go/no-go report (recommend go). PR #80 into `react`. Next: owner's go/no-go and server steps, then stage 12.
 - 2026-12-13 · session overhaul-10 · `claude/overhaul-10-ports` — stage 10 with three sub-agents (Situs + Asisten admin / Referensi + Riwayat / Statistik + Analitik + Panduan dashboard and new role guides); coordinator: icons, Recharts + dnd-kit, React error pages, credit footer, Tes photo route, Kartu "Catat Hadir", `finished` count, DataTable card layout, demo Pimpinan, old PHP layouts/partials/panels/helpers removed, D-152; 855 PHP + 562 Vitest + 40 Playwright tests green. PR #79 into `react`. Next: stage 11, wave 1 hardening + go/no-go.
 - 2026-12-13 · session overhaul-9 · `nty/eloquent-einstein-2dy5rk` — stage 9 with three sub-agents (rooms + calendar + sessions / scheduling + participants + history + seat page / attendance + PDF) and one for the Playwright flow; coordinator: icons, D-151, CHANGELOG, `tes.md`, Kartu throttle test made deterministic (CI race); 848 PHP + 474 Vitest + 12 Playwright tests green. PR #78 into `react`. Next: stage 10, remaining ports.
 - 2026-12-12 · session overhaul-8 · `claude/project-thread-jc0xl0` — stage 8 with three sub-agents (list + detail / backup form + changes / Berkas + paper receipt + Kartu) after shared routes and prop contracts; coordinator: dashboard home per permission, `/admin/baru` and the PHP dashboard panels removed, old Pendaftaran language keys removed, `pendaftaran.md` rewritten, Playwright staff flow, D-150; 810 PHP + 386 Vitest + 3 new Playwright tests green. PR #77 into `react`. Next: stage 9, Tes.
@@ -291,4 +340,3 @@ when the container idles).
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
 - 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.
 - 2026-12-07 · session overhaul-1 · `claude/overhaul-1-foundation` — stage 1: Vite/React/TS/Tailwind toolchain beside the old build, shadcn/ui primitives, Hugeicons compiler, Inertia adapter (v3 protocol, D-140) with 30 PHPUnit tests + `InertiaAssertions`, `/admin/baru` checked in Chromium (HTML + JSON), CI frontend job; art sub-agent: isometric style guide, briefs 100–185, checker (D-141). Next: stage 2, shells and kits.
-- 2026-12-07 · session overhaul-0 · `pw/confident-bardeen-1rt2td` — overhaul stage 0: `docs/overhaul-plan.md` (Inertia adapter design, React source layout, ERD schema + in-place move, page inventory mapped to shadcn studio blocks, 19 stages with dates, isometric style guide outline + brief groups 100–185, risks, go/no-go 20 Dec, fallback). Next: stage 1, foundation.
