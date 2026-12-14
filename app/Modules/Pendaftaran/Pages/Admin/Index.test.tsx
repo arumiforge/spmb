@@ -19,7 +19,13 @@ const t = {
         duplicateBadge: 'Mungkin data ganda',
         emptyTitle: 'Belum ada pendaftar',
         tableLabel: 'Daftar pendaftar',
-        columns: { name: 'Nama', documents: 'Berkas', test: 'Tes' },
+        columns: {
+            name: 'Nama',
+            status: 'Pendaftaran',
+            documents: 'Berkas',
+            test: 'Tes',
+            registeredAt: 'Waktu daftar',
+        },
         filters: { test: 'Status tes', documents: 'Status berkas' },
     },
     Status: {
@@ -113,6 +119,41 @@ describe('Pendaftaran/Admin/Index', () => {
             '/admin/pendaftar/tambah',
         );
         expect(screen.getByRole('columnheader', { name: /Tes/ })).toBeInTheDocument();
+    });
+
+    it('shows each registration as a card for phones with the fields staff need most', () => {
+        setPage({ url: '/admin/pendaftar', props: props() });
+        render(<Index />);
+
+        const cards = screen.getByRole('list', { name: 'Daftar pendaftar' });
+        const card = within(cards).getByRole('listitem');
+        expect(within(card).getByRole('link', { name: 'Buka data Ahmad Fauzi' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/7',
+        );
+        expect(within(card).getByText('2711007')).toBeInTheDocument();
+        expect(within(card).getByText('Kelas Reguler · Gelombang 1 · Daftar sendiri')).toBeInTheDocument();
+        expect(within(card).getByText('Mungkin data ganda')).toBeInTheDocument();
+        const areas = within(card)
+            .getAllByRole('term')
+            .map((term) => term.textContent);
+        expect(areas).toEqual(['Pendaftaran', 'Berkas', 'Tes']);
+        expect(within(card).getByText('Menunggu diperiksa')).toBeInTheDocument();
+        expect(within(card).getByText('Sudah dijadwalkan')).toBeInTheDocument();
+        expect(within(card).getByText('Waktu daftar: 2 Januari 2027, 08.00 WIB')).toBeInTheDocument();
+    });
+
+    it('leaves the areas of switched-off modules out of the card', () => {
+        setPage({ props: props({ show: { documents: false, test: false } }) });
+        render(<Index />);
+
+        const card = within(screen.getByRole('list', { name: 'Daftar pendaftar' })).getByRole('listitem');
+        expect(
+            within(card)
+                .getAllByRole('term')
+                .map((term) => term.textContent),
+        ).toEqual(['Pendaftaran']);
+        expect(within(card).queryByText('Sudah dijadwalkan')).not.toBeInTheDocument();
     });
 
     it('hides buttons the user may not use and columns of switched-off modules', () => {
