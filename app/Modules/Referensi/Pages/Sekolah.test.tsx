@@ -7,6 +7,7 @@ import '@/components/spmb/test-dom';
 import { resetPage, router, setPage } from '@/components/spmb/test-inertia';
 
 import Sekolah from './Sekolah';
+import { listUrl } from './sekolah/list-url';
 import { schoolPost, schoolSchema, schoolValues } from './sekolah/school-schema';
 import type { SchoolRow } from './sekolah/types';
 
@@ -69,9 +70,9 @@ const meta = {
     defaultPerPage: 25,
 };
 
-function show(props: Record<string, unknown> = {}) {
+function show(props: Record<string, unknown> = {}, url = '/admin/referensi/sekolah') {
     setPage({
-        url: '/admin/referensi/sekolah',
+        url,
         props: {
             ...sharedProps({ t }),
             schools: { data: [school], meta },
@@ -93,7 +94,12 @@ function show(props: Record<string, unknown> = {}) {
     render(<Sekolah />);
 }
 
+// The shared mock has no router.replace (client-side visit); this page needs it.
+const replace = vi.fn();
+Object.assign(router, { replace });
+
 beforeEach(() => {
+    replace.mockReset();
     router.visit.mockReset();
     router.post.mockReset();
 });
@@ -145,6 +151,39 @@ describe('Referensi/Sekolah', () => {
 
         expect(await within(dialog).findByText('NPSN berisi 8 angka.')).toBeInTheDocument();
         expect(router.visit).not.toHaveBeenCalled();
+    });
+
+    it('returns the address to the list when the dialog opened at /tambah closes', async () => {
+        const u = userEvent.setup();
+        show({ editing: 'new' }, '/admin/referensi/sekolah/tambah?q=jati&page=2');
+
+        const dialog = await screen.findByRole('dialog');
+        await u.click(within(dialog).getByRole('button', { name: 'Batal' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(replace).toHaveBeenCalledTimes(1);
+        const visit = replace.mock.calls[0]![0] as { url: string; props: (p: object) => object; preserveState: boolean };
+        expect(visit.url).toBe('/admin/referensi/sekolah?q=jati&page=2');
+        expect(visit.preserveState).toBe(true);
+        expect(visit.props({ editing: 'new', title: 'x' })).toEqual({ editing: null, title: 'x' });
+    });
+
+    it('leaves the address alone when the dialog closes on the list itself', async () => {
+        const u = userEvent.setup();
+        show();
+
+        await u.click(screen.getByRole('button', { name: /Tambah Sekolah/ }));
+        await u.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Batal' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(replace).not.toHaveBeenCalled();
+    });
+
+    it('builds the list address from edit addresses and absolute list links', () => {
+        expect(listUrl('/admin/referensi/sekolah/12/ubah', 'http://spmb.test/admin/referensi/sekolah')).toBe(
+            '/admin/referensi/sekolah',
+        );
+        expect(listUrl('/admin/referensi/sekolah?status=aktif', '/admin/referensi/sekolah')).toBeNull();
     });
 
     it('asks before deactivating a school', async () => {
