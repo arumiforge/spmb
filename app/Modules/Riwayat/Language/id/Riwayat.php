@@ -45,6 +45,7 @@ return [
     'deletedUser'        => 'akun #{0}',
     'empty'              => '(kosong)',
     'hidden'             => '(disembunyikan)',
+    'missingRecord'      => '#{0} (sudah dihapus)',
     'whoWhen'            => 'Siapa dan kapan',
     'device'             => 'Perangkat',
     'ipAddress'          => 'Alamat IP',
@@ -125,6 +126,17 @@ return [
         'motto'              => 'Slogan sekolah',
         'languageEn'         => 'Website bahasa Inggris',
         'languageAr'         => 'Website bahasa Arab',
+    ],
+    // Stored codes without a label elsewhere in the app (see AuditPresenter::VALUE_LABELS).
+    'values' => [
+        'kind' => [
+            'upload' => 'Diunggah',
+            'paper'  => 'Diserahkan ke sekolah',
+        ],
+        'due' => [
+            'registration'   => 'Saat mendaftar',
+            'reregistration' => 'Saat daftar ulang',
+        ],
     ],
     // Translations of school texts (D-109): "<field>_en" / "<field>_ar".
     'translationField' => [

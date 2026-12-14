@@ -7,6 +7,7 @@ import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 
+import { ParticipantCard } from './penjadwalan/ParticipantCard';
 import type { ParticipantRow, PesertaProps } from './penjadwalan/types';
 
 const ATTENDANCE = ['pending', 'present', 'absent', 'finished', 'rescheduled'];
@@ -19,6 +20,18 @@ const ATTENDANCE = ['pending', 'present', 'absent', 'finished', 'rescheduled'];
 export default function Peserta() {
     const { participants, filters, links } = usePage<PesertaProps>().props;
     const t = useT();
+
+    const action = (row: ParticipantRow) => (
+        <Button asChild size="sm" variant={row.seat ? 'outline' : 'default'}>
+            <a
+                href={row.links.schedule}
+                aria-label={t(row.seat ? 'TesPenjadwalan.manageSeatFor' : 'TesPenjadwalan.giveSeatFor', [row.name])}
+            >
+                <Icon name={row.seat ? 'user-arrow-left-right' : 'calendar-plus-01'} />
+                {t(row.seat ? 'TesPenjadwalan.manageSeat' : 'TesPenjadwalan.giveSeatShort')}
+            </a>
+        </Button>
+    );
 
     const columns: DataTableColumn<ParticipantRow>[] = [
         {
@@ -97,22 +110,7 @@ export default function Peserta() {
             id: 'aksi',
             header: () => <span className="sr-only">{t('TesPenjadwalan.colActions')}</span>,
             enableSorting: false,
-            cell: ({ row }) => (
-                <div className="text-end">
-                    <Button asChild size="sm" variant={row.original.seat ? 'outline' : 'default'}>
-                        <a
-                            href={row.original.links.schedule}
-                            aria-label={t(
-                                row.original.seat ? 'TesPenjadwalan.manageSeatFor' : 'TesPenjadwalan.giveSeatFor',
-                                [row.original.name],
-                            )}
-                        >
-                            <Icon name={row.original.seat ? 'user-arrow-left-right' : 'calendar-plus-01'} />
-                            {t(row.original.seat ? 'TesPenjadwalan.manageSeat' : 'TesPenjadwalan.giveSeatShort')}
-                        </a>
-                    </Button>
-                </div>
-            ),
+            cell: ({ row }) => <div className="text-end">{action(row.original)}</div>,
         },
     ];
 
@@ -124,6 +122,7 @@ export default function Peserta() {
             caption={t('TesPenjadwalan.participantsTable')}
             searchPlaceholder={t('TesPenjadwalan.searchLabel')}
             getRowId={(row) => String(row.id)}
+            card={(row) => <ParticipantCard row={row} action={action(row)} />}
             filters={[
                 {
                     key: 'jadwal',

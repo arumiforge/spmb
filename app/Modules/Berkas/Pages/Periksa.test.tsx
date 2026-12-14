@@ -69,6 +69,28 @@ describe('Berkas/Periksa', () => {
         expect(within(dialog).getByText('271101 · Budi Santoso')).toBeInTheDocument();
     });
 
+    it('shows each upload as a card for phones with the review button', async () => {
+        const user = userEvent.setup();
+        show([row(1, 'Budi Santoso'), row(2, 'Citra Lestari', 'diterima')]);
+        render(<Periksa />);
+
+        const [card, done] = within(screen.getByRole('list', { name: 'Berkas.queueTable' })).getAllByRole('listitem');
+        expect(within(card!).getByRole('link', { name: 'Budi Santoso' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/101',
+        );
+        expect(within(card!).getByText('271101')).toBeInTheDocument();
+        expect(within(card!).getByText('Pas Foto')).toBeInTheDocument();
+        expect(within(card!).getByText('foto-saya.jpg · 240 KB')).toBeInTheDocument();
+        expect(within(card!).getByText('5 Januari 2027, 08.15 WIB')).toBeInTheDocument();
+        expect(within(card!).getByText('Menunggu diperiksa')).toBeInTheDocument();
+        expect(within(done!).getByText('Diterima')).toBeInTheDocument();
+
+        await user.click(within(card!).getByRole('button', { name: /Berkas.actionReview/ }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('271101 · Budi Santoso')).toBeInTheDocument();
+    });
+
     it('opens the next waiting upload after a verdict', async () => {
         const user = userEvent.setup();
         show([row(1, 'Budi Santoso'), row(2, 'Citra Lestari')]);

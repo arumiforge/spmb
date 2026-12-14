@@ -12,6 +12,7 @@ import { ActiveBadge } from './jadwal/ActiveBadge';
 import { seatText } from './jadwal/format';
 import { FormDialog } from './jadwal/FormDialog';
 import { RowActions } from './jadwal/RowActions';
+import { SessionCard } from './jadwal/SessionCard';
 import { SessionForm } from './jadwal/SessionForm';
 import type { SesiProps, SessionRow } from './jadwal/types';
 
@@ -27,6 +28,20 @@ export default function Sesi() {
     const close = () => setEditing(null);
     const noRooms = form.rooms.every((room) => room.active === false);
 
+    const actions = (row: SessionRow) => (
+        <RowActions
+            name={[row.label, row.day, row.time].filter(Boolean).join(', ')}
+            active={row.active}
+            onEdit={() => setEditing(row)}
+            toggleUrl={row.links.toggle}
+            activateLabel={t('TesJadwal.sessionOpenAction')}
+            deactivateLabel={t('TesJadwal.sessionCloseAction')}
+            deleteUrl={row.links.delete}
+            deleteTitle={t('TesJadwal.sessionDeleteConfirm', [[row.label, row.day].filter(Boolean).join(', ')])}
+            deleteText={t('TesJadwal.sessionDeleteText')}
+        />
+    );
+
     const columns: DataTableColumn<SessionRow>[] = [
         {
             id: 'tanggal',
@@ -34,9 +49,6 @@ export default function Sesi() {
             cell: ({ row }) => (
                 <div className="flex min-w-40 flex-col gap-1">
                     <span className="font-medium whitespace-nowrap">{row.original.day}</span>
-                    <span className="text-muted-foreground md:hidden">
-                        {[row.original.time, row.original.label, row.original.room.name].filter(Boolean).join(' · ')}
-                    </span>
                     {row.original.past && (
                         <Badge variant="outline" className="w-fit text-muted-foreground">
                             {t('TesJadwal.sessionPast')}
@@ -102,23 +114,7 @@ export default function Sesi() {
             id: 'pilihan',
             header: () => <span className="sr-only">{t('TesJadwal.actions')}</span>,
             enableSorting: false,
-            cell: ({ row }) => (
-                <div className="text-end">
-                    <RowActions
-                        name={[row.original.label, row.original.day, row.original.time].filter(Boolean).join(', ')}
-                        active={row.original.active}
-                        onEdit={() => setEditing(row.original)}
-                        toggleUrl={row.original.links.toggle}
-                        activateLabel={t('TesJadwal.sessionOpenAction')}
-                        deactivateLabel={t('TesJadwal.sessionCloseAction')}
-                        deleteUrl={row.original.links.delete}
-                        deleteTitle={t('TesJadwal.sessionDeleteConfirm', [
-                            [row.original.label, row.original.day].filter(Boolean).join(', '),
-                        ])}
-                        deleteText={t('TesJadwal.sessionDeleteText')}
-                    />
-                </div>
-            ),
+            cell: ({ row }) => <div className="text-end">{actions(row.original)}</div>,
         },
     ];
 
@@ -170,6 +166,7 @@ export default function Sesi() {
                 caption={t('TesJadwal.sessionsTitle')}
                 searchPlaceholder={t('TesJadwal.sessionSearch')}
                 getRowId={(row) => String(row.id)}
+                card={(row) => <SessionCard row={row} actions={actions(row)} />}
                 filters={filters}
                 toolbar={
                     <>

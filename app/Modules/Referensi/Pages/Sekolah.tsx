@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { DataTable, EmptyState, StatusBadge, type DataTableColumn, type DataTableFilter } from '@/components/spmb';
@@ -9,6 +9,7 @@ import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 
+import { listUrl } from './sekolah/list-url';
 import { SchoolActions } from './sekolah/SchoolActions';
 import { useToggleSchool } from './sekolah/use-toggle-school';
 import { SchoolForm } from './sekolah/SchoolForm';
@@ -69,10 +70,24 @@ function SchoolStatus({ school }: { school: SchoolRow }) {
  * registration form. Links to the other-school mapping, the address matching and the import.
  */
 export default function Sekolah() {
-    const { schools, editing: initial, options, defaults, unmapped, links } = usePage<SekolahProps>().props;
+    const page = usePage<SekolahProps>();
+    const { schools, editing: initial, options, defaults, unmapped, links } = page.props;
     const t = useT();
     const [editing, setEditing] = useState<SchoolRow | 'new' | null>(initial);
-    const close = () => setEditing(null);
+    const close = () => {
+        setEditing(null);
+        // The dialog opened at its own address (tambah, <id>/ubah): back to the list's, without a reload, so
+        // a refresh or a shared link shows the list and the table's next visit keeps the list address.
+        const url = listUrl(page.url, links.index);
+        if (url !== null) {
+            router.replace({
+                url,
+                props: (props) => ({ ...props, editing: null }),
+                preserveState: true,
+                preserveScroll: true,
+            });
+        }
+    };
 
     const columns: DataTableColumn<SchoolRow>[] = [
         {
