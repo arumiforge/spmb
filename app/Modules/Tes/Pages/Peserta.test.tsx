@@ -13,6 +13,7 @@ const t = {
     TesPenjadwalan: {
         participantsTable: 'Daftar peserta tes',
         noSeatYet: 'Belum dapat jadwal',
+        colSeat: 'Kursi',
         manageSeat: 'Atur jadwal',
         giveSeatShort: 'Beri jadwal',
         manageSeatFor: 'Atur jadwal tes {0}',
@@ -95,6 +96,32 @@ describe('Tes/Peserta', () => {
         expect(within(second).queryByRole('link', { name: 'Citra Lestari' })).not.toBeInTheDocument();
         expect(within(second).getByText('Belum dapat jadwal')).toBeInTheDocument();
         expect(within(second).getByRole('link', { name: 'Beri jadwal tes Citra Lestari' })).toBeInTheDocument();
+    });
+
+    it('shows each participant as a card for phones with the session, seat and button', () => {
+        show([seated, waiting]);
+        render(<Peserta />);
+
+        const [first, second] = within(screen.getByRole('list', { name: 'Daftar peserta tes' })).getAllByRole(
+            'listitem',
+        );
+        expect(within(first!).getByRole('link', { name: 'Budi Santoso' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/1',
+        );
+        expect(within(first!).getByText('2711001')).toBeInTheDocument();
+        expect(within(first!).getByText('Sabtu, 12 Juni 2027')).toBeInTheDocument();
+        expect(within(first!).getByText('07.30–09.30 WIB · Sesi Pagi · Ruang Mawar · Kursi 3')).toBeInTheDocument();
+        expect(within(first!).getByText('Hadir')).toBeInTheDocument();
+        expect(within(first!).getByRole('link', { name: 'Atur jadwal tes Budi Santoso' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/1/tes',
+        );
+
+        expect(within(second!).queryByRole('link', { name: 'Citra Lestari' })).not.toBeInTheDocument();
+        expect(within(second!).getByText('Belum dapat jadwal')).toBeInTheDocument();
+        expect(within(second!).getByText('Belum dijadwalkan')).toBeInTheDocument();
+        expect(within(second!).getByRole('link', { name: 'Beri jadwal tes Citra Lestari' })).toBeInTheDocument();
     });
 
     it('shows the empty state with a way to the allocation for tes.atur', () => {
