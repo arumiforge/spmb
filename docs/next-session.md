@@ -3,39 +3,53 @@
 Paste the block below as the first message of a new session. Each session does one stage and replaces this
 file with the prompt for the next stage before it ends (D-138).
 
+Stage 11 ended with a go/no-go report (`docs/progress.md`, *Current phase*; PR #80). Use the first block after
+the owner says **go**, the second after a **no-go**.
+
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
 
-Stage: overhaul 11 — wave 1 hardening + go/no-go (docs/overhaul-plan.md section 4, row 11; section 6 checkpoint).
+Stage: overhaul 12 — scores (docs/overhaul-plan.md section 4, row 12; schema 2.4).
 
-Base: stage 10 is PR #79 into `react`; cut your branch from `origin/react` once it is merged (if it is still open,
+Base: stage 11 is PR #80 into `react`; cut your branch from `origin/react` once it is merged (if it is still open,
 ask the user before starting). Push after the first commit and open the PR into `react` right away. Check the open
-PR list once at the start.
+PR list once at the start. Ask the user once for the output of the stage 11 server steps (`spmb deploy staging
+origin/react` after the checkout step, `spmb rehearse production`, `spmb check`) and record it in progress.md.
 
-Read first: docs/overhaul-plan.md sections 1.5, 1.6, 2.9, 4 (row 11) and 6 (checkpoint and fallback); D-134,
-D-138, D-139, D-144…D-152 in docs/decisions.md; docs/deployment.md and the `spmb-deploy` skill; docs/coordination.md;
-tests/e2e/README.md; the stage follow-ups under "Next steps" in docs/progress.md; Fondasi's CLAUDE.md for server
-work (attach `arumiforge/fondasi`).
+Read first: docs/overhaul-plan.md 2.4, 2.10, 4 (row 12) and 6; D-123, D-124, D-130, D-139, D-150…D-153 in
+docs/decisions.md; docs/data-dictionary.md (test_components, test_results, test_result_versions, test_summaries);
+docs/modules/tes.md; docs/coordination.md; tests/e2e/README.md.
 
-Scope (coordinator: staging deploy, migration rehearsal, go/no-go report; 2 sub-agents for fixes, split by module):
-1. Deploy `react` to staging (`spmb deploy staging origin/react`): check the `ssr` service (a public page carries
-   `data-server-rendered`), gzip on HTML/JS, uploads outside `public/`, the queue and cron jobs. Ask the user for
-   anything that needs server access this session does not have; never write secrets into the repo or docs.
-2. Rehearse the data move on a copy of production (backup → restore into staging → `php spark migrate --all`):
-   settings, waves, classes, users and roles (D-130), existing applicants; record timings and any manual step.
-3. Run the Playwright suite against staging for the wave 1 path: settings, `/daftar` for both classes with uploads
-   and statements, number `YYGCNNN`, Cek Status + card, staff review + paper receipt, test scheduling and
-   attendance (scan → Catat Hadir), public site in ID/EN/AR. Phone checks at 360 px (the e2e files use 390; add
-   360 where cheap). Fix what breaks (sub-agents, one module group each, D-114).
-4. Install any delivered isometric art (`ai/README.md` queue, `spmb-ai-image`); pages keep neutral placeholders
-   otherwise.
-5. Small stage 10 follow-ups if time allows (see docs/progress.md): Referensi dialog URL after closing, readable
-   audit values ("Sumber data: import"), DataTable card layout on the busiest phone tables, a "Baca panduan" button
-   on App/Error.
+Scope (coordinator: migrations with timestamps, permissions in AuthGroups, menu, shared language keys first;
+2 sub-agents per D-114):
+1. Test components per academic year (Pengaturan Tes): code, name, kind score/grade, min/max, weight, grade
+   options, order, active; settings page in React with tests.
+2. Score entry per roster (session or room): one row per seated child, keyboard-friendly, draft saves; values
+   checked against min/max or the grade list; versions in test_result_versions; audit log.
+3. Approval flow draft → approved → published (D-123): who may enter, approve and publish per D-130; summaries
+   (total, weighted total) in test_summaries; nothing visible to applicants before publish (tests on every
+   applicant route: /cek-status/data, card, private link).
+4. Staff guides for score entry and approval (Petugas Tes, Admin Sekolah) in Indonesian.
+Agents: a1 components + entry + versions; a2 approval/publish + summaries + applicant-side guards. Playwright: one
+flow entry → approve → publish at 1280 and 360 px.
 
-Done when: the wave 1 path works on staging from `react` with migrated real setup data; composer test, composer
-lint, npm run build, typecheck, lint:js, test:js and test:e2e green; a go/no-go report (what works, what is open,
-whether stages 12–18 still fit before 30 December, overhaul-plan section 6) is in the PR and in docs/progress.md
-for the user to decide; CHANGELOG.md and docs updated; this file replaced with the prompt for stage 12 (scores) on a
-go, or for the fallback sessions on `main` on a no-go. Then stop and wait for the user's go/no-go.
+Done when: composer test, composer lint, npm run build, typecheck, lint:js, test:js and the new e2e file green;
+docs, CHANGELOG.md and decisions updated; this file replaced with the prompt for stage 13 (announcements and
+results).
+```
+
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja.
+
+Stage: fallback session 1 of 2 on `main` (no-go at the stage 11 checkpoint; docs/overhaul-plan.md section 6).
+
+Base: a new branch from `origin/main`; PR into `main`. The React work stays on `react` and switches before the
+tests in March (the in-place move in 2.9 also moves applicants registered meanwhile).
+Read first: overhaul-plan section 6; D-115…D-121 and D-153 in docs/decisions.md; docs/modules/pendaftaran.md and
+berkas.md on `main`; clients/smp-nu-al-maruf-kudus/setup.json on `react` (the school's values).
+Scope on the old views, smallest change that works: class choice before the form + per-class statements (D-115,
+D-116, server check), number tokens {YY}{G}{K}{NNN} (D-117). Session 2: the two uploads inside the form (D-118)
+and wave opening/closing times (D-121). Tests for each; no schema that `react`'s migrations cannot move (check
+2.9 and the data dictionary before adding a column).
+Done when: composer test + lint green, deployable with `spmb deploy staging`; this file replaced with session 2.
 ```
