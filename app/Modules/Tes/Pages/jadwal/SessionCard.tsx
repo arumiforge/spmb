@@ -25,7 +25,9 @@ export function SessionCard({ row, actions }: { row: SessionRow; actions: ReactN
                 </div>
                 <div className="shrink-0">{actions}</div>
             </div>
-            <p className="text-sm text-muted-foreground">{row.wave?.name ?? t('TesJadwal.sessionWaveAny')}</p>
+            <p className="text-sm text-muted-foreground">
+                {t('TesJadwal.colWave')}: {row.wave?.name ?? t('TesJadwal.sessionWaveAny')}
+            </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span
                     className={

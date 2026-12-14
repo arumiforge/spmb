@@ -14,6 +14,7 @@ vi.mock('@inertiajs/react', () => import('@/components/spmb/test-inertia'));
 const t = {
     TesJadwal: {
         sessionsTitle: 'Sesi Tes',
+        colWave: 'Gelombang',
         sessionAdd: 'Tambah Sesi',
         sessionAddTitle: 'Tambah Sesi Tes',
         sessionEditTitle: 'Ubah Sesi Tes',
@@ -155,11 +156,11 @@ describe('Sesi page', () => {
         expect(cards).toHaveLength(2);
         expect(within(cards[0]!).getByText('Sabtu, 12 Juni 2027')).toBeInTheDocument();
         expect(within(cards[0]!).getByText('07.30–09.30 WIB · Sesi 1 · Ruang Mawar')).toBeInTheDocument();
-        expect(within(cards[0]!).getByText('Semua')).toBeInTheDocument();
+        expect(within(cards[0]!).getByText('Gelombang: Semua')).toBeInTheDocument();
         expect(within(cards[0]!).getByText('20/20 kursi · penuh')).toBeInTheDocument();
         expect(within(cards[0]!).getByText('Menerima peserta')).toBeInTheDocument();
         expect(within(cards[1]!).getByText('07.30–09.30 WIB · Ruang Mawar')).toBeInTheDocument();
-        expect(within(cards[1]!).getByText('Gelombang 2')).toBeInTheDocument();
+        expect(within(cards[1]!).getByText('Gelombang: Gelombang 2')).toBeInTheDocument();
         expect(within(cards[1]!).getByText('Sudah lewat')).toBeInTheDocument();
 
         await userEvent.click(within(cards[0]!).getByRole('button', { name: /Pilihan untuk Sesi 1/ }));
