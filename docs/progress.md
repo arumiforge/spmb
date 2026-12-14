@@ -16,7 +16,7 @@ No server access from the cloud session, so the server CLI ran against local Doc
 not go to staging (D-067) → `spmb rehearse`; the client pack could not carry classes/statements/number
 format/waves → `setup.json` in `spmb:branding`. Plus: phone cards on the busiest tables, readable Riwayat values,
 Referensi dialog address, "Baca Panduan" on the error page, Playwright `ponsel-360`. 873 PHP + 574 Vitest tests,
-CI green; Playwright see the go/no-go report below.
+CI green; Playwright 42 pass, 1 skipped.
 
 ### Go/no-go report (20 December checkpoint, overhaul-plan section 6)
 
@@ -33,7 +33,8 @@ CI green; Playwright see the go/no-go report below.
   upload accepted, Referensi, Riwayat, Situs admin, AI connections (Super Admin), Statistik/Panduan as Pimpinan,
   public pages in three languages at 390 px without JS, Tes pages and Panitia attendance. The one failure was test
   data: Penjadwalan Otomatis filled the test's new sessions with 60 of the 900 unscheduled migrated applicants, so
-  the child had no free seat (full sessions are correctly not offered). Final suite on the demo install: below.
+  the child had no free seat (full sessions are correctly not offered). Final suite on the demo install with SSR
+  (all 12 files incl. `ponsel-360`): 42 pass, 0 fail, 1 skipped (AI connections without `E2E_SUPERADMIN`).
 
 **Open (none blocks a go):**
 1. Owner, on `spmb-prod` before 20 Dec: the one-time checkout step, `spmb deploy staging origin/react` (or this
