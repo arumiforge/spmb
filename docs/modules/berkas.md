@@ -107,6 +107,9 @@ school fills in for "Surat Keterangan Aktif". Columns on `document_types`
   changes nothing (a school that switched it off keeps it off); a different file the school
   uploaded itself is kept. Unknown codes and other formats are skipped with a note. Generic
   installations ship no example files.
+- The same command sets the kind and due dates of existing types from the client's `setup.json`
+  (`documentTypes`, D-118), only for fields that still hold the install default; see
+  `docs/modules/pendaftaran.md`, "School setup from the client pack".
 
 ## Storage and checks (`Services\DocumentStorage`)
 
