@@ -162,7 +162,11 @@ describe('Referensi/Sekolah', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(replace).toHaveBeenCalledTimes(1);
-        const visit = replace.mock.calls[0]![0] as { url: string; props: (p: object) => object; preserveState: boolean };
+        const visit = replace.mock.calls[0]![0] as {
+            url: string;
+            props: (p: object) => object;
+            preserveState: boolean;
+        };
         expect(visit.url).toBe('/admin/referensi/sekolah?q=jati&page=2');
         expect(visit.preserveState).toBe(true);
         expect(visit.props({ editing: 'new', title: 'x' })).toEqual({ editing: null, title: 'x' });
