@@ -47,6 +47,7 @@ return [
     'componentMin'           => 'Nilai terendah',
     'componentMax'           => 'Nilai tertinggi',
     'componentWeight'        => 'Bobot (tidak wajib)',
+    'weightShort'            => 'bobot {0}',
     'componentWeightHelp'    => 'Isi jika komponen ini ikut dihitung di nilai rata-rata berbobot. Kosongkan jika tidak.',
     'componentOptions'       => 'Pilihan huruf',
     'componentOptionsHelp'   => 'Pisahkan dengan koma, urut dari yang terbaik. Contoh: A, B, C, D.',
