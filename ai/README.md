@@ -76,7 +76,7 @@ guide §6). Statuses: `open` → `generated` (delivered by Codex) → `done` (in
 | 128 | [ikon-alamat](prompts/128-ikon-alamat.md) | iso-ikon | iso SVG (icon) | feature icon: Alamat (address) | 042 | generated |
 | 129 | [ikon-telepon](prompts/129-ikon-telepon.md) | iso-ikon | iso SVG (icon) | feature icon: Telepon (call) | 043 | generated |
 | 130 | [ikon-pesan](prompts/130-ikon-pesan.md) | iso-ikon | iso SVG (icon) | feature icon: Pesan / WhatsApp (send a message) | 044 | generated |
-| 131 | [ikon-email](prompts/131-ikon-email.md) | iso-ikon | iso SVG (icon) | feature icon: Email | 045 | open |
+| 131 | [ikon-email](prompts/131-ikon-email.md) | iso-ikon | iso SVG (icon) | feature icon: Email | 045 | generated |
 | 132 | [tidak-ditemukan](prompts/132-tidak-ditemukan.md) | iso-status | iso SVG (state) | 404 "Halaman tidak ditemukan" | 007 | open |
 | 133 | [gangguan-sistem](prompts/133-gangguan-sistem.md) | iso-status | iso SVG (state) | 500 "Ada gangguan di sistem" | 008 | open |
 | 134 | [akses-ditolak](prompts/134-akses-ditolak.md) | iso-status | iso SVG (state) | 403 no permission | 028 | open |
