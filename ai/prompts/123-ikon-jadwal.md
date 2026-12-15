@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-jadwal.svg
 replaces: 037
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 123 — ikon-jadwal (feature icon: Jadwal (registration dates))

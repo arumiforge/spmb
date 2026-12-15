@@ -17,7 +17,8 @@ status to `done`. Nothing here is served by the app directly.
 | ID | File | Size (px) | KB | Background | Review notes |
 | --- | --- | --- | --- | --- | --- |
 | 122 | `install/img/iso/ikon/ikon-persyaratan.svg` | 256×256 | 1.37 | Transparent | Clipboard with three checklist items, two checked |
-| 122 | `demo/iso.html` | 360×800 and 1280×800 | 7.06 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
+| 123 | `install/img/iso/ikon/ikon-jadwal.svg` | 256×256 | 1.16 | Transparent | Ring-bound desk calendar with one highlighted date cell |
+| 122–123 | `demo/iso.html` | 360×800 and 1280×800 | 7.25 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
 
 To open the icon preview, serve `ai/generated/` with a local static server and open `/demo/iso.html`.
 
