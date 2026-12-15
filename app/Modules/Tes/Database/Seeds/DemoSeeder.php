@@ -17,7 +17,8 @@ use Modules\Tes\Models\TestSessionModel;
  * and sessions on the six weekdays (Monday–Saturday) starting 30 days from
  * today, two slots a day in every room, made with SessionGenerator.
  * Idempotent: rooms, holidays and sessions are only added when missing.
- * Ends with package B's DemoAllocationSeeder when it exists.
+ * Ends with package B's DemoAllocationSeeder and the score components of
+ * DemoScoreSeeder when they exist.
  */
 class DemoSeeder extends Seeder
 {
@@ -72,6 +73,10 @@ class DemoSeeder extends Seeder
 
         if (class_exists(DemoAllocationSeeder::class)) {
             $this->call(DemoAllocationSeeder::class);
+        }
+
+        if (class_exists(DemoScoreSeeder::class)) {
+            $this->call(DemoScoreSeeder::class);
         }
     }
 
