@@ -39,6 +39,16 @@ return [
         'approved'  => 'معتمدة',
         'published' => 'منشورة',
     ],
+    'announcement' => [
+        'draft'     => 'مسودة',
+        'approved'  => 'مجدول',
+        'published' => 'منشور',
+    ],
+    'admission' => [
+        'draft'     => 'مسودة',
+        'approved'  => 'معتمدة',
+        'published' => 'منشورة',
+    ],
     'gender' => [
         'L' => 'ذكر',
         'P' => 'أنثى',

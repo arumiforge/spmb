@@ -39,6 +39,16 @@ return [
         'approved'  => 'Approved',
         'published' => 'Published',
     ],
+    'announcement' => [
+        'draft'     => 'Draft',
+        'approved'  => 'Scheduled',
+        'published' => 'Live',
+    ],
+    'admission' => [
+        'draft'     => 'Draft',
+        'approved'  => 'Approved',
+        'published' => 'Published',
+    ],
     'gender' => [
         'L' => 'Male',
         'P' => 'Female',
