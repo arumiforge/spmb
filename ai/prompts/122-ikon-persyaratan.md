@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-persyaratan.svg
 replaces: 036
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 122 — ikon-persyaratan (feature icon: Persyaratan (what to prepare))
