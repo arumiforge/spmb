@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-telepon.svg
 replaces: 043
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 129 — ikon-telepon (feature icon: Telepon (call))

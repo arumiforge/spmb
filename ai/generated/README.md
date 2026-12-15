@@ -23,7 +23,8 @@ status to `done`. Nothing here is served by the app directly.
 | 126 | `install/img/iso/ikon/ikon-panduan.svg` | 256×256 | 1.37 | Transparent | Closed spiral-bound booklet with a gold ribbon bookmark |
 | 127 | `install/img/iso/ikon/ikon-daftar.svg` | 256×256 | 1.21 | Transparent | School backpack with two straps and a front pocket |
 | 128 | `install/img/iso/ikon/ikon-alamat.svg` | 256×256 | 1.43 | Transparent | Location pin and a small house on a square ground patch |
-| 122–128 | `demo/iso.html` | 360×800 and 1280×800 | 8.26 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
+| 129 | `install/img/iso/ikon/ikon-telepon.svg` | 256×256 | 2.01 | Transparent | Desk telephone with a handset and a number-free rotary dial |
+| 122–129 | `demo/iso.html` | 360×800 and 1280×800 | 8.45 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
 
 To open the icon preview, serve `ai/generated/` with a local static server and open `/demo/iso.html`.
 
