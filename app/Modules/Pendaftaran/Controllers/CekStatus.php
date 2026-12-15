@@ -26,6 +26,7 @@ use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Pendaftaran\Services\RegistrationNumber;
 use Modules\Pendaftaran\Services\RegistrationService;
+use Modules\Pengumuman\Libraries\PublishedResult;
 use Modules\Tes\Libraries\PublishedScores;
 use Modules\Tes\Libraries\TestSchedule;
 use Throwable;
@@ -34,8 +35,8 @@ use Throwable;
  * Applicant access without an account (overhaul stage 6, FR-REG-07, D-008, D-034): /cek-status (registration
  * number + date of birth, throttled per IP, one generic error that never says which of the two was wrong) and
  * the private link /tautan/<token> grant access to one registration for this browser session
- * (App\Libraries\ApplicantAccess). The status page shows the areas, the documents (re-upload when the committee
- * asks), the test schedule and the card; /cek-status/ubah lets parents correct address and contact (audited by
+ * (App\Libraries\ApplicantAccess). The status page shows the areas, the admission result once it is announced
+ * (stage 13), the documents (re-upload when the committee asks), the test schedule and the card; /cek-status/ubah lets parents correct address and contact (audited by
  * the models). React pages `Pendaftaran/CekStatus`, `Pendaftaran/CekStatusData`, `Pendaftaran/CekStatusUbah`;
  * props are described in Pages/cek-status/types.ts.
  */
@@ -47,7 +48,7 @@ class CekStatus extends BaseController
     public const UPLOADS_PER_MINUTE = 20;
 
     /**
-     * Status areas in display order; the last three are filled in by later stages (13, 16, 17).
+     * Status areas in display order; payment and equipment are filled in by later stages (16, 17).
      */
     public const AREAS = ['registration', 'documents', 'test', 'result', 'payment', 'equipment'];
 
@@ -127,9 +128,10 @@ class CekStatus extends BaseController
             return $this->ended();
         }
 
-        $class = model(ClassTypeModel::class, false)->withDeleted()->find((int) $row['class_type_id']);
-        $wave  = model(RegistrationWaveModel::class, false)->withDeleted()->find((int) $row['wave_id']);
-        $form  = new RegistrationForm();
+        $class  = model(ClassTypeModel::class, false)->withDeleted()->find((int) $row['class_type_id']);
+        $wave   = model(RegistrationWaveModel::class, false)->withDeleted()->find((int) $row['wave_id']);
+        $form   = new RegistrationForm();
+        $result = $this->result($row);
 
         $response = Inertia::render('Pendaftaran/CekStatusData', PublicProps::with([
             'registration' => [
@@ -143,7 +145,8 @@ class CekStatus extends BaseController
                 'method'            => lang('Status.method.' . $row['method']),
                 'cancelled'         => $row['status'] === 'cancelled',
             ],
-            'areas'     => $this->areas($row),
+            'areas'     => $this->areas($row, $result),
+            'result'    => $result,
             'documents' => $this->documents($row),
             'test'      => $this->test($row, $wave),
             'card'      => $this->card($row),
@@ -338,18 +341,22 @@ class CekStatus extends BaseController
     }
 
     /**
-     * @param array<string, mixed> $row
+     * The result area (Pengumuman on) is `published` only while a result is visible (PublishedResult), else
+     * `none`: registrations.result_status alone never says "announced" (D-156).
+     *
+     * @param array<string, mixed>      $row
+     * @param array<string, mixed>|null $result PublishedResult::forRegistration()
      *
      * @return list<array{key: string, status: string|null, label: string, help: string}>
      */
-    private function areas(array $row): array
+    private function areas(array $row, ?array $result): array
     {
         $values = [
             'registration' => ['applicant', (string) $row['status']],
             'documents'    => service('modules')->isEnabled('Berkas') ? ['documents', (string) $row['document_status']] : null,
             'test'         => service('modules')->isEnabled('Tes') ? ['test', (string) $row['test_status']] : null,
-            // Filled in by later stages: results (13), payments (16), equipment (17).
-            'result'    => ['later', null],
+            'result'       => service('modules')->isEnabled('Pengumuman') ? ['result', $result === null ? 'none' : 'published'] : null,
+            // Filled in by later stages: payments (16), equipment (17).
             'payment'   => ['later', null],
             'equipment' => ['later', null],
         ];
@@ -361,12 +368,17 @@ class CekStatus extends BaseController
             }
 
             [$group, $status] = $values[$area];
-            $help             = 'CekStatus.areaHelp.' . ($status ?? 'later');
-            $out[]            = [
+            $help             = $area === 'result' ? 'CekStatus.resultHelp.' . $status : 'CekStatus.areaHelp.' . ($status ?? 'later');
+            $label            = match (true) {
+                $status === null  => lang('CekStatus.later'),
+                $area === 'result' => lang('CekStatus.resultStatus.' . $status),
+                default           => lang('Status.' . $group . '.' . $status),
+            };
+            $out[] = [
                 'key'    => $area,
                 'group'  => $group,
                 'status' => $status,
-                'label'  => $status === null ? lang('CekStatus.later') : lang('Status.' . $group . '.' . $status),
+                'label'  => $label,
                 'help'   => lang($help) === $help ? '' : lang($help),
             ];
         }
@@ -459,6 +471,24 @@ class CekStatus extends BaseController
             // Only after every score is announced (D-123, D-124); never notes or the committee's recommendation.
             'scores' => $row['status'] === 'cancelled' ? null : PublishedScores::forRegistration((int) $row['id']),
         ];
+    }
+
+    /**
+     * The admission result the applicant may see (D-124, D-156): only through PublishedResult, i.e. approved or
+     * published and attached to a visible result announcement; drafts and scheduled results give null and never
+     * reach the props. Null without the Pengumuman module.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>|null
+     */
+    private function result(array $row): ?array
+    {
+        if (! service('modules')->isEnabled('Pengumuman')) {
+            return null;
+        }
+
+        return PublishedResult::forRegistration($row);
     }
 
     /**

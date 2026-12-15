@@ -100,6 +100,22 @@ return [
     'scoresPublished' => 'أُعلنت في {0}.',
     'scoresNote'      => 'درجات الاختبار ليست وحدها ما يحدد نتيجة القبول. تُعلن النتيجة بشكل منفصل.',
 
+    // Admission result (stage 13, D-124): only once the school has announced it.
+    'resultStatus' => [
+        'none'      => 'لم تُعلَن بعد',
+        'published' => 'تم الإعلان',
+    ],
+    'resultHelp' => [
+        'none'      => 'تظهر نتيجة القبول هنا بعد أن تعلنها المدرسة.',
+        'published' => 'انظر قسم نتيجة القبول أدناه.',
+    ],
+    'resultTitle'     => 'نتيجة القبول',
+    'resultOutcome'   => 'النتيجة',
+    'resultClass'     => 'مقبول في فصل',
+    'resultStaffNote' => 'ملاحظة من اللجنة',
+    'resultAnnounced' => 'أُعلنت في {0}.',
+    'resultRead'      => 'اقرأ الإعلان',
+
     'cardTitle'     => 'بطاقة التسجيل',
     'cardText'      => 'اطبع البطاقة على ورق A4 ثم قصّها على الخط المتقطع. أحضرها إلى الاختبار وإعادة التسجيل.',
     'cardDownload'  => 'تنزيل البطاقة (PDF)',
