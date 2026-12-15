@@ -43,6 +43,16 @@ return [
         'approved'  => 'Disetujui',
         'published' => 'Diumumkan',
     ],
+    'announcement' => [
+        'draft'     => 'Draf',
+        'approved'  => 'Terjadwal',
+        'published' => 'Tayang',
+    ],
+    'admission' => [
+        'draft'     => 'Draf',
+        'approved'  => 'Disetujui',
+        'published' => 'Diumumkan',
+    ],
     'gender' => [
         'L' => 'Laki-laki',
         'P' => 'Perempuan',

@@ -13,7 +13,7 @@ the assets into the app. You do not touch application code.
 - You may add or change files **only inside `ai/generated/`**, plus the `status:` line in the front
   matter of the briefs you delivered and the Status column of the queue in `ai/README.md`.
 - Never change `app/`, `public/`, `resources/`, `docs/`, other briefs, or anything outside `ai/`.
-- Never copy school logos or the content of `flowbite/` (licensed source) into an asset.
+- Never copy school logos or the content of `pro/` (licensed sources) into an asset.
 - Work on a new branch `art/codex-<YYYYMMDD>-<batch>` (for example `art/codex-20261123-svg-kit`),
   created from the latest `react` (the overhaul integration branch; `main` after the switch). Open **one pull
   request into `react`** per batch. **Never merge it.**

@@ -12,12 +12,12 @@ export type CekStatusProps = PublicPageProps<{
     links: { action: string; register: string | null; home: string };
 }>;
 
-/** Area keys in display order; result, payment and equipment arrive in stages 13, 16 and 17. */
+/** Area keys in display order; payment and equipment arrive in stages 16 and 17. */
 export type AreaKey = 'registration' | 'documents' | 'test' | 'result' | 'payment' | 'equipment';
 
 export interface StatusArea {
     key: AreaKey;
-    /** Group of the code in Status.php (applicant, documents, test) or `later` for a placeholder. */
+    /** Group of the code in Status.php (applicant, documents, test, result) or `later` for a placeholder. */
     group: string;
     /** Stored code, null while the area has no data yet. */
     status: string | null;
@@ -65,6 +65,24 @@ export interface PublishedScores {
     publishedAt: string;
 }
 
+/**
+ * The admission result, only once it is announced (approved and on a visible result announcement, D-124); the
+ * server never sends drafts or scheduled results.
+ */
+export interface AdmissionResult {
+    outcome: string;
+    /** Label from the school's settings. */
+    outcomeLabel: string;
+    /** Whether the result places the child in a class. */
+    placed: boolean;
+    className: string | null;
+    /** The committee's note for this child. */
+    note: string | null;
+    /** The school's note under every result (Pengaturan → Hasil Seleksi). */
+    resultNote: string | null;
+    announcement: { title: string; url: string; date: string };
+}
+
 export type CardState = 'available' | 'waits' | 'cancelled';
 
 export type CekStatusDataProps = PublicPageProps<{
@@ -80,6 +98,8 @@ export type CekStatusDataProps = PublicPageProps<{
         cancelled: boolean;
     };
     areas: StatusArea[];
+    /** null until the result is announced, and when the Pengumuman module is off. */
+    result: AdmissionResult | null;
     /** Empty when the Berkas module is off. */
     documents: ApplicantDocument[];
     /** null when the Tes module is off. */

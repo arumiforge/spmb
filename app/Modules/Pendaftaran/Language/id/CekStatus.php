@@ -104,6 +104,22 @@ return [
     'scoresPublished' => 'Diumumkan {0}.',
     'scoresNote'      => 'Nilai tes bukan satu-satunya penentu hasil seleksi. Hasil seleksi diumumkan terpisah.',
 
+    // Admission result (stage 13, D-124): only once the school has announced it.
+    'resultStatus' => [
+        'none'      => 'Belum diumumkan',
+        'published' => 'Sudah diumumkan',
+    ],
+    'resultHelp' => [
+        'none'      => 'Hasil seleksi tampil di sini setelah diumumkan sekolah.',
+        'published' => 'Lihat bagian Hasil seleksi di bawah.',
+    ],
+    'resultTitle'     => 'Hasil seleksi',
+    'resultOutcome'   => 'Hasil',
+    'resultClass'     => 'Diterima di kelas',
+    'resultStaffNote' => 'Catatan dari panitia',
+    'resultAnnounced' => 'Diumumkan {0}.',
+    'resultRead'      => 'Baca Pengumuman',
+
     'cardTitle'     => 'Kartu pendaftaran',
     'cardText'      => 'Cetak kartu di kertas A4, lalu gunting di garis putus-putus. Bawa kartu saat tes dan daftar ulang.',
     'cardDownload'  => 'Unduh Kartu (PDF)',

@@ -313,8 +313,10 @@ test_result_id (→ test_results, CASCADE), version (unique with test_result_id)
 | status | VARCHAR(10) | no | `draft` | draft, approved, published |
 | approved_by | INT UNSIGNED | yes | | → users, SET NULL |
 | approved_at | DATETIME | yes | | |
-| publish_at | DATETIME | yes | | visible from this time when approved |
+| publish_at | DATETIME | yes | | visible from this time when approved (checked at query time) |
+| published_at | DATETIME | yes | | set by `pengumuman:terbitkan` |
 | created_by | INT UNSIGNED | yes | | → users, SET NULL |
+| deleted_at | DATETIME | yes | | soft delete |
 
 ### `admission_results` (T)
 
@@ -326,8 +328,10 @@ test_result_id (→ test_results, CASCADE), version (unique with test_result_id)
 | class_type_id | INT UNSIGNED | yes | | → class_types, SET NULL; class placed in |
 | note | VARCHAR(255) | yes | | shown to the applicant |
 | status | VARCHAR(10) | no | `draft` | draft, approved, published |
-| publish_at | DATETIME | yes | | |
+| publish_at | DATETIME | yes | | copied from the announcement when attached |
 | decided_by | INT UNSIGNED | yes | | → users, SET NULL |
+| approved_by | INT UNSIGNED | yes | | → users, SET NULL |
+| approved_at, published_at | DATETIME | yes | | |
 
 ## 5. Re-registration and interview — D-126, D-127
 

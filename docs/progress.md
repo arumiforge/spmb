@@ -7,9 +7,20 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-155)**: stages 0–11 merged into `react` (#64–#80). **Go given 2026-12-14 (D-154).**
+**Overhaul (D-115…D-156)**: stages 0–12 merged into `react` (#64–#81). **Go given 2026-12-14 (D-154).**
 
-**Stage 12 (scores) done** on `claude/overhaul-12-scores`, PR #81 into `react` (two sub-agents, D-155): Komponen
+**Stage 13 (announcements and results) done** on `claude/overhaul-13-announcements`, PR #82 into `react` (two
+sub-agents, D-156; the first session stopped after the foundation, a second session finished it). Module Pengumuman:
+announcements (write, EN/AR versions, approve with a publish time, back to draft with a reason, publish now, delete
+drafts; visible from `publish_at`, checked per request; hourly `pengumuman:terbitkan` in `spmb tasks`), public
+`/pengumuman` + detail in ID/EN/AR with SSR (menu/footer link only while one is visible); Hasil Seleksi (decide one or
+many by filter with Tes scores, approve, reopen, attach approved results to a result announcement by filter or by
+child); Pengaturan → Hasil Seleksi (outcomes, class needed, note); the status page result area only through a visible
+result announcement (leak tests on status page, private link, card PDF, `/kartu/<token>`). Guides for Admin Sekolah and
+applicants. 970 PHP + 652 Vitest tests green; Playwright `pengumuman.e2e` (4) and `hasil-seleksi.e2e` (4) green
+locally in the sub-agents. Next: stage 14, WhatsApp sending (`docs/next-session.md`).
+
+**Stage 12 (scores) done** on `claude/overhaul-12-scores`, merged into `react` (#81) (two sub-agents, D-155): Komponen
 Nilai per academic year (score with min/max/weight or grade, order, on/off; used components keep their limits),
 Isi Nilai per test session (only children present or finished, keyboard entry, drafts, a version and an audit entry
 per change, history per score), Persetujuan Nilai ("Setujui", "Umumkan", "Buka lagi" with a reason, committee
@@ -18,7 +29,6 @@ score of the child is announced (guards on the status page, private link, card P
 for Petugas Tes, Panitia and Admin Sekolah, one line for applicants. 922 PHP + 613 Vitest tests green; Playwright
 `nilai.e2e.test.mjs` (4) plus `tes`, `petugas` and `cek-status` (9) green locally. Stage 11 server steps done by the owner on
 2026-12-15: staging runs `react`, rehearsal on a production copy passed (see *Blockers*).
-Next: stage 13, announcements and results (`docs/next-session.md`).
 
 **Stage 11 (wave 1 hardening) done** on
 `claude/overhaul-11-hardening`, merged into `react` (#80, two sub-agents, D-153).
@@ -161,7 +171,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | PR open (#81) into `react` |
+| `claude/overhaul-13-announcements` | session overhaul-13 (coordinator; continued by a second session after the first stopped at the foundation) | Overhaul stage 13: announcements (write → approve → scheduled publish, public `/pengumuman`) and admission results (decide, bulk, audience, status page), 2 sub-agents (D-156) | PR open (#82) into `react` |
+| `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | merged into `react` (#81) |
 | `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
 | `claude/overhaul-10-ports` | session overhaul-10 (coordinator) | Overhaul stage 10: remaining ports (Situs admin, Asisten admin, Referensi, Riwayat, Analitik, Statistik, Panduan dashboard), old PHP views removed, 3 sub-agents (D-152) | merged into `react` (#79) |
 | `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents + e2e (D-151) | merged into `react` (#78) |
@@ -201,7 +212,14 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-1. **Total overhaul (D-115…D-155)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–12 done (12 in PR #81); go given (D-154), so no fallback. Next: stage 13 (announcements and results) from `origin/react` once #81 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December).
+1. **Total overhaul (D-115…D-155)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–13 done (13 in PR #82); go given (D-154), so no fallback. Next: stage 14 (WhatsApp sending) from `origin/react` once #82 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December).
+   Stage 13 follow-ups: the registration detail shows no admission result yet (Pendaftar detail, LaterTab); the
+   dashboard has no result block; `Pengumuman` detail borrows `TextDialog` from `@modules/Tes/Pages/persetujuan`
+   (move it to the kit); `AnnouncementModel` uses `Auditable` without `registerAuditCallbacks()` (AnnouncementService
+   logs created/updated/deleted itself; remove those if callbacks are added); `Status.result` exists only in the
+   Indonesian Status file (the status page uses `CekStatus.resultStatus.*`); the e2e files are not in CI until stage
+   18; scratch databases `spmb_e2e_a1`, `spmb_e2e_a2` of a cloud session can be dropped; art 174/175 (iso-modul) not
+   delivered yet.
    Stage 12 follow-ups: the registration detail's Tes tab shows no scores yet; the score pages pass their own
    status tone (the `score` group in `status.ts` exists now); a Petugas Tes cannot see who approved a locked score.
    Stage 10 follow-ups: the Referensi dialog URL stays after closing the dialog; Riwayat detail shows some raw values
@@ -346,6 +364,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-15 · session overhaul-13 · `claude/overhaul-13-announcements` — first session: module foundation (tables, models with visibility at query time, outcome settings, `pengumuman:terbitkan` in `spmb tasks`, D-156); second session: demo seeder entry, two sub-agents (announcements admin + public `/pengumuman` + schedule / Hasil Seleksi + outcome settings + status page + leak tests), both resumed after a usage-limit stop; Codex prompt checked (AGENTS.md now says PRs into `react`); 970 PHP + 652 Vitest tests green. PR #82 into `react`. Next: stage 14, WhatsApp sending.
 - 2026-12-15 · session overhaul-12 · `claude/overhaul-12-scores` — go recorded (D-154); coordinator: score migrations, shared models, `ScoreSummary`, menu group Nilai, audit and status labels; sub-agents: components + entry + versions / approval + announcement + applicant view + guards (both resumed after a usage-limit stop); Playwright `nilai.e2e`; D-155; 922 PHP + 613 Vitest tests green. PR #81 into `react`. Next: stage 13, announcements and results.
 - 2026-12-14 · session overhaul-11 · `claude/overhaul-11-hardening` — stage 11: switch rehearsed with the server CLI on local Docker stacks (`main` + 930 registrations → `react`), first-deploy step documented, `spmb tasks` + hourly timer, `spmb rehearse`, compose `pull_policy: never`; sub-agents: setup from the client pack (`setup.json`), stage 10 follow-ups + phone cards + `ponsel-360`; D-153; go/no-go report (recommend go). PR #80 into `react`. Next: owner's go/no-go and server steps, then stage 12.
 - 2026-12-13 · session overhaul-10 · `claude/overhaul-10-ports` — stage 10 with three sub-agents (Situs + Asisten admin / Referensi + Riwayat / Statistik + Analitik + Panduan dashboard and new role guides); coordinator: icons, Recharts + dnd-kit, React error pages, credit footer, Tes photo route, Kartu "Catat Hadir", `finished` count, DataTable card layout, demo Pimpinan, old PHP layouts/partials/panels/helpers removed, D-152; 855 PHP + 562 Vitest + 40 Playwright tests green. PR #79 into `react`. Next: stage 11, wave 1 hardening + go/no-go.
@@ -355,4 +374,3 @@ when the container idles).
 - 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 merged into `react`. Next: stage 7, public site.
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
-- 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.

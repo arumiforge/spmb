@@ -2,7 +2,13 @@
 import { sharedProps } from '@/components/admin/test-props';
 import { siteChrome } from '@/components/public/fixtures';
 
-import type { ApplicantDocument, CekStatusDataProps, CekStatusProps, CekStatusUbahProps } from './types';
+import type {
+    AdmissionResult,
+    ApplicantDocument,
+    CekStatusDataProps,
+    CekStatusProps,
+    CekStatusUbahProps,
+} from './types';
 
 /** A part of CekStatus.php, enough for the tests to read real sentences. */
 export const translations = {
@@ -46,6 +52,12 @@ export const translations = {
         scoresWeighted: 'Nilai akhir',
         scoresPublished: 'Diumumkan {0}.',
         scoresNote: 'Nilai tes bukan satu-satunya penentu hasil seleksi.',
+        resultTitle: 'Hasil seleksi',
+        resultOutcome: 'Hasil',
+        resultClass: 'Diterima di kelas',
+        resultStaffNote: 'Catatan dari panitia',
+        resultAnnounced: 'Diumumkan {0}.',
+        resultRead: 'Baca Pengumuman',
         edit: 'Ubah alamat dan kontak',
         save: 'Simpan perubahan',
         sectionAddress: 'Alamat',
@@ -102,6 +114,24 @@ export function document(overrides: Partial<ApplicantDocument> = {}): ApplicantD
     };
 }
 
+/** An announced admission result as the server sends it. */
+export function admissionResult(overrides: Partial<AdmissionResult> = {}): AdmissionResult {
+    return {
+        outcome: 'diterima',
+        outcomeLabel: 'Diterima',
+        placed: true,
+        className: 'Kelas Tahfidz',
+        note: 'Selamat bergabung.',
+        resultNote: 'Simpan halaman ini. Informasi daftar ulang akan diumumkan oleh panitia.',
+        announcement: {
+            title: 'Hasil Seleksi Gelombang 1',
+            url: '/pengumuman/hasil-seleksi-gelombang-1',
+            date: '20 Maret 2027',
+        },
+        ...overrides,
+    };
+}
+
 export function dataProps(overrides: Partial<CekStatusDataProps> = {}): CekStatusDataProps {
     return {
         ...base(),
@@ -119,8 +149,9 @@ export function dataProps(overrides: Partial<CekStatusDataProps> = {}): CekStatu
         areas: [
             { key: 'registration', group: 'applicant', status: 'registered', label: 'Terdaftar', help: '' },
             { key: 'documents', group: 'documents', status: 'incomplete', label: 'Belum lengkap', help: '' },
-            { key: 'result', group: 'later', status: null, label: 'Belum ada', help: '' },
+            { key: 'result', group: 'result', status: 'none', label: 'Belum diumumkan', help: '' },
         ],
+        result: null,
         documents: [
             document(),
             document({

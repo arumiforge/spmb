@@ -31,6 +31,8 @@ export const statusTones: Record<string, Record<string, StatusTone>> = {
     gender: { L: 'neutral', P: 'neutral' },
     channel: { public: 'neutral', admin: 'neutral' },
     score: { draft: 'neutral', approved: 'info', published: 'success' },
+    announcement: { draft: 'neutral', approved: 'info', published: 'success' },
+    admission: { draft: 'neutral', approved: 'info', published: 'success' },
     result: { none: 'neutral', published: 'success' },
     reregistration: {
         belum: 'neutral',

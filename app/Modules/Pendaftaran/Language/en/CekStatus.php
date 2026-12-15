@@ -100,6 +100,22 @@ return [
     'scoresPublished' => 'Announced on {0}.',
     'scoresNote'      => 'Test scores are not the only thing that decides the selection result. The result is announced separately.',
 
+    // Admission result (stage 13, D-124): only once the school has announced it.
+    'resultStatus' => [
+        'none'      => 'Not announced yet',
+        'published' => 'Announced',
+    ],
+    'resultHelp' => [
+        'none'      => 'The selection result appears here once the school announces it.',
+        'published' => 'See Selection result below.',
+    ],
+    'resultTitle'     => 'Selection result',
+    'resultOutcome'   => 'Result',
+    'resultClass'     => 'Placed in class',
+    'resultStaffNote' => 'Note from the committee',
+    'resultAnnounced' => 'Announced {0}.',
+    'resultRead'      => 'Read the Announcement',
+
     'cardTitle'     => 'Registration card',
     'cardText'      => 'Print the card on A4 paper and cut along the dashed line. Bring it to the test and to re-registration.',
     'cardDownload'  => 'Download Card (PDF)',
