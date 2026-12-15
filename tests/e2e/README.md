@@ -75,6 +75,15 @@ Playwright is installed globally on the development and CI machines, not in `pac
 `createRequire` (`NODE_PATH` must point at the global modules, check with `node -e "require('playwright')"`). They use
 node's own test runner.
 
+`pengumuman.e2e.test.mjs` (stage 13) signs in as the demo Admin Sekolah, writes a general announcement `Pengumuman Uji
+<word>` on Tulis pengumuman and approves it for the start of the minute after next. Until then the admin list says
+"Terjadwal …", `/pengumuman` does not list it and its address answers 404 in Indonesian, English and Arabic. Once the
+time has passed (no command needed) it is on `/pengumuman` with its own page, the header menu shows "Pengumuman" and
+the admin list says "Tayang". At 1280 and 360 px it opens the admin list, form, detail and edit page and the public
+list, detail and `/ar/pengumuman` (no browser errors, nothing wider than the screen; screenshots `pengumuman-*.png`).
+The demo Panitia gets "akses ditolak" (403) on Pengumuman. It waits up to three minutes and can run again on the same
+database.
+
 ## Run locally
 
 1. Demo data on the database the app uses (a scratch database or the development one):
@@ -108,6 +117,8 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
   Panitia access.
 - `nilai.e2e.test.mjs` — seat → Hadir → Isi Nilai → Setujui → Umumkan → status page, score pages at 1280/360 px,
   Panitia access.
+- `pengumuman.e2e.test.mjs` — write → approve for later → hidden → visible at its time, announcement pages at
+  1280/360 px, Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step, and

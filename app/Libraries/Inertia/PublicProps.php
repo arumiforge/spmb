@@ -44,6 +44,7 @@ final class PublicProps
         'cek-status'  => 'search',
         'panduan'     => 'book-open-01',
         'tanya-jawab' => 'message-question',
+        'pengumuman'  => 'megaphone-01',
         'daftar'      => 'user-add-01',
     ];
 
