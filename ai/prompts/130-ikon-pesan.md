@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-pesan.svg
 replaces: 044
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 130 — ikon-pesan (feature icon: Pesan / WhatsApp (send a message))
