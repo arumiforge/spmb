@@ -27,7 +27,7 @@ import {
 import type { NilaiSesiProps, SheetComponent, SheetRow } from './nilai/types';
 
 const selectClass =
-    'h-9 w-full min-w-16 rounded-md border border-input bg-transparent px-2 text-base shadow-xs outline-none md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+    'h-9 w-full min-w-28 rounded-md border border-input bg-transparent px-2 text-base shadow-xs outline-none md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
 
 /** Text in place of the boxes for a participant who cannot get scores yet. */
 function attendanceText(row: SheetRow, t: ReturnType<typeof useT>): string {
@@ -267,9 +267,6 @@ export default function NilaiSesi() {
 
             <Card className="gap-3 py-4">
                 <CardContent className="flex flex-col gap-3 px-4">
-                    <p className="text-sm text-muted-foreground">
-                        {[session.day, session.time, session.room].filter(Boolean).join(' · ')}
-                    </p>
                     <dl className="grid grid-cols-3 gap-2 sm:max-w-md">
                         {(
                             [

@@ -109,8 +109,6 @@ export default function NilaiKomponen() {
 
     return (
         <div className="flex flex-col gap-4">
-            <p className="max-w-3xl text-sm text-muted-foreground">{t('TesNilai.componentsIntro')}</p>
-
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 {years.length > 1 ? (
                     <div className="flex flex-col gap-2">
