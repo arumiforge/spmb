@@ -132,8 +132,8 @@ describe('Tes/NilaiPersetujuanSesi', () => {
         show();
         render(<NilaiPersetujuanSesi />);
 
-        await user.click(screen.getAllByRole('checkbox', { name: 'Pilih Eko Prasetyo' })[0]);
-        await user.click(screen.getAllByRole('checkbox', { name: 'Pilih Citra Lestari' })[0]);
+        await user.click(screen.getAllByRole('checkbox', { name: 'Pilih Eko Prasetyo' })[0]!);
+        await user.click(screen.getAllByRole('checkbox', { name: 'Pilih Citra Lestari' })[0]!);
         expect(screen.getByTestId('nilai-setujui')).toHaveTextContent('Setujui yang dipilih (1)');
         expect(screen.getByTestId('nilai-umumkan')).toBeDisabled();
 
@@ -163,7 +163,7 @@ describe('Tes/NilaiPersetujuanSesi', () => {
         show();
         render(<NilaiPersetujuanSesi />);
 
-        await user.click(screen.getAllByTestId('nilai-buka-31')[0]);
+        await user.click(screen.getAllByTestId('nilai-buka-31')[0]!);
         const dialog = await screen.findByRole('dialog');
         const field = within(dialog).getByLabelText(/Alasan/);
         await user.type(field, 'Sal');
@@ -185,7 +185,7 @@ describe('Tes/NilaiPersetujuanSesi', () => {
         show();
         render(<NilaiPersetujuanSesi />);
 
-        await user.click(screen.getAllByRole('button', { name: 'Catatan panitia untuk Budi Santoso' })[0]);
+        await user.click(screen.getAllByRole('button', { name: 'Catatan panitia untuk Budi Santoso' })[0]!);
         const dialog = await screen.findByRole('dialog');
         await user.type(within(dialog).getByLabelText(/Catatan/), 'Disarankan kelas tahfidz');
         await user.click(within(dialog).getByRole('button', { name: /Simpan catatan/ }));
