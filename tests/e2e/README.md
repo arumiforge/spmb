@@ -59,6 +59,15 @@ Tes. Every page must load without browser errors and be no wider than the screen
 fails, and the failure names each page that is too wide with the elements that stick out. Screenshots
 `ponsel-360-*.png`. It creates nothing.
 
+`nilai.e2e.test.mjs` (stage 12) registers a Kelas Reguler child; signed in as the demo Admin Sekolah it gives the
+child a seat in a session with a free seat (schedule page), records Hadir on Kehadiran Tes, fills every field of the
+child's row on Isi Nilai (`/admin/tes/nilai/sesi/<id>`) and saves a draft, approves the row on Persetujuan Nilai and
+checks the parent's status page (number + date of birth): no scores while approved, the scores after "Umumkan". At
+1280 and 360 px it opens Komponen Nilai, Isi Nilai, the score sheet, Persetujuan Nilai and the review page (no browser
+errors, nothing wider than the screen; screenshots `nilai-*.png`). The demo Panitia opens Isi Nilai but gets 403 on
+Persetujuan Nilai. It uses 2 status lookups, so run it a minute apart from `cek-status.e2e.test.mjs`. Needs the five
+demo score components (`spmb:install --demo`).
+
 Pages are opened with `open(page, url)` from `helpers.mjs`, which waits for `#app[data-ready="true"]`: on a
 server-rendered page a click before React has taken over is lost.
 
@@ -96,6 +105,8 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
 - `situs-admin.e2e.test.mjs`, `referensi-riwayat.e2e.test.mjs`, `statistik-panduan.e2e.test.mjs` — the stage 10
   admin pages.
 - `tes.e2e.test.mjs` — rooms → bulk sessions → scheduling → attendance (Hadir, Selesai), Tes pages at 390/1280 px,
+  Panitia access.
+- `nilai.e2e.test.mjs` — seat → Hadir → Isi Nilai → Setujui → Umumkan → status page, score pages at 1280/360 px,
   Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
