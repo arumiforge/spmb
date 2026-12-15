@@ -175,6 +175,20 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   - Switch rehearsed on local Docker stacks in production mode: `main` with 930 registrations → `react` in
     13–17 s, SSR on every public page in three languages, gzip on HTML and JS, uploads outside `public/`.
 - Decision D-154: the owner's **go** at the stage 11 checkpoint (2026-12-14); the no-go fallback on `main` is dropped.
+- Overhaul stage 13, announcements and admission results (D-124, D-156), with two sub-agents: module Pengumuman
+  ("Pengumuman dan Hasil Seleksi"). Pengumuman at `/admin/pengumuman`: write general or result announcements with
+  optional English/Arabic versions, preview, "Setujui dan jadwalkan" with a publish time, "Kembalikan ke draf" with a
+  reason, "Terbitkan sekarang", delete drafts; visibility is checked at request time and the hourly
+  `pengumuman:terbitkan` (in `spmb tasks`) marks due ones published. Public `/pengumuman` and
+  `/pengumuman/<slug>` in Indonesian, English and Arabic, server-rendered, 10 per page; the menu and footer link
+  appear only while an announcement is visible. Hasil Seleksi at `/admin/hasil-seleksi`: decide results one by one
+  or for a whole filter (wave, class, session, outcome, status; Tes scores shown), approve, reopen with a reason,
+  and put approved results into a result announcement by filter or by picked children. Pengaturan → Hasil Seleksi:
+  outcome list (an outcome in use cannot be removed), which outcomes need a class, and the note under every result.
+  Cek Status shows the child's result (outcome, class, note, link to the announcement) only once an approved result
+  is in a visible result announcement; drafts and future announcements never reach the status page, private link,
+  card PDF or `/kartu/<token>` (tests on each). Guides for Admin Sekolah and applicants (ID/EN/AR), demo data, and
+  Playwright `pengumuman.e2e.test.mjs` and `hasil-seleksi.e2e.test.mjs` at 1280/360 px.
 - Overhaul stage 12, test scores (D-123, D-155), with two sub-agents:
   - Tables `test_components`, `test_results` (with the roster's `session_id`), `test_result_versions` (with a
     reopen `reason`) and `test_summaries`; `ScoreSummary` keeps the total, the weighted total (weighted average on

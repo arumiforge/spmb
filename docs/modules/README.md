@@ -14,6 +14,7 @@ exports, and which role guides cover it.
 | Pendaftaran | [pendaftaran.md](pendaftaran.md) |
 | Pengaturan | [pengaturan.md](pengaturan.md) |
 | Pengguna | [pengguna.md](pengguna.md) |
+| Pengumuman | [pengumuman.md](pengumuman.md) (announcements, admission results, `/pengumuman`) |
 | Profil | [profil.md](profil.md) |
 | Referensi | [referensi.md](referensi.md) |
 | Riwayat | [riwayat.md](riwayat.md) (audit log viewer) |

@@ -1052,4 +1052,19 @@ Decision:
   enough. Draft results on a visible announcement stay hidden.
 - Outcome codes and labels live in settings (`Config\Pengumuman::$outcomes`, default diterima / cadangan /
   tidak_diterima shown as "Belum diterima"); `placedOutcomes` need a class. A code in use cannot be removed.
+- Announcements (package a1): visibility and the admin labels (Draf, Terjadwal <tanggal jam>, Tayang) are worked out
+  per request; a publish time in the past means now. Editing an approved or published announcement sends it back to
+  draft (logged). The slug comes from the title, is unique including deleted rows and stays fixed once public. Only
+  drafts can be deleted (soft). "Terbitkan sekarang" on a draft approves it too and goes through ResultPublisher.
+  Result announcements carry only text and time; their audience is set on Hasil Seleksi. Public `/pengumuman`
+  (ID/EN/AR, SSR) lists general and result announcements (a result announcement never names children); the menu
+  and footer link exist only while one is visible. Public texts live in `PengumumanPublik` so staff texts never
+  reach public pages.
+- Results (package a2): only approved results can be attached to a result announcement (by the current filter or by
+  picked children, recorded in `announcements.audience`); a result already showing is never moved to another
+  announcement. Attaching to a visible announcement, or re-approving a draft still attached to one, publishes at
+  once (the approve dialog warns with the count). Reopening ("Buka lagi", with a reason) detaches the result unless
+  its announcement is already visible; then it stays attached but hidden until approved again. The status page's
+  result area follows visibility (`Libraries\PublishedResult`), not the raw `registrations.result_status`; cards and
+  `/kartu/<token>` never show results. Outcome codes cannot be changed or removed once in use.
 Consequences: WhatsApp notices of a result (stage 14) hook into the publish step (`Services\ResultPublisher`).
