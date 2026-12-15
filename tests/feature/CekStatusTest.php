@@ -203,7 +203,8 @@ final class CekStatusTest extends CIUnitTestCase
             $this->assertSame($row['registration_number'], $props['registration']['number']);
             $this->assertFalse($props['registration']['cancelled']);
             $this->assertSame(['registration', 'documents', 'test', 'result', 'payment', 'equipment'], array_column($props['areas'], 'key'));
-            $this->assertSame([null, null, null], array_slice(array_column($props['areas'], 'status'), 3));
+            // The result area reports 'none' while Pengumuman is on and nothing is announced (stage 13).
+            $this->assertSame(['none', null, null], array_slice(array_column($props['areas'], 'status'), 3));
             $this->assertSame('registered', $props['areas'][0]['status']);
             $this->assertTrue($props['test']['pending']);
             $this->assertNull($props['test']['schedule']);

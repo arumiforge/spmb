@@ -9,6 +9,7 @@ import { Icon } from '@/icons/Icon';
 import PublicLayout from '@/layouts/PublicLayout';
 import { useT } from '@/lib/i18n';
 
+import { Result } from './cek-status/Result';
 import { Scores } from './cek-status/Scores';
 import { areaTone, fileProblem, needsReplacing, sortDocuments } from './cek-status/logic';
 import type { ApplicantDocument, CekStatusDataProps } from './cek-status/types';
@@ -145,12 +146,12 @@ function DocumentRow({ document, uploadUrl }: { document: ApplicantDocument; upl
 }
 
 /**
- * /cek-status/data: the applicant's own page (D-008). Status per area (result, payment and equipment wait for
- * stages 13, 16, 17), documents with re-upload when the committee asks, the test schedule or the "akan
+ * /cek-status/data: the applicant's own page (D-008). Status per area (payment and equipment wait for stages 16
+ * and 17), the admission result once it is announced (D-124), documents with re-upload when the committee asks, the test schedule or the "akan
  * diinformasikan" notice (D-121), the card and the address and contact parents may correct.
  */
 export default function CekStatusData() {
-    const { registration, areas, documents, test, card, contact, links } = usePage<CekStatusDataProps>().props;
+    const { registration, areas, result, documents, test, card, contact, links } = usePage<CekStatusDataProps>().props;
     const t = useT();
     const facts: [string, string][] = [
         [t('CekStatus.facts.class'), registration.className],
@@ -238,6 +239,12 @@ export default function CekStatusData() {
                         ))}
                     </ul>
                 </Section>
+
+                {result && (
+                    <Section id="cek-status-result" title={t('CekStatus.resultTitle')}>
+                        <Result result={result} />
+                    </Section>
+                )}
 
                 {card && (
                     <Section id="cek-status-card" title={t('CekStatus.cardTitle')}>

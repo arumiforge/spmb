@@ -128,7 +128,7 @@ final class NilaiPelamarTest extends CIUnitTestCase
         $page = $this->grant()->get('cek-status/data');
         $this->assertInertia($page, 'Pendaftaran/CekStatusData', function (array $props): void {
             $this->assertNull($props['test']['scores']);
-            $this->assertNull($props['areas'][3]['status'], 'the result area stays "later" (stage 13)');
+            $this->assertSame('none', $props['areas'][3]['status'], 'no admission result is announced');
         });
         $this->assertNoScores((string) $page->response()->getBody(), $state . ': /cek-status/data');
         $this->fresh();
@@ -212,7 +212,7 @@ final class NilaiPelamarTest extends CIUnitTestCase
             $this->assertSame(self::SCORE, $scores['weightedTotal']);
             $this->assertSame(['components', 'total', 'weightedTotal', 'publishedAt'], array_keys($scores));
             $this->assertNotSame('', $scores['publishedAt']);
-            $this->assertNull($props['areas'][3]['status'], 'admission results stay with stage 13');
+            $this->assertSame('none', $props['areas'][3]['status'], 'scores never announce an admission result');
         });
 
         $body = (string) $page->response()->getBody();

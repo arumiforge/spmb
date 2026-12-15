@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/components/spmb/test-dom';
 
 import CekStatusData from './CekStatusData';
-import { dataProps } from './cek-status/test-fixtures';
+import { admissionResult, dataProps } from './cek-status/test-fixtures';
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown>, flash: {} }));
 const router = vi.hoisted(() => ({ post: vi.fn(), reload: vi.fn(), on: vi.fn(() => () => {}) }));
@@ -26,7 +26,8 @@ describe('CekStatusData page', () => {
         const areas = screen.getByTestId('cek-status-areas');
         expect(within(areas).getByText('Pendaftaran')).toBeInTheDocument();
         expect(within(areas).getByText('Hasil seleksi')).toBeInTheDocument();
-        expect(within(areas).getByText('Belum ada')).toBeInTheDocument();
+        expect(within(areas).getByText('Belum diumumkan')).toBeInTheDocument();
+        expect(screen.queryByTestId('cek-status-result')).not.toBeInTheDocument();
         expect(screen.getByTestId('cek-status-test')).toHaveTextContent('Jadwal tes akan diinformasikan.');
     });
 
@@ -59,6 +60,42 @@ describe('CekStatusData page', () => {
         expect(scores.querySelector('[data-field="weighted"]')).toHaveTextContent('87,25');
         expect(scores).toHaveTextContent('Diumumkan 10 Maret 2027.');
         expect(scores).toHaveTextContent('Nilai tes bukan satu-satunya penentu hasil seleksi.');
+    });
+
+    it('shows the announced result with the class, the notes and the announcement link', () => {
+        page.props = dataProps({ result: admissionResult() }) as unknown as Record<string, unknown>;
+        render(<CekStatusData />);
+
+        const card = screen.getByTestId('cek-status-result');
+        expect(within(card).getByText('Diterima')).toBeInTheDocument();
+        expect(within(card).getByText('Kelas Tahfidz')).toBeInTheDocument();
+        expect(within(card).getByText('Selamat bergabung.')).toBeInTheDocument();
+        expect(card).toHaveTextContent('Informasi daftar ulang akan diumumkan oleh panitia.');
+        expect(card).toHaveTextContent('Diumumkan 20 Maret 2027.');
+        expect(screen.getByTestId('cek-status-result-announcement')).toHaveAttribute(
+            'href',
+            '/pengumuman/hasil-seleksi-gelombang-1',
+        );
+    });
+
+    it('shows a result without a class or notes plainly', () => {
+        page.props = dataProps({
+            result: admissionResult({
+                outcome: 'cadangan',
+                outcomeLabel: 'Cadangan',
+                placed: false,
+                className: null,
+                note: null,
+                resultNote: null,
+            }),
+        }) as unknown as Record<string, unknown>;
+        render(<CekStatusData />);
+
+        const card = screen.getByTestId('cek-status-result');
+        expect(within(card).getByText('Cadangan')).toBeInTheDocument();
+        expect(within(card).queryByText('Diterima di kelas')).not.toBeInTheDocument();
+        expect(card.querySelector('[data-field="note"]')).toBeNull();
+        expect(card.querySelector('[data-field="result-note"]')).toBeNull();
     });
 
     it('offers a new upload only where the committee asked for one', () => {
