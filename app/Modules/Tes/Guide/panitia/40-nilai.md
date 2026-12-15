@@ -14,7 +14,7 @@ Nilai diisi per sesi tes, setelah kehadiran peserta dicatat. Anda bisa memakai k
 - Jika kotak bertanda merah, maka nilainya belum sesuai. Baca pesan di bawah kotak, perbaiki, lalu simpan lagi. Tidak ada nilai yang tersimpan sebelum semua kotak benar.
 - Jika baris peserta bertuliskan **Belum dicatat hadir**, maka catat dulu kehadirannya di **Kehadiran Tes**.
 - Jika baris peserta bertuliskan **Tidak hadir**, maka peserta itu tidak bisa diberi nilai di sesi ini.
-- Jika kotak kosong ingin dihapus nilainya, maka hapus isinya (atau pilih **Kosongkan**), lalu tekan **Simpan draf**.
+- Jika nilai yang sudah diisi perlu dikosongkan, maka hapus isi kotaknya (untuk nilai huruf, pilih **Kosongkan**), lalu tekan **Simpan draf**.
 
 ## Nilai yang terkunci
 
