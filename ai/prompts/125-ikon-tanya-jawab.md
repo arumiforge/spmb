@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-tanya-jawab.svg
 replaces: 039
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 125 — ikon-tanya-jawab (feature icon: Tanya jawab (FAQ))

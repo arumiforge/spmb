@@ -19,7 +19,8 @@ status to `done`. Nothing here is served by the app directly.
 | 122 | `install/img/iso/ikon/ikon-persyaratan.svg` | 256×256 | 1.37 | Transparent | Clipboard with three checklist items, two checked |
 | 123 | `install/img/iso/ikon/ikon-jadwal.svg` | 256×256 | 1.16 | Transparent | Ring-bound desk calendar with one highlighted date cell |
 | 124 | `install/img/iso/ikon/ikon-cek-status.svg` | 256×256 | 1.26 | Transparent | Magnifier over a registration card marked with a tick |
-| 122–124 | `demo/iso.html` | 360×800 and 1280×800 | 7.47 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
+| 125 | `install/img/iso/ikon/ikon-tanya-jawab.svg` | 256×256 | 0.99 | Transparent | Two blank conversation bubbles with offset depth |
+| 122–125 | `demo/iso.html` | 360×800 and 1280×800 | 7.67 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
 
 To open the icon preview, serve `ai/generated/` with a local static server and open `/demo/iso.html`.
 
