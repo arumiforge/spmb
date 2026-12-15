@@ -11,3 +11,4 @@ The test schedule appears on the registration status page once the admission tea
 
 - If it says the schedule will be announced, the admission team has not shared the schedule yet. Please look again later.
 - If the future student cannot come at that time, contact the admission team. They can move the test to another session.
+- If the school has announced the test scores, they appear in the **Test schedule** section of **Check status**. Test scores are not the only thing that decides the selection result.

@@ -30,6 +30,37 @@ describe('CekStatusData page', () => {
         expect(screen.getByTestId('cek-status-test')).toHaveTextContent('Jadwal tes akan diinformasikan.');
     });
 
+    it('shows the scores only once they are announced', () => {
+        const { unmount } = render(<CekStatusData />);
+        expect(screen.queryByTestId('cek-status-scores')).not.toBeInTheDocument();
+        unmount();
+
+        page.props = dataProps({
+            test: {
+                schedule: null,
+                pending: false,
+                scores: {
+                    components: [
+                        { name: 'Akademik', kind: 'score', value: '87,25' },
+                        { name: "Baca Al-Qur'an", kind: 'grade', value: 'Mumtaz' },
+                    ],
+                    total: '87,25',
+                    weightedTotal: '87,25',
+                    publishedAt: '10 Maret 2027',
+                },
+            },
+        }) as unknown as Record<string, unknown>;
+        render(<CekStatusData />);
+
+        const scores = screen.getByTestId('cek-status-scores');
+        expect(within(scores).getByText('Nilai tes')).toBeInTheDocument();
+        expect(within(scores).getByText('Mumtaz')).toBeInTheDocument();
+        expect(within(scores).getByText('Jumlah')).toBeInTheDocument();
+        expect(scores.querySelector('[data-field="weighted"]')).toHaveTextContent('87,25');
+        expect(scores).toHaveTextContent('Diumumkan 10 Maret 2027.');
+        expect(scores).toHaveTextContent('Nilai tes bukan satu-satunya penentu hasil seleksi.');
+    });
+
     it('offers a new upload only where the committee asked for one', () => {
         render(<CekStatusData />);
 
