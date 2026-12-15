@@ -117,7 +117,7 @@ final class PengumumanPublikTest extends CIUnitTestCase
         $this->assertStringContainsString('<link rel="canonical" href="' . base_url('pengumuman') . '">', $body);
         $this->assertStringContainsString('<html lang="id" dir="ltr"', $body);
 
-        foreach (['Rahasia', 'nanti', 'tanpa-waktu', 'terhapus'] as $secret) {
+        foreach (['Rahasia', 'pengumuman/nanti', 'pengumuman/draf', 'pengumuman/tanpa-waktu', 'pengumuman/terhapus'] as $secret) {
             $this->assertStringNotContainsString($secret, $body);
         }
     }
