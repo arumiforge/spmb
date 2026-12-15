@@ -370,9 +370,9 @@ class CekStatus extends BaseController
             [$group, $status] = $values[$area];
             $help             = $area === 'result' ? 'CekStatus.resultHelp.' . $status : 'CekStatus.areaHelp.' . ($status ?? 'later');
             $label            = match (true) {
-                $status === null  => lang('CekStatus.later'),
+                $status === null   => lang('CekStatus.later'),
                 $area === 'result' => lang('CekStatus.resultStatus.' . $status),
-                default           => lang('Status.' . $group . '.' . $status),
+                default            => lang('Status.' . $group . '.' . $status),
             };
             $out[] = [
                 'key'    => $area,

@@ -31,7 +31,7 @@ final class HasilSeleksiTest extends CIUnitTestCase
     use RegistrationFixtures;
 
     protected $namespace;
-    protected $refresh = true;
+    protected $refresh        = true;
     private int $slugSequence = 0;
 
     protected function setUp(): void
@@ -179,13 +179,13 @@ final class HasilSeleksiTest extends CIUnitTestCase
         });
 
         $filtered = [
-            'filter[status]=belum'                  => [$dewi['id']],
-            'filter[status]=disetujui'              => [$citra['id']],
-            'filter[hasil]=diterima'                => [$budi['id']],
-            'filter[hasil]=belum'                   => [$dewi['id']],
-            'filter[pengumuman]=' . $shown          => [$citra['id']],
-            'filter[pengumuman]=tanpa'              => [$budi['id']],
-            'q=lestari'                             => [$citra['id']],
+            'filter[status]=belum'                     => [$dewi['id']],
+            'filter[status]=disetujui'                 => [$citra['id']],
+            'filter[hasil]=diterima'                   => [$budi['id']],
+            'filter[hasil]=belum'                      => [$dewi['id']],
+            'filter[pengumuman]=' . $shown             => [$citra['id']],
+            'filter[pengumuman]=tanpa'                 => [$budi['id']],
+            'q=lestari'                                => [$citra['id']],
             'filter[kelas]=' . $this->regularClassId() => [$budi['id'], $citra['id'], $dewi['id']],
         ];
 
@@ -371,7 +371,9 @@ final class HasilSeleksiTest extends CIUnitTestCase
         $this->assertSame('published', model(RegistrationModel::class, false)->find((int) $a['id'])['result_status']);
         $this->assertNotNull(model(AdmissionResultModel::class, false)->visibleForRegistration((int) $a['id']));
         $this->assertNull($this->resultOf((int) $b['id'])['announcement_id']);
-        $this->assertEquals(['class_type_id' => $tahfidz, 'outcome' => 'diterima'], AnnouncementModel::audience(model(AnnouncementModel::class, false)->find($announcement)));
+        $audience = AnnouncementModel::audience(model(AnnouncementModel::class, false)->find($announcement));
+        ksort($audience); // MySQL JSON keeps its own key order.
+        $this->assertSame(['class_type_id' => $tahfidz, 'outcome' => 'diterima'], $audience);
         $this->seeInDatabase('audit_logs', ['event' => 'result_published', 'subject_id' => (string) $this->resultOf((int) $a['id'])['id']]);
     }
 

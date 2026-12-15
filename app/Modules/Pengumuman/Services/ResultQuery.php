@@ -37,7 +37,6 @@ class ResultQuery
     public const DETACHED  = 'tanpa';
 
     private BaseConnection $db;
-
     private string $now;
 
     public function __construct(private readonly int $yearId, private readonly bool $tes, ?BaseConnection $db = null, ?string $now = null)
