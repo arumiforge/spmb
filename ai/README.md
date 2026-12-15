@@ -69,7 +69,7 @@ guide §6). Statuses: `open` → `generated` (delivered by Codex) → `done` (in
 | 121 | [bagikan-umum](prompts/121-bagikan-umum.md) | iso-halaman | iso SVG (share) | share image (link previews) | 035 | open |
 | 122 | [ikon-persyaratan](prompts/122-ikon-persyaratan.md) | iso-ikon | iso SVG (icon) | feature icon: Persyaratan (what to prepare) | 036 | generated |
 | 123 | [ikon-jadwal](prompts/123-ikon-jadwal.md) | iso-ikon | iso SVG (icon) | feature icon: Jadwal (registration dates) | 037 | generated |
-| 124 | [ikon-cek-status](prompts/124-ikon-cek-status.md) | iso-ikon | iso SVG (icon) | feature icon: Cek status | 038 | open |
+| 124 | [ikon-cek-status](prompts/124-ikon-cek-status.md) | iso-ikon | iso SVG (icon) | feature icon: Cek status | 038 | generated |
 | 125 | [ikon-tanya-jawab](prompts/125-ikon-tanya-jawab.md) | iso-ikon | iso SVG (icon) | feature icon: Tanya jawab (FAQ) | 039 | open |
 | 126 | [ikon-panduan](prompts/126-ikon-panduan.md) | iso-ikon | iso SVG (icon) | feature icon: Panduan (guide) | 040 | open |
 | 127 | [ikon-daftar](prompts/127-ikon-daftar.md) | iso-ikon | iso SVG (icon) | feature icon: Daftar (register now) | 041 | open |
