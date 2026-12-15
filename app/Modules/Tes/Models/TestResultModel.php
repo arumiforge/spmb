@@ -94,7 +94,7 @@ class TestResultModel extends Model
             ->select("COALESCE(SUM(tr.status = 'draft'), 0) AS draft, COALESCE(SUM(tr.status = 'approved'), 0) AS approved, COALESCE(SUM(tr.status = 'published'), 0) AS published", false)
             ->join('test_sessions s', 's.id = a.session_id')
             ->join('registrations r', 'r.id = a.registration_id')
-            ->join('test_results tr', 'tr.registration_id = a.registration_id AND tr.component_id IN (' . implode(',', array_map('intval', $componentIds)) . ')', 'left', false)
+            ->join($this->db->prefixTable('test_results') . ' tr', 'tr.registration_id = a.registration_id AND tr.component_id IN (' . implode(',', array_map('intval', $componentIds)) . ')', 'left', false)
             ->where('s.academic_year_id', $academicYearId)
             ->where('s.deleted_at', null)
             ->where('r.deleted_at', null)
