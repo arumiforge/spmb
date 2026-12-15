@@ -41,6 +41,7 @@ return [
     // One session (Tes/NilaiPersetujuanSesi).
     'sessionTitle'   => 'Nilai {0}',
     'rosterTitle'    => 'Nilai peserta',
+    'searchRoster'   => 'Cari nama atau nomor pendaftaran',
     'rosterHelp'     => 'Nilai di halaman ini hanya bisa dibaca. Nilai diisi atau diubah oleh petugas di halaman Isi Nilai.',
     'colSeat'        => 'No.',
     'colName'        => 'Peserta',
