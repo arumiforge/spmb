@@ -65,7 +65,7 @@ return [
     'scoreWeighted' => 'Nilai akhir {0}',
     'noScore'       => 'Belum ada nilai',
     'noResult'      => 'Belum ada',
-    'placedIn'      => 'Kelas {0}',
+    'placedIn'      => 'Di {0}',
     'shown'         => 'Sudah tayang',
     'notShown'      => 'Belum tayang',
 

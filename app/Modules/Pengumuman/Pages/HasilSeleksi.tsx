@@ -163,15 +163,10 @@ export default function HasilSeleksi() {
             ),
         },
         {
-            id: 'nomor',
-            header: t('HasilSeleksi.colNumber'),
-            cell: ({ row }) => <span className="font-mono whitespace-nowrap tabular-nums">{row.original.number}</span>,
-        },
-        {
             id: 'nama',
             header: t('HasilSeleksi.colName'),
             cell: ({ row }) => (
-                <div className="flex min-w-40 flex-col gap-0.5">
+                <div className="flex max-w-60 min-w-40 flex-col gap-0.5">
                     <a
                         href={row.original.url}
                         className="font-medium underline-offset-4 hover:underline focus-visible:underline"
@@ -179,6 +174,7 @@ export default function HasilSeleksi() {
                     >
                         {row.original.name}
                     </a>
+                    <span className="font-mono text-xs tabular-nums">{row.original.number}</span>
                     <span className="text-xs text-muted-foreground">
                         {row.original.className} · {row.original.waveName}
                     </span>

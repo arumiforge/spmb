@@ -14,7 +14,7 @@ export function OutcomeCell({ row }: { row: ResultRow }) {
     }
 
     return (
-        <div className="flex min-w-36 flex-col gap-0.5">
+        <div className="flex min-w-28 flex-col gap-0.5">
             <span className="font-medium">{result.outcomeLabel}</span>
             {result.placedClass && (
                 <span className="text-xs text-muted-foreground">
@@ -35,7 +35,7 @@ export function StatusCell({ row }: { row: ResultRow }) {
     const t = useT();
 
     return row.result === null ? (
-        <StatusBadge group="result" status="none" label={t('HasilSeleksi.noResult')} />
+        <span className="text-muted-foreground">{t('HasilSeleksi.noResult')}</span>
     ) : (
         <StatusBadge group="admission" status={row.result.status} />
     );
@@ -51,8 +51,8 @@ export function AnnouncementCell({ row }: { row: ResultRow }) {
     }
 
     return (
-        <div className="flex min-w-36 flex-col gap-1">
-            <span className="line-clamp-2 break-words">{announcement.title}</span>
+        <div className="flex max-w-44 min-w-28 flex-col gap-1">
+            <span className="line-clamp-2 text-sm break-words">{announcement.title}</span>
             <Badge
                 variant="outline"
                 className={
