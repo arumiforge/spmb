@@ -84,7 +84,16 @@ final class AnnouncementPresenter
      */
     public static function excerpt(string $markdown, int $length = 200): string
     {
-        $text = trim((string) preg_replace(['/\[([^\]]*)\]\([^)]*\)/', '/[*_`#>|]+/', '/^\s*[-+]\s+/m', '/\s+/u'], ['$1', '', '', ' '], strip_tags($markdown)));
+        // A list reads as one sentence: "Bawa: - KK - Akta" becomes "Bawa: KK, Akta."
+        $text = (string) preg_replace_callback(
+            '/(?:^[ \t]*[-+*][ \t]+.*(?:\R|$))+/m',
+            static fn (array $list): string => implode(', ', array_map(
+                static fn (string $item): string => rtrim((string) preg_replace('/^\s*[-+*]\s+/', '', $item), " \t.,;"),
+                preg_split('/\R/', trim($list[0])) ?: [],
+            )) . ".\n",
+            strip_tags($markdown),
+        );
+        $text = trim((string) preg_replace(['/\[([^\]]*)\]\([^)]*\)/', '/[*_`#>|]+/', '/\s+/u'], ['$1', '', ' '], $text));
 
         return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
     }

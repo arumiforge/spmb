@@ -59,7 +59,10 @@ export default function PublikPengumuman() {
                                             <Badge variant="secondary">{t('PengumumanPublik.kindResult')}</Badge>
                                         )}
                                     </div>
-                                    <h2 className="text-xl font-semibold text-balance [overflow-wrap:anywhere] sm:text-2xl">
+                                    <h2
+                                        dir="auto"
+                                        className="text-xl font-semibold text-balance [overflow-wrap:anywhere] sm:text-2xl"
+                                    >
                                         <a href={item.url} className="hover:underline">
                                             <bdi>{item.title}</bdi>
                                         </a>

@@ -8,6 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Services;
 use Modules\Pengumuman\Models\AnnouncementModel;
+use Modules\Pengumuman\Services\AnnouncementPresenter;
 use Modules\Situs\Libraries\FooterLinks;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\InertiaAssertions;
@@ -267,5 +268,16 @@ final class PengumumanPublikTest extends CIUnitTestCase
         $this->assertInertia($this->get('/'), 'Situs/Beranda', function (array $props): void {
             $this->assertNotContains(site_url('pengumuman'), self::chromeLinks($props));
         });
+    }
+
+    public function testExcerptReadsAsOnePlainSentence(): void
+    {
+        $markdown = "Siapkan berkas berikut:\n\n- Kartu Keluarga\n- Akta kelahiran.\n\nDaftar lewat [situs](https://contoh.test). **Penting**: datang pagi.";
+
+        $this->assertSame(
+            'Siapkan berkas berikut: Kartu Keluarga, Akta kelahiran. Daftar lewat situs. Penting: datang pagi.',
+            AnnouncementPresenter::excerpt($markdown),
+        );
+        $this->assertSame(20, mb_strlen(AnnouncementPresenter::excerpt(str_repeat('kata ', 30), 20)));
     }
 }

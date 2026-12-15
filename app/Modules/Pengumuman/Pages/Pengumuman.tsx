@@ -114,10 +114,8 @@ export default function Pengumuman() {
                         <p className="text-sm text-muted-foreground">
                             {t(`Pengumuman.kind.${row.kind}`)} · {row.wave ?? t('Pengumuman.everyWave')}
                         </p>
-                        <div className="flex flex-wrap items-end justify-between gap-2">
-                            <AnnouncementStatus row={row} />
-                            {open(row)}
-                        </div>
+                        <AnnouncementStatus row={row} />
+                        <div>{open(row)}</div>
                     </article>
                 )}
                 filters={[

@@ -42,7 +42,10 @@ export default function PublikPengumumanDetail() {
                                 <Badge variant="secondary">{t('PengumumanPublik.kindResult')}</Badge>
                             )}
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-4xl">
+                        <h1
+                            dir="auto"
+                            className="text-3xl font-bold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-4xl"
+                        >
                             <bdi>{announcement.title}</bdi>
                         </h1>
                     </header>
