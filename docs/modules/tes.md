@@ -6,7 +6,8 @@ scan or search, and a log of every schedule change. Built in phase 3
 (`docs/phase-3-plan.md`, decisions D-059…D-062); moved to the ERD tables in overhaul stage 3 (D-144) and rebuilt
 as React pages in overhaul stage 9 (D-151). Requires Pendaftaran.
 
-Package pages: [`tes-jadwal.md`](tes-jadwal.md) (rooms, calendar, sessions, settings),
+Package pages: [`tes-nilai.md`](tes-nilai.md) (scores: components, entry, approval, announcement; stage 12, D-155),
+[`tes-jadwal.md`](tes-jadwal.md) (rooms, calendar, sessions, settings),
 [`tes-penjadwalan.md`](tes-penjadwalan.md) (allocation, moves, change log, applicant
 schedule), [`tes-kehadiran.md`](tes-kehadiran.md) (attendance, scanning, attendance sheet).
 
@@ -19,6 +20,7 @@ schedule), [`tes-kehadiran.md`](tes-kehadiran.md) (attendance, scanning, attenda
 | `test_sessions` | Room × date × time with a quota; optional wave |
 | `test_assignments` | One row per scheduled registration: session, seat number, attendance status |
 | `test_schedule_changes` | Insert-only log: from → to session, kind, reason, staff |
+| `test_components`, `test_results`, `test_result_versions`, `test_summaries` | Scores (see `tes-nilai.md`) |
 
 Attendance status (`test_assignments.status`, labels `lang('Status.test.*')`):
 `pending` Belum tes · `present` Hadir · `absent` Tidak hadir · `finished` Selesai · `rescheduled` Dijadwalkan
@@ -41,6 +43,8 @@ ulang. No row = "Belum dijadwalkan". `registrations.test_status` follows every c
 Sekolah; D-130, D-151).
 `tes.kehadiran` — attendance, participant list, schedule history, one applicant's seat (also Panitia and Petugas
 Tes, D-130).
+`nilai.atur` — score components; `nilai.setujui` — approve, announce, reopen, committee note (Super Admin, Admin
+Sekolah); `nilai.input` — score entry (also Panitia and Petugas Tes). See `tes-nilai.md`.
 
 ## Settings (`app/Config/Tes.php`, Pengaturan → Tes)
 

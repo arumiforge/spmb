@@ -1004,3 +1004,34 @@ the switch waits for all of them.
 Consequences: there is no later fallback. The owner still runs the stage 11 server steps on `spmb-prod` before
 20 December (checkout step, `spmb deploy staging origin/react`, `spmb rehearse production`, `spmb check`) and
 reports the output in a session.
+
+## D-155 — Stage 12 choices for test scores (2026-12-15)
+Status: accepted (overhaul stage 12; refines D-123, D-124, D-130)
+Context: Stage 12 built the score part of the Tes module with two sub-agents (D-114): components, entry per
+session roster with versions, and approval/announcement with summaries and the applicant view.
+Decision:
+- Scores live in the Tes module (package "nilai", sidebar group "Nilai"), not in a module of their own; they are on
+  whenever Tes is on. Permissions per D-130: `nilai.atur` (components) and `nilai.setujui` (approve, announce,
+  reopen, committee note) are Admin Sekolah and Super Admin; `nilai.input` (entry) also Panitia and Petugas Tes.
+  The same person may enter and approve (no four-eyes rule).
+- Components belong to an academic year. Once a component has a result, its kind, min/max and grade options are
+  fixed; it can be switched off but not deleted. Changing a weight or switching a component on or off recomputes
+  every summary of that year, approved and published ones included.
+- Entry is per test session (the list filters by date and room, today first, then past, then upcoming). Only
+  children recorded present or finished get values; only drafts change there. An empty value clears a draft;
+  resending the same value of a locked result is ignored, a different one refused; any invalid value fails the
+  whole save. Every write raises `version` and copies the row to `test_result_versions`; one audit event per
+  child. The staff note is per child (stored on each of its results) and locked once any of them is approved.
+- Approval: "Setujui" takes complete rows with drafts, "Umumkan" rows whose components are all approved or
+  published; a bulk request with any row not ready is refused as a whole. "Buka lagi" (reason ≥ 5 characters)
+  sets an approved or announced score back to draft, clears its dates and hides it from the parent again.
+- Summary (`test_summaries`): total = sum of the active score components; weighted total = Σ(score × weight) ÷
+  Σ(weight), on the components' own scale; status = the least advanced active component (no result = draft). The
+  committee note is `recommendation` (audited). A summary never decides admission (D-123).
+- Parents see scores on the status page only when the summary is published and every active component has an
+  announced value (a stale summary shows nothing, never a partial list); never notes or the committee note; not on
+  cancelled registrations, never on the card. Numbers use the Indonesian format in all three languages. Admission
+  results stay with stage 13 (D-124).
+Consequences: stage 13 reads `test_summaries` for results and may add scores to the result area; the registration
+detail's Tes tab does not show scores yet. Status tones for scores are in `resources/js/components/spmb/status.ts`
+(`score`); the pages still pass their own tone.
