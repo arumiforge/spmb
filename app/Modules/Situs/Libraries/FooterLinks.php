@@ -88,7 +88,7 @@ final class FooterLinks
     /**
      * Links to print in the footer: active ones whose page exists right now.
      *
-     * @param list<array{url: string}> $nav public_nav(), pages in the menu right now
+     * @param list<array{url: string, label?: string}> $nav public_nav(), pages in the menu right now
      *
      * @return list<array{label: string, href: string, external: bool}>
      */
@@ -99,6 +99,15 @@ final class FooterLinks
         foreach (self::all() as $link) {
             if ($link['active'] && $link['label'] !== '' && self::available($link['url'], $nav)) {
                 $links[] = ['label' => self::label($link), 'href' => SiteLink::href($link['url']), 'external' => SiteLink::isExternal($link['url'])];
+            }
+        }
+
+        // Pengumuman joins while it is in the menu (a visible announcement exists, D-156), unless the list has it.
+        $href = SiteLink::href('/pengumuman');
+
+        foreach ($nav as $item) {
+            if (trim($item['url'], '/') === 'pengumuman' && ! in_array($href, array_column($links, 'href'), true)) {
+                $links[] = ['label' => (string) ($item['label'] ?? ''), 'href' => $href, 'external' => false];
             }
         }
 
@@ -137,6 +146,11 @@ final class FooterLinks
         }
 
         if ($path === 'tanya-jawab' && ! model(SiteQuestionModel::class)->hasPublished()) {
+            return false;
+        }
+
+        // Pengumuman is in the menu only while an announcement is visible (D-156).
+        if ($path === 'pengumuman') {
             return false;
         }
 
