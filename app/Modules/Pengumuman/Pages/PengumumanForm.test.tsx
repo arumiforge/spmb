@@ -22,8 +22,8 @@ describe('Pengumuman/PengumumanForm', () => {
         render(<PengumumanForm />);
 
         expect(screen.queryByTestId('back-to-draft')).not.toBeInTheDocument();
-        await user.type(screen.getAllByRole('textbox', { name: /^Judul/ })[0], 'Jadwal tes');
-        await user.type(screen.getAllByRole('textbox', { name: /^Isi pengumuman/ })[0], 'Tes mulai pukul 08.00.');
+        await user.type(screen.getAllByRole('textbox', { name: /^Judul/ })[0]!, 'Jadwal tes');
+        await user.type(screen.getAllByRole('textbox', { name: /^Isi pengumuman/ })[0]!, 'Tes mulai pukul 08.00.');
         await user.click(screen.getByRole('button', { name: 'Simpan draf' }));
 
         expect(router.visit).toHaveBeenCalledTimes(1);

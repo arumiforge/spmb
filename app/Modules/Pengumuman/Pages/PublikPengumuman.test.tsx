@@ -25,11 +25,11 @@ describe('Pengumuman/PublikPengumuman', () => {
         const list = screen.getByTestId('announcements');
         const items = within(list).getAllByRole('article');
         expect(items).toHaveLength(2);
-        expect(within(items[0]).getByRole('heading', { level: 2 })).toHaveTextContent('Hasil seleksi gelombang 1');
-        expect(within(items[0]).getByText('Hasil seleksi')).toBeInTheDocument();
-        expect(within(items[1]).getByText('Diterbitkan 2 Januari 2027')).toHaveAttribute('dateTime', '2027-01-02');
+        expect(within(items[0]!).getByRole('heading', { level: 2 })).toHaveTextContent('Hasil seleksi gelombang 1');
+        expect(within(items[0]!).getByText('Hasil seleksi')).toBeInTheDocument();
+        expect(within(items[1]!).getByText('Diterbitkan 2 Januari 2027')).toHaveAttribute('dateTime', '2027-01-02');
         expect(
-            within(items[1]).getByRole('link', { name: 'Baca selengkapnya: Jadwal tes gelombang 1' }),
+            within(items[1]!).getByRole('link', { name: 'Baca selengkapnya: Jadwal tes gelombang 1' }),
         ).toHaveAttribute('href', '/pengumuman/jadwal-tes');
     });
 
