@@ -84,6 +84,14 @@ list, detail and `/ar/pengumuman` (no browser errors, nothing wider than the scr
 The demo Panitia gets "akses ditolak" (403) on Pengumuman. It waits up to three minutes and can run again on the same
 database.
 
+`hasil-seleksi.e2e.test.mjs` (stage 13) registers a Kelas Reguler child. Signed in as the demo Admin Sekolah, it gives
+the child "Diterima" with a note on Hasil Seleksi, approves it, and puts it into the demo result announcement "Hasil
+Seleksi Gelombang 1" (already showing; from `DemoResultSeeder`). The parent's status page shows no result while it is a
+draft or only approved, and shows the outcome, class and note afterwards. At 1280 and 360 px it opens Hasil Seleksi, its
+settings, the decide dialog and the status page with the result (no browser errors, nothing wider than the screen;
+screenshots `hasil-seleksi-*.png`). Finally the demo Panitia gets "akses ditolak" (403) on Hasil Seleksi. It needs the
+demo install, uses 3 of the 5 status lookups a minute, and registers a new child each run.
+
 ## Run locally
 
 1. Demo data on the database the app uses (a scratch database or the development one):
@@ -119,6 +127,8 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
   Panitia access.
 - `pengumuman.e2e.test.mjs` — write → approve for later → hidden → visible at its time, announcement pages at
   1280/360 px, Panitia access.
+- `hasil-seleksi.e2e.test.mjs` — decide → approve → attach to a result announcement → status page, result pages
+  at 1280/360 px, Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step, and

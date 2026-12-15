@@ -12,6 +12,7 @@ return [
         'result_decided'         => 'Hasil seleksi ditetapkan',
         'result_approved'        => 'Hasil seleksi disetujui',
         'result_returned'        => 'Hasil seleksi dibuka lagi',
+        'result_attached'        => 'Hasil seleksi dimasukkan ke pengumuman',
         'result_published'       => 'Hasil seleksi diumumkan',
     ],
     'eventColors' => [
@@ -21,6 +22,7 @@ return [
         'result_decided'         => 'blue',
         'result_approved'        => 'green',
         'result_returned'        => 'yellow',
+        'result_attached'        => 'blue',
         'result_published'       => 'green',
     ],
     'subjects' => [
@@ -38,5 +40,10 @@ return [
         'class_type_id'   => 'Diterima di kelas',
         'announcement_id' => 'Pengumuman',
         'audience'        => 'Penerima',
+        'kind'            => 'Jenis',
+        'wave_id'         => 'Gelombang',
+        'slug'            => 'Alamat halaman',
+        'status'          => 'Status',
+        'note'            => 'Catatan',
     ],
 ];
