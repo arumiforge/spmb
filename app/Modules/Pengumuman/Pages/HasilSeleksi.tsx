@@ -47,7 +47,7 @@ type Deciding = { scope: Scope; rows: ResultRow[] };
  */
 export default function HasilSeleksi() {
     const page = usePage<HasilSeleksiProps>();
-    const { results, year, options, announcements, show, can, limits, links, errors } = page.props;
+    const { results, year, options, announcements, show, access, limits, links, errors } = page.props;
     const t = useT();
     const { confirm, dialog } = useConfirm();
     const [busy, setBusy] = useState(false);
@@ -136,7 +136,7 @@ export default function HasilSeleksi() {
     const actions = (row: ResultRow) => (
         <RowActions
             row={row}
-            canApprove={can.approve}
+            canApprove={access.approve}
             busy={busy}
             onDecide={(target) => setDeciding({ scope: { kind: 'selected', rows: [target] }, rows: [target] })}
             onReopen={setReopening}
@@ -314,7 +314,7 @@ export default function HasilSeleksi() {
                             <Icon name="checkmark-badge-01" />
                             {t('HasilSeleksi.decideBulk')} ({decideCounts(bulkScope).saved})
                         </Button>
-                        {can.approve && (
+                        {access.approve && (
                             <>
                                 <Button
                                     type="button"
@@ -358,7 +358,7 @@ export default function HasilSeleksi() {
                 </CardContent>
             </Card>
 
-            {can.approve && (
+            {access.approve && (
                 <Announcements
                     announcements={announcements}
                     writeUrl={links.announcements}

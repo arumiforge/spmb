@@ -170,7 +170,7 @@ final class HasilSeleksiTest extends CIUnitTestCase
             $this->assertNull($rows[$dewi['id']]['result']);
             $this->assertSame(['id' => $shown, 'title' => 'Hasil Seleksi Uji 1', 'visible' => true], $rows[$citra['id']]['result']['announcement']);
 
-            $this->assertTrue($props['can']['approve']);
+            $this->assertTrue($props['access']['approve']);
             $this->assertSame([$shown], array_column($props['announcements'], 'id'));
             $this->assertSame(1, $props['announcements'][0]['attached']);
             $this->assertSame(['diterima', 'cadangan', 'tidak_diterima'], array_column($props['options']['outcomes'], 'value'));

@@ -76,7 +76,8 @@ export type HasilSeleksiProps = PageProps<{
     /** Result announcements of the year; empty for users who may not approve. */
     announcements: AnnouncementOption[];
     show: { scores: boolean };
-    can: { decide: boolean; approve: boolean };
+    /** What the user may do here (not the shared `can` permission list). */
+    access: { decide: boolean; approve: boolean };
     limits: { note: number; reasonMin: number; reasonMax: number };
     links: {
         decide: string;

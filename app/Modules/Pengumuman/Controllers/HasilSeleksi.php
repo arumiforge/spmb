@@ -61,7 +61,7 @@ class HasilSeleksi extends BaseController
             ],
             'announcements' => $approve ? array_map(self::announcement(...), $context['announcements']) : [],
             'show'          => ['scores' => $query->tes()],
-            'can'           => ['decide' => true, 'approve' => $approve],
+            'access'        => ['decide' => true, 'approve' => $approve],
             'limits'        => ['note' => AdmissionResultModel::NOTE_MAX, 'reasonMin' => ResultDecider::REASON_MIN, 'reasonMax' => ResultDecider::REASON_MAX],
             'links'         => [
                 'decide'        => url_to('hasil-seleksi.tetapkan'),
