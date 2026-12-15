@@ -7,8 +7,11 @@ use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Config\Services;
+use Modules\Pengumuman\Database\Seeds\DemoAnnouncementSeeder;
 use Modules\Pengumuman\Models\AnnouncementModel;
+use Modules\Pengumuman\Services\AnnouncementPresenter;
 use Modules\Pengumuman\Services\AnnouncementService;
 use Tests\Support\Database\FastDatabase;
 use Tests\Support\InertiaAssertions;
@@ -432,5 +435,18 @@ final class PengumumanAdminTest extends CIUnitTestCase
 
         $this->fresh();
         $this->actingAs($admin)->get('admin/pengumuman/' . $id)->assertStatus(404);
+    }
+
+    public function testDemoSeederIsIdempotent(): void
+    {
+        $seeder = Database::seeder();
+        $seeder->setSilent(true)->call(DemoAnnouncementSeeder::class);
+        $seeder->call(DemoAnnouncementSeeder::class);
+
+        $rows = model(AnnouncementModel::class, false)->orderBy('id')->findAll();
+        $this->assertCount(4, $rows);
+        $states = array_map(static fn (array $row): string => AnnouncementPresenter::state($row), $rows);
+        $this->assertSame(['live', 'live', 'scheduled', 'draft'], $states);
+        $this->assertCount(2, model(AnnouncementModel::class, false)->visible()->findAll());
     }
 }
