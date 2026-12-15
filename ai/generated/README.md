@@ -21,7 +21,8 @@ status to `done`. Nothing here is served by the app directly.
 | 124 | `install/img/iso/ikon/ikon-cek-status.svg` | 256×256 | 1.26 | Transparent | Magnifier over a registration card marked with a tick |
 | 125 | `install/img/iso/ikon/ikon-tanya-jawab.svg` | 256×256 | 0.99 | Transparent | Two blank conversation bubbles with offset depth |
 | 126 | `install/img/iso/ikon/ikon-panduan.svg` | 256×256 | 1.37 | Transparent | Closed spiral-bound booklet with a gold ribbon bookmark |
-| 122–126 | `demo/iso.html` | 360×800 and 1280×800 | 7.86 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
+| 127 | `install/img/iso/ikon/ikon-daftar.svg` | 256×256 | 1.21 | Transparent | School backpack with two straps and a front pocket |
+| 122–127 | `demo/iso.html` | 360×800 and 1280×800 | 8.06 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
 
 To open the icon preview, serve `ai/generated/` with a local static server and open `/demo/iso.html`.
 

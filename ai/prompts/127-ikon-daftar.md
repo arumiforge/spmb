@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-daftar.svg
 replaces: 041
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 127 — ikon-daftar (feature icon: Daftar (register now))
