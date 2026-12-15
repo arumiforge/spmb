@@ -9,7 +9,7 @@ use CodeIgniter\Router\RouteCollection;
  *
  * @var RouteCollection $routes
  */
-foreach (['jadwal', 'penjadwalan', 'kehadiran'] as $package) {
+foreach (['jadwal', 'penjadwalan', 'kehadiran', 'nilai', 'nilai-persetujuan'] as $package) {
     $file = __DIR__ . '/Routes/' . $package . '.php';
 
     if (is_file($file)) {

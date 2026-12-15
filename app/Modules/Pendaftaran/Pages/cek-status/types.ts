@@ -53,6 +53,16 @@ export interface TestInfo {
     schedule: { day: string; time: string; room: string; location: string | null; session: string | null } | null;
     /** The wave's "akan diinformasikan" flag (D-121), only when no schedule is shown. */
     pending: boolean;
+    /** Scores, only after the school announced them ("Umumkan"); never notes or recommendations. */
+    scores: PublishedScores | null;
+}
+
+export interface PublishedScores {
+    components: { name: string; kind: 'score' | 'grade'; value: string }[];
+    /** Sum of the numeric components, null when there is none. */
+    total: string | null;
+    weightedTotal: string | null;
+    publishedAt: string;
 }
 
 export type CardState = 'available' | 'waits' | 'cancelled';

@@ -9,6 +9,7 @@ import { Icon } from '@/icons/Icon';
 import PublicLayout from '@/layouts/PublicLayout';
 import { useT } from '@/lib/i18n';
 
+import { Scores } from './cek-status/Scores';
 import { areaTone, fileProblem, needsReplacing, sortDocuments } from './cek-status/logic';
 import type { ApplicantDocument, CekStatusDataProps } from './cek-status/types';
 import { postForm } from './daftar/http';
@@ -295,6 +296,7 @@ export default function CekStatusData() {
                                 </span>
                             </Notice>
                         )}
+                        {test.scores && <Scores scores={test.scores} />}
                     </Section>
                 )}
 

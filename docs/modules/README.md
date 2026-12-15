@@ -19,7 +19,7 @@ exports, and which role guides cover it.
 | Riwayat | [riwayat.md](riwayat.md) (audit log viewer) |
 | Statistik | [statistik.md](statistik.md) (applicant statistics for school planning) |
 | Situs | [situs.md](situs.md) (Persyaratan, Jadwal, Tanya Jawab, berita singkat, popup beranda, tautan bawah website) |
-| Tes | [tes.md](tes.md) · [tes-jadwal.md](tes-jadwal.md) · [tes-penjadwalan.md](tes-penjadwalan.md) · [tes-kehadiran.md](tes-kehadiran.md) |
+| Tes | [tes.md](tes.md) · [tes-jadwal.md](tes-jadwal.md) · [tes-penjadwalan.md](tes-penjadwalan.md) · [tes-kehadiran.md](tes-kehadiran.md) · [tes-nilai.md](tes-nilai.md) |
 
 Core pieces outside modules (layouts, sign-in, dashboard, filters) and the Riwayat audit log viewer are
 described in [`../architecture.md`](../architecture.md).

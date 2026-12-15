@@ -7,8 +7,21 @@ personal data.
 
 ## Current phase
 
-**Overhaul (D-115…D-153)**: stages 0–10 merged into `react` (#64–#79). **Stage 11 (wave 1 hardening) done** on
-`claude/overhaul-11-hardening`, PR #80 into `react` (two sub-agents, D-153). **Waiting for the owner's go/no-go.**
+**Overhaul (D-115…D-155)**: stages 0–11 merged into `react` (#64–#80). **Go given 2026-12-14 (D-154).**
+
+**Stage 12 (scores) done** on `claude/overhaul-12-scores`, PR #81 into `react` (two sub-agents, D-155): Komponen
+Nilai per academic year (score with min/max/weight or grade, order, on/off; used components keep their limits),
+Isi Nilai per test session (only children present or finished, keyboard entry, drafts, a version and an audit entry
+per change, history per score), Persetujuan Nilai ("Setujui", "Umumkan", "Buka lagi" with a reason, committee
+note), `test_summaries` (total, weighted total, status), and announced scores on `/cek-status/data` only after every
+score of the child is announced (guards on the status page, private link, card PDF and `/kartu/<token>`). Guides
+for Petugas Tes, Panitia and Admin Sekolah, one line for applicants. 922 PHP + 613 Vitest tests green; Playwright
+`nilai.e2e.test.mjs` (4) plus `tes`, `petugas` and `cek-status` (9) green locally. Stage 11 server steps done by the owner on
+2026-12-15: staging runs `react`, rehearsal on a production copy passed (see *Blockers*).
+Next: stage 13, announcements and results (`docs/next-session.md`).
+
+**Stage 11 (wave 1 hardening) done** on
+`claude/overhaul-11-hardening`, merged into `react` (#80, two sub-agents, D-153).
 No server access from the cloud session, so the server CLI ran against local Docker stacks in production mode
 (`SPMB_ROOT`): `main` with 930 registrations as "production", `react` on staging. Found and fixed: the first
 `react` deploy fails under `main`'s CLI (no SSR image; auto rollback worked) → one manual checkout step in
@@ -148,7 +161,8 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | PR open (#80) into `react`; waiting for go/no-go |
+| `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | PR open (#81) into `react` |
+| `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
 | `claude/overhaul-10-ports` | session overhaul-10 (coordinator) | Overhaul stage 10: remaining ports (Situs admin, Asisten admin, Referensi, Riwayat, Analitik, Statistik, Panduan dashboard), old PHP views removed, 3 sub-agents (D-152) | merged into `react` (#79) |
 | `nty/eloquent-einstein-2dy5rk` | session overhaul-9 (coordinator) | Overhaul stage 9: Tes in React (rooms, calendar, sessions + generator / scheduling, participants, history, seat move / attendance + PDF), 3 sub-agents + e2e (D-151) | merged into `react` (#78) |
 | `claude/project-thread-jc0xl0` | session overhaul-8 (coordinator) | Overhaul stage 8: dashboard home, Pendaftar list/detail/backup form/changes, Berkas review + paper receipt, Kartu list (3 sub-agents, D-150) | merged into `react` (#77) |
@@ -187,7 +201,9 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-1. **Total overhaul (D-115…D-153)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–11 done (11 in PR #80, go/no-go report above); next: the owner's go/no-go, then stage 12 (scores) from `origin/react` on a go, or the fallback sessions on `main`; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December). Go/no-go on 20 December, fallback in plan section 6.
+1. **Total overhaul (D-115…D-155)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–12 done (12 in PR #81); go given (D-154), so no fallback. Next: stage 13 (announcements and results) from `origin/react` once #81 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December).
+   Stage 12 follow-ups: the registration detail's Tes tab shows no scores yet; the score pages pass their own
+   status tone (the `score` group in `status.ts` exists now); a Petugas Tes cannot see who approved a locked score.
    Stage 10 follow-ups: the Referensi dialog URL stays after closing the dialog; Riwayat detail shows some raw values
    (e.g. "Sumber data: import"); Asisten painting 073 not delivered (the page shows the bot icon); the DataTable card
    layout is not yet used by any page; App/Error has no "Baca panduan" button; the Pimpinan guide lists the shared
@@ -317,7 +333,7 @@ when the container idles).
 
 ## Blockers / waiting on
 
-- **Go/no-go (stage 11, D-134)**: the owner decides from the report under *Current phase*. Server steps only the owner can run (cloud sessions have no access to `spmb-prod`): first-deploy checkout, `spmb deploy staging origin/react`, `spmb rehearse production`, `spmb check`.
+- **Stage 11 server steps: done 2026-12-15** (owner on `spmb-prod`). First try without the checkout step rolled back by itself (no `spmb-ssr` image, as D-153 says). After the checkout step: `spmb deploy staging origin/react` → staging runs `5dc93232` (react, #80), all four containers healthy, 24 migrations ran, HTTP 200, `/` has `data-server-rendered`, backup `spmb-staging-20261215-083243.tar`. `spmb rehearse production` (5dc93232 on a copy): copy 14 s, migrations 3 s; production has 4 applicants → 4 registrations/students, 8 guardians, 1 document, 1 wave, 1 test seat, 2 card tokens, 99 audit rows kept; copy dropped, production unchanged. `spmb check`: all ok; production still on `830c2095` (main) with its tasks timer off until its next deploy (the switch); a host reboot is pending (reboot in a quiet hour, not during a deploy).
 - **Total overhaul by wave 1 (D-132…D-135, D-134 risk accepted)**: React + TypeScript via Inertia on CI4, shadcn studio + Hugeicons (`pro/`, D-136), schema restructured to the school's ERD, all school features of D-115…D-130, 3D isometric art; deadline about 1 January 2027. Round 3 open items (production data, art people/colours, exact opening time) unanswered: build with the defaults in `docs/interview/round-03.md`.
 - School still to confirm (phase 3 works with any answer): test days, sessions per day, rooms and capacity; tests per wave or after all waves.
 - Each Claude account needs its cloud environment set up once from `docs/cloud-environment.md` (old inline scripts fail on PHP 8.5.13).
@@ -330,6 +346,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-15 · session overhaul-12 · `claude/overhaul-12-scores` — go recorded (D-154); coordinator: score migrations, shared models, `ScoreSummary`, menu group Nilai, audit and status labels; sub-agents: components + entry + versions / approval + announcement + applicant view + guards (both resumed after a usage-limit stop); Playwright `nilai.e2e`; D-155; 922 PHP + 613 Vitest tests green. PR #81 into `react`. Next: stage 13, announcements and results.
 - 2026-12-14 · session overhaul-11 · `claude/overhaul-11-hardening` — stage 11: switch rehearsed with the server CLI on local Docker stacks (`main` + 930 registrations → `react`), first-deploy step documented, `spmb tasks` + hourly timer, `spmb rehearse`, compose `pull_policy: never`; sub-agents: setup from the client pack (`setup.json`), stage 10 follow-ups + phone cards + `ponsel-360`; D-153; go/no-go report (recommend go). PR #80 into `react`. Next: owner's go/no-go and server steps, then stage 12.
 - 2026-12-13 · session overhaul-10 · `claude/overhaul-10-ports` — stage 10 with three sub-agents (Situs + Asisten admin / Referensi + Riwayat / Statistik + Analitik + Panduan dashboard and new role guides); coordinator: icons, Recharts + dnd-kit, React error pages, credit footer, Tes photo route, Kartu "Catat Hadir", `finished` count, DataTable card layout, demo Pimpinan, old PHP layouts/partials/panels/helpers removed, D-152; 855 PHP + 562 Vitest + 40 Playwright tests green. PR #79 into `react`. Next: stage 11, wave 1 hardening + go/no-go.
 - 2026-12-13 · session overhaul-9 · `nty/eloquent-einstein-2dy5rk` — stage 9 with three sub-agents (rooms + calendar + sessions / scheduling + participants + history + seat page / attendance + PDF) and one for the Playwright flow; coordinator: icons, D-151, CHANGELOG, `tes.md`, Kartu throttle test made deterministic (CI race); 848 PHP + 474 Vitest + 12 Playwright tests green. PR #78 into `react`. Next: stage 10, remaining ports.
@@ -339,4 +356,3 @@ when the container idles).
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
 - 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
 - 2026-12-07 · session overhaul-2 · `claude/overhaul-2-shells` — stage 2 with three sub-agents (admin+auth shell / public shell + SSR + Docker / kits): React admin shell, sign-in, 2FA, password change, error pages, public shell with `/baru` SSR (D-142), `spmb-ssr` image + compose service, kits with Vitest (D-143); 739 PHP + 86 Vitest tests green; login → dashboard checked in Chromium at 360/1280 px. PR #69 into `react`. Next: stage 3, schema.
-- 2026-12-07 · session overhaul-1 · `claude/overhaul-1-foundation` — stage 1: Vite/React/TS/Tailwind toolchain beside the old build, shadcn/ui primitives, Hugeicons compiler, Inertia adapter (v3 protocol, D-140) with 30 PHPUnit tests + `InertiaAssertions`, `/admin/baru` checked in Chromium (HTML + JSON), CI frontend job; art sub-agent: isometric style guide, briefs 100–185, checker (D-141). Next: stage 2, shells and kits.

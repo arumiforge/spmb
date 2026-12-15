@@ -45,3 +45,24 @@ Setiap peserta punya tombol **Hadir**, **Tidak hadir**, dan **Selesai** yang bes
 
 - Pilih **Peserta Tes** di menu kiri untuk melihat semua peserta tes beserta sesi dan kehadirannya.
 - Pilih **Riwayat Jadwal** untuk melihat siapa yang dipindahkan ke sesi lain, kapan, dan oleh siapa.
+
+## Mengisi nilai tes
+
+Isi nilai setelah peserta selesai tes. Hanya peserta yang sudah dicatat **Hadir** atau **Selesai** yang bisa diberi nilai.
+
+1. Pilih **Isi Nilai** di menu kiri. Sesi hari ini tampil paling atas.
+2. Cari sesi Anda. Pilih **Tanggal** atau **Ruang** di atas daftar agar lebih cepat.
+3. Tekan **Isi nilai** pada sesi itu. Lembar nilai terbuka: satu baris untuk satu peserta, satu kolom untuk satu komponen nilai.
+4. Ketik nilai di kotak. Untuk nilai angka, batasnya tertulis di bawah judul kolom, misalnya **0 sampai 100**. Boleh memakai koma, misalnya 87,5. Untuk nilai huruf, pilih hurufnya.
+5. Tulis **Catatan** bila perlu. Boleh dikosongkan.
+6. Tekan **Simpan draf**. Pesan **… nilai tersimpan sebagai draf** muncul.
+
+> **Tips:** Tekan **Tab** untuk pindah ke kotak di sebelah kanan. Tekan **Enter** untuk turun ke peserta berikutnya di kolom yang sama. Tekan **Ctrl+S** (di Mac: **Cmd+S**) untuk menyimpan tanpa memakai tetikus.
+
+- Jika kotak bertanda merah, maka nilainya belum sesuai. Baca pesan di bawah kotak, perbaiki, lalu simpan lagi. Tidak ada nilai yang tersimpan sebelum semua kotak benar.
+- Jika baris peserta bertuliskan **Belum dicatat hadir**, maka catat dulu kehadirannya di **Kehadiran Tes**, lalu buka lagi lembar nilai.
+- Jika baris peserta bertuliskan **Tidak hadir**, maka peserta itu tidak bisa diberi nilai di sesi ini.
+- Jika nilai tidak bisa diubah dan ada tanda **Disetujui** atau **Diumumkan**, maka nilai itu sudah dikunci. Minta Admin Sekolah membukanya jika memang perlu diubah.
+- Jika Anda menutup halaman sebelum menyimpan, maka browser bertanya dulu. Pilih tetap di halaman, lalu tekan **Simpan draf**.
+
+> **Catatan:** Nilai draf masih bisa Anda ubah kapan saja. Tekan ikon jam di samping kotak untuk melihat **Riwayat** perubahan nilai itu: siapa yang mengubah dan kapan.

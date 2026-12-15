@@ -174,6 +174,25 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
     Panduan" on the error page; Playwright `ponsel-360` checks the wave 1 pages at 360×740.
   - Switch rehearsed on local Docker stacks in production mode: `main` with 930 registrations → `react` in
     13–17 s, SSR on every public page in three languages, gzip on HTML and JS, uploads outside `public/`.
+- Decision D-154: the owner's **go** at the stage 11 checkpoint (2026-12-14); the no-go fallback on `main` is dropped.
+- Overhaul stage 12, test scores (D-123, D-155), with two sub-agents:
+  - Tables `test_components`, `test_results` (with the roster's `session_id`), `test_result_versions` (with a
+    reopen `reason`) and `test_summaries`; `ScoreSummary` keeps the total, the weighted total (weighted average on
+    the components' scale) and the summary status.
+  - Pengaturan → Komponen Nilai: score or grade components per academic year with min/max, weight, grade options,
+    order (drag or arrows) and on/off; a used component can only be switched off, its kind and limits stay fixed.
+  - Isi Nilai: test sessions with today first, and a score sheet per session (one row per seated child, Tab/Enter,
+    "Simpan draf" or Ctrl+S, a history per score, approved scores locked, unsaved-change warning); only children
+    recorded present or finished; every change is a new version with an audit entry.
+  - Persetujuan Nilai: per session, "Setujui" (complete rows) and "Umumkan" (approved rows) with a confirmation
+    that states the count, "Buka lagi" with a required reason, and a committee note per child.
+  - Cek Status shows the test scores, total and final score only after every score of the child is announced;
+    drafts, approved scores, staff notes and the committee note never reach an applicant page, and the card never
+    shows scores (tests on `/cek-status/data`, the private link, the card PDF and `/kartu/<token>`).
+  - Guides: "Mengisi nilai tes" for Petugas Tes and Panitia, approving and announcing for Admin Sekolah, one line
+    for applicants in three languages. Demo: five score components and draft scores for children already present.
+  - Playwright `nilai.e2e.test.mjs`: seat → Hadir → Isi Nilai → Setujui → Umumkan → status page, score pages at
+    1280 and 360 px, Panitia refused on Persetujuan Nilai.
 
 ### Changed
 - Stage 10: no admin page renders a PHP view any more. The PHP layouts, partials, module panels, the Referensi
