@@ -799,7 +799,7 @@ cmd_tasks() {
     check_env "$env"
     require_init "$env"
     stack_running "$env" || { say "spmb-$env is not running; nothing to do."; return 0; }
-    for job in spmb:bersihkan-draf analitik:prune asisten:prune; do
+    for job in spmb:bersihkan-draf analitik:prune asisten:prune pengumuman:terbitkan; do
         if ! dc "$env" exec -T app php spark list --simple 2>/dev/null | grep -qx "$job"; then
             continue
         fi
