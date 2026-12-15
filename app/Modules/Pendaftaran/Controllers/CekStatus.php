@@ -26,6 +26,7 @@ use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Pendaftaran\Services\RegistrationNumber;
 use Modules\Pendaftaran\Services\RegistrationService;
+use Modules\Tes\Libraries\PublishedScores;
 use Modules\Tes\Libraries\TestSchedule;
 use Throwable;
 
@@ -429,7 +430,8 @@ class CekStatus extends BaseController
 
     /**
      * The test schedule when one is assigned and shown to applicants; otherwise "akan diinformasikan" when the
-     * wave's schedule is still pending (D-121), or "belum ada". Null without the Tes module.
+     * wave's schedule is still pending (D-121), or "belum ada". `scores` holds the announced test scores
+     * (PublishedScores, null until all are announced). Null without the Tes module.
      *
      * @param array<string, mixed>      $row
      * @param array<string, mixed>|null $wave
@@ -454,6 +456,8 @@ class CekStatus extends BaseController
                 'session'  => $schedule['session_label'] === '' ? null : (string) $schedule['session_label'],
             ],
             'pending' => $schedule === null && (int) ($wave['test_schedule_pending'] ?? 0) === 1,
+            // Only after every score is announced (D-123, D-124); never notes or the committee's recommendation.
+            'scores' => $row['status'] === 'cancelled' ? null : PublishedScores::forRegistration((int) $row['id']),
         ];
     }
 
