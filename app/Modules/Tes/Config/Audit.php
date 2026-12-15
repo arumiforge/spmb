@@ -42,6 +42,8 @@ return [
     ],
     'fields' => [
         'capacity'                 => 'Kapasitas',
+        'recommendation'           => 'Catatan panitia',
+        'reason'                   => 'Alasan',
         'location'                 => 'Lokasi',
         'sort_order'               => 'Urutan',
         'note'                     => 'Keterangan',
