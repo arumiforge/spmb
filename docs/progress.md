@@ -16,8 +16,8 @@ per change, history per score), Persetujuan Nilai ("Setujui", "Umumkan", "Buka l
 note), `test_summaries` (total, weighted total, status), and announced scores on `/cek-status/data` only after every
 score of the child is announced (guards on the status page, private link, card PDF and `/kartu/<token>`). Guides
 for Petugas Tes, Panitia and Admin Sekolah, one line for applicants. 922 PHP + 613 Vitest tests green; Playwright
-`nilai.e2e.test.mjs` (4) plus `tes`, `petugas` and `cek-status` (9) green locally. Stage 11 server steps: asked the
-owner for the output on 2026-12-14; **no answer yet** (still open, see *Blockers*).
+`nilai.e2e.test.mjs` (4) plus `tes`, `petugas` and `cek-status` (9) green locally. Stage 11 server steps done by the owner on
+2026-12-15: staging runs `react`, rehearsal on a production copy passed (see *Blockers*).
 Next: stage 13, announcements and results (`docs/next-session.md`).
 
 **Stage 11 (wave 1 hardening) done** on
@@ -333,7 +333,7 @@ when the container idles).
 
 ## Blockers / waiting on
 
-- **Stage 11 server steps (go given, D-154)**: only the owner can run them (cloud sessions have no access to `spmb-prod`): first-deploy checkout, `spmb deploy staging origin/react`, `spmb rehearse production`, `spmb check`, before 20 December. 2026-12-15: the owner ran `sudo spmb deploy staging origin/react` without the checkout step first; `main`'s CLI built `spmb-app`/`spmb-web` for 5dc93232 but no `spmb-ssr`, the start failed ("No such image: spmb-ssr"), staging rolled back to 830c2095 by itself (healthy, HTTP 200; backup `spmb-staging-20261215-081747.tar`). Exactly the case D-153 documents. Next: the checkout step (`docs/deployment.md`, first deploy of `react`), then the deploy again, `spmb rehearse production`, `spmb check`.
+- **Stage 11 server steps: done 2026-12-15** (owner on `spmb-prod`). First try without the checkout step rolled back by itself (no `spmb-ssr` image, as D-153 says). After the checkout step: `spmb deploy staging origin/react` → staging runs `5dc93232` (react, #80), all four containers healthy, 24 migrations ran, HTTP 200, `/` has `data-server-rendered`, backup `spmb-staging-20261215-083243.tar`. `spmb rehearse production` (5dc93232 on a copy): copy 14 s, migrations 3 s; production has 4 applicants → 4 registrations/students, 8 guardians, 1 document, 1 wave, 1 test seat, 2 card tokens, 99 audit rows kept; copy dropped, production unchanged. `spmb check`: all ok; production still on `830c2095` (main) with its tasks timer off until its next deploy (the switch); a host reboot is pending (reboot in a quiet hour, not during a deploy).
 - **Total overhaul by wave 1 (D-132…D-135, D-134 risk accepted)**: React + TypeScript via Inertia on CI4, shadcn studio + Hugeicons (`pro/`, D-136), schema restructured to the school's ERD, all school features of D-115…D-130, 3D isometric art; deadline about 1 January 2027. Round 3 open items (production data, art people/colours, exact opening time) unanswered: build with the defaults in `docs/interview/round-03.md`.
 - School still to confirm (phase 3 works with any answer): test days, sessions per day, rooms and capacity; tests per wave or after all waves.
 - Each Claude account needs its cloud environment set up once from `docs/cloud-environment.md` (old inline scripts fail on PHP 8.5.13).
