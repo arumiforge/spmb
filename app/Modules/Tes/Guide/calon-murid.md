@@ -11,3 +11,4 @@ Jadwal tes tampil di halaman status pendaftaran setelah panitia membagikannya.
 
 - Jika tertulis bahwa jadwal akan diumumkan, maka panitia belum membagikan jadwal. Silakan cek lagi nanti.
 - Jika calon murid berhalangan pada jadwal tersebut, maka hubungi panitia. Panitia bisa memindahkan jadwal ke sesi lain.
+- Jika sekolah sudah mengumumkan nilai tes, maka nilainya tampil di bagian **Jadwal Tes** di halaman **Cek Status**. Nilai tes bukan satu-satunya penentu hasil seleksi.
