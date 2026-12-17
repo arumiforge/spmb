@@ -9,7 +9,7 @@ it('has an isolation case or a central entry for every route', function (): void
     $missing = [];
 
     /** @var Route $route */
-    foreach (app('router')->getRoutes()->getRoutes() as $route) {
+    foreach (resolve('router')->getRoutes()->getRoutes() as $route) {
         foreach (array_diff($route->methods(), ['HEAD']) as $method) {
             $key = $method.' '.$route->uri();
 
@@ -32,7 +32,7 @@ it('has no stale entries', function (): void {
     $routes = [];
 
     /** @var Route $route */
-    foreach (app('router')->getRoutes()->getRoutes() as $route) {
+    foreach (resolve('router')->getRoutes()->getRoutes() as $route) {
         foreach (array_diff($route->methods(), ['HEAD']) as $method) {
             $routes[] = $method.' '.$route->uri();
         }

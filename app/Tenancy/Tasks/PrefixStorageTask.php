@@ -14,11 +14,11 @@ use Spatie\Multitenancy\Tasks\SwitchTenantTask;
  * Roots the `school` disk at `schools/<school uuid>/` (rewrite plan §2.5). Without a current school the disk
  * points at an empty placeholder folder (`filesystems.disks.school.root`), never at the parent of all schools.
  */
-final class PrefixStorageTask implements SwitchTenantTask
+final readonly class PrefixStorageTask implements SwitchTenantTask
 {
     public const string DISK = 'school';
 
-    private readonly string $placeholderRoot;
+    private string $placeholderRoot;
 
     public function __construct()
     {

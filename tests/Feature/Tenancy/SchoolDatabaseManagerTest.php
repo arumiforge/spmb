@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Tests\Support\TestEnvironment;
 
 it('derives the school database name from the slug', function (): void {
-    $databases = app(SchoolDatabaseManager::class);
+    $databases = resolve(SchoolDatabaseManager::class);
 
     expect($databases->databaseNameFor('demo-satu'))->toBe(TestEnvironment::worker().'_s_demo_satu');
 });
 
 it('rejects unsafe slugs and database names', function (string $name): void {
-    expect(fn () => SchoolDatabaseManager::validateName($name))->toThrow(InvalidArgumentException::class);
+    expect(fn (): string => SchoolDatabaseManager::validateName($name))->toThrow(InvalidArgumentException::class);
 })->with(['Upper', 'a-b', 'a"; DROP DATABASE x; --', '', str_repeat('a', 64)]);
 
 it('rejects invalid slugs', function (string $slug): void {
@@ -22,7 +22,7 @@ it('rejects invalid slugs', function (string $slug): void {
 })->with(['Demo', 'demo_satu', '-demo', 'demo-', 'demo--satu', str_repeat('a', 41)]);
 
 it('clones the migrated template into a school database and drops it', function (): void {
-    $databases = app(SchoolDatabaseManager::class);
+    $databases = resolve(SchoolDatabaseManager::class);
     $name = TestEnvironment::worker().'_s_manager';
     $databases->drop($name);
 
@@ -46,7 +46,7 @@ it('clones the migrated template into a school database and drops it', function 
 });
 
 it('keeps the template while the migration hash is unchanged', function (): void {
-    $databases = app(SchoolDatabaseManager::class);
+    $databases = resolve(SchoolDatabaseManager::class);
 
     expect($databases->ensureTemplate())->toBeFalse()
         ->and($databases->templateHash())->toBe($databases->migrationsHash());
@@ -58,7 +58,7 @@ it('rebuilds a template when the tenant migrations change', function (): void {
     File::copyDirectory(database_path('migrations/tenant'), $directory);
 
     $template = TestEnvironment::worker().'_tpl_check';
-    $databases = app(SchoolDatabaseManager::class)->withTemplate($template, $directory);
+    $databases = resolve(SchoolDatabaseManager::class)->withTemplate($template, $directory);
     $databases->drop($template);
 
     try {

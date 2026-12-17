@@ -49,7 +49,7 @@ final class DomainSchoolFinder extends TenantFinder
         $hosts = is_string($configured) ? explode(',', $configured) : ($configured ?? []);
 
         return array_values(array_filter(
-            array_map(static fn (string $host): string => Domain::normalizeHost($host), $hosts),
+            array_map(Domain::normalizeHost(...), $hosts),
             static fn (string $host): bool => $host !== '',
         ));
     }

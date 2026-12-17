@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 it('finds no school on a central host', function (): void {
     school('a', makeCurrent: false);
 
-    $finder = app(DomainSchoolFinder::class);
+    $finder = resolve(DomainSchoolFinder::class);
 
     expect($finder->findForRequest(Request::create('http://localhost/')))->toBeNull()
         ->and($finder->isCentralHost('LOCALHOST'))->toBeTrue()
@@ -20,14 +20,14 @@ it('finds the school of a school host, whatever the letter case', function (): v
     $a = school('a', makeCurrent: false);
     school('b', makeCurrent: false);
 
-    $finder = app(DomainSchoolFinder::class);
+    $finder = resolve(DomainSchoolFinder::class);
 
     expect($finder->findForRequest(Request::create('http://a.test/'))?->id)->toBe($a->id)
         ->and($finder->findForHost('A.Test.')?->id)->toBe($a->id);
 });
 
 it('finds no school for an unknown host', function (): void {
-    expect(app(DomainSchoolFinder::class)->findForHost('unknown.test'))->toBeNull();
+    expect(resolve(DomainSchoolFinder::class)->findForHost('unknown.test'))->toBeNull();
 });
 
 it('answers an unknown host with a neutral 404 page', function (): void {

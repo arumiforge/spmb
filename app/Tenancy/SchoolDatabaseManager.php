@@ -112,7 +112,7 @@ final class SchoolDatabaseManager
             }
 
             $this->disconnectFrom($this->template);
-            $this->maintenance()->statement(sprintf('CREATE DATABASE %s TEMPLATE %s', self::quote($name), self::quote($this->template)));
+            $this->maintenance()->statement(sprintf('CREATE DATABASE %s TEMPLATE %s', $this->quote($name), $this->quote($this->template)));
         });
     }
 
@@ -125,7 +125,7 @@ final class SchoolDatabaseManager
 
         $this->withLock(function () use ($name): void {
             if (! $this->exists($name)) {
-                $this->maintenance()->statement(sprintf('CREATE DATABASE %s', self::quote($name)));
+                $this->maintenance()->statement(sprintf('CREATE DATABASE %s', $this->quote($name)));
             }
         });
     }
@@ -135,7 +135,12 @@ final class SchoolDatabaseManager
         $name = self::validateName($name);
 
         $this->disconnectFrom($name);
-        $this->maintenance()->statement(sprintf('DROP DATABASE IF EXISTS %s WITH (FORCE)', self::quote($name)));
+        if ($this->exists($name)) {
+            // A database flagged as a template (e.g. by the cloud setup script) cannot be dropped until unflagged.
+            $this->maintenance()->statement(sprintf('ALTER DATABASE %s IS_TEMPLATE false', $this->quote($name)));
+        }
+
+        $this->maintenance()->statement(sprintf('DROP DATABASE IF EXISTS %s WITH (FORCE)', $this->quote($name)));
     }
 
     /**
@@ -168,7 +173,7 @@ final class SchoolDatabaseManager
             }
 
             $this->drop($this->template);
-            $this->maintenance()->statement(sprintf('CREATE DATABASE %s', self::quote($this->template)));
+            $this->maintenance()->statement(sprintf('CREATE DATABASE %s', $this->quote($this->template)));
 
             try {
                 $this->usingProvisioningConnection($this->template, function (): void {
@@ -180,7 +185,7 @@ final class SchoolDatabaseManager
 
             $this->maintenance()->statement(sprintf(
                 'COMMENT ON DATABASE %s IS %s',
-                self::quote($this->template),
+                $this->quote($this->template),
                 $this->maintenance()->getPdo()->quote(self::COMMENT_PREFIX.$hash),
             ));
 
@@ -299,7 +304,7 @@ final class SchoolDatabaseManager
         }
     }
 
-    private static function quote(string $name): string
+    private function quote(string $name): string
     {
         return '"'.str_replace('"', '""', $name).'"';
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Central\Models\School;
 use App\Tenancy\Tasks\PrefixCacheTask;
 use App\Tenancy\Tasks\PrefixStorageTask;

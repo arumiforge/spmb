@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Central\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Connection;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,15 +23,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $updated_at
  * @property-read School $school
  */
+#[Connection('central')]
+#[Fillable(['school_id', 'host', 'is_primary'])]
+#[Table(name: 'domains')]
 class Domain extends Model
 {
-    protected $connection = 'central';
-
-    protected $table = 'domains';
-
-    /** @var list<string> */
-    protected $fillable = ['school_id', 'host', 'is_primary'];
-
     /**
      * Host names are compared lower case and without a trailing dot.
      */

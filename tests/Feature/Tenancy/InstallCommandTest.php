@@ -11,11 +11,11 @@ use Tests\Support\TestEnvironment;
 it('installs into an empty central database and can run again', function (): void {
     $this->withoutCentralTransaction();
 
-    $databases = app(SchoolDatabaseManager::class);
+    $databases = resolve(SchoolDatabaseManager::class);
     $scratch = TestEnvironment::worker().'_install';
     $original = config('database.connections.central.database');
     $schoolDatabases = array_map(
-        static fn (string $slug): string => $databases->databaseNameFor($slug),
+        $databases->databaseNameFor(...),
         array_keys(InstallCommand::DEMO_SCHOOLS),
     );
 

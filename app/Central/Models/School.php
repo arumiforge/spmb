@@ -6,6 +6,9 @@ namespace App\Central\Models;
 
 use App\Enums\SchoolStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Connection;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,16 +27,12 @@ use Spatie\Multitenancy\Models\Tenant;
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, Domain> $domains
  */
+#[Connection('central')]
+#[Fillable(['slug', 'name', 'status', 'database_name'])]
+#[Table(name: 'schools')]
 class School extends Tenant
 {
     use HasUuids;
-
-    protected $connection = 'central';
-
-    protected $table = 'schools';
-
-    /** @var list<string> */
-    protected $fillable = ['slug', 'name', 'status', 'database_name'];
 
     /**
      * @return array<string, string>

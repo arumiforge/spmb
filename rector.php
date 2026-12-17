@@ -21,6 +21,10 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__.'/bootstrap/cache',
+        // Test bootstrap and plain scripts run before the application (facades) exists.
+        RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
+        RectorLaravel\Rector\ArrayDimFetch\EnvVariableToEnvHelperRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
+        RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
     ])
     ->withCache(__DIR__.'/build/rector')
     ->withPhpSets()

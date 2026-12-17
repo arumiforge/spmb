@@ -34,7 +34,7 @@ final class SwitchSchoolDatabaseTask implements SwitchTenantTask
         DB::purge(self::CONNECTION);
 
         // Octane keeps an older `db` instance in the model resolver.
-        Model::setConnectionResolver(app('db'));
+        Model::setConnectionResolver(resolve('db'));
     }
 
     /**

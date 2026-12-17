@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Internal\SchoolProbeController;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 // Central (platform) routes: only on central hosts.
 Route::middleware('central')->group(function (): void {
-    Route::get('/', fn () => view('welcome'));
+    Route::get('/', fn (): Factory|View => view('welcome'));
 });
 
 // INTERNAL: isolation probe for the test suite, never registered in staging or production.

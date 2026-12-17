@@ -873,3 +873,32 @@ Decision:
   container.
 Consequences: Every new session gets the right tools from the branch it starts on; the environment's own script field
 stays a bootstrap (`docs/cloud-environment.md`).
+
+## D-175 — pnpm, an image built in CI, all cores in use (2026-12-17)
+Status: accepted (owner, 2026-12-17, during stage R1). Extends D-164 and D-172.
+Context: The owner's server stack uses pnpm. The application image is built in CI and pulled from GHCR; the servers
+only run containers. The application may use asynchronous work and several CPU cores.
+Decision:
+- **pnpm only, never npm**: the version is pinned in `package.json` (`"packageManager": "pnpm@x.y.z"`, 12.29.0 at
+  R1) and `pnpm-lock.yaml` is the lock file. CI, the Dockerfile and the cloud setup script read that field, so one
+  edit (or one Renovate PR) moves every place. `package-lock.json` is never committed.
+- **Image**: the Dockerfile has a Composer stage, a `node:<NODE_VERSION>-alpine` stage that installs the pinned pnpm
+  and runs `pnpm install --frozen-lockfile && pnpm run build`, and a FrankenPHP final stage. CI builds it, scans it
+  (Trivy) and pushes `ghcr.io/arumiforge/spmb:<sha12>` from `main`; servers pull and run it and never build.
+- **Cores and async**: Octane runs FrankenPHP workers per CPU by default (`OCTANE_WORKERS`, `--max-requests` 500);
+  slow work goes to queued jobs on Valkey (several worker processes, Horizon from a later stage); tests run in
+  parallel on every core (D-176).
+Consequences: Skills, docs and CI say pnpm; a session that finds `npm` in a command replaces it.
+
+## D-177 — Composer in a cloud session: GitHub-only packages from git (2026-12-17)
+Status: accepted (stage R1). Extends D-174.
+Context: The network proxy of a Claude cloud session answers 403 to GitHub archive downloads (`api.github.com/…/
+zipball`, `codeload.github.com`) but allows `git` over HTTPS. Composer falls back to a git clone for packages that
+list a source, but a package that ships only a dist archive (`phpstan/phpstan`) cannot be installed, so
+`composer install` fails on a fresh session.
+Decision: `scripts/composer-seed-github.php` reads `composer.lock`, and for each package without a source whose dist
+is a GitHub zipball it fetches the locked commit with git and writes the archive into Composer's file cache under the
+key Composer looks up (`<name>/<sha1(url)>.zip`). `.claude/cloud/setup.sh` runs it before `composer install`; it is
+harmless elsewhere (cached packages are skipped). CI and the image build download normally.
+Consequences: A fresh cloud session installs without manual steps; when Composer changes its cache key the script
+needs the same change (it fails loudly, the install then stops on that package).

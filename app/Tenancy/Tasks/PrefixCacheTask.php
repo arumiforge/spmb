@@ -18,13 +18,13 @@ use Spatie\Multitenancy\Tasks\SwitchTenantTask;
  * central prefix (`central:`) without one, so a key ends up as `spmb:<env>:<school uuid>:<key>`. Locks and rate limiters use the same stores.
  * Sessions are cache based: their handler is rebuilt so it picks up the new prefix.
  */
-final class PrefixCacheTask implements SwitchTenantTask
+final readonly class PrefixCacheTask implements SwitchTenantTask
 {
     /** Default of `cache.prefix` (config/cache.php). */
     public const string CENTRAL_PREFIX = 'central:';
 
     /** The configured central prefix, captured before any school was made current. */
-    private readonly string $centralPrefix;
+    private string $centralPrefix;
 
     public function __construct()
     {
@@ -51,7 +51,7 @@ final class PrefixCacheTask implements SwitchTenantTask
         config(['cache.prefix' => $prefix]);
 
         /** @var CacheManager $manager */
-        $manager = app('cache');
+        $manager = resolve('cache');
 
         foreach ($this->storeNames() as $storeName) {
             $store = $manager->store($storeName)->getStore();
@@ -70,7 +70,7 @@ final class PrefixCacheTask implements SwitchTenantTask
         Cache::clearResolvedInstances();
 
         if (app()->resolved('session')) {
-            app('session')->forgetDrivers();
+            resolve('session')->forgetDrivers();
             app()->forgetInstance('session.store');
         }
     }

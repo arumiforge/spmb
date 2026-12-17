@@ -8,7 +8,7 @@ use App\Tenancy\SchoolDatabaseManager;
 use Illuminate\Support\Facades\DB;
 
 it('creates a school with its database, migrations and domains', function (): void {
-    $databases = app(SchoolDatabaseManager::class);
+    $databases = resolve(SchoolDatabaseManager::class);
     $database = $databases->databaseNameFor('cmd-baru');
     $databases->drop($database);
 

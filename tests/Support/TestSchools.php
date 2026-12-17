@@ -57,7 +57,7 @@ final class TestSchools
     private static function prepare(string $key): School
     {
         /** @var SchoolDatabaseManager $databases */
-        $databases = app(SchoolDatabaseManager::class);
+        $databases = resolve(SchoolDatabaseManager::class);
         $database = $databases->databaseNameFor($key);
 
         if (! $databases->exists($database)) {
