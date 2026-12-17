@@ -171,6 +171,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/overhaul-14-whatsapp` | session overhaul-14 (coordinator; runs in parallel with stage 15) | Overhaul stage 14: WhatsApp sending (module Pesan: templates, Fonnte + fake driver, queue/worker, recipients, hooks, delivery log, webhook), D-157…D-159 | in progress |
 | `claude/overhaul-13-announcements` | session overhaul-13 (coordinator; continued by a second session after the first stopped at the foundation) | Overhaul stage 13: announcements (write → approve → scheduled publish, public `/pengumuman`) and admission results (decide, bulk, audience, status page), 2 sub-agents (D-156) | PR open (#82) into `react` |
 | `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | merged into `react` (#81) |
 | `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
