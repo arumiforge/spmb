@@ -50,7 +50,8 @@ final class PlaceholderValues
             'kelas'        => (string) ($registration['class_name'] ?? ''),
             'gelombang'    => (string) ($registration['wave_name'] ?? ''),
             'tahun_ajaran' => (string) ($registration['academic_year'] ?? ''),
-            'tautan_cek'   => $this->checkUrl ??= url_to('cek-status'),
+            // A fixed path, not url_to(): routes are not loaded in CLI runs (pengumuman:terbitkan fires the result hook).
+            'tautan_cek' => $this->checkUrl ??= site_url('cek-status'),
         ];
 
         $id = (int) ($registration['id'] ?? 0);
