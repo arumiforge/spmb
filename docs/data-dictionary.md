@@ -481,24 +481,33 @@ Written in the same transaction as the hand-over, with the variant row locked.
 
 ### `notification_templates` (S)
 
-code VARCHAR(40) unique, channel VARCHAR(10) (whatsapp), name VARCHAR(100), body TEXT with `{nama}`-style
-placeholders, provider_template_name VARCHAR(100) NULL, is_active.
+code VARCHAR(40) unique (fixed slug), channel VARCHAR(10) (whatsapp), name VARCHAR(100), body TEXT with `{nama}`-style
+placeholders (closed list, D-158), event VARCHAR(30) NULL (`registration_received`, `result_published`; null = picked
+on Kirim Pesan), provider_template_name VARCHAR(100) NULL, is_active, timestamps, deleted_at.
+
+### `notification_batches` (T) — stage 14, D-158
+
+template_id (→ notification_templates, SET NULL), kind VARCHAR(10) (`manual` | `event`), event VARCHAR(30) NULL,
+title VARCHAR(150), audience JSON NULL (filters or picked registration ids, one-time key), total, skipped INT
+UNSIGNED, scheduled_at DATETIME NULL, created_by (→ users, SET NULL), timestamps.
 
 ### `notifications` (T)
 
 | Column | Type | Null | Default | Note |
 | --- | --- | --- | --- | --- |
+| batch_id | INT UNSIGNED | yes | | → notification_batches, SET NULL |
 | template_id | INT UNSIGNED | yes | | → notification_templates, SET NULL |
 | registration_id | INT UNSIGNED | yes | | → registrations, SET NULL |
-| recipient_phone | VARCHAR(20) | no | | E.164 |
-| payload | JSON | no | | values for the placeholders |
+| recipient_phone | VARCHAR(20) | no | | digits with country code (628…) |
+| payload | JSON | no | | values for the placeholders (whitelist only) |
 | body | TEXT | no | | rendered text, as sent |
 | status | VARCHAR(10) | no | `queued` | queued, sending, sent, delivered, read, failed |
 | attempts | TINYINT UNSIGNED | no | 0 | |
-| dedupe_key | CHAR(64) | no | | unique (template + registration + event) |
+| dedupe_key | CHAR(64) | no | | unique (template + registration + event or `batch:<id>`) |
+| driver | VARCHAR(20) | yes | | `fake`, `fonnte` |
 | provider_message_id | VARCHAR(100) | yes | | index |
 | error | VARCHAR(255) | yes | | |
-| scheduled_at, sent_at | DATETIME | yes | | |
+| scheduled_at, next_attempt_at, locked_at, sent_at, delivered_at, read_at | DATETIME | yes | | not before, backoff, worker claim, times |
 | created_by | INT UNSIGNED | yes | | → users, SET NULL |
 
 ### `notification_events` (C)

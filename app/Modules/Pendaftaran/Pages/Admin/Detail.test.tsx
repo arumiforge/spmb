@@ -49,7 +49,39 @@ const t = {
         whatsapp: { title: 'Kirim pesan WhatsApp', noNumber: 'Nomor WhatsApp utama belum diisi.' },
     },
     Status: { applicant: { registered: 'Terdaftar' }, payment: { belum_bayar: 'Belum bayar' } },
+    Pesan: {
+        tab: 'Pesan',
+        tabIntro: 'Pesan WhatsApp untuk anak ini, yang terbaru di atas.',
+        tabEmpty: 'Belum ada pesan WhatsApp untuk anak ini',
+        tabSend: 'Kirim pesan ke anak ini',
+        tabHistory: 'Lihat pengirimannya',
+        retry: 'Kirim ulang',
+        retryFor: 'Kirim ulang pesan untuk {0}',
+        sentAt: 'Terkirim {0}',
+    },
 };
+
+const message = (id: number, status: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    name: 'Ahmad Fauzi',
+    number: '2711007',
+    phone: '••••••••7890',
+    template: 'Pendaftaran diterima',
+    status,
+    statusLabel: status === 'failed' ? 'Gagal' : 'Terkirim',
+    attempts: 1,
+    error: status === 'failed' ? 'Nomor tidak terdaftar di WhatsApp' : null,
+    createdAt: '2 Januari 2027, 08.00 WIB',
+    scheduledAt: null,
+    nextAttemptAt: null,
+    sentAt: status === 'sent' ? '2 Januari 2027, 08.01 WIB' : null,
+    deliveredAt: null,
+    readAt: null,
+    retryUrl: status === 'failed' ? `/admin/pesan/${id}/kirim-ulang` : null,
+    batchUrl: '/admin/pesan/riwayat/3',
+    registrationUrl: '/admin/pendaftar/7',
+    ...overrides,
+});
 
 const changes = { editUrl: null, classChange: null, waveChange: null, statusChange: null, deleteAction: null };
 
@@ -100,6 +132,7 @@ function props(overrides: Record<string, unknown> = {}) {
         changes,
         duplicates: [],
         privateLink: null,
+        messages: null,
         whatsapp: {
             phone: '0812-3456-7890',
             links: [{ key: 'number', label: 'Nomor pendaftaran', url: 'https://wa.me/6281234567890?text=Halo' }],
@@ -255,5 +288,65 @@ describe('Pendaftaran/Admin/Detail', () => {
         await waitFor(() => expect(router.visit).toHaveBeenCalledTimes(1));
         expect(router.visit.mock.calls[0]![0]).toBe('/admin/pendaftar/7/data-ganda');
         expect(router.visit.mock.calls[0]![1]).toMatchObject({ method: 'post', data: { note: 'Anak berbeda' } });
+    });
+
+    it('shows the Pesan tab only with the module on and the permission', async () => {
+        const u = userEvent.setup();
+        setPage({
+            props: props({
+                messages: {
+                    items: [message(11, 'failed'), message(10, 'sent')],
+                    connected: true,
+                    links: { send: '/admin/pesan?pilih=7', history: '/admin/pesan/riwayat' },
+                },
+            }),
+        });
+        render(<Detail />);
+
+        expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+            'Data',
+            'Tes',
+            'Riwayat',
+            'Pesan',
+            'Hasil',
+            'Pembayaran',
+        ]);
+        await u.click(screen.getByRole('tab', { name: 'Pesan' }));
+        expect(window.location.hash).toBe('#pesan');
+        expect(screen.getByText('Nomor tidak terdaftar di WhatsApp')).toBeInTheDocument();
+        expect(screen.getByText('Terkirim 2 Januari 2027, 08.01 WIB')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Kirim pesan ke anak ini' })).toHaveAttribute(
+            'href',
+            '/admin/pesan?pilih=7',
+        );
+        expect(screen.getAllByRole('link', { name: 'Lihat pengirimannya' })).toHaveLength(2);
+        // The existing WhatsApp buttons stay.
+        expect(screen.getByRole('link', { name: 'Nomor pendaftaran' })).toBeInTheDocument();
+
+        expect(screen.getAllByRole('button', { name: /Kirim ulang/ })).toHaveLength(1);
+        await u.click(screen.getByRole('button', { name: 'Kirim ulang pesan untuk Ahmad Fauzi' }));
+        expect(router.post).toHaveBeenCalledWith(
+            '/admin/pesan/11/kirim-ulang',
+            { dari: 'pendaftar' },
+            expect.objectContaining({ preserveScroll: true }),
+        );
+    });
+
+    it('opens the Pesan tab from the address and shows the empty state', () => {
+        window.location.hash = '#pesan';
+        setPage({
+            props: props({
+                messages: {
+                    items: [],
+                    connected: false,
+                    links: { send: '/admin/pesan?pilih=7', history: '/admin/pesan/riwayat' },
+                },
+            }),
+        });
+        render(<Detail />);
+
+        expect(screen.getByRole('tab', { name: 'Pesan' })).toHaveAttribute('aria-selected', 'true');
+        expect(screen.getByText('Belum ada pesan WhatsApp untuk anak ini')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Kirim pesan ke anak ini' })).toBeInTheDocument();
     });
 });

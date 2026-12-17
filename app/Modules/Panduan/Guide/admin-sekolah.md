@@ -11,3 +11,4 @@
 - Melihat riwayat perubahan: siapa mengubah apa dan kapan.
 - Mengatur isi website: tanya jawab, berita singkat, popup di halaman depan, dan tautan di bagian bawah.
 - Mengelola data pendaftaran.
+- Menyiapkan templat pesan WhatsApp dan mengirim pesan kepada orang tua.

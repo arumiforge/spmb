@@ -67,7 +67,10 @@ Usage: spmb <command> [arguments]
                               copy of <env>'s database inside <env>'s own MySQL; counts and timings, then
                               the copy is dropped. The running stack is not touched (D-153).
   tasks <env>                 Routine jobs (also hourly via spmb-tasks@<env>.timer): remove upload
-                              drafts never sent with a registration, prune old visitor and assistant rows.
+                              drafts never sent with a registration, prune old visitor and assistant rows,
+                              publish due announcements, send queued WhatsApp messages.
+  pesan <env>                 Send queued WhatsApp messages now (also every minute via
+                              spmb-pesan@<env>.timer, D-158).
   domain <env> <domain>       Change the domain of an environment (stack.env, app.baseURL), restart
                               the app and check it; prints the Cloudflare steps.
   offsite setup               Connect off-site backups (restic, encrypted) to an S3 bucket such as
@@ -193,6 +196,28 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT
+    cat > /etc/systemd/system/spmb-pesan@.service <<'UNIT'
+[Unit]
+Description=SPMB WhatsApp queue (%i)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/spmb pesan %i
+Nice=10
+UNIT
+    cat > /etc/systemd/system/spmb-pesan@.timer <<'UNIT'
+[Unit]
+Description=SPMB WhatsApp queue (%i), every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
+UNIT
     systemctl daemon-reload
 }
 
@@ -209,11 +234,24 @@ enable_backup_timer() {
 # existed get it on their next deploy.
 enable_tasks_timer() {
     [ -d /run/systemd/system ] || return 0
-    systemctl is-enabled --quiet "spmb-tasks@$1.timer" 2>/dev/null && return 0
-    if systemctl enable --now "spmb-tasks@$1.timer" >/dev/null 2>&1; then
-        say "   Hourly tasks timer: spmb-tasks@$1.timer"
+    if ! systemctl is-enabled --quiet "spmb-tasks@$1.timer" 2>/dev/null; then
+        if systemctl enable --now "spmb-tasks@$1.timer" >/dev/null 2>&1; then
+            say "   Hourly tasks timer: spmb-tasks@$1.timer"
+        else
+            warn "Could not enable spmb-tasks@$1.timer."
+        fi
+    fi
+    enable_pesan_timer "$1"
+}
+
+# Every-minute WhatsApp queue (spmb pesan, D-158); enabled together with the tasks timer.
+enable_pesan_timer() {
+    [ -d /run/systemd/system ] || return 0
+    systemctl is-enabled --quiet "spmb-pesan@$1.timer" 2>/dev/null && return 0
+    if systemctl enable --now "spmb-pesan@$1.timer" >/dev/null 2>&1; then
+        say "   WhatsApp queue timer: spmb-pesan@$1.timer"
     else
-        warn "Could not enable spmb-tasks@$1.timer."
+        warn "Could not enable spmb-pesan@$1.timer."
     fi
 }
 
@@ -799,7 +837,7 @@ cmd_tasks() {
     check_env "$env"
     require_init "$env"
     stack_running "$env" || { say "spmb-$env is not running; nothing to do."; return 0; }
-    for job in spmb:bersihkan-draf analitik:prune asisten:prune pengumuman:terbitkan; do
+    for job in spmb:bersihkan-draf analitik:prune asisten:prune pengumuman:terbitkan pesan:kirim; do
         if ! dc "$env" exec -T app php spark list --simple 2>/dev/null | grep -qx "$job"; then
             continue
         fi
@@ -809,6 +847,17 @@ cmd_tasks() {
         fi
     done
     return "$failed"
+}
+
+# WhatsApp queue, run every minute by spmb-pesan@<env>.timer (D-158). Quiet when there is nothing to do or the
+# image has no pesan:kirim yet.
+cmd_pesan() {
+    local env="${1:-}"
+    check_env "$env"
+    require_init "$env"
+    stack_running "$env" || return 0
+    dc "$env" exec -T app php spark list --simple 2>/dev/null | grep -qx "pesan:kirim" || return 0
+    dc "$env" exec -T app php spark pesan:kirim
 }
 
 cmd_spark() {
@@ -1058,6 +1107,7 @@ case "$cmd" in
     restore)  cmd_restore "$@" ;;
     spark)    cmd_spark "$@" ;;
     tasks)    cmd_tasks "$@" ;;
+    pesan)    cmd_pesan "$@" ;;
     rehearse) cmd_rehearse "$@" ;;
     domain)   cmd_domain "$@" ;;
     offsite)  cmd_offsite "$@" ;;

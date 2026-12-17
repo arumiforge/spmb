@@ -28,6 +28,7 @@ use Modules\Pendaftaran\Services\RegistrationExport;
 use Modules\Pendaftaran\Services\RegistrationService;
 use Modules\Pendaftaran\Services\RegistrationStatus;
 use Modules\Pendaftaran\Services\WhatsAppLinks;
+use Modules\Pesan\Services\RegistrationMessages;
 use Modules\Tes\Libraries\TestSchedule;
 use Modules\Tes\Models\TestAssignmentModel;
 
@@ -171,6 +172,8 @@ class Pendaftar extends BaseController
         $cancelled = $row['status'] === 'cancelled';
         $duplicate = (int) $row['possible_duplicate'] === 1;
         $number    = (string) $row['registration_number'];
+        // The Pesan tab (WhatsApp log): null while the module is off or the user lacks pesan.kirim.
+        $messages = class_exists(RegistrationMessages::class) ? RegistrationMessages::forRegistration($row) : null;
 
         $response = Inertia::render('Pendaftaran/Admin/Detail', [
             'title'       => (string) $row['full_name'],
@@ -204,13 +207,14 @@ class Pendaftar extends BaseController
                 'whatsapp' => $waNumber === null ? null : WhatsAppLinks::url($waNumber, $whatsApp->linkMessage($row, $link)),
             ],
             'whatsapp' => $wa,
+            'messages' => $messages,
             'links'    => [
                 'back'            => url_to('pendaftar'),
                 'privateLink'     => $edit ? url_to('pendaftar.tautan', $id) : null,
                 'reviewDuplicate' => $edit && $duplicate ? url_to('pendaftar.data-ganda', $id) : null,
                 'card'            => service('modules')->isEnabled('Kartu') && $user->can('kartu.cetak') && ! $cancelled ? url_to('kartu.cetak', $id) : null,
             ],
-        ], lang: ['Pendaftar', 'PendaftarForm', 'Berkas', 'Status', 'App']);
+        ], lang: ['Pendaftar', 'PendaftarForm', 'Berkas', 'Status', 'App', ...($messages === null ? [] : ['Pesan'])]);
 
         // Personal data (and maybe a private link): never cached by the browser or a proxy.
         return $response->setHeader('Cache-Control', 'private, no-store');

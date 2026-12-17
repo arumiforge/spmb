@@ -1069,6 +1069,78 @@ Decision:
   `/kartu/<token>` never show results. Outcome codes cannot be changed or removed once in use.
 Consequences: WhatsApp notices of a result (stage 14) hook into the publish step (`Services\ResultPublisher`).
 
+## D-157 — WhatsApp provider: Fonnte (2026-12-17)
+Status: accepted (user, 2026-12-17; answers interview round 2 Q5 and the stage 14 question of D-125)
+Context: D-125 step 2 needs a provider; the school pays for it. Whether the school already has a Fonnte account,
+a device (WhatsApp number) and a token is not known yet.
+Decision:
+- The school uses **Fonnte** (local WhatsApp gateway). The module stays provider-neutral (`WhatsAppDriver`
+  interface); stage 14 ships a fake driver (tests, demo, e2e) and a Fonnte driver built against Fonnte's
+  documented HTTP API: `POST https://api.fonnte.com/send` with the device token in the `Authorization` header,
+  and Fonnte's status webhook. The Fonnte driver is tested with a mocked HTTP client only; no session calls the
+  real API, and no token is ever written into the repository.
+- Super Admin connects the provider in Pengaturan → Layanan WhatsApp (permission `sistem.modul`, which only
+  Super Admin holds; `AuthGroups` unchanged): driver (none / uji coba / Fonnte), token, device number. The
+  token is stored encrypted in `settings` (`Pesan.fonnteToken`, the Encryption service as Asisten keys) and only
+  its last 4 characters ever reach the browser.
+- The webhook address carries a random secret (`/pesan/webhook/fonnte/<secret>`, CSRF exempt); a call without
+  the secret, or naming another device, is refused (403) and not stored. Accepted calls are logged raw in
+  `notification_events` and move a message's status forward only (never back from read to sent).
+- Without a provider (driver "none", or Fonnte without a usable token) nothing is queued for sending and the
+  screens offer the ready-message buttons of D-125 step 1 / D-139.
+Consequences: before wave 1 sending goes live, the owner or school creates the Fonnte account and device, enters
+the token on the settings screen and pastes the webhook address into Fonnte's device settings.
+
+## D-158 — WhatsApp sending module (Pesan) (2026-12-17)
+Status: accepted (overhaul stage 14; refines D-125, D-126, D-153)
+Decision:
+- New module `Pesan` ("Pesan WhatsApp", requires Pendaftaran). Menu: Kirim Pesan and Riwayat Pesan (group
+  Pengumuman, `pesan.kirim`), Templat Pesan (Pengaturan, `pesan.atur`), Layanan WhatsApp (Pengaturan,
+  `sistem.modul`).
+- Tables per schema 2.8 plus `notification_batches` (one row per send-out: template, audience as chosen, total,
+  skipped, time, who) and, on `notifications`, `batch_id`, `driver`, `next_attempt_at`, `locked_at`,
+  `delivered_at`, `read_at`. Templates carry `event` (`registration_received`, `result_published` or null for
+  manual ones). Three starting templates are installed switched off ("Halo Bapak/Ibu", no religious greeting).
+- Placeholders are a closed list (`Libraries\Placeholders`): nama, nomor, sekolah, kelas, gelombang,
+  tahun_ajaran, tautan_cek, jadwal_tes, hasil. Income, occupation, interview, NIK/NISN and payment data are not
+  in it (D-126); templates with any other `{…}` are refused, and rendering fills only listed keys.
+- Queue: `dedupe_key` = sha256(template + registration + event; a manual send-out uses its batch id as the event)
+  is unique, so a hook or a double click never queues twice. `pesan:kirim` claims due messages (`scheduled_at`
+  and `next_attempt_at` passed), sends at most `Pesan.batchSize` with `Pesan.pauseSeconds` between them, retries
+  retryable failures after 1, 5, 15 and 60 minutes up to `Pesan.maxAttempts`, and frees claims older than 10
+  minutes. It runs every minute from `spmb-pesan@<env>.timer` (`spmb pesan <env>`) and hourly in `spmb tasks`.
+- Hooks: "registration received" (event `registration_created`) and "result published"
+  (`ResultPublisher::publishResults`) queue a message only when the module is on, a provider is connected and
+  the event's template is active. Queuing runs after the registration or publication is saved and never throws
+  into it (D-125).
+
+## D-159 — Stage 14 details: templates, Fonnte statuses, webhook (2026-12-17)
+Status: accepted (overhaul stage 14; refines D-157, D-158)
+Decision:
+- Templates: the code is an ASCII slug of the name (`pesan_umum`, `pesan_umum_2`, at most 40 characters, unique
+  also against deleted rows) and never changes. One active template per automatic event: switching one on
+  switches the other off (logged). A body, or switching on an old body, with a placeholder outside the list is
+  refused with the names of the codes.
+- Fonnte send: `state` is read before `status`. Refusals "disconnected device" and rate limits, HTTP 5xx/429,
+  timeouts and unreadable answers are retried; "token invalid", "input invalid", "target invalid", "insufficient
+  quota", other reasons and other 4xx answers are final. Saving Fonnte needs the device number; a token with
+  spaces or over 200 characters is refused. The token is logged only as "[disembunyikan]".
+- Webhook statuses: sent/terkirim/success → sent, delivered/received/diterima → delivered,
+  read/dibaca/seen/played → read, failed/gagal/invalid/expired/error → failed; anything else is logged only.
+  Statuses move forward only, with one exception: a failure reported after "sent" and before "delivered" marks
+  the message failed, so staff can send it again; after delivered or read it is only logged. A body over 64 KB
+  answers 413; a switched-off module answers 404 (its routes are not loaded).
+- Sending (package a2): a send-out carries a one-time key, so a second POST of the same form shows the first
+  send-out ("Pesan ini sudah dikirim tadi") and queues nothing. Each automatic event makes its own send-out (kind
+  `event`, no user); an empty one is deleted. Picked children win over filters (up to 2000); cancelled
+  registrations are left out unless the status filter asks for them, and hooks skip them. "Kirim ulang" works on
+  failed messages only (back to queued, attempts 0); "Batalkan" works on a scheduled send-out still waiting and
+  marks its queued messages failed with "Dibatalkan". Phone numbers show only their last 4 digits.
+- `{jadwal_tes}` stays empty while the school hides test schedules from applicants (`Tes.scheduleVisible`, D-121).
+- `results_published` fires only after the publication's transaction commits (`ResultPublisher::announce()`,
+  called by `publish()`, `ResultAudience` and `ResultDecider` after their commit; `forget()` on rollback), so a
+  database error while queuing can never roll back a publication (D-125).
+
 ## D-160 — Stage 15 choices for re-registration (2026-12-17)
 Status: accepted (overhaul stage 15; refines D-127, D-130, D-156)
 Context: Stage 15 builds re-registration (Daftar Ulang) with three sub-agents (D-114), in parallel with stage 14
