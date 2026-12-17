@@ -7,8 +7,10 @@ shape: square
 size: 1024x1024
 background: transparent
 variants: light+dark
-status: done
+status: superseded
 ---
+
+> Status: superseded by [144](144-kosong-fitur.md) (D-135, isometric). Kept for history.
 
 # 010 — fitur-tambahan
 

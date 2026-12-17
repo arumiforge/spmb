@@ -9,7 +9,8 @@
 #
 # Result: ../spmb-<label> with hard-linked vendor/, node_modules/ and built assets (no download;
 # not symlinks, or Composer's autoloader would load the main checkout's app/) and a .env whose
-# test database is spmb_test_<label> (workers: spmb_test_<label>_1, _2, …).
+# TEST_DB_PREFIX is spmb_test_<label>: its parallel test workers use spmb_test_<label>_1, _2, … and
+# school databases spmb_test_<label>_<n>_s_<slug> (docs/development.md).
 # Remove when merged: git worktree remove ../spmb-<label> && git branch -d <branch>
 set -euo pipefail
 
@@ -37,7 +38,7 @@ git -C "$main" ls-files --others --ignored --exclude-standard --directory public
   cp -al "$main/${path%/}" "$dir/${path%/}"
 done
 
-sed -E "s/^(database\.tests\.database[[:space:]]*=[[:space:]]*).*/\1spmb_test_${label}/" "$main/.env" > "$dir/.env"
-grep -q "^database.tests.database" "$dir/.env" || echo "database.tests.database = spmb_test_${label}" >> "$dir/.env"
+grep -v '^TEST_DB_PREFIX=' "$main/.env" > "$dir/.env"
+echo "TEST_DB_PREFIX=spmb_test_${label}" >> "$dir/.env"
 
 echo "$dir"

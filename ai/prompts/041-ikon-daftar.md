@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: ikon-beranda
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [127](127-ikon-daftar.md) (D-135, isometric). Kept for history.
 
 # 041 — ikon-daftar
 

@@ -1,3 +1,0 @@
-## Bagian kedua
-
-Teks kedua.

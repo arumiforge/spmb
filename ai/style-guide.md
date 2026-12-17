@@ -1,10 +1,18 @@
-# Visual identity and style guide
+# Visual identity and style guide (isometric, D-135)
 
-Every visual asset in SPMB (paintings, patterns, dividers, special buttons, animation) is made by
-**Codex** from the briefs in [`prompts/`](prompts/). Claude writes the briefs and installs the results
-(D-073, replacing ChatGPT in D-027/D-028). Codex starts with [CODEX.md](CODEX.md), which points here.
+Every visual asset in SPMB (scene art, step art, page art, feature icons, empty and error states, patterns,
+dividers, special buttons, the loader) is made by **Codex** from the briefs in [`prompts/`](prompts/).
+Claude writes the briefs and installs the results (D-073). Codex starts with [CODEX.md](CODEX.md), which
+points here.
 
-Read this whole page before making anything. Then read the brief.
+**The art style is 3D isometric vector art (D-135).** It replaces the painted storybook style of briefs
+001–079 completely: those briefs are superseded and kept for history only, and no painting is ever mixed
+with the new style on a page. New art comes from briefs **100 onwards**. The SVG kit 013–018 and 049
+(accent, dark variant, patterns, dividers, special buttons, loader) is kept and reviewed against this guide.
+
+Read this whole page before making anything. Then read the brief. Sections 1 and 2 (identity and respect)
+are unchanged from the earlier guide and always win; where they say "painting" or "painted", read "art" and
+"drawn".
 
 ## 1. Identity (D-073)
 
@@ -57,214 +65,228 @@ Many families will see, print and save these images. Treat religious content wit
 
 If a brief seems to need something on this list, choose the calmer option and mention it in the PR.
 
-## 3. Colour
+## 3. Look: 3D isometric vector
 
-### Brand colour comes from settings
+- **Projection: 2:1 isometric grid.** Floor lines run at about 26.57° (two units across, one unit up), the
+  classic "isometric" look of vector art (the plan's "30°" means this look; the 2:1 grid keeps edges crisp).
+  Vertical edges stay vertical. **No perspective**, no vanishing points, no fish-eye: parallel edges stay
+  parallel everywhere in the image.
+- **Grid unit.** One floor tile is a rhombus **32 × 16** in viewBox units (one metre in a scene). Corner
+  points sit on the half grid (x multiple of 16, y multiple of 8) wherever possible; small details may use
+  one-decimal coordinates.
+- **Light from the top left, always.** Every solid has three face tones: **top = light**, **left = mid**,
+  **right = dark** (see the colour steps in section 5). Never swap them inside one image.
+- **Clean geometric shapes**: boxes, prisms, cylinders, rounded slabs, simple arches; rounded corners
+  (radius about 2–4 units) on furniture and figures, sharp corners on buildings. Few, large shapes beat many
+  small ones.
+- **Soft contact shadows**: a flat rhombus or ellipse under each object in `--art-shadow` at 10–18 %
+  opacity, offset towards the bottom right. A shadow may use one soft two-stop radial gradient (shadow
+  colour → transparent). No drop shadows, no blur filters.
+- **Outlines**: none by default. If a brief needs them (small icons), one thin outline colour
+  (`--art-ink`, 1–1.5 units) for the whole image.
+- **Gradients**: none, except one soft two-stop linear gradient on a large face (a wall, the ground plate)
+  and the shadow gradient above. Never more than two stops.
+- **No textures, no noise, no grain, no patterns inside faces.** Batik and sarung show at most two or three
+  flat stripe bands, never a drawn motif.
+- **Composition**: each scene stands on its own **floor plate** (a thick isometric slab or a cut-out piece of
+  ground), floating on transparency, with nothing cropped by the viewBox edge. Leave the empty area the brief
+  asks for really empty.
+- **No text anywhere**: no letters, numbers, Arabic script, logos, signs with writing. Screens, papers,
+  boards and cards show only flat blocks and lines.
+- **Never**: realistic rendering, photo textures, clay or glossy plastic 3D, CGI lighting, painted brush
+  strokes, anime, flat 2D clip-art without depth, lens blur.
 
-The app sets `--brand` from `School.primaryColor` and derives `--color-primary-50 … 950` from it
-(`resources/css/app.css`). Default brand is blue `#2563EB`; the first client uses green `#005C2F`.
-Dark mode is class based: `.dark` on `<html>`, page background `#111827` (Tailwind `gray-900`).
+## 4. Figures: places and simple faceless santri figures
 
-- **SVG assets never hard-code a brand colour.** Patterns and dividers are single-colour masks
-  (shapes filled `#000`); CSS paints them with `background-color: var(--color-primary-600)` (or another
-  token) through `mask-image`. Buttons and loaders use `currentColor` and CSS custom properties.
-- **Paintings carry one swappable accent** so they suit any brand colour (D-027): a few small elements
-  in medium blue `#2563EB`. Every new painting also gets a `-hijau` copy where only that accent becomes
-  deep leaf green `#1F7A45` (setting *Warna aksen ilustrasi* = hijau, used by green schools).
+Scenes show **places first**, with a few **simple faceless figures** where the brief asks for people. Icons,
+step art, empty states and error states show objects and places only, unless the brief names a figure.
 
-### Painting palette: warm neutrals and the NU green family
+- **Never a face with features**: the head is one plain rounded shape in a skin tone, with no eyes, mouth,
+  nose, eyebrows or cheeks. Expression comes from posture (a turned head, a raised hand, walking together).
+- **Same proportions in every image**: children about 4 heads tall, adults about 5 heads tall; round heads,
+  simple cylinder-like bodies, mitten hands (no fingers), short block feet. Figures follow the grid: they
+  stand on floor tiles and turn in the two isometric directions only.
+- **Modest dress**: boys in baju koko (collarless shirt) or a white school shirt, **black or navy peci**, and
+  a sarung or long trousers; girls in a **long dress or long skirt with a jilbab** framing the face and
+  covering the neck; women likewise; men in koko or a long-sleeved shirt with peci. Uniform scenes use white
+  shirts with navy (`--art-navy`) trousers or skirts.
+- **Bhinneka**: mix the four skin tones (`--art-skin-1…4`), heights and builds, jilbab colours and shirt
+  colours across a scene; a grandparent with a parent and child; glasses are fine. Never a regional costume
+  parade, never someone singled out.
+- **Cast (for variety, never written in an image)**: the earlier cast stays as a reference for who appears:
+  Aisyah, Nurul (glasses), Raka, Fajar, Daeng Arif (applicants); Ibu Sari, Pak Hadi, Mak Ijah, Pak Rahmat
+  (families); Bu Nur, Pak Budi (staff); Kiai Mansur (elder teacher, white peci and koko, dark sarung, always
+  with dignity, usually in the background). Draw them as faceless figures with their clothing colours and
+  skin tones.
+- Respect rules (section 2) apply in full: no figures in prayer, the mushaf closed on a rehal or held at
+  chest height, no contact between unrelated adult men and women, no assistive devices.
 
-| Role | Colours |
-| --- | --- |
-| Base neutrals | cream `#F7F1E3`, warm sand `#E9DCC3`, slate grey `#64748B`, soft charcoal `#334155` for lines |
-| Green family (home colour of the art) | sage `#9CB79A`, soft olive `#7D9471`, leaf `#4F8A5B`, deep pesantren green `#2F5D46` — on plants, sarung, kerudung, batik, painted walls |
-| Warm accents | muted terracotta `#C98B6B` (roof tiles, pots), soft gold `#D9B45A` (sunlight, brass, one batik line) |
-| Swappable accent (only one) | medium blue `#2563EB` on 1–3 small elements (a phone screen, a folder, a calendar block) |
-| Uniform | white shirts, navy (biru dongker) `#1E2A4A` trousers and skirts, black peci |
+## 5. Colour
 
-Greens stay muted (no neon green). No large areas of saturated colour, no rainbow palettes. The gold is a
-warm highlight, not a second accent.
+### Tokens
 
-## 4. Paintings (raster)
+Art never hard-codes a colour. Every fill and stroke is a CSS variable from this table, written with its
+light fallback so the file still looks right when opened on its own:
+`var(--art-brand-500,#3B82F6)`. The app defines the variables in `resources/css/art.css` (written by
+Claude at install), the light set on `:root` and the dark set under `.dark`. The brand scale follows the
+school's colour from settings (`--art-brand-N: var(--color-primary-N)`), so every school gets its own art
+(white label, D-075). Fallbacks use the default brand, blue.
 
-### Look: hand-painted storybook
+| Token | Use | Light (fallback) | Dark |
+| --- | --- | --- | --- |
+| `--art-brand-50` … `--art-brand-900` | the brand colour: roofs, doors, folders, screens, uniforms of objects, one or two key objects per scene | 50 `#EFF6FF`, 100 `#DBEAFE`, 200 `#BFDBFE`, 300 `#93C5FD`, 400 `#60A5FA`, 500 `#3B82F6`, 600 `#2563EB`, 700 `#1D4ED8`, 800 `#1E40AF`, 900 `#1E3A8A` | same variables (the app maps them to the school's scale) |
+| `--art-neutral-50` … `--art-neutral-900` | warm neutrals: walls, floors, furniture, paper, floor plates | 50 `#FAF8F4`, 100 `#F3EFE7`, 200 `#E7E0D2`, 300 `#D6CBB6`, 400 `#B9AA8E`, 500 `#968770`, 600 `#776A57`, 700 `#5B5143`, 800 `#3F3830`, 900 `#29241F` | 50 `#E8E2D6`, 100 `#D9D1C2`, 200 `#C2B8A5`, 300 `#A39883`, 400 `#857A67`, 500 `#6B6152`, 600 `#554D41`, 700 `#423B32`, 800 `#312C26`, 900 `#221F1B` |
+| `--art-leaf-300`, `--art-leaf-500`, `--art-leaf-700` | plants and trees only (not brand) | `#9CB79A`, `#4F8A5B`, `#2F5D46` | `#86A384`, `#457A50`, `#28503C` |
+| `--art-gold` | the **one** gold accent per image (a lamp, a star sticker, a bell, a sun glint) | `#D9B45A` | `#E2C273` |
+| `--art-navy` | uniform trousers and skirts, peci | `#1E2A4A` | `#2A3A63` |
+| `--art-skin-1` … `--art-skin-4` | skin, light to dark | `#F1C9A5`, `#D9A47A`, `#B57A52`, `#7E5236` | same |
+| `--art-ink` | the single outline colour, when a brief allows outlines | `#334155` | `#0F172A` |
+| `--art-shadow` | contact shadows (with opacity) | `#1F2937` | `#000000` |
 
-- Medium: soft **gouache and watercolour**, visible gentle brush texture, slightly uneven painted edges,
-  light paper grain inside the painted areas.
-- People are **stylised**: simple rounded faces, small dot or almond eyes, a short curved line for the
-  mouth, rosy cheeks, tiny or no nose stroke, no pores, wrinkles or hair strands; slightly chunky,
-  friendly proportions; simplified hands.
-- Soft, even morning light; gentle painted shadows; no hard highlights.
-- **Never**: photorealism, semi-realistic portraits, 3D/CGI/clay rendering, glossy plastic shading, anime
-  or manga, hard-edged vector clip-art, lens blur or depth-of-field effects.
+- **Three face tones**: take three steps of one scale: top = light step, left = +200, right = +400 (for
+  example brand top 300, left 500, right 700; neutral top 100, left 300, right 500). Stay inside one scale
+  per solid.
+- **Balance**: warm neutrals carry most of the image, the brand scale marks the important objects, leaf
+  greens for plants, **one** gold accent. No other hues, no rainbow, no neon.
+- **Light and dark**: one SVG serves both pages. On dark pages the app swaps the neutral, leaf, gold, navy,
+  ink and shadow tokens; the brand scale stays. Light page `#FFFFFF`, dark page `#111827` (`.dark` class on
+  `<html>`). The art must read on both: the floor plate and the outer shapes keep enough contrast against
+  both page colours (no near-white outer edge on light pages, no near-black one on dark pages), no glow or
+  halo. Section 11 is the prompt block for this.
+- **White-label check**: the demo page switches the brand between blue `#2563EB` and green `#005C2F`; the art
+  must look right with both, and with any other brand colour (the scale is derived with `color-mix()`).
 
-### Cast (keep the same people across images)
+## 6. Format: SVG with colour tokens
 
-Names are references for consistency only; never write them in an image. Skin tones are warm Indonesian
-tones and differ from person to person.
+- **Hand-built SVG geometry.** Codex may use an image model for a private concept sketch, but the delivered
+  file is drawn as SVG code (no tracing of raster images, no embedded bitmaps).
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" class="iso-NNN">` where NNN is the
+  brief ID. **No `width`/`height` attributes** (the app sizes the art). `viewBox` starts at `0 0`; `W` is a
+  multiple of 32 and `H` a multiple of 16 (the grid), as the class table below fixes per class.
+- **Colours by classes in one scoped `<style>`**: the SVG is inlined into the page by the app's `Art`
+  component, so every selector starts with the root class: `.iso-141 .n1{fill:var(--art-neutral-100,#F3EFE7)}`.
+  Short class names: `b0`…`b9` brand 50…900, `n0`…`n9` neutral, `l3 l5 l7` leaf, `g` gold, `u` navy,
+  `s1`…`s4` skin, `k` ink, `sh` shadow. Allowed colour values: `var(--art-…,#hex)`, `none`, `transparent`,
+  `url(#…)`; icons (class `icon`) may also use `currentColor` for the outline. No bare hex colour anywhere
+  else (not in attributes, not outside `var()`).
+- **ids** start with `iso-NNN-` (several SVGs share one page).
+- **Forbidden**: `<text>`, `<tspan>`, `<textPath>`, `<script>`, `<foreignObject>`, `<image>`, `<filter>`,
+  external `href`, `@import`, fonts, event handlers, animation (`<animate…>`, `@keyframes`, `animation`,
+  `transition`), gradients with more than two stops.
+- **Minified** (svgo default preset with `removeViewBox` off, or by hand), one-decimal coordinates at most.
+- **Budget per class, minified**, and the viewBox each class uses:
 
-| Name | Who | Look |
-| --- | --- | --- |
-| Aisyah | applicant girl, 12, Javanese | white kerudung, white school shirt, navy skirt, small sage-green backpack |
-| Raka | applicant boy, 12, Sundanese | short black hair, black peci, white shirt, navy trousers |
-| Nurul | applicant girl, 12, from Papua (Fakfak), darker brown skin | cream kerudung over curly hair at the hairline, white shirt, navy skirt, round glasses |
-| Fajar | applicant boy, 12, Chinese-Indonesian Muslim family, lighter skin | straight black hair, black peci, white shirt, navy trousers |
-| Daeng Arif | applicant boy, 12, Bugis | wavy hair, black peci, sarung in deep green check on pesantren scenes, white baju koko |
-| Ibu Sari | mother | white kerudung, soft sand-coloured long tunic |
-| Pak Hadi | father | short hair, black peci, batik-like shirt with an abstract sage and sand pattern |
-| Mak Ijah | grandmother | dark green long kerudung, kain batik in brown and cream, walks upright with a gentle smile |
-| Pak Rahmat | father, Minang | light grey peci, olive batik-like shirt, calm smile |
-| Bu Nur | school staff (ustadzah) | white kerudung, navy cardigan over a cream blouse, lanyard with a blank card |
-| Pak Budi | school staff (ustadz) | black peci, light batik-like shirt with an abstract pattern, glasses |
-| Kiai Mansur | elder teacher | white peci, white baju koko, dark green sarung, short grey beard, kind face; shown with dignity, usually in the background |
+| Class | Used for | viewBox | Budget |
+| --- | --- | --- | --- |
+| `hero` | home scenes (100–104) | `0 0 1280 800` | ≤ 60 KB |
+| `page` | page art beside a heading, guide covers (110–120) | `0 0 960 720` | ≤ 40 KB |
+| `step` | form steps (105–109) | `0 0 640 480` | ≤ 25 KB |
+| `module` | new-module art (174–185) | `0 0 640 480` | ≤ 25 KB |
+| `state` | errors and states (132–140), chat limit (173) | `0 0 640 512` | ≤ 20 KB |
+| `empty` | empty states (141–170) | `0 0 480 384` | ≤ 15 KB |
+| `icon` | feature icons (122–131), Asisten avatars (171–172) | `0 0 256 256` | ≤ 6 KB |
+| `share` | link-preview image (121) | `0 0 1200 630` (exempt from the grid rule) | SVG ≤ 60 KB; PNG and WebP 1200×630 ≤ 200 KB each |
 
-Not every image shows everyone. Mix the cast so that, across a page, families from different regions
-appear naturally.
+- **WebP only when an SVG cannot meet its budget** after honest simplification (fewer shapes, merged paths,
+  shorter coordinates). Then deliver `<name>.webp` (default blue brand) and `<name>-hijau.webp` (green brand
+  `#005C2F`) rendered from the SVG at twice the viewBox width (at most 1600 px), transparent, ≤ 3 × the SVG
+  budget, readable on both page colours, and say why in the pull request. Recolouring is lost, so this is the
+  last resort; icons never fall back.
+- **Checker**: `python3 ai/tools/check_assets.py NNN` checks the budget, the viewBox on the grid, the root
+  class, scoped colour classes with `--art-*` variables only, id prefixes, the forbidden elements, the
+  two-stop gradient limit and the WebP fallback rules (front matter `kind: iso`, `class`, `files`).
 
-### Rules for every painting
+## 7. Areas, sizes and file locations
 
-- **No text at all**: no letters, numbers, Arabic script, logos, watermarks, signatures, signboards with
-  writing. Screens, papers, cards and boards show only abstract blocks and lines.
-- **No school marks**: no badge on uniforms, no recognisable building, no flags.
-- Respect the rules in section 2.
-- Leave the empty area described in the brief really empty (the app puts text next to the image, never on it).
-- **Transparent** means real alpha with the painting as an isolated vignette with soft painted edges —
-  no paper texture or colour wash outside the subject, no drawn checkerboard. **White** means `#FFFFFF`.
-- **Reads on light and dark pages (D-083).** The app shows every image as delivered: no white plate, card or
-  tinted frame behind it in dark mode. So every new painting (briefs 036 onwards) is transparent and works on
-  `#FFFFFF` and on `#111827` alike: a soft painted outline in soft charcoal around every shape, outer edges
-  mid-toned (neither near-white nor near-black), no glow, halo or light rim. The prompt adds the block in §10.
+Codex delivers into `ai/generated/install/img/iso/<group>/<name>.svg`; Claude installs the originals into
+**`resources/img/iso/<group>/<name>.svg`** (the build minifies copies into `public/`, D-086) and the share
+image rasters into `public/assets/img/share/`. File names are lowercase Indonesian kebab-case exactly as the
+brief says.
 
-### Variants
+| Group (`<group>`) | Briefs | Shown at 360 px | Shown at 1280 px |
+| --- | --- | --- | --- |
+| `beranda` (home scenes, hero slides) | 100–104 | full width, about 340 px | 560–680 px wide, beside the heading |
+| `langkah` (form steps, "Cara mendaftar") | 105–109 | 160 px | 200–240 px |
+| `halaman` (page art, guides, share) | 110–121 | 280 px, above the heading | 360–480 px, beside the heading |
+| `ikon` (feature icons) | 122–131 | 48–64 px | 64–96 px |
+| `status` (errors and states) | 132–140 | 220 px | 280–320 px |
+| `kosong` (empty states) | 141–170 | 160 px | 200–240 px |
+| `asisten` (chat assistant) | 171–173 | avatar 32–56 px; state 200 px | same |
+| `modul` (new modules) | 174–185 | 180 px | 240–280 px |
 
-**From brief 036 on (D-083): `light` and `hijau` only.** New paintings read on both page colours (see "Rules
-for every painting"), so they get **no `-dark` and no `-dark-hijau` copy**; the brief's `variants:` line says
-`light, hijau`. The `-hijau` copy stays, because green schools need the green accent.
+The app shows each SVG through `resources/js/components/spmb/Art.tsx` (inlined, `aria-hidden="true"` when
+decorative, otherwise `role="img"` with the Indonesian alt text from the language file). Client-specific art
+(172) is installed from the client pack, never as generic art.
 
-Briefs 001–035 keep the variants they list. For those, unless the brief says otherwise:
+## 8. Visual rules for everything (D-070)
 
-| Variant | File suffix | How |
-| --- | --- | --- |
-| Light (default accent) | `<name>` | the painting |
-| Dark | `<name>-dark` | same painting on real transparency; outlines and light areas lifted slightly; a faint light rim around the subject so it reads on `#111827`. Never invert colours |
-| Green accent | `<name>-hijau` | edit of the light image: only the blue accent elements become leaf green `#1F7A45` (one tiny highlight may be soft yellow `#F2C94C`) |
-| Green accent, dark | `<name>-dark-hijau` | the dark variant with the same green edit |
+- **No eyebrows**, **no short decorative lines**, **no cards with a coloured top or side border**.
+- **Icons without backgrounds**: feature icons are isometric objects standing on their own small shadow;
+  never a tinted circle, square or tile behind them. UI icons stay Hugeicons in `currentColor`.
+- **Mobile and desktop**: every art reads at its 360 px size; touch targets around art at least 44 × 44 px.
 
-The app picks the variant itself (`illustration()` in `app/Helpers/ui_helper.php`): it looks for
-`<name>-<accent>.webp` and `<name>-dark(-<accent>).webp` next to `<name>.webp`; when no `-dark` file exists it
-shows the light (or `-hijau`) file on dark pages too, which is what D-083 relies on.
+## 9. Motion
 
-### Painted icons and step pictures (areas `ikon` and `langkah`)
+None in the art itself: no SMIL, no CSS animation, no script in an SVG. The three.js floating icons (D-082)
+are dropped; the app adds a **CSS hover lift** instead (`translateY(-4px)` and a slightly larger shadow,
+≤ 200 ms, off under `prefers-reduced-motion: reduce`), written by Claude in `resources/css/art.css`. Codex
+draws the contact shadow so that the lift reads naturally.
 
-Small paintings used like icons (D-082): home information cards, contact cards, the art buttons (049) and the
-"Cara mendaftar" steps. The app floats them with a small three.js tilt (`resources/js/ikon3d.js`).
+## 10. Base prompt block
 
-- One subject (an object, or an object with one small companion the brief names); **no people, hands or
-  faces**; no text; no brand or app logos.
-- Gentle three-quarter view from slightly above, light from the upper left, the same across a set.
-- **No ground, table or cast shadow** (the icon floats); at most a very faint contact shadow in step pictures.
-- Simple, bold shapes: icons must read at 48 px, step pictures at 128 px.
-- No circle, tile or shape behind the object (D-070: icons without backgrounds).
-
-### Sizes and budgets
-
-Generate at the generator's native shape. The **installed** file is trimmed and scaled:
-
-1. **Trim** to the painted subject: the bounding box of pixels with alpha > 8 (transparent images) or that
-   are not near-white (white images), plus a 2 % margin. The empty area of a hero is removed here — the page
-   layout already places the text beside the picture.
-2. **Use one crop box for all variants** of a painting (light, dark, hijau, dark-hijau), taken as the union
-   of their boxes, so the variants swap without a jump.
-3. **Scale down** so the longest side fits the limit below (Lanczos); never scale up.
-4. Save as WebP, quality 80–85, alpha kept.
-
-| Usage | Generate | Installed file (`public/assets/img/…`) | Longest side | Budget per file |
-| --- | --- | --- | --- | --- |
-| Public hero | landscape 1536×1024 | `hero/<name>.webp` | ≤ 1100 px | ≤ 220 KB |
-| Section illustration (beside a page heading) | square 1024×1024 | `section/<name>.webp` | ≤ 800 px | ≤ 140 KB |
-| Guide cover | landscape 1536×1024 | `guide/<name>.webp` | ≤ 1000 px | ≤ 180 KB |
-| Empty / success / error state | square 1024×1024 | `state/<name>.webp` | ≤ 480 px | ≤ 70 KB |
-| Painted icon | square 1024×1024 | `ikon/<name>.webp` | ≤ 512 px | ≤ 60 KB |
-| Step picture ("Cara mendaftar") | square 1024×1024 | `langkah/<name>.webp` | ≤ 640 px | ≤ 90 KB |
-| Share image (link previews) | landscape 1536×1024 | `share/<name>.webp` and `.jpg` | exactly 1200×630, centre crop, no trim | ≤ 180 KB |
-
-## 5. Vector assets (SVG)
-
-Patterns, dividers, button layers and loaders are drawn by hand in SVG code (no tracing of raster
-images, no embedded bitmaps).
-
-- Inspiration: Islamic geometry (eight-point star *khatam*, interlaced octagons, arches) and Indonesian
-  textile and craft motifs: **kawung**, **tumpal** (the triangle border of batik and songket), **ceplok**
-  grids, **mega mendung** clouds, bamboo **anyaman** weaving, banana and frangipani leaves.
-- Avoid **parang** and other motifs that were reserved for royal courts, the NU emblem, nine-star
-  arrangements, mosque/dome silhouettes, and anything in section 2.
-- Quiet: low contrast, open spacing, rounded joins. A pattern is texture, not a picture.
-- Technical: `viewBox` required; no `<text>`, `<script>`, `<foreignObject>`, `<image>`, external `href`,
-  fonts, filters that blur large areas, or inline event handlers; whole-pixel or one-decimal coordinates;
-  minified by hand or with `svgo` (default preset, keep `viewBox`).
-- Colour: masks use only `#000` fills on transparency (CSS colours them). Inline SVGs (loaders) use
-  `currentColor`.
-- Size: pattern tile ≤ 4 KB, divider ≤ 3 KB, button layer ≤ 6 KB, loader ≤ 4 KB.
-- Light and dark: one SVG serves both; the brief's CSS sets a different colour token or opacity under `.dark`.
-
-## 6. Visual rules for everything (D-070)
-
-These apply to every asset and to every demo or CSS file Codex delivers:
-
-- **No eyebrows**: no small uppercase or letter-spaced label above a heading.
-- **No short decorative lines**: no accent bar or short rule above or below a heading. Dividers in this
-  set span the full width of a section and are shapes, not thin lines.
-- **No cards with a coloured top or side border**: cards use a neutral full border and/or a soft shadow.
-- **Icons without backgrounds**: Lucide icons in `currentColor` sit directly next to text; never put a
-  tinted circle or square behind an icon, and never paint icon tiles.
-- **Motion**: welcome, but subtle (≤ 400 ms for interactions, slow loops ≥ 1.2 s), no flashing, no layout
-  shift, and **everything stops under `prefers-reduced-motion: reduce`**.
-- **Mobile and desktop**: check at 360 px and 1280 px; touch targets at least 44×44 px.
-
-## 7. Base style block for painting prompts
-
-Every painting prompt starts with this block, unchanged.
-
-```
-Hand-painted storybook illustration in soft gouache and watercolour, visible gentle brush texture,
-slightly uneven painted edges, light paper grain inside the painted areas. Stylised friendly characters
-with simple rounded faces, small dot eyes, rosy cheeks and simplified hands, like a modern Indonesian
-children's educational book. Not photorealistic, not semi-realistic, not 3D, not CGI, no glossy shading,
-no anime. Warm muted palette: cream, warm sand, slate grey, muted sage and leaf greens, a deep pesantren
-green, soft terracotta and a touch of soft gold, with ONE small accent in medium blue #2563EB. Soft even
-morning light. Modest Indonesian Muslim school life: girls in kerudung, boys in black peci. Absolutely no
-text, letters, numbers, Arabic script, calligraphy, logos, emblems, flags, signatures or watermarks anywhere.
-```
-
-## 8. Dark variant block
-
-Only for briefs 001–035 that list a `dark` variant. New briefs use §10 instead (D-083).
+Every brief's prompt starts with this block, unchanged. It is the design spec Codex follows when drawing
+the SVG (and the text for a concept sketch, if Codex makes one).
 
 ```
-Make the dark-mode version of exactly this illustration: same painting, composition, characters and
-colours, on a real transparent background (remove any white or paper background). Lift the outlines and
-light areas slightly and add a faint light rim around the subject so it reads well on a very dark navy
-page (#111827). Do not invert the colours. Still no text, letters or Arabic script anywhere.
+3D isometric vector illustration on a strict 2:1 isometric grid (floor tile 32 x 16 units), no
+perspective, vertical edges vertical, parallel edges parallel. Clean geometric shapes with gently rounded
+corners on furniture and figures. Flat shading with exactly three tones per solid: top face light, left
+face mid, right face dark; light always from the top left. Soft flat contact shadows under objects, offset
+to the bottom right. No outlines (or one thin ink outline only where the brief says so), no textures, no
+grain, no noise, no brush strokes, at most one soft two-stop gradient on a large face. The scene stands on
+its own floor plate floating on a transparent background, nothing cropped. Colours only from the SPMB art
+tokens: brand shades for the key objects, warm neutrals for most surfaces, leaf greens for plants, one
+small gold accent. Calm, tidy, welcoming Indonesian santri school life. Figures, when asked for, are simple
+and faceless (a plain rounded head with no eyes, nose or mouth), children 4 heads tall and adults 5 heads
+tall, modest dress: boys in baju koko or white shirt with black peci and sarung or long trousers, girls in
+long dresses with a jilbab. Absolutely no text, letters, numbers, Arabic script, calligraphy, logos,
+emblems, flags or signs with writing anywhere.
 ```
 
-## 9. Green accent block
+## 11. Dark-variant block
+
+Every brief's prompt has this block right after the base block, unchanged. There is no separate dark file.
 
 ```
-Edit this exact illustration. Keep everything identical — composition, characters, faces, poses, brush
-texture, colours and the background (keep real transparency if it is transparent). Change ONLY the small
-medium-blue (#2563EB) accent elements into a deep leaf green (#1F7A45) with the same painted gouache
-texture and shading; at most one tiny highlight may become soft yellow (#F2C94C). Do not recolour the navy
-uniforms, plants, skin, kerudung or sarung. Do not add anything. No text, letters, logos or symbols.
+One SVG serves light and dark pages: every colour is a var(--art-*) token with its light fallback, so the
+app can swap neutrals, leaf greens, gold, navy, ink and shadow for their dark values. Check the art on a
+white page (#FFFFFF) and on a very dark navy page (#111827) with the dark tokens: the floor plate and the
+outer shapes must stay clearly visible on both, with no near-white outer edge on the light page, no
+near-black outer edge on the dark page, and no glow, halo or light rim.
 ```
 
-## 10. Light-and-dark block (briefs 036 onwards)
+## 12. Checklist for Codex (every isometric brief)
 
-Every new painting prompt has this block right after the base style block (§7), unchanged. It replaces the
-separate dark variant (D-083).
+- [ ] Brief, sections 1–2 (identity and respect) and this guide read; the brief's composition followed, nothing added.
+- [ ] 2:1 grid, no perspective, light from the top left, three face tones per solid, soft contact shadows.
+- [ ] Faceless figures only where the brief asks; same proportions; modest dress; no figure in prayer.
+- [ ] No text, letters, numbers, Arabic-like marks, logos, emblems or flags (zoom in on screens, papers, boards).
+- [ ] Root `class="iso-NNN"`, `viewBox` of the class, no `width`/`height`; ids prefixed `iso-NNN-`.
+- [ ] Every colour is a scoped class with a `var(--art-…,#fallback)`; brand only on the key objects; one gold accent.
+- [ ] No textures, filters, animation, script, images or external references; gradients ≤ 2 stops.
+- [ ] Within the class budget after minifying (WebP fallback only as section 6 allows, and explained).
+- [ ] Demo page: looks right light and dark, brand blue and green, at the 360 px and 1280 px sizes of section 7.
+- [ ] `python3 ai/tools/check_assets.py NNN` passes.
 
-```
-Real transparent background (true alpha): no white, paper or colour background, no glow, no halo, no
-drawn checkerboard. The painting must read on a white page and on a very dark navy page (#111827) alike:
-give every shape a soft painted outline in soft charcoal, keep the outer edges mid-toned (neither
-near-white nor near-black) and do not add a light rim.
-```
+## 13. Kept SVG kit and legacy rules
+
+- **Patterns, dividers, special buttons, loader (015–018, 049)** keep their own rules from their briefs:
+  masks are `#000` on transparency painted with `var(--color-primary-*)`, inline loaders use `currentColor`,
+  budgets pattern tile ≤ 4 KB, divider ≤ 3 KB, button layer ≤ 6 KB, loader ≤ 4 KB. Motifs stay geometric or
+  botanical (kawung, tumpal, ceplok, mega mendung, anyaman, leaves; no parang, no mosque or dome
+  silhouettes, no nine-star arrangements). They are reviewed against this guide and redrawn isometric only if
+  they clash.
+- **013 (green accent) and 014 (dark copies)** only edit paintings; with the paintings superseded they have
+  nothing left to edit and stay for history and review.
+- The painting rules (gouache look, cast faces, `-dark`/`-hijau` WebP variants, raster sizes) are in the git
+  history of this file; they no longer apply to new work.

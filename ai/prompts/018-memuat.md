@@ -7,6 +7,8 @@ files: img/memuat/memuat.svg, img/memuat/memuat-kecil.svg, css/memuat.css
 status: done
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 018 — memuat (loading animation, SVG + CSS, no Lottie)
 
 ## Purpose

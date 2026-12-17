@@ -7,8 +7,10 @@ shape: landscape
 size: 1536x1024
 background: white
 variants: light
-status: done
+status: superseded
 ---
+
+> Status: superseded by [114](114-panduan-petugas.md) (D-135, isometric). Kept for history.
 
 # 011 — panduan-petugas
 

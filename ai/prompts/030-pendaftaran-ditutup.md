@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, dark, hijau, dark-hijau
 batch: paintings-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [136](136-pendaftaran-ditutup.md) (D-135, isometric). Kept for history.
 
 # 030 — pendaftaran-ditutup
 

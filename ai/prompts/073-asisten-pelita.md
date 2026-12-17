@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: asisten-chat
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [171](171-asisten-pelita.md) (D-135, isometric). Kept for history.
 
 # 073 — asisten-pelita
 

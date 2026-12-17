@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, dark, hijau, dark-hijau
 batch: paintings-pages
-status: done
+status: superseded
 ---
+
+> Status: superseded by [119](119-kartu.md) (D-135, isometric). Kept for history.
 
 # 026 — kartu
 

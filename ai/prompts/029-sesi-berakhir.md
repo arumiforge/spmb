@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, dark, hijau, dark-hijau
 batch: paintings-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [135](135-sesi-berakhir.md) (D-135, isometric). Kept for history.
 
 # 029 — sesi-berakhir
 

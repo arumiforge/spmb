@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states-2
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [165](165-kosong-berita.md) (D-135, isometric). Kept for history.
 
 # 076 — kosong-berita
 

@@ -1,7 +1,0 @@
-## Apa yang bisa Anda lakukan
-
-- Semua yang bisa dilakukan Admin Sekolah (lihat bagian di bawah).
-- Mengelola akun Super Admin lain.
-- Mewajibkan verifikasi dua langkah untuk peran tertentu.
-- Menyalakan atau mematikan fitur.
-- Mengatur cadangan data (fitur menyusul).

@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, dark, hijau, dark-hijau
 batch: paintings-pages
-status: done
+status: superseded
 ---
+
+> Status: superseded by [117](117-tanya-jawab.md) (D-135, isometric). Kept for history.
 
 # 024 — tanya-jawab
 

@@ -7,8 +7,10 @@ generate: landscape 1536x1152
 background: transparent
 variants: light, hijau
 batch: langkah
-status: done
+status: superseded
 ---
+
+> Status: superseded by [106](106-langkah-identitas.md) (D-135, isometric). Kept for history.
 
 # 047 — langkah-2
 
