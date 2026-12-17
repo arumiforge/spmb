@@ -10,6 +10,7 @@ import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 import { DocumentsPanel } from '@modules/Berkas/Pages/components/DocumentsPanel';
+import { MessagesTab } from '@modules/Pesan/Pages/registration/MessagesTab';
 
 import { ChangeActions } from './components/ChangeActions';
 import { DataTab } from './detail/DataTab';
@@ -27,6 +28,7 @@ const TAB_SLUGS = {
     documents: 'berkas',
     test: 'tes',
     history: 'riwayat',
+    messages: 'pesan',
     result: 'hasil',
     reregistration: 'daftar-ulang',
     payment: 'pembayaran',
@@ -46,7 +48,7 @@ function initialTab(available: TabKey[]): TabKey {
 /**
  * Registration detail for staff: header with class, wave and area badges, the actions the user may take,
  * possible duplicates, a new private link (shown once), WhatsApp buttons and tabs for data, documents, test,
- * history and the parts later stages fill in.
+ * history, WhatsApp messages (Pesan module) and the parts later stages fill in.
  */
 export default function Detail() {
     const props = usePage<DetailProps>().props;
@@ -58,6 +60,7 @@ export default function Detail() {
         documents,
         test,
         history,
+        messages,
         later,
         changes,
         duplicates,
@@ -73,6 +76,7 @@ export default function Detail() {
         ...(documents !== null ? (['documents'] as const) : []),
         ...(test !== null ? (['test'] as const) : []),
         'history',
+        ...(messages ? (['messages'] as const) : []),
         ...later.map((area) => area.key),
     ];
     const [tab, setTab] = useState<TabKey>(() => initialTab(tabs));
@@ -161,7 +165,7 @@ export default function Detail() {
                     <TabsList>
                         {tabs.map((key) => (
                             <TabsTrigger key={key} value={key} className="px-3">
-                                {t(`Pendaftar.tabs.${key}`)}
+                                {key === 'messages' ? t('Pesan.tab') : t(`Pendaftar.tabs.${key}`)}
                             </TabsTrigger>
                         ))}
                     </TabsList>
@@ -185,6 +189,11 @@ export default function Detail() {
                 <TabsContent value="history">
                     <HistoryTab history={history} />
                 </TabsContent>
+                {messages && (
+                    <TabsContent value="messages">
+                        <MessagesTab messages={messages} />
+                    </TabsContent>
+                )}
                 {later.map((area) => (
                     <TabsContent key={area.key} value={area.key}>
                         <LaterTab area={area} />
