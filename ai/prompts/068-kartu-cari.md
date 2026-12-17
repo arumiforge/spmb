@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [139](139-kartu-cari.md) (D-135, isometric). Kept for history.
 
 # 068 — kartu-cari
 

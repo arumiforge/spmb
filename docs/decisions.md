@@ -1,7 +1,7 @@
 # Decision Log
 
 Append only: a new decision gets the next number; a decision that no longer holds is superseded by a new one and
-then removed from this file (numbers are never reused). The rewrite decisions D-164…D-174 set the stack and the
+then removed from this file (numbers are never reused). The rewrite decisions D-164…D-179 set the stack and the
 multi-school model; the earlier decisions below are the ones still in force, condensed to the behaviour they fix.
 
 Retired numbers (superseded by the rewrite, never reuse): D-001, D-002, D-004, D-006, D-007, D-010, D-011, D-016, D-018,
@@ -873,3 +873,99 @@ Decision:
   container.
 Consequences: Every new session gets the right tools from the branch it starts on; the environment's own script field
 stays a bootstrap (`docs/cloud-environment.md`).
+
+## D-175 — pnpm, an image built in CI, all cores in use (2026-12-17)
+Status: accepted (owner, 2026-12-17, during stage R1). Extends D-164 and D-172.
+Context: The owner's server stack uses pnpm. The application image is built in CI and pulled from GHCR; the servers
+only run containers. The application may use asynchronous work and several CPU cores.
+Decision:
+- **pnpm only, never npm**: the version is pinned in `package.json` (`"packageManager": "pnpm@x.y.z"`, 12.29.0 at
+  R1) and `pnpm-lock.yaml` is the lock file. CI, the Dockerfile and the cloud setup script read that field, so one
+  edit (or one Renovate PR) moves every place. `package-lock.json` is never committed.
+- **Image**: the Dockerfile has a Composer stage, a `node:<NODE_VERSION>-alpine` stage that installs the pinned pnpm
+  and runs `pnpm install --frozen-lockfile && pnpm run build`, and a FrankenPHP final stage. CI builds it, scans it
+  (Trivy) and pushes `ghcr.io/arumiforge/spmb:<sha12>` from `main`; servers pull and run it and never build.
+- **Cores and async**: Octane runs FrankenPHP workers per CPU by default (`OCTANE_WORKERS`, `--max-requests` 500);
+  slow work goes to queued jobs on Valkey (several worker processes, Horizon from a later stage); tests run in
+  parallel on every core (D-176).
+Consequences: Skills, docs and CI say pnpm; a session that finds `npm` in a command replaces it.
+
+## D-176 — Test databases: one central per worker, shared template, schools cloned on demand (2026-12-17)
+Status: accepted (stage R1). Implements `docs/rewrite-plan.md` §9.2.
+Decision:
+- `TEST_DB_PREFIX` (environment or `.env`, default `spmb_test`; agent worktrees use `spmb_test_<label>`). Parallel
+  worker n (`TEST_TOKEN`, 1 when not parallel) gets its own central database `<prefix>_<n>`, rebuilt once per worker
+  process; all workers share `<prefix>_reference` (pending migrations only) and the tenant template
+  `<prefix>_template`, rebuilt only when the hash of `database/migrations/tenant` (stored as the database comment)
+  changes. School databases are `<prefix>_<n>_s_<slug>`, dropped at worker start and cloned from the template on
+  demand; `school('a')` reuses school A (host `a.test`) and empties its tables at first use in each test.
+- Missing databases are created by the tests themselves (role with `CREATEDB`); a PostgreSQL advisory lock per
+  template stops parallel workers racing. A database flagged `IS_TEMPLATE` is unflagged before a rebuild.
+- Each test runs inside a transaction on `central`; school databases hold real commits (isolation needs them).
+- Valkey: prefix `spmb:test:<prefix>_<n>:` per worker, its own keys removed at start (SCAN + UNLINK), never FLUSHDB.
+- `composer test` = Pest `--parallel` on all cores; `composer test:affected [-- base]` maps changed files to tests
+  (shared ground such as `config/`, `routes/`, `app/Tenancy`, `database/migrations` runs the full suite);
+  `composer test:isolation` runs `tests/Isolation`. A route-coverage test fails when a new route has no isolation
+  case or central entry.
+
+## D-177 — Composer in a cloud session: GitHub-only packages from git (2026-12-17)
+Status: accepted (stage R1). Extends D-174.
+Context: The network proxy of a Claude cloud session answers 403 to GitHub archive downloads (`api.github.com/…/
+zipball`, `codeload.github.com`) but allows `git` over HTTPS. Composer falls back to a git clone for packages that
+list a source, but a package that ships only a dist archive (`phpstan/phpstan`) cannot be installed, so
+`composer install` fails on a fresh session.
+Decision: `scripts/composer-seed-github.php` reads `composer.lock`, and for each package without a source whose dist
+is a GitHub zipball it fetches the locked commit with git and writes the archive into Composer's file cache under the
+key Composer looks up (`<name>/<sha1(url)>.zip`). `.claude/cloud/setup.sh` runs it before `composer install`; it is
+harmless elsewhere (cached packages are skipped). CI and the image build download normally.
+Consequences: A fresh cloud session installs without manual steps; when Composer changes its cache key the script
+needs the same change (it fails loudly, the install then stops on that package).
+
+## D-178 — Tenancy wiring: own `IdentifySchool` middleware, UUID v7 schools, template provisioning (2026-12-17)
+Status: accepted (stage R1). Implements D-165 and `docs/rewrite-plan.md` §2–§3.
+Decision:
+- spatie/laravel-multitenancy 4 provides the current-school container and the switch tasks; the school is resolved by
+  SPMB's global `IdentifySchool` middleware with `DomainSchoolFinder` (spatie's `tenant_finder` stays null because its
+  lookup is skipped for console-run tests). Central hosts (`CENTRAL_DOMAINS`, default `localhost,127.0.0.1`) have no
+  school; a host in central `domains` makes that school current; any other host gets a neutral 404 page "Sekolah tidak
+  ditemukan" before any route runs. The school is forgotten before and after every request and on Octane's
+  end-of-request events, so a worker never carries a school into the next request.
+- `schools.id` is a UUID v7; `schools.status` is `text` + `CHECK` from the `SchoolStatus` enum; `schools.database_name`
+  holds the database until `school_databases` (host/port per school) arrives with the central panel.
+- Switch tasks: `SwitchSchoolDatabaseTask` (tenant connection → the school's database; without a school the tenant
+  connection refuses to connect), `PrefixCacheTask` (Valkey prefix `spmb:<env>:` + cache prefix `<school uuid>:`, or
+  `central:`), `PrefixStorageTask` (disk `school` rooted at `schools/<school uuid>/`), stubs `ScopePennantTask` and
+  `SetLocaleAndTimezoneTask` (filled in R2/R3). Queued jobs are school-aware by default.
+- `SchoolDatabaseManager` clones `CREATE DATABASE … TEMPLATE <template>` (names validated `^[a-z0-9_]+$`, quoted) and
+  rebuilds the template when the tenant-migration hash changes. Commands: `spmb:install [--demo]` (central and
+  reference migrations, template; demo schools `demo-satu` on `satu.localhost` and `demo-dua` on `dua.localhost`;
+  idempotent), `spmb:school:create <slug> <name> --domain=…` (row, clone, migrate, domains, Super Admin invite stub for
+  R5), `spmb:school:migrate [slug…]`.
+- `/up` answers on central hosts without touching the database or Valkey (container health check). The internal
+  `/_probe` route exists only in `local` and `testing`.
+Open: suspended and archived schools are still served (subscription gate, R9); maintenance connection is derived from
+`central` at runtime (a named `maintenance` connection can come with R2).
+
+## D-179 — Image, CI and Renovate details (2026-12-17)
+Status: accepted (stage R1). Implements D-173 and D-175.
+Decision:
+- Image `FROM dunglas/frankenphp:<FRANKENPHP_VERSION>-php<PHP_VERSION>` (1.14.1-php8.5 at R1) with pdo_pgsql, redis,
+  intl, zip, gd, bcmath, pcntl, opcache, exif; Composer stage (no dev, authoritative class map), Node Alpine + pnpm
+  assets stage, runtime as uid 1000 with code read-only (only `storage/` and `bootstrap/cache/` writable). Octane
+  FrankenPHP worker mode on HTTP :8000 (no ACME); workers default to the CPUs the container is limited to
+  (`OCTANE_WORKERS` overrides), `OCTANE_MAX_REQUESTS` 500; the entrypoint runs `php artisan optimize` at start
+  (`SPMB_OPTIMIZE=false` skips it); HEALTHCHECK on `/up`.
+- CI (`.github/workflows/ci.yml`): `versions` (reads `stack.env`), `lint`, `test` on PHP 8.5 plus a non-blocking PHP
+  8.6 run (PostgreSQL 18 on tmpfs with fsync, synchronous commit and full-page writes turned off by `ALTER SYSTEM`,
+  because service containers take no command; Valkey 9.2), `js` (pnpm build), `audit` (`composer audit`,
+  `pnpm audit --prod --audit-level high`), `image` (buildx, `/up` smoke test with no database, Trivy HIGH/CRITICAL,
+  unfixed ignored, `.trivyignore` entries need a reason and expiry), `publish` (only on `main`, pushes the scanned
+  image as `ghcr.io/arumiforge/spmb:<sha12>`; the only job with `packages: write`). `commit-policy.yml` unchanged.
+- Renovate (`.github/workflows/renovate.yml`, `renovate.json`): Mondays early morning WIB and on demand, token
+  `RENOVATE_TOKEN` (fine-grained PAT of `arumiforge`, `arumiforge/spmb` only, Contents + Pull requests + Workflows
+  read/write), author Arumi Studios, no dashboard issue; one weekly PR for non-major updates, one PR per major and per
+  PHP minor (the stack moves by decision), Docker digests pinned, regex managers for `stack.env` and Dockerfile
+  `ARG …_VERSION`, lock-file maintenance on the first Monday of the month; skips with a notice while the secret is
+  missing.
+- Local: `compose.dev.yaml` (app, PostgreSQL, Valkey), started with
+  `docker compose --env-file stack.env --env-file .env -f compose.dev.yaml up --build`.

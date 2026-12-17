@@ -13,6 +13,8 @@ variants: light (+ dark where the original has a dark version)
 status: requested
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 013 — aksen-hijau (green-accent versions of 001–012)
 
 ## Purpose

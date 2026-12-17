@@ -1,0 +1,52 @@
+name: Renovate
+
+# Weekly dependency updates under the Arumi Studios account (D-003, D-173; docs/rewrite-plan.md §11).
+# Repository config: renovate.json. Commits are made through git (not the GitHub API) with the Arumi Studios
+# identity, so the commit policy accepts them and no bot becomes a contributor.
+#
+# Secret RENOVATE_TOKEN: fine-grained personal access token of the arumiforge account, limited to arumiforge/spmb,
+# with Contents, Pull requests and Workflows read/write (Metadata read is implied). Without it the run is skipped.
+
+on:
+  schedule:
+    # Monday 03:17 WIB (Sunday 20:17 UTC).
+    - cron: '17 20 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    name: renovate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check token
+        id: token
+        env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: |
+          if [ -z "$RENOVATE_TOKEN" ]; then
+            echo "::notice title=Renovate skipped::Repository secret RENOVATE_TOKEN is not set; no dependency updates this run."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Renovate
+        if: steps.token.outputs.present == 'true'
+        uses: renovatebot/github-action@v48.0.3
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          RENOVATE_REPOSITORIES: arumiforge/spmb
+          RENOVATE_GIT_AUTHOR: Arumi Studios <arumiforge@gmail.com>
+          RENOVATE_PLATFORM_COMMIT: disabled
+          RENOVATE_ONBOARDING: 'false'
+          RENOVATE_REQUIRE_CONFIG: required
+          LOG_LEVEL: info

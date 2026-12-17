@@ -1,68 +1,60 @@
 # Third-Party Notices
 
-SPMB is proprietary software of Arumi Studios (see [LICENSE](LICENSE)). It uses
-the third-party components below, each under its own licence. Their licence
-texts ship with the packages (`vendor/<package>/LICENSE`, `node_modules/<package>/LICENSE`).
+SPMB is proprietary software of Arumi Studios (see [LICENSE](LICENSE)). It is offered as a service and never
+distributed. It uses the third-party components below, each under its own licence. Their licence texts ship with the
+packages (`vendor/<package>/LICENSE`, `node_modules/<package>/LICENSE`).
 
-Refresh this list when dependencies change:
-`composer licenses --no-dev` and `npx license-checker --production --summary`.
+Refresh this list when dependencies change: `composer licenses --no-dev` and `pnpm licenses list --prod`.
+Allowed: MIT, BSD, Apache-2.0, ISC; mPDF (GPL-2.0-only) is the one approved exception (D-164); ask before anything
+else.
 
 ## PHP (Composer, production)
 
 | Package | Licence |
 | --- | --- |
-| codeigniter4/framework | MIT |
-| codeigniter4/shield | MIT |
-| codeigniter4/settings | MIT |
-| codeigniter4/translations | MIT |
-| chillerlan/php-qrcode | MIT / Apache-2.0 (dual) |
-| chillerlan/php-settings-container | MIT |
-| dflydev/dot-access-data | MIT |
-| league/commonmark | BSD-3-Clause |
-| league/config | BSD-3-Clause |
-| laminas/laminas-escaper | BSD-3-Clause |
+| laravel/framework, laravel/octane, laravel/tinker, laravel/prompts, laravel/serializable-closure | MIT |
+| laravel/laravel (application skeleton: `app/`, `bootstrap/`, `config/`, `public/index.php`, `artisan`) | MIT |
+| spatie/laravel-multitenancy, spatie/laravel-package-tools | MIT |
+| brick/math, nesbot/carbon, carbonphp/carbon-doctrine-types, ramsey/uuid, ramsey/collection | MIT |
+| guzzlehttp/guzzle, guzzlehttp/promises, guzzlehttp/psr7, guzzlehttp/uri-template | MIT |
+| league/flysystem, league/flysystem-local, league/mime-type-detection, league/uri, league/uri-interfaces | MIT |
+| monolog/monolog, psy/psysh, nunomaduro/termwind, dragonmantank/cron-expression, egulias/email-validator | MIT |
+| doctrine/inflector, doctrine/lexer, dflydev/dot-access-data, fruitcake/php-cors, graham-campbell/result-type, voku/portable-ascii | MIT |
+| symfony/* (clock, console, css-selector, error-handler, event-dispatcher, finder, http-foundation, http-kernel, mailer, mime, polyfills, process, psr-http-message-bridge, routing, string, translation, uid, var-dumper and contracts) | MIT |
+| psr/* (clock, container, event-dispatcher, http-client, http-factory, http-message, log, simple-cache) | MIT |
+| league/commonmark, league/config, laminas/laminas-diactoros, nikic/php-parser, tijsverkoyen/css-to-inline-styles, vlucas/phpdotenv | BSD-3-Clause |
 | nette/schema, nette/utils | BSD-3-Clause (dual-licensed with GPL; used under BSD-3-Clause) |
-| paragonie/constant_time_encoding | MIT |
-| pragmarx/google2fa | MIT |
-| setasign/fpdf | MIT |
-| phpoffice/phpspreadsheet | MIT |
-| maennchen/zipstream-php, markbaker/complex, markbaker/matrix, composer/pcre, psr/simple-cache | MIT |
-| psr/event-dispatcher, psr/log | MIT |
-| symfony/deprecation-contracts, symfony/polyfill-ctype, symfony/polyfill-mbstring, symfony/polyfill-php80 | MIT |
+| phpoption/phpoption | Apache-2.0 |
 
-Development-only Composer packages (PHPUnit, PHP CS Fixer, Faker, ...) are MIT or
-BSD-3-Clause and are not deployed (`composer install --no-dev`).
+Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
+driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
+(`composer install --no-dev`).
 
-## Frontend (npm, added with the phase 1 UI)
+## Frontend (pnpm, build time only)
+
+No frontend package ships in the running image yet: the build output (`public/build`) is produced in CI.
 
 | Package | Licence | Note |
 | --- | --- | --- |
-| flowbite | MIT | Open-source components |
-| tailwindcss, @tailwindcss/cli | MIT | Build tool |
-| esbuild | MIT | Build tool |
-| lucide-static | ISC | Lucide icons; only the SVG paths of the icons we use are copied into `app/Helpers` at development time (D-070) |
-| three | MIT | three.js, bundled into `public/build/ikon3d.js` for the 3D painted icons on the home page (D-082) |
-| simple-icons | CC0-1.0 | Brand marks of social networks; only the paths of the icons in use are copied into `app/Helpers` at development time (D-081). Brand names and logos stay trademarks of their owners and are used only to link to the school's own accounts |
-| svgo | MIT | Development only: minifies SVG files for the public folder (D-086) |
-| apexcharts | ApexCharts licence (v4+) | **Verify** the current terms on apexcharts.com: v4 is free only below a revenue threshold for the licensee; buy a licence if Arumi Studios or a client exceeds it, or switch charts library |
-| @fontsource/noto-sans-arabic | OFL-1.1 (SIL Open Font License; package MIT) | Noto Sans Arabic font files, copied into `public/build/fonts/` for the Arabic website (D-109). The font may be bundled and served with the product; it is not sold on its own and keeps its name and licence |
-| qr-scanner (nimiq) | MIT | Camera QR scanning for test attendance (phase 3, `resources/js/scanner.js`) |
+| vite, rolldown, laravel-vite-plugin, @laravel/multiplex, concurrently | MIT | Build tools |
+| tailwindcss, @tailwindcss/vite, @tailwindcss/oxide | MIT | CSS build |
+| lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
+| other transitive build helpers | MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD, BlueOak-1.0.0 | `pnpm licenses list` |
 
 ## Server images and tools (not distributed with the product)
 
-The Docker images are built on the server from these public base images and packages; they are installed
-on servers that Arumi Studios operates, not shipped to clients as software.
+The application image is built in CI and pulled from GHCR (D-175); it runs on servers that Arumi Studios operates.
 
 | Component | Licence | Use |
 | --- | --- | --- |
-| PHP (`php:8.5-fpm` image) | PHP License (see php.net/license) | Runtime of the `app` image |
-| Nginx (`nginx:1.28-alpine` image) | BSD-2-Clause | Web server of the `web` image |
-| MySQL 8.4 (`mysql:8.4` image) | GPL-2.0 with the Universal FOSS Exception | Separate database service; the app talks to it over the network only |
-| Node.js 24 (`node:24` image) | MIT | Asset build stage only; not in the running images |
-| Composer 2 (`composer:2` image) | MIT | Dependency install stage only |
-| Docker Engine, Compose plugin | Apache-2.0 | Server runtime (`deploy/server/setup.sh`) |
-| cloudflared | Apache-2.0 | Cloudflare Tunnel on the host |
-| Cockpit | LGPL-2.1-or-later | Browser console on the host |
+| FrankenPHP (`dunglas/frankenphp` image), Caddy | MIT, Apache-2.0 | Web server and PHP runtime of the `app` image (Octane worker mode) |
+| PHP | PHP License 3.01 | Runtime |
+| Node.js (`node:<NODE_VERSION>-alpine` image), pnpm | MIT | Asset build stage only; not in the running image |
+| Composer 2 | MIT | Dependency install stage only |
+| PostgreSQL (`postgres` image) | PostgreSQL License | Database service |
+| Valkey (`valkey/valkey` image) | BSD-3-Clause | Cache, sessions, queues |
+| Trivy, Renovate | Apache-2.0, AGPL-3.0 | CI tools only (D-173); not part of SPMB |
+| Docker Engine, Compose plugin, cloudflared | Apache-2.0 | Server runtime |
 
 ## Commercial
 
@@ -75,8 +67,8 @@ on servers that Arumi Studios operates, not shipped to clients as software.
 
 | Data | Source | Note |
 | --- | --- | --- |
-| National SD/MI list (`app/Modules/Referensi/Database/Data/sekolah-sd-mi/`) | Public school reference data (Kemendikdasmen / Kemenag), compiled by Arumi Studios | Public data, no personal data (D-058) |
-| National region list (`app/Modules/Referensi/Database/Data/wilayah/`) | [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) `db/wilayah.sql`, codes and names per Kepmendagri No 300.2.2-2138 Tahun 2025; MIT, Copyright (c) 2025 cahya dsn | Converted by `scripts/wilayah.mjs` (codes and names only); public data, no personal data (D-111). The MIT licence text follows below. |
+| National SD/MI list (brought back from the `react` branch in stage R6) | Public school reference data (Kemendikdasmen / Kemenag), compiled by Arumi Studios | Public data, no personal data (D-058) |
+| National region list (brought back from the `react` branch in stage R6) | [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) `db/wilayah.sql`, codes and names per Kepmendagri No 300.2.2-2138 Tahun 2025; MIT, Copyright (c) 2025 cahya dsn | Codes and names only; public data, no personal data (D-111). The MIT licence text follows below. |
 
 ### cahyadsn/wilayah (MIT)
 
@@ -100,35 +92,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-## CodeIgniter application starter
-
-Files under `app/Config/`, `app/Controllers/BaseController.php`, `public/index.php`,
-`spark`, `preload.php` and `phpunit.dist.xml` originate from the CodeIgniter 4
-application starter and remain available under its MIT licence:
-
-```
-The MIT License (MIT)
-
-Copyright (c) 2014-2019 British Columbia Institute of Technology
-Copyright (c) 2019-present CodeIgniter Foundation
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 ```

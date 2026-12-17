@@ -46,11 +46,18 @@ The `.githooks/commit-msg` hook rejects these locally and
 
 ## 4. Before committing
 
-- `composer test` and `composer lint` pass (or say clearly which failed and why).
+- `composer test` and `composer lint` pass; `pnpm run build` when frontend files changed (or say clearly which
+  failed and why). Use pnpm, never npm (D-175).
 - Docs updated per the `spmb-docs` skill when behaviour, config or schema changed.
-- No secrets, `.env`, uploaded applicant files, or `writable/` content staged.
-- Flowbite Pro source is never copied wholesale; only adapted markup in `app/Views`.
+- No secrets, `.env`, uploaded applicant files, or `storage/` content staged.
+- Pro kit source (`pro/`) is never published or copied wholesale; only adapted components.
 
-## 5. Pull requests
+## 5. Push and CI
 
-Fill `.github/pull_request_template.md`. Body ends with the checklist — no AI footer.
+Push with `git push -u origin <branch>` (retry network errors with backoff), then start `scripts/ci-wait.sh` as one
+background command and fix forward if CI turns red.
+
+## 6. Pull requests
+
+Fill `.github/pull_request_template.md`. Body ends with the checklist — no AI footer. Open the PR into `main` after
+the first push; only Arumi Studios merges.

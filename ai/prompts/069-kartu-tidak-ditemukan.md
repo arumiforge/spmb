@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [140](140-kartu-tidak-ditemukan.md) (D-135, isometric). Kept for history.
 
 # 069 — kartu-tidak-ditemukan
 

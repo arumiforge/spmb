@@ -23,8 +23,8 @@ leave it in a state the next session (possibly another account) can pick up.
    git config user.email "arumiforge@gmail.com"
    git config core.hooksPath .githooks
    ```
-   Run `composer install` if `vendor/` is missing. In cloud sessions MySQL does not
-   survive an idle container: if `mysqladmin ping` fails, run `service mysql start`.
+   Run `composer install` and `pnpm install` if `vendor/` or `node_modules/` is missing. In cloud sessions
+   PostgreSQL and Valkey do not survive an idle container: run `spmb-services` (prints both states).
 3. **Read context, in order**: `CLAUDE.md` → `docs/next-session.md` (the stage to do) → `docs/progress.md` → latest
    `docs/interview/round-NN.md` → last entries of `docs/decisions.md`.
 4. **Claim work**: check *Active work* in `progress.md` and open PRs. Never
@@ -62,9 +62,10 @@ the same conversation. If a stage turns out too big, end at a clean point and ha
 ## Environment differences between accounts
 
 Each account sets up its cloud environment once from `docs/cloud-environment.md`: the setup
-script lives in the repository (`.claude/cloud/setup.sh`, PHP 8.5.13+, Node 24, MySQL, demo install)
-and the environment only runs it. If a session fails to start with "Setup script failed", or
-`php -v` is older than 8.5.13, the account still has an old inline script: follow that page.
+script lives in the repository (`.claude/cloud/setup.sh`: PHP, Node, pnpm, PostgreSQL, Valkey and FrankenPHP at
+the versions in `stack.env`, demo install) and the environment only runs it. If a session fails to start with
+"Setup script failed", or `php -v` is older than `stack.env` says, the account still has an old inline script:
+follow that page.
 
 Other per-account settings are not in the repo; mention them in *Blockers* when they block work:
 - GitHub must be connected with access to `arumiforge/spmb`.

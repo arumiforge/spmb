@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states-2
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [168](168-kosong-statistik.md) (D-135, isometric). Kept for history.
 
 # 079 — kosong-statistik
 

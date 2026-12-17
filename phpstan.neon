@@ -1,0 +1,20 @@
+# Larastan at the highest level (docs/rewrite-plan.md §9.1). No baseline: fix the finding, or ignore a single line
+# with its identifier and a reason: // @phpstan-ignore argument.type (why it is safe)
+#
+# tests/ is not analysed: Pest declares `$this` in test closures as Pest's TestCall instead of Tests\TestCase, so
+# every `$this->get(...)` would be reported. PHPStan stubs cannot fix it (stub validation does not see vendor classes).
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - bootstrap/app.php
+        - bootstrap/providers.php
+        - config
+        - database
+        - routes
+        - scripts/test-affected.php
+    tmpDir: build/phpstan
+    treatPhpDocTypesAsCertain: false

@@ -13,7 +13,7 @@ gates · 12 Risks · 13 Stage table · 14 Conventions for stage sessions.
 ## 1. Stack and versions
 
 Checked against Packagist, npm, git tags, Docker Hub and the projects' own sites on 2026-12-17. `stack.env` holds the
-runtime versions; Composer and npm lock files hold the rest; Renovate keeps both current (D-173).
+runtime versions; `composer.lock` and `pnpm-lock.yaml` hold the rest; Renovate keeps both current (D-173).
 
 | Part | Version (2026-12-17) | Licence | Note |
 | --- | --- | --- | --- |
@@ -427,7 +427,7 @@ GitHub Actions: `postgres:18` service (command `-c fsync=off -c synchronous_comm
 tmpfs), `valkey/valkey:9.2` service, PHP from `stack.env` via setup-php, Node from `stack.env`. Jobs: lint (Pint,
 Larastan, Rector dry run, ESLint, Prettier, typecheck), test (Pest parallel + isolation), test-php-next (PHP 8.6,
 `continue-on-error: true`), js (Vitest, build incl. SSR), browser (Pest browser on a built app), audit (composer
-audit, npm audit --omit=dev), image (build the Docker image, Trivy scan high/critical fail, push to GHCR on `main`
+audit, pnpm audit --prod), image (build the Docker image, Trivy scan high/critical fail, push to GHCR on `main`
 only), commit policy.
 
 ## 10. Servers and deploy (D-172)
@@ -479,7 +479,7 @@ Staging uses about half of these. Only `app` publishes `127.0.0.1:<port from /op
   issues). Security updates (Renovate vulnerability alerts) may come any day.
 - A Renovate PR is merged by Arumi Studios only after CI is green; majors get a short session that reads the upgrade
   guide and records a decision when behaviour changes.
-- Gates in CI (§9.4): composer audit and npm audit (high/critical fail), Trivy (high/critical fail, `.trivyignore`
+- Gates in CI (§9.4): composer audit and pnpm audit (high/critical fail), Trivy (high/critical fail, `.trivyignore`
   with a reason and an expiry date per entry), Larastan max, tests, isolation suite, commit policy.
 - PHP 8.6 job stays non-blocking until a decision moves the stack.
 

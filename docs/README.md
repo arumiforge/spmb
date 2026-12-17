@@ -1,7 +1,7 @@
 # SPMB Documentation
 
 School admission system (Sistem Penerimaan Murid Baru) by Arumi Studios, offered as a service to many schools from
-one application. First school: **SMP NU Al Ma'ruf Kudus**. Rebuilt on a new stack (D-164…D-174, `rewrite-plan.md`).
+one application. First school: **SMP NU Al Ma'ruf Kudus**. Rebuilt on a new stack (D-164…D-179, `rewrite-plan.md`).
 
 Documentation is written in English. User-facing guides for each role are in Indonesian and live inside the app:
 `/panduan` for applicants and parents, `/admin/panduan` for staff (D-097).
@@ -16,11 +16,12 @@ Documentation is written in English. User-facing guides for each role are in Ind
 | [project-brief.md](project-brief.md) | The first school's brief, summarised in English |
 | [requirements.md](requirements.md) | Functional and non-functional requirements, roles |
 | [data-dictionary.md](data-dictionary.md) | Every table and column of the school's data model; rewritten for PostgreSQL in stage R2 |
+| [development.md](development.md) | Local setup, databases, commands, tests (Pest on template databases, isolation suite), lint, Docker compose |
 | [cloud-environment.md](cloud-environment.md) | Claude Code cloud environment for any Claude account; setup script in `.claude/cloud/`, versions in `../stack.env` (D-174) |
 | [coordination.md](coordination.md) | Parallel work: coordinator, sub-agents in worktrees, workflow mode, parallel coordinator sessions, 250k context limit (D-114, D-173) |
 | [interview/](interview/) | Requirements interview, one file per round |
 
-New documents come with their stage: `servers.md` (S1), `development.md` (R1), module notes (with each module).
+New documents come with their stage: `servers.md` (S1), module notes (with each module).
 
 Related: [`../CLAUDE.md`](../CLAUDE.md) (agent rules), [`../ai/`](../ai/) (Codex briefs for illustrations and visuals),
 [`../CHANGELOG.md`](../CHANGELOG.md).

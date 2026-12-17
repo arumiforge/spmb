@@ -1,3 +1,0 @@
-## Bagian utama
-
-Teks utama.

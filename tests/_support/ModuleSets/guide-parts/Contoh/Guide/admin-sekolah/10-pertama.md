@@ -1,3 +1,0 @@
-## Bagian pertama tambahan
-
-Teks.

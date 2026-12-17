@@ -1,0 +1,68 @@
+# Local development stack only (never used on a server; servers run the CI image, D-172).
+#
+#   cp .env.example .env && php artisan key:generate   # once
+#   docker compose --env-file stack.env --env-file .env -f compose.dev.yaml up --build
+#
+# stack.env supplies the image versions, .env the database credentials; the app container gets .env and talks to
+# the `postgres` and `valkey` services. Published on 127.0.0.1 only; FORWARD_APP_PORT, FORWARD_DB_PORT and
+# FORWARD_VALKEY_PORT change the host ports (8000, 5432, 6379) when they are taken.
+
+name: spmb-dev
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+        NODE_VERSION: ${NODE_VERSION:-26}
+        FRANKENPHP_VERSION: ${FRANKENPHP_VERSION:-1.14.1}
+    image: spmb:dev
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      REDIS_HOST: valkey
+      REDIS_PORT: "6379"
+    ports:
+      - "127.0.0.1:${FORWARD_APP_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-18}
+    environment:
+      # The development role is the cluster's superuser, so tests can create their databases.
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_DATABASE:-spmb_central}
+    # Development only: durability traded for speed.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:${VALKEY_VERSION:-9.2.2}
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${FORWARD_VALKEY_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

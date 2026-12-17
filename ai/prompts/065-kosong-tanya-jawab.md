@@ -7,8 +7,10 @@ generate: square 1024x1024
 background: transparent
 variants: light, hijau
 batch: kosong-states
-status: requested
+status: superseded
 ---
+
+> Status: superseded by [160](160-kosong-tanya-jawab.md) (D-135, isometric). Kept for history.
 
 # 065 — kosong-tanya-jawab
 

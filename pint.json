@@ -1,0 +1,31 @@
+{
+    "$schema": "https://raw.githubusercontent.com/laravel/pint/main/schema.json",
+    "preset": "laravel",
+    "exclude": [
+        "bootstrap/cache",
+        "build",
+        "clients",
+        "node_modules",
+        "pro",
+        "storage"
+    ],
+    "rules": {
+        "declare_strict_types": true,
+        "strict_comparison": true,
+        "strict_param": true,
+        "ordered_imports": {
+            "sort_algorithm": "alpha",
+            "imports_order": ["class", "function", "const"]
+        },
+        "global_namespace_import": {
+            "import_classes": true,
+            "import_constants": false,
+            "import_functions": false
+        },
+        "fully_qualified_strict_types": true,
+        "no_unused_imports": true,
+        "void_return": true,
+        "modernize_types_casting": true,
+        "use_arrow_functions": false
+    }
+}

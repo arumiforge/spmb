@@ -7,6 +7,8 @@ files: img/pemisah/pemisah-lengkung.svg, img/pemisah/pemisah-tumpal.svg, img/pem
 status: done
 ---
 
+> Status: kept, review against the isometric style (D-135, `ai/style-guide.md` §13).
+
 # 016 — pemisah (full-width section dividers)
 
 ## Purpose
