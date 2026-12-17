@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Isolation;
+
+/**
+ * Every route must appear here (rewrite plan §9.3). RouteCoverageTest fails for a route in neither list.
+ *
+ * - CENTRAL: platform routes served only on central hosts (or framework routes without school data).
+ * - CASES: school routes, each with the isolation test that proves another school's data stays out.
+ *
+ * Keys are "<METHOD> <uri>" as Laravel lists them (uri without the leading slash, `/` for the root).
+ */
+final class RouteCoverage
+{
+    /** @var array<string, string> route => why it is central */
+    public const array CENTRAL = [
+        'GET /' => 'platform landing page (middleware `central`)',
+        'GET up' => 'health check, no data',
+    ];
+
+    /** @var array<string, string> route => isolation test file */
+    public const array CASES = [
+        'GET _probe' => 'tests/Isolation/OctaneLoopTest.php',
+    ];
+}
