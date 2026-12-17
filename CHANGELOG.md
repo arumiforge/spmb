@@ -207,6 +207,26 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
     for applicants in three languages. Demo: five score components and draft scores for children already present.
   - Playwright `nilai.e2e.test.mjs`: seat → Hadir → Isi Nilai → Setujui → Umumkan → status page, score pages at
     1280 and 360 px, Panitia refused on Persetujuan Nilai.
+- Overhaul stage 15, re-registration and parent interview (D-126, D-127, D-160…D-163), with three sub-agents:
+  module DaftarUlang ("Daftar Ulang dan Wawancara"), tables `reregistrations` and `reregistration_documents`,
+  permissions `daftar-ulang.view` and `daftar-ulang.setujui`.
+  - Lookup by registration number or card QR (camera, typed, USB scanner), only children with an accepted and
+    announced result, with a plain reason otherwise; re-registrations in progress to resume.
+  - Workspace with Ringkasan, Berkas Asli and extension tabs (interview now; payment and equipment placeholders for
+    stages 16–17 through `WorkspaceTab` and `Pages/workspace/registry.tsx`); separate statuses for re-registration,
+    documents and interview; start, confirm with proof number `DU-<year>-<NNNN>`, confirm with an exception
+    (Admin Sekolah, reason), withdraw, cancel, reopen, notes; every change in history and the audit log.
+  - Paper originals per Daftar Berkas type: received, given back, cleared with a reason, note, who and when; the
+    documents status becomes "lengkap" by itself.
+  - Interview tab for users given `wawancara.view`/`wawancara.edit` per person: occupation, education, income as an
+    amount or a band (never both) with known / no income / unknown / not applicable, dependants, notes; draft and
+    resume, finish, reopen, exception. Income never in exports, lists, the dashboard, the proof, audit values or
+    other users' pages. Pengaturan → Wawancara for the occupation, education and income band lists.
+  - Proof of re-registration PDF without interview answers; Data Daftar Ulang with filters, counts and an XLSX
+    download without economic data; "Daftar ulang" card on the dashboard.
+  - Guides for Panitia, Admin Sekolah, Pimpinan and the new Pewawancara guide (read by users with the interview
+    permission, D-163), one section for applicants in three languages. The registration detail's "Daftar ulang" tab
+    opens the workspace.
 
 ### Changed
 - Stage 10: no admin page renders a PHP view any more. The PHP layouts, partials, module panels, the Referensi

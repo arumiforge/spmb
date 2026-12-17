@@ -6,6 +6,7 @@ exports, and which role guides cover it.
 
 | Module | Doc |
 | --- | --- |
+| DaftarUlang | [daftar-ulang.md](daftar-ulang.md) (re-registration, parent interview, proof PDF) |
 | Analitik | [analitik.md](analitik.md) (visitor statistics) |
 | Asisten | [asisten.md](asisten.md) ("Tanya Asisten" help widget, AI connections) |
 | Berkas | [berkas.md](berkas.md) |

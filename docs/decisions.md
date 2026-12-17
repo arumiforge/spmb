@@ -1068,3 +1068,81 @@ Decision:
   result area follows visibility (`Libraries\PublishedResult`), not the raw `registrations.result_status`; cards and
   `/kartu/<token>` never show results. Outcome codes cannot be changed or removed once in use.
 Consequences: WhatsApp notices of a result (stage 14) hook into the publish step (`Services\ResultPublisher`).
+
+## D-160 — Stage 15 choices for re-registration (2026-12-17)
+Status: accepted (overhaul stage 15; refines D-127, D-130, D-156)
+Context: Stage 15 builds re-registration (Daftar Ulang) with three sub-agents (D-114), in parallel with stage 14
+(WhatsApp). Payments (stage 16) and equipment (stage 17) must plug into the same workspace later.
+Decision:
+- New module `DaftarUlang` ("Daftar Ulang dan Wawancara", requires Pendaftaran and Pengumuman), sidebar group
+  "Daftar Ulang"; tables `reregistrations` (status mirrors `registrations.reregistration_status`) and
+  `reregistration_documents` (paper originals, a row only once something is recorded).
+- **Who may re-register** (`Libraries\Eligibility`, the one rule for lookup, workspace, lists and dashboard): a
+  registration that is not cancelled or deleted, whose admission result has a placed outcome
+  (`Pengumuman.placedOutcomes`) and is visible to the applicant (attached to a visible result announcement, D-156).
+  Staff never re-register a child whose parents have not been told.
+- Permissions per D-130: `daftar-ulang.proses` (lookup, workspace, originals, start/confirm/withdraw/cancel, notes;
+  Admin Sekolah, Panitia), `daftar-ulang.view` (Data Daftar Ulang and its download; also Pimpinan),
+  `daftar-ulang.setujui` (confirm despite open conditions, exempt the interview, reopen; Admin Sekolah only).
+- Lookup by registration number (exact, case-insensitive) or the card QR (`/kartu/<token>` or the token; never
+  NIK/NISN), with a plain reason for staff when a child cannot re-register yet.
+- Statuses stay separate (D-127): re-registration, documents (`administration_status`: lengkap when every required
+  type of Daftar Berkas has a received original; a returned original still counts; `ditutup` is never recomputed),
+  interview, payment and equipment. Every change goes through `RegistrationStatus::change` (history) and the audit log.
+- Flow: belum → dalam_proses (start, or the first original received) → sudah (confirm). Confirming with open
+  conditions (missing originals + every tab's `blockers()`) needs `daftar-ulang.setujui` and a reason (stored as
+  `exception_reason`). Withdraw (mengundurkan_diri) and cancel (batal) from belum/dalam_proses with a reason; reopen
+  back to dalam_proses with a reason (setujui). Originals are read-only after a withdrawal or cancellation.
+- Proof number `DU-<start year>-<NNNN>` from the locked counter row `proof:<academic_year_id>`; never reused, kept when
+  reopened and confirmed again.
+- **Workspace extension point**: core tabs Ringkasan and Berkas Asli; every other area is a class implementing
+  `Libraries\WorkspaceTab` listed in `Config/WorkspaceTabs.php` (key, component, label, order, visible, status,
+  props, blockers) with its React component in `Pages/workspace/registry.tsx`. Stage 15 ships the interview tab
+  (order 30) and placeholders for payments (40) and equipment (50); stages 16 and 17 replace them. A tab's status and
+  blockers show to everyone in the workspace, its props only when visible, so they carry no restricted data.
+- The registration detail's "Daftar ulang" tab links to the workspace.
+Consequences: stage 16 implements "sudah while instalments are open" (D-127 setting) as its tab's `blockers()`.
+"Re-registration confirmed → WhatsApp message" is a follow-up for stage 14's sending module.
+
+## D-161 — Stage 15 choices for the parent interview and income (2026-12-17)
+Status: accepted (overhaul stage 15; refines D-126, D-130)
+Decision:
+- The interview is a tab of the workspace, sent only to users holding the per-user `wawancara.view` (read only) or
+  `wawancara.edit`; no role has them, not even Super Admin (D-130). Its routes refuse users without them. Exempting
+  the interview is `daftar-ulang.setujui` (it reveals no answers).
+- Per guardian: occupation (list or "lainnya" text), education, income status (known, no_income, unknown,
+  not_applicable), for "known" either a monthly amount (whole Rupiah) or a band, never both (browser sends only the
+  chosen kind; `Services\IncomeRules` refuses both and clears values for other statuses), dependants (0–30); notes.
+  A deceased guardian without answers starts as not_applicable; guardians with nothing filled get no row.
+- Draft/resume: "Simpan draf" (belum → dalam_proses, started_at, interviewer) keeps whatever is filled; "Selesai"
+  needs a status for every guardian and a value for "known", then locks the form; "Buka lagi" (edit, with a reason)
+  returns to dalam_proses; the exception sets pengecualian_disetujui with a reason. Only eligible registrations.
+- Privacy: the interview tables are not Auditable; the interview audit events carry only the marker `diubah` per
+  changed field (all income columns folded into `income`), never values; registration history holds status changes
+  only. Income, occupation, education and dependants never appear in exports, lists, the dashboard, the proof PDF,
+  WhatsApp texts or props of users without the permission (leak test `DaftarUlangIncomeLeakTest`).
+- Pengaturan → Wawancara (`pengaturan.pendaftaran`) keeps the occupation, education and income band lists: add,
+  rename, order, switch off; delete only while unused.
+- `interview_guardians.income_status` stays NOT NULL DEFAULT `unknown` (data move of stage 3): a draft saved before a
+  status is chosen reads as "Tidak tahu".
+
+## D-162 — Stage 15 choices for the proof, lists and dashboard (2026-12-17)
+Status: accepted (overhaul stage 15; refines D-127)
+Decision:
+- Proof PDF (`daftar-ulang.proses`) only when re-registration is "sudah": school identity from settings, proof
+  number, confirmation date, child (name, number, accepted class, wave, year, masked NISN), paper originals
+  received/returned, the status of every workspace tab (`WorkspaceTabs::all()`, so payments and equipment appear
+  when stages 16–17 land), officer, notes, exception reason, signature line; no interview answers. No-store.
+- Data Daftar Ulang lists exactly the eligible children of a year: class = the accepted class, filters per wave,
+  class and each status, search, counts per status for the whole year. The XLSX download (audited as
+  `reregistrations_exported`) carries identity and statuses only: no economic data, notes or reasons.
+- Dashboard card "Daftar ulang" for `daftar-ulang.view` or `.proses` (counts per status, interviews finished);
+  the lookup link only with `.proses`.
+
+## D-163 — Guides for the interviewer (2026-12-17)
+Status: accepted (overhaul stage 15; refines D-097, D-130)
+Decision: Guide roles in `Panduan/Config/Roles.php` may list `permissions`; a user holding any of them reads that
+guide as their own. The new "Pewawancara" guide is read by users with `wawancara.view` or `wawancara.edit`. An
+interviewer also needs a role that opens Daftar Ulang (`daftar-ulang.proses`, e.g. Panitia) to reach the tab.
+Applicants get one section in their guide: after being accepted they come to school with the card and the original
+documents.
