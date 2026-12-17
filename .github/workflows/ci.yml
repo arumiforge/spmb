@@ -23,7 +23,7 @@ env:
 jobs:
   versions:
     name: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       php: ${{ steps.stack.outputs.PHP_VERSION }}
       php_next: ${{ steps.stack.outputs.PHP_NEXT_VERSION }}
@@ -52,7 +52,7 @@ jobs:
   lint:
     name: lint
     needs: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -89,7 +89,7 @@ jobs:
   test:
     name: ${{ matrix.name }}
     needs: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
@@ -186,7 +186,7 @@ jobs:
   js:
     name: js
     needs: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -209,7 +209,7 @@ jobs:
   audit:
     name: audit
     needs: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -237,7 +237,7 @@ jobs:
   image:
     name: image
     needs: versions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -310,7 +310,7 @@ jobs:
     name: publish
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [lint, test, js, audit, image]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: write
