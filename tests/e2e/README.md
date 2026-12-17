@@ -92,6 +92,18 @@ settings, the decide dialog and the status page with the result (no browser erro
 screenshots `hasil-seleksi-*.png`). Finally the demo Panitia gets "akses ditolak" (403) on Hasil Seleksi. It needs the
 demo install, uses 3 of the 5 status lookups a minute, and registers a new child each run.
 
+`pesan.e2e.test.mjs` (stage 14) registers a Kelas Reguler child. Signed in as the demo Admin Sekolah, it writes a
+template `Uji <word>` on Templat Pesan with the "Sisipkan" buttons (`{nama}`, `{nomor}`), checks the live example and
+saves it switched on. On Kirim Pesan it picks that template and the child (search by number), checks the preview (one
+child, the child's own message) and sends now after the confirm dialog. The send-out page lists the message; after
+`php spark pesan:kirim` (run by the test in the project root) it says "Terkirim", and so does the Pesan tab of the
+registration. At 1280 and 360 px it opens Templat Pesan, its form, the four steps of Kirim Pesan, Riwayat Pesan, the
+send-out page and the Pesan tab (no browser errors, nothing wider than the screen; screenshots `pesan-*.png`). The demo
+Panitia opens Kirim Pesan but gets "akses ditolak" (403) on Templat Pesan. Its `before()` runs the Pesan demo seeder
+(the "Uji coba" driver unless one is chosen, and the starting templates on), and it stops when Kirim Pesan does not
+say "Mode uji coba", so it never sends a real message. When `php spark` cannot reach the app's database, set
+`E2E_NO_SPARK=1`: the seeder and the worker step are skipped. Each run makes a new template and child.
+
 ## Run locally
 
 1. Demo data on the database the app uses (a scratch database or the development one):
@@ -129,6 +141,8 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
   1280/360 px, Panitia access.
 - `hasil-seleksi.e2e.test.mjs` — decide → approve → attach to a result announcement → status page, result pages
   at 1280/360 px, Panitia access.
+- `pesan.e2e.test.mjs` — template → Kirim Pesan (picked child) → worker → Terkirim on the send-out page and the
+  Pesan tab, message pages at 1280/360 px, Panitia access.
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step, and
