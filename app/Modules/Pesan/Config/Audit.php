@@ -39,6 +39,8 @@ return [
         'is_active'    => 'Templat menyala',
         'driver'       => 'Layanan',
         'fonnteDevice' => 'Nomor WhatsApp pengirim',
+        'token'        => 'Token Fonnte',
+        'webhook'      => 'Alamat laporan status',
         'batchSize'    => 'Pesan per putaran',
         'pauseSeconds' => 'Jeda antarpesan (detik)',
         'maxAttempts'  => 'Percobaan paling banyak',

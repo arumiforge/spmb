@@ -1113,3 +1113,20 @@ Decision:
   (`ResultPublisher::publishResults`) queue a message only when the module is on, a provider is connected and
   the event's template is active. Queuing runs after the registration or publication is saved and never throws
   into it (D-125).
+
+## D-159 — Stage 14 details: templates, Fonnte statuses, webhook (2026-12-17)
+Status: accepted (overhaul stage 14; refines D-157, D-158)
+Decision:
+- Templates: the code is an ASCII slug of the name (`pesan_umum`, `pesan_umum_2`, at most 40 characters, unique
+  also against deleted rows) and never changes. One active template per automatic event: switching one on
+  switches the other off (logged). A body, or switching on an old body, with a placeholder outside the list is
+  refused with the names of the codes.
+- Fonnte send: `state` is read before `status`. Refusals "disconnected device" and rate limits, HTTP 5xx/429,
+  timeouts and unreadable answers are retried; "token invalid", "input invalid", "target invalid", "insufficient
+  quota", other reasons and other 4xx answers are final. Saving Fonnte needs the device number; a token with
+  spaces or over 200 characters is refused. The token is logged only as "[disembunyikan]".
+- Webhook statuses: sent/terkirim/success → sent, delivered/received/diterima → delivered,
+  read/dibaca/seen/played → read, failed/gagal/invalid/expired/error → failed; anything else is logged only.
+  Statuses move forward only, with one exception: a failure reported after "sent" and before "delivered" marks
+  the message failed, so staff can send it again; after delivered or read it is only logged. A body over 64 KB
+  answers 413; a switched-off module answers 404 (its routes are not loaded).

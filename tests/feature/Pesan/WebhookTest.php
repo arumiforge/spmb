@@ -155,4 +155,15 @@ final class WebhookTest extends CIUnitTestCase
         $this->assertSame(NotificationModel::FAILED, model(NotificationModel::class, false)->find($queued)['status']);
         $this->assertSame(3, self::events());
     }
+
+    public function testFailureAfterSentMarksFailedButNotAfterDelivered(): void
+    {
+        $sent = $this->message('777', NotificationModel::SENT);
+        $this->hook(['device' => self::DEVICE, 'id' => '777', 'status' => 'failed'])->assertStatus(200);
+        $this->assertSame(NotificationModel::FAILED, model(NotificationModel::class, false)->find($sent)['status']);
+
+        $delivered = $this->message('778', NotificationModel::DELIVERED);
+        $this->hook(['device' => self::DEVICE, 'id' => '778', 'status' => 'failed'])->assertStatus(200);
+        $this->assertSame(NotificationModel::DELIVERED, model(NotificationModel::class, false)->find($delivered)['status']);
+    }
 }

@@ -121,7 +121,11 @@ final class WebhookService
     {
         $current = (string) $message['status'];
 
-        if ((NotificationModel::RANK[$target] ?? -1) <= (NotificationModel::RANK[$current] ?? -1)) {
+        // A failure reported after "sent" (accepted by the provider, not yet delivered) still counts, so staff
+        // can send it again (D-159); after delivered or read it is only logged.
+        $lateFailure = $target === NotificationModel::FAILED && $current === NotificationModel::SENT;
+
+        if (! $lateFailure && (NotificationModel::RANK[$target] ?? -1) <= (NotificationModel::RANK[$current] ?? -1)) {
             return;
         }
 
