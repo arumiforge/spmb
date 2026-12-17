@@ -1,0 +1,66 @@
+# Build context for the application image (Dockerfile). Keep it small and free of secrets and Pro source.
+
+# Version control, tooling, agents
+.git
+.github
+.githooks
+.claude
+.codex
+.cursor
+.idea
+.vscode
+.zed
+.editorconfig
+.phpunit.cache
+.phpunit.result.cache
+.pest
+.php-cs-fixer.cache
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+auth.json
+backups
+*.key
+
+# Dependencies and build output (rebuilt inside the image)
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+public/frankenphp-worker.php
+bootstrap/cache/*.php
+
+# Not part of the running app
+docs
+pro
+clients
+ai
+tests
+scripts
+build
+coverage
+*.md
+compose*.yaml
+Dockerfile
+.dockerignore
+.trivyignore
+renovate.json
+stack.env
+phpunit.xml
+phpstan.neon*
+pint.json
+rector.php
+
+# Runtime data (directories are recreated in the image)
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+storage/logs/*
+storage/pail
+*.log
