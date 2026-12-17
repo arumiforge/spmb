@@ -12,11 +12,10 @@ sessions cooperate. The repository is the only shared memory (`.claude/skills/sp
 | Arumi Studios | The user | Answers questions, merges the batch PR into `main` |
 
 **Shared files** (coordinator only): `docs/progress.md`, `CHANGELOG.md`, `docs/decisions.md` (and the
-next D-number), `docs/requirements.md`, `docs/roadmap.md`, `docs/architecture.md`, `docs/README.md`,
-`ai/README.md`, `composer.json`/`composer.lock`, `package.json`/`package-lock.json`,
-`app/Config/AuthGroups.php` (+ `tests/unit/AuthGroupsTest.php`), `resources/icons.json` and
-`app/Helpers/lucide_icons.php`, `.github/`, `.claude/`. The coordinator also hands out migration timestamps
-(each agent gets its own minute, `tests/unit/MigrationTimestampsTest.php` rejects duplicates).
+next D-number), `docs/requirements.md`, `docs/roadmap.md`, `docs/rewrite-plan.md`, `docs/README.md`,
+`ai/README.md`, `composer.json`/`composer.lock`, `package.json`/`package-lock.json`, the permission registry
+(`PermissionRegistry` and its test), `resources/icons.json`, `stack.env`, `.github/`, `.claude/`. The coordinator
+also hands out migration timestamps (each agent gets its own hour inside the stage's `2027_01_<nn>_…` range).
 A sub-agent that needs a change in one of these says so in its report instead.
 
 ## Procedure
@@ -40,7 +39,7 @@ A sub-agent that needs a change in one of these says so in its report instead.
    Then `git worktree remove ../spmb-a1 && git branch -d <agent-branch>` (its `spmb_test_a1*` databases
    can stay; the next run with that label empties them).
 5. **End of wave.** The coordinator applies the reported shared-file changes in one commit, runs
-   `composer test` (full suite, all cores, ~75 s), `composer lint`, `npm run build`, pushes, and starts
+   `composer test` (full suite, all cores), `composer lint`, `npm run build`, pushes, and starts
    `scripts/ci-wait.sh` as one background command. Next wave starts right away; if CI turns red, fix
    forward with a small commit on the batch branch (never revert other agents' work silently).
 6. **Batch PR.** One PR from the batch branch into `main` (template in `.github/`), opened after the first
@@ -49,6 +48,23 @@ A sub-agent that needs a change in one of these says so in its report instead.
 Separate cloud sessions (several accounts) follow the same rules: one coordinator session owns the
 batch branch and the shared files; worker sessions push their own branch and open a PR into the batch
 branch, which the coordinator merges under the same merge rule.
+
+## Rewrite rules (D-173)
+
+- **Commands**: `composer test` is Pest in parallel on PostgreSQL template databases (`docs/rewrite-plan.md` §9);
+  stage R1 defines the exact scripts and updates this page. Sub-agent worktrees get their own test databases (`spmb_test_<label>_<n>`).
+- **Workflow mode**: when a stage needs more fan-out than waves of three, the coordinator may switch to a workflow
+  coordinator mode (a multi-agent workflow) instead of single sub-agents. The rules stay: one coordinator, disjoint
+  file lists, shared files only by the coordinator, the merge rule, full suite and CI per wave.
+- **Context limit**: every job (the session, a sub-agent, a workflow agent) must fit in **250k tokens** of context.
+  Size tasks to fit: split by sub-module or page group (e.g. public vs staff pages of one module), give each task
+  only the files and decisions it needs, and have agents report briefly. A job that runs out of room stops at a clean
+  point and reports what is left.
+- **Parallel coordinator sessions**: `docs/next-session.md` may hand out two or three stages at once (the "Parallel
+  with" column of the stage table). Each session gets reserved D-numbers, a migration timestamp range
+  (`2027_01_<stage>_HHMMSS`) and a disjoint file list; only one of them may edit permissions and shared config (named
+  in the prompt); each merges `origin/main` before its last push and resolves conflicts in shared docs by keeping
+  both sides' lines. Each opens its own PR into `main`.
 
 ## Coordinator prompt template
 
@@ -88,5 +104,5 @@ notes / shared-file changes for the coordinator.
 
 - Every route has a permission test (allowed role, denied role, guest); breadcrumbs on admin pages;
   responsive 360 → 1920 px; UI text per `spmb-copy`; personal data rules per `spmb-module`.
-- Tests must not depend on order: database tests use `FastDatabase`, services and the session are
-  fresh for every test (`docs/development.md`).
+- Tests must not depend on order: every test starts from the template database and fresh services
+  (`docs/rewrite-plan.md` §9).
