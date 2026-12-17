@@ -1,7 +1,7 @@
 # Decision Log
 
 Append only: a new decision gets the next number; a decision that no longer holds is superseded by a new one and
-then removed from this file (numbers are never reused). The rewrite decisions D-164…D-200 set the stack and the
+then removed from this file (numbers are never reused). The rewrite decisions D-164…D-202 set the stack and the
 multi-school model; the earlier decisions below are the ones still in force, condensed to the behaviour they fix.
 
 Retired numbers (superseded by the rewrite, never reuse): D-001, D-002, D-004, D-006, D-007, D-010, D-011, D-016, D-018,
@@ -1039,3 +1039,17 @@ Decision:
 - Until then `renovate.json` holds both (`allowedVersions` on `php` 8.0–8.5 and `postgres` 10–18); Renovate PRs that
   propose them are closed. When a threshold is reached, a short session removes the rule, lets Renovate open the
   update, reads the upgrade notes and merges after CI is green.
+
+## D-202 — Dependency Dashboard, Node in its own PR, a weekly report session (2026-12-18)
+Status: accepted (owner, 2026-12-18). Changes D-173 ("dashboard issue off") and D-179.
+Context: The first weekly Renovate PR showed only Node's release notes: they filled the PR body limit, so the notes of
+Laravel and the other packages were cut. Nobody read the notes to see what SPMB should adopt or adjust.
+Decision:
+- **Dependency Dashboard on**: one GitHub issue "Dependency Dashboard", opened by the Renovate run under the
+  `arumiforge` account (no bot contributor), lists open, pending and held updates; ticking a box makes the next run
+  create or rebase that PR.
+- **Node in its own PR** ("Node runtime"), like PHP, so the weekly group PR has room for the package release notes.
+- **Weekly report session**: a scheduled Claude cloud session every Monday 05:37 WIB (after the Renovate run at 03:17
+  WIB) reads the open Renovate PRs, their release notes and CI, and reports to the owner: what is new, what SPMB
+  could adopt (new features, deprecations, upgrade guides), what breaks, and which PRs are ready to merge. It only
+  reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session.

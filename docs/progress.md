@@ -43,6 +43,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
 3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
 
+- Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
+  05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
   in `renovate.json` and take the update.
 
