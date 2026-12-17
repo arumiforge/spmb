@@ -100,12 +100,12 @@ RUN groupadd --gid "${APP_GID}" spmb \
     && chmod 0755 /usr/local/bin/spmb-entrypoint \
     && chown -R spmb:spmb storage bootstrap/cache /config /data
 
-USER spmb
+USER ${APP_UID}:${APP_GID}
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl --fail --silent --show-error --max-time 4 http://127.0.0.1:8000/up > /dev/null || exit 1
+    CMD ["curl", "--fail", "--silent", "--show-error", "--max-time", "4", "--output", "/dev/null", "http://127.0.0.1:8000/up"]
 
 ENTRYPOINT ["spmb-entrypoint"]
 CMD ["octane"]
