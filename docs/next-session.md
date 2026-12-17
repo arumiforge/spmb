@@ -1,83 +1,59 @@
 # Next session
 
-The rewrite starts with **two coordinator sessions in parallel** (D-173): **R1** (foundation) and **S1** (server
-pre-flight, read-only). Start them after the owner has merged the stage R0 PR into `main`. Paste one block into each
-new session; each does its own stage and stops (D-138). R1 writes the next prompts (R2 ∥ R3 ∥ R4) into this file;
-S1 adds only its findings to `docs/progress.md`.
+After the owner merges the stage R1 PR into `main`, three coordinator sessions may run **in parallel** (D-173):
+**R2** (platform core backend), **R3** (frontend foundation) and **R4** (PDF service). S1 (server pre-flight,
+read-only) can run at any time with its earlier prompt (it owns D-180…D-182, `docs/servers.md`,
+`scripts/server-preflight.sh`). Paste one block per new session; each does its own stage and stops (D-138).
+Shared docs (progress, CHANGELOG, decisions): merge `origin/main` before the last push and keep every session's lines.
+Lock files: never hand-merge; after merging `origin/main`, regenerate (`composer update --lock`, `pnpm install`).
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.
-
-Stage: rewrite R1 — foundation (docs/rewrite-plan.md §13 row R1; §2, §3, §6.1, §9, §11; D-164, D-165, D-173, D-174).
-Base: origin/main. Work on your session branch; push after the first commit and open the PR into main right away.
-Never merge it.
-
-The previous system is NOT in main: it lives only on the read-only `react` branch (plan §8; no tag, never merged,
-never pushed to). Read what you reuse with `git show origin/react:<path>`. main still holds an older CodeIgniter
-version: delete it, do not port anything from it.
-PARALLEL RUN: S1 (server pre-flight) runs at the same time. Decisions: you own D-175…D-179 (S1 owns D-180…D-182).
-Migration timestamps: 2027_01_01_HHMMSS only. You are the only session that edits composer/npm manifests and
-lock files, .github/, .claude/, stack.env, CLAUDE.md and the permission registry. S1 owns docs/servers.md and
-scripts/server-preflight.sh: do not create or delete them. Shared docs (progress, CHANGELOG, decisions): merge
-origin/main before your last push and keep both sessions' lines.
-
-Scope (plan §13 R1):
-1. Delete the old code (keep docs/, pro/, clients/, .claude/, .githooks/, scripts/agent-worktree.sh,
-   scripts/ci-wait.sh, LICENSE, THIRD_PARTY_NOTICES.md, AGENTS.md; replace ai/ with `git checkout origin/react -- ai`;
-   art, icons and frontend kits come from `react` in R3). Rewrite AGENTS.md and README.md for the new stack.
-   Laravel 13 skeleton (laravel/laravel, PHP 8.5) in its place; composer.json proprietary, package.json UNLICENSED.
-2. Octane + FrankenPHP config (worker mode, auto-HTTPS off); connections central / reference / tenant (PostgreSQL),
-   Valkey for cache, session, queue (prefix per school); spatie/laravel-multitenancy 4 with DomainSchoolFinder and
-   switch tasks (database, cache prefix, PrefixStorageTask; stubs for Pennant/locale tasks), migrations in
-   database/migrations/{central,reference,tenant}; command `spmb:school:create` (template DB clone, tenant migrate,
-   invite stub) and `spmb:install --demo` (two demo schools on two local hosts).
-3. Pest 5 parallel on template databases (§9.2), first isolation tests (DB, cache, files, queued job, Octane-style
-   loop over two schools), Larastan max, Pint, Rector; composer scripts test, test:affected, lint.
-4. CI (.github/workflows/ci.yml): PostgreSQL 18 + Valkey 9.2 services, versions from stack.env, lint, test,
-   non-blocking PHP 8.6 job, audits, Docker image build + Trivy; keep commit-policy.yml. Renovate workflow +
-   renovate.json under the Arumi Studios identity (D-173; the owner adds RENOVATE_TOKEN).
-5. Dockerfile skeleton (FrankenPHP image, versions from stack.env as build args) + compose.dev.yaml; `/up` answers.
-6. Cloud setup verified on the Laravel path: run `bash .claude/cloud/setup.sh` after composer.json changes and see
-   it green; update docs/cloud-environment.md (drop the old-code path from the text), CLAUDE.md "Commands", and write a new
-   docs/development.md for Laravel. Remove the old-code path (MySQL) from .claude/cloud/setup.sh once main is Laravel.
-7. Sub-agents (waves of ≤ 3, disjoint files) or workflow mode after the skeleton commit, e.g. a1 tenancy core +
-   isolation tests, a2 CI + Renovate + Docker, a3 test infrastructure; every job < 250k tokens of context.
-Done when: composer test green on PostgreSQL incl. isolation tests; CI green; image builds and answers /up; a fresh
-cloud session sets up the Laravel path with no manual step; THIRD_PARTY_NOTICES.md lists the new packages.
-Then: docs/progress.md, CHANGELOG.md, decisions (D-175…), next-session.md with R2 ∥ R3 ∥ R4 (plan §13), commit as
-Arumi Studios (no AI attribution), push, scripts/ci-wait.sh in the background, report the PR link, stop.
+Stage: rewrite R2 — platform core backend (docs/rewrite-plan.md §13 row R2; §5, §6, §7; D-165, D-169, D-176, D-178).
+Base: origin/main. Own branch; push after the first commit, open the PR into main, never merge it.
+PARALLEL RUN with R3 and R4. You own D-183…D-187, migrations 2027_01_02_HHMMSS, and: app/Platform, app/Support,
+app/Tenancy (extensions), database/migrations/{central,tenant} (your range), docs/data-dictionary.md,
+composer.json/lock (R4 adds only its own PDF packages), .github/ (R4 may add only a gotenberg service to ci.yml),
+.claude/, CLAUDE.md, stack.env, the PermissionRegistry. Do not edit resources/, bootstrap/app.php (R3), app/Pdf (R4).
+Scope: settings store (typed catalogue §5, scopes, env wins, encryption, audit), Pennant per school (fill
+ScopePennantTask) + PlanLimits, audit log (observers, Riwayat model), PermissionRegistry, module service provider
+contract, presets loader (format only), named `maintenance` DB connection, data dictionary for PostgreSQL;
+rewrite the spmb-module skill. Every new route/job gets an isolation case (tests/Isolation/RouteCoverage).
+Done when: unit + feature + isolation tests for settings, modules, limits, audit green; composer lint; CI green.
+Then: progress, CHANGELOG, decisions, next-session (R5 ∥ R6 ∥ S2), commit as Arumi Studios, push, ci-wait, stop.
 ```
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.
-
-Stage: rewrite S1 — server pre-flight, READ-ONLY (docs/rewrite-plan.md §10.3 and §13 row S1; D-172).
-Base: origin/main. Work on your session branch; push after the first commit and open the PR into main. Never merge.
-This session has no server access: the owner runs commands and pastes the output. Change nothing on any server.
-
-PARALLEL RUN: R1 (foundation) runs at the same time and rewrites most of the repository. You own D-180…D-182 and
-only these files: docs/servers.md (new), scripts/server-preflight.sh (new), plus your lines in docs/progress.md,
-CHANGELOG.md and docs/decisions.md (merge origin/main before your last push and keep both sessions' lines). No
-migrations. Do not touch deploy/, docker/, composer/npm files, .github/ or .claude/.
-
-Steps:
-1. Attach arumiforge/fondasi (add_repo); read its server-playbook, app-contract, servers.md and server/check.sh.
-2. Write scripts/server-preflight.sh: read-only, no sudo-only side effects, prints a pasteable report for one
-   server: OS, CPU/RAM/swap/disk (/opt/apps), Docker/Compose/Buildx versions and daemon.json, running compose
-   projects with their memory/CPU limits and published ports, /opt/apps/PORTS, free ports in 8100–8199, cloudflared
-   tunnel status and ingress hostnames (config only, no tokens), ufw status, sshd listen config (no keys), Cockpit,
-   existing PostgreSQL containers and their WAL archiving tool (pgBackRest/WAL-G/other, from process lists and
-   config names only), crowdsec, Fondasi checkout and its check.sh state, unattended-upgrades. shellcheck clean.
-3. Ask the owner to run `sudo bash /opt/apps/_fondasi/server/check.sh` and the pre-flight script on sigrak-1 and on
-   the staging server, and paste the outputs (remind: no secrets in the paste).
-4. Write docs/servers.md: both servers' facts, the port SPMB will take on each, memory/CPU budget for the SPMB
-   containers of plan §10.1 against what is free, conventions to follow (folder names, compose project names,
-   tunnel, Access, backups, PostgreSQL/WAL tooling already in use), risks, and open questions. Ask the owner any open
-   question before finishing; record answers as D-180….
-Done when: docs/servers.md complete for both servers with no open question; the script is in the repository.
-Then: progress, CHANGELOG, decisions, commit as Arumi Studios, push, scripts/ci-wait.sh, report the PR link, stop.
+Stage: rewrite R3 — frontend foundation (docs/rewrite-plan.md §13 row R3; §2.6, §8; D-109, D-136, D-142, D-175).
+Base: origin/main. Own branch; push after the first commit, open the PR into main, never merge it.
+PARALLEL RUN with R2 and R4. You own D-188…D-192, migrations 2027_01_03_HHMMSS (if any), and: resources/js,
+resources/css, resources/views, resources/img, public/assets, resources/icons.json, vite.config.ts, tsconfig*,
+eslint/prettier/vitest configs, package.json/pnpm-lock.yaml (pnpm only; R4 adds only its PDF packages),
+app/Http/Middleware/HandleInertiaRequests.php, bootstrap/app.php, lang/, SetLocaleAndTimezoneTask. Not composer
+files except inertiajs/inertia-laravel, laravel/wayfinder, spatie/laravel-data + typescript-transformer: ask R2's
+PR to carry them, or add them and regenerate composer.lock after merging origin/main.
+Scope: Vite 8, Tailwind v4 theme, shadcn kits + Hugeicons from pro/ (adapted, D-136), layouts, art and icons copied
+from the react branch, Inertia 3 + SSR entry (Node 26) and an ssr service in compose.dev.yaml, Wayfinder (wrapped),
+laravel-data → TypeScript, i18n ID/EN/AR + RTL, error pages with "Baca Panduan", DataTable card layout on phones,
+ESLint/Prettier/Vitest; rewrite the spmb-ui skill.
+Done when: a demo public page (SSR, three languages) and a demo admin page render on a demo school host; Vitest +
+typecheck + build green; CI green (add js lint/test steps through R2's coordinator or in your own ci.yml lines).
+Then: progress, CHANGELOG, decisions, next-session lines for R3, commit as Arumi Studios, push, ci-wait, stop.
 ```
 
-After R1: **R2 ∥ R3 ∥ R4** (platform core backend, frontend foundation, PDF service), each as its own coordinator
-session; R1 writes those prompts here with reserved D-numbers and migration ranges `2027_01_02_…`, `2027_01_03_…`,
-`2027_01_04_…`.
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.
+Stage: rewrite R4 — PDF service (docs/rewrite-plan.md §13 row R4; §2.7; D-164 mPDF, D-170, D-179).
+Base: origin/main. Own branch; push after the first commit, open the PR into main, never merge it.
+PARALLEL RUN with R2 and R3. You own D-193…D-197, migrations 2027_01_04_HHMMSS, and: app/Pdf, resources/pdf,
+resources/js/pdf, tests/Feature/Pdf; you may add ONLY mpdf/mpdf to composer.json and pdfmake, html-to-pdfmake,
+pdfjs-dist to package.json (regenerate locks after merging origin/main), a gotenberg service in compose.dev.yaml
+and in .github/workflows/ci.yml (GOTENBERG_VERSION from stack.env). THIRD_PARTY_NOTICES.md: your packages.
+Scope: PdfRenderer, Gotenberg/mPDF/browser (pdfmake) drivers, CSS-subset base, fallback chain, engine resolver
+(setting stub until R2's settings land), pdf_archive (SHA-256), test harness with a pdftotext check.
+Done when: a sample document renders on all three engines (text check), fallback test green; CI green.
+Then: progress, CHANGELOG, decisions, next-session lines for R4, commit as Arumi Studios, push, ci-wait, stop.
+```
+
+After the wave: R5 ∥ R6 ∥ S2 (plan §13), prompts written by the last of R2/R3/R4 to finish.

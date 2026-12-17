@@ -1,11 +1,30 @@
 # Changelog
 
 All notable changes are documented here ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)). The log starts
-with the rewrite (D-164…D-174); earlier changes are not carried over.
+with the rewrite (D-164…D-179); earlier changes are not carried over.
 
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R1 (foundation): Laravel 13.48 skeleton on PHP 8.5 in place of the older code; laravel/octane with
+  FrankenPHP worker mode; PostgreSQL connections `central`, `reference` and `tenant`; Valkey for cache, sessions and
+  queues.
+- One database per school (D-178): the school comes from the request host (`IdentifySchool`, `DomainSchoolFinder`);
+  its database, cache prefix and files folder switch with it; unknown hosts get a "Sekolah tidak ditemukan" page;
+  Octane forgets the school after every request. Migrations in `database/migrations/{central,reference,tenant}`.
+- Commands `spmb:install [--demo]` (two demo schools on `satu.localhost` and `dua.localhost`),
+  `spmb:school:create` and `spmb:school:migrate`; new school databases are cloned from a migrated template that is
+  rebuilt when the school migrations change.
+- Tests (D-176): Pest 5 in parallel on PostgreSQL with one central database per worker, a shared template and school
+  databases cloned on demand; isolation suite for database, cache, locks, files, queued jobs, an Octane-style request
+  loop and route coverage; `composer test`, `test:affected`, `test:isolation`.
+- Lint: Larastan at the max level, Pint, Rector (`composer lint`, `composer fix`).
+- Application image (D-179): FrankenPHP 1.14.1 + PHP 8.5, Octane workers per CPU, non-root, `/up` health check;
+  `compose.dev.yaml` for local work.
+- CI: lint, tests on PostgreSQL 18 + Valkey 9.2, PHP 8.6 run (non-blocking), pnpm build, audits, image build with a
+  `/up` smoke test and Trivy scan, publish to GHCR from `main`. Weekly Renovate under the Arumi Studios identity.
+- `scripts/composer-seed-github.php` (D-177) for cloud sessions whose proxy blocks GitHub zip downloads;
+  `docs/development.md`.
 - Rewrite stage R0: interview round 4 (`docs/interview/round-04.md`) and decisions D-164…D-174 (Laravel 13 +
   FrankenPHP/Octane + PostgreSQL 18 + Valkey stack, a database per school with central and reference databases,
   school domains and `portalspmb.com`, accounts and support access, subscriptions with manual payments, four layers
@@ -19,6 +38,12 @@ with the rewrite (D-164…D-174); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- pnpm replaces npm everywhere, pinned through `packageManager` (D-175); the image is built in CI and pulled from GHCR.
+- `.claude/cloud/setup.sh` is Laravel-only (pnpm, Node 26, PostgreSQL 18, Valkey, FrankenPHP, demo install);
+  `spmb-services` starts PostgreSQL and Valkey. `scripts/agent-worktree.sh` sets `TEST_DB_PREFIX` per worktree.
+- `AGENTS.md`, `README.md`, `CLAUDE.md` (Commands), `docs/cloud-environment.md`, `docs/coordination.md`,
+  `THIRD_PARTY_NOTICES.md` and the `spmb-session`/`spmb-commit` skills describe the new stack; `ai/` refreshed from
+  the `react` branch.
 - `.claude/cloud/setup.sh` is stack-aware (D-174): a Laravel path (PostgreSQL 18 tuned for tests with central,
   reference, template and per-worker test databases, Valkey, Node 26, FrankenPHP, `.env`, demo install) next to the
   path for the previous code; `spmb-services` restarts the services.
@@ -26,5 +51,6 @@ with the rewrite (D-164…D-174); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Removed
+- The older CodeIgniter 4 code, its Docker/deploy files, MySQL path of the cloud setup and its scripts.
 - Documentation of the previous system: architecture, deployment, development, server playbook, the earlier phase
   and overhaul plans, module notes, i18n notes, interview rounds 1–3, the old changelog and session logs.

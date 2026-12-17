@@ -35,3 +35,4 @@ Thumbs.db
 /.pest
 /build/
 /coverage/
+/public/frankenphp-worker.php
