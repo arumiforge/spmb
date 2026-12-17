@@ -227,6 +227,10 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   - Guides for Panitia, Admin Sekolah, Pimpinan and the new Pewawancara guide (read by users with the interview
     permission, D-163), one section for applicants in three languages. The registration detail's "Daftar ulang" tab
     opens the workspace.
+  - Playwright `daftar-ulang.e2e.test.mjs`: accepted child → lookup by number and by the card QR (decoded from the
+    card PDF by `tests/e2e/qr.mjs`) → originals → interview draft, resume, finish → confirm → proof PDF without the
+    income, pages at 1280 and 360 px. `DaftarUlangIncomeLeakTest`: income, band and occupation never in either XLSX
+    download, the proof, other users' props, the dashboard, the audit log or the registration history.
 
 ### Changed
 - Stage 10: no admin page renders a PHP view any more. The PHP layouts, partials, module panels, the Referensi
