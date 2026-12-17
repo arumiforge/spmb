@@ -171,6 +171,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/overhaul-15-daftar-ulang` | session overhaul-15 (coordinator; runs in parallel with stage 14) | Overhaul stage 15: re-registration (lookup by number/QR, workspace, paper originals, statuses, exceptions, proof PDF, lists) and interview (draft/resume, `wawancara.*`, income rules), 3 sub-agents (D-160…D-163) | in progress |
 | `claude/overhaul-13-announcements` | session overhaul-13 (coordinator; continued by a second session after the first stopped at the foundation) | Overhaul stage 13: announcements (write → approve → scheduled publish, public `/pengumuman`) and admission results (decide, bulk, audience, status page), 2 sub-agents (D-156) | PR open (#82) into `react` |
 | `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | merged into `react` (#81) |
 | `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
