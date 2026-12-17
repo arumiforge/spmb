@@ -234,6 +234,7 @@ Server IPs, ports and passwords stay out of the repository.
 | Restore | `spmb restore <env> /opt/apps/spmb/<env>/backups/<file>.tar` |
 | Spark command | `spmb spark <env> <command> [args]`, e.g. `spmb spark production spmb:install` |
 | Routine jobs now (also hourly by timer) | `spmb tasks <env>` |
+| Send queued WhatsApp messages now (also every minute by timer) | `spmb pesan <env>` |
 | Try a new image's migrations on a throwaway copy of the database (D-153) | `spmb rehearse <env> [tag]` |
 | Change a domain | `spmb domain <env> <new domain>` (production asks; see "Changing a domain") |
 | Edit settings (`.env`) | `nano /opt/apps/spmb/<env>/app.env`, then `docker restart spmb-<env>-app-1` |
@@ -315,9 +316,15 @@ migrations 3 s, 17 s in all; afterwards 930 students and registrations, 1,890 gu
 `spmb tasks <env>` runs the app's routine commands, each on its own so one failure does not stop the
 others: `spmb:bersihkan-draf` (files uploaded in the registration form but never sent with a registration,
 older than 24 hours, D-118), `analitik:prune` and `asisten:prune` (retention of visitor and assistant
-rows). `spmb-tasks@<env>.timer` runs it hourly (± 5 min); `spmb init` and every `spmb deploy` enable it,
-and `spmb check` reports it when it is off. Later stages add their scheduled work (announcements,
-WhatsApp queue) to the same command.
+rows), `pengumuman:terbitkan` (due announcements, D-156) and `pesan:kirim` (WhatsApp queue, D-158).
+`spmb-tasks@<env>.timer` runs it hourly (± 5 min); `spmb init` and every `spmb deploy` enable it,
+and `spmb check` reports it when it is off.
+
+The WhatsApp queue also runs every minute: `spmb pesan <env>` (only `pesan:kirim`, quiet when the stack is down
+or the image has no such command) from `spmb-pesan@<env>.timer`, enabled together with the tasks timer and
+reported by `spmb check` when it is off. The Fonnte status webhook needs the public address
+`https://<domain>/pesan/webhook/fonnte/<secret>` reachable through the tunnel (Super Admin copies it from
+Pengaturan → Layanan WhatsApp into the device settings at Fonnte).
 
 ## Backups
 

@@ -175,6 +175,28 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   - Switch rehearsed on local Docker stacks in production mode: `main` with 930 registrations → `react` in
     13–17 s, SSR on every public page in three languages, gzip on HTML and JS, uploads outside `public/`.
 - Decision D-154: the owner's **go** at the stage 11 checkpoint (2026-12-14); the no-go fallback on `main` is dropped.
+- Overhaul stage 14, WhatsApp sending (D-125, D-157, D-158, D-159), with three sub-agents: module Pesan
+  ("Pesan WhatsApp").
+  - Tables `notification_templates`, `notification_batches`, `notifications` (queue and delivery log) and
+    `notification_events` (webhook log); three starting templates installed switched off.
+  - Templat Pesan (Admin Sekolah): add, edit, switch on/off and delete templates, buttons that insert the allowed
+    data codes and a live example; unknown codes are refused, and income, occupation, NIK/NISN and payment data can
+    never be sent; one active template per automatic message.
+  - Layanan WhatsApp (Super Admin): none / uji coba / Fonnte, the Fonnte token stored encrypted (only the last 4
+    characters shown), sender number, send pace, the status webhook address (copy or renew) and a test message.
+  - Fonnte driver (`api.fonnte.com/send`, final vs retryable refusals; tested with a mocked HTTP client only) and
+    a status webhook verified by a secret in its address and the device number; statuses move forward only.
+  - Kirim Pesan (Admin Sekolah, Panitia): template → recipients by wave, test session, class, statuses, visible
+    result or picked children → preview with count, skipped numbers and one example → send now or at a time.
+    Without a provider every recipient gets a "Buka WhatsApp" button with the ready message (D-139).
+  - Riwayat Pesan: send-outs with counts per status, the messages of each, resend failed ones, cancel a scheduled
+    send-out; a "Pesan" tab on the registration detail page.
+  - Automatic messages for "Pendaftaran diterima" and "Hasil seleksi terbit" when their template is on and a
+    provider is connected; queuing runs after the registration or publication is saved and never undoes it.
+  - `php spark pesan:kirim` (dedupe, retries after 1, 5, 15, 60 minutes, stuck claims freed); on the server every
+    minute by `spmb-pesan@<env>.timer` (`spmb pesan <env>`) and hourly in `spmb tasks`; `spmb check` reports the
+    timer. The demo install uses the test driver with the templates on.
+  - Guides for Admin Sekolah, Panitia and Super Admin; Playwright `pesan.e2e.test.mjs` at 1280/360 px.
 - Overhaul stage 13, announcements and admission results (D-124, D-156), with two sub-agents: module Pengumuman
   ("Pengumuman dan Hasil Seleksi"). Pengumuman at `/admin/pengumuman`: write general or result announcements with
   optional English/Arabic versions, preview, "Setujui dan jadwalkan" with a publish time, "Kembalikan ke draf" with a
