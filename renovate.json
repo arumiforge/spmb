@@ -68,9 +68,9 @@
       "enabled": false
     },
     {
-      "description": "rector/rector 2.9.6 declares a conflict with every driftingly/rector-laravel release (2026-12-17): hold Rector below it until rector-laravel publishes a compatible version, then remove this rule.",
+      "description": "rector/rector 2.9.5 and later declare a conflict with every driftingly/rector-laravel release (2026-12-17): hold Rector below 2.9.5 until rector-laravel publishes a compatible version, then remove this rule.",
       "matchPackageNames": ["rector/rector"],
-      "allowedVersions": "<2.9.6"
+      "allowedVersions": "<2.9.5"
     },
     {
       "description": "Conventional Commits for every update: chore(deps): …",
