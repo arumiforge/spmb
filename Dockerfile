@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 #
 # SPMB application image: FrankenPHP + Laravel Octane (worker mode), built in CI and pulled by the servers (D-172).
 # Versions come from stack.env (D-173): CI passes them with --build-arg; the defaults below mirror stack.env and are
@@ -41,7 +41,7 @@ WORKDIR /app
 # ---------------------------------------------------------------------------------------------------------------
 FROM base AS vendor
 
-COPY --from=composer/composer:2-bin /composer /usr/local/bin/composer
+COPY --from=composer/composer:2-bin@sha256:d3e0428ae2845c9a97ffc106720a3eacd8316729f976b760b29c226a84fce6af /composer /usr/local/bin/composer
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_NO_INTERACTION=1
