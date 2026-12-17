@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-alamat.svg
 replaces: 042
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 128 — ikon-alamat (feature icon: Alamat (address))

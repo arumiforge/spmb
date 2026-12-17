@@ -12,6 +12,24 @@ status to `done`. Nothing here is served by the app directly.
 
 ## Codex deliveries
 
+### iso-ikon (2026-12-15)
+
+| ID | File | Size (px) | KB | Background | Review notes |
+| --- | --- | --- | --- | --- | --- |
+| 122 | `install/img/iso/ikon/ikon-persyaratan.svg` | 256×256 | 1.37 | Transparent | Clipboard with three checklist items, two checked |
+| 123 | `install/img/iso/ikon/ikon-jadwal.svg` | 256×256 | 1.16 | Transparent | Ring-bound desk calendar with one highlighted date cell |
+| 124 | `install/img/iso/ikon/ikon-cek-status.svg` | 256×256 | 1.26 | Transparent | Magnifier over a registration card marked with a tick |
+| 125 | `install/img/iso/ikon/ikon-tanya-jawab.svg` | 256×256 | 0.99 | Transparent | Two blank conversation bubbles with offset depth |
+| 126 | `install/img/iso/ikon/ikon-panduan.svg` | 256×256 | 1.37 | Transparent | Closed spiral-bound booklet with a gold ribbon bookmark |
+| 127 | `install/img/iso/ikon/ikon-daftar.svg` | 256×256 | 1.21 | Transparent | School backpack with two straps and a front pocket |
+| 128 | `install/img/iso/ikon/ikon-alamat.svg` | 256×256 | 1.43 | Transparent | Location pin and a small house on a square ground patch |
+| 129 | `install/img/iso/ikon/ikon-telepon.svg` | 256×256 | 2.01 | Transparent | Desk telephone with a handset and a number-free rotary dial |
+| 130 | `install/img/iso/ikon/ikon-pesan.svg` | 256×256 | 1.25 | Transparent | Angled phone with a blank speech bubble above its screen |
+| 131 | `install/img/iso/ikon/ikon-email.svg` | 256×256 | 0.96 | Transparent | Closed envelope with a plain paper corner peeking out |
+| 122–131 | `demo/iso.html` | 360×800 and 1280×800 | 8.84 | White or navy | Blue and green brands, light and dark themes, 48–96 px |
+
+To open the icon preview, serve `ai/generated/` with a local static server and open `/demo/iso.html`.
+
 ### langkah and D-089 revisions (2026-11-24)
 
 | ID | File | Size (px) | KB | Background | Review notes |

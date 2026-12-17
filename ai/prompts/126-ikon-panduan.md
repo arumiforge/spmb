@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-panduan.svg
 replaces: 040
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 126 — ikon-panduan (feature icon: Panduan (guide))

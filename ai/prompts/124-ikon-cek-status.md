@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-cek-status.svg
 replaces: 038
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 124 — ikon-cek-status (feature icon: Cek status)

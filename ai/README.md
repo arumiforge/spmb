@@ -67,16 +67,16 @@ guide §6). Statuses: `open` → `generated` (delivered by Codex) → `done` (in
 | 119 | [kartu](prompts/119-kartu.md) | iso-halaman | iso SVG (page) | registration card | 026 | open |
 | 120 | [tes](prompts/120-tes.md) | iso-halaman | iso SVG (page) | test day | 027 | open |
 | 121 | [bagikan-umum](prompts/121-bagikan-umum.md) | iso-halaman | iso SVG (share) | share image (link previews) | 035 | open |
-| 122 | [ikon-persyaratan](prompts/122-ikon-persyaratan.md) | iso-ikon | iso SVG (icon) | feature icon: Persyaratan (what to prepare) | 036 | open |
-| 123 | [ikon-jadwal](prompts/123-ikon-jadwal.md) | iso-ikon | iso SVG (icon) | feature icon: Jadwal (registration dates) | 037 | open |
-| 124 | [ikon-cek-status](prompts/124-ikon-cek-status.md) | iso-ikon | iso SVG (icon) | feature icon: Cek status | 038 | open |
-| 125 | [ikon-tanya-jawab](prompts/125-ikon-tanya-jawab.md) | iso-ikon | iso SVG (icon) | feature icon: Tanya jawab (FAQ) | 039 | open |
-| 126 | [ikon-panduan](prompts/126-ikon-panduan.md) | iso-ikon | iso SVG (icon) | feature icon: Panduan (guide) | 040 | open |
-| 127 | [ikon-daftar](prompts/127-ikon-daftar.md) | iso-ikon | iso SVG (icon) | feature icon: Daftar (register now) | 041 | open |
-| 128 | [ikon-alamat](prompts/128-ikon-alamat.md) | iso-ikon | iso SVG (icon) | feature icon: Alamat (address) | 042 | open |
-| 129 | [ikon-telepon](prompts/129-ikon-telepon.md) | iso-ikon | iso SVG (icon) | feature icon: Telepon (call) | 043 | open |
-| 130 | [ikon-pesan](prompts/130-ikon-pesan.md) | iso-ikon | iso SVG (icon) | feature icon: Pesan / WhatsApp (send a message) | 044 | open |
-| 131 | [ikon-email](prompts/131-ikon-email.md) | iso-ikon | iso SVG (icon) | feature icon: Email | 045 | open |
+| 122 | [ikon-persyaratan](prompts/122-ikon-persyaratan.md) | iso-ikon | iso SVG (icon) | feature icon: Persyaratan (what to prepare) | 036 | generated |
+| 123 | [ikon-jadwal](prompts/123-ikon-jadwal.md) | iso-ikon | iso SVG (icon) | feature icon: Jadwal (registration dates) | 037 | generated |
+| 124 | [ikon-cek-status](prompts/124-ikon-cek-status.md) | iso-ikon | iso SVG (icon) | feature icon: Cek status | 038 | generated |
+| 125 | [ikon-tanya-jawab](prompts/125-ikon-tanya-jawab.md) | iso-ikon | iso SVG (icon) | feature icon: Tanya jawab (FAQ) | 039 | generated |
+| 126 | [ikon-panduan](prompts/126-ikon-panduan.md) | iso-ikon | iso SVG (icon) | feature icon: Panduan (guide) | 040 | generated |
+| 127 | [ikon-daftar](prompts/127-ikon-daftar.md) | iso-ikon | iso SVG (icon) | feature icon: Daftar (register now) | 041 | generated |
+| 128 | [ikon-alamat](prompts/128-ikon-alamat.md) | iso-ikon | iso SVG (icon) | feature icon: Alamat (address) | 042 | generated |
+| 129 | [ikon-telepon](prompts/129-ikon-telepon.md) | iso-ikon | iso SVG (icon) | feature icon: Telepon (call) | 043 | generated |
+| 130 | [ikon-pesan](prompts/130-ikon-pesan.md) | iso-ikon | iso SVG (icon) | feature icon: Pesan / WhatsApp (send a message) | 044 | generated |
+| 131 | [ikon-email](prompts/131-ikon-email.md) | iso-ikon | iso SVG (icon) | feature icon: Email | 045 | generated |
 | 132 | [tidak-ditemukan](prompts/132-tidak-ditemukan.md) | iso-status | iso SVG (state) | 404 "Halaman tidak ditemukan" | 007 | open |
 | 133 | [gangguan-sistem](prompts/133-gangguan-sistem.md) | iso-status | iso SVG (state) | 500 "Ada gangguan di sistem" | 008 | open |
 | 134 | [akses-ditolak](prompts/134-akses-ditolak.md) | iso-status | iso SVG (state) | 403 no permission | 028 | open |

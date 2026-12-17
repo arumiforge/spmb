@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pratinjau ikon isometrik SPMB</title>
+    <style>
+        :root {
+            --art-brand-50: color-mix(in oklab, var(--brand) 8%, white);
+            --art-brand-100: color-mix(in oklab, var(--brand) 16%, white);
+            --art-brand-200: color-mix(in oklab, var(--brand) 30%, white);
+            --art-brand-300: color-mix(in oklab, var(--brand) 50%, white);
+            --art-brand-400: color-mix(in oklab, var(--brand) 75%, white);
+            --art-brand-500: var(--brand);
+            --art-brand-600: color-mix(in oklab, var(--brand) 85%, black);
+            --art-brand-700: color-mix(in oklab, var(--brand) 70%, black);
+            --art-brand-800: color-mix(in oklab, var(--brand) 55%, black);
+            --art-brand-900: color-mix(in oklab, var(--brand) 42%, black);
+
+            --art-neutral-50: #faf8f4;
+            --art-neutral-100: #f3efe7;
+            --art-neutral-200: #e7e0d2;
+            --art-neutral-300: #d6cbb6;
+            --art-neutral-400: #b9aa8e;
+            --art-neutral-500: #968770;
+            --art-neutral-600: #776a57;
+            --art-neutral-700: #5b5143;
+            --art-neutral-800: #3f3830;
+            --art-neutral-900: #29241f;
+
+            --art-leaf-300: #9cb79a;
+            --art-leaf-500: #4f8a5b;
+            --art-leaf-700: #2f5d46;
+            --art-gold: #d9b45a;
+            --art-navy: #1e2a4a;
+            --art-skin-1: #f1c9a5;
+            --art-skin-2: #d9a47a;
+            --art-skin-3: #b57a52;
+            --art-skin-4: #7e5236;
+            --art-ink: #334155;
+            --art-shadow: #1f2937;
+        }
+
+        .dark {
+            --art-neutral-50: #e8e2d6;
+            --art-neutral-100: #d9d1c2;
+            --art-neutral-200: #c2b8a5;
+            --art-neutral-300: #a39883;
+            --art-neutral-400: #857a67;
+            --art-neutral-500: #6b6152;
+            --art-neutral-600: #554d41;
+            --art-neutral-700: #423b32;
+            --art-neutral-800: #312c26;
+            --art-neutral-900: #221f1b;
+
+            --art-leaf-300: #86a384;
+            --art-leaf-500: #457a50;
+            --art-leaf-700: #28503c;
+            --art-gold: #e2c273;
+            --art-navy: #2a3a63;
+            --art-ink: #0f172a;
+            --art-shadow: #000000;
+        }
+
+        :root {
+            color-scheme: light;
+            --brand: #2563eb;
+            --page: #fff;
+            --text: #111827;
+            --line: #d1d5db;
+            --icon-size: 48px;
+        }
+
+        :root[data-brand="green"] { --brand: #005c2f; }
+        :root[data-size="large"] { --icon-size: 64px; }
+
+        .dark {
+            color-scheme: dark;
+            --page: #111827;
+            --text: #f9fafb;
+            --line: #4b5563;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            background: var(--page);
+            color: var(--text);
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+
+        h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            line-height: 1.2;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            flex: 0 1 8rem;
+            display: grid;
+            gap: .25rem;
+            font-size: .875rem;
+        }
+
+        select {
+            min-height: 44px;
+            padding: .375rem .5rem;
+            border: 1px solid var(--line);
+            border-radius: .5rem;
+            background: var(--page);
+            color: inherit;
+            font: inherit;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            border-block-start: 1px solid var(--line);
+        }
+
+        figure {
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: .5rem;
+            min-height: 8rem;
+            margin: 0;
+            padding: 1rem .5rem;
+            border-block-end: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .art { width: var(--icon-size); min-height: var(--icon-size); }
+        .art svg { display: block; width: 100%; height: auto; }
+
+        @media (min-width: 48rem) {
+            :root { --icon-size: 64px; }
+            :root[data-size="large"] { --icon-size: 96px; }
+            body { padding: 3rem 2rem; }
+            main { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            figure { min-height: 10rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Ikon isometrik SPMB</h1>
+        <div class="controls">
+            <label for="theme">Tema
+                <select id="theme">
+                    <option value="light">Terang</option>
+                    <option value="dark">Gelap</option>
+                </select>
+            </label>
+            <label for="brand">Warna sekolah
+                <select id="brand">
+                    <option value="blue">Biru</option>
+                    <option value="green">Hijau</option>
+                </select>
+            </label>
+            <label for="size">Ukuran
+                <select id="size">
+                    <option value="small">Terkecil</option>
+                    <option value="large">Terbesar</option>
+                </select>
+            </label>
+        </div>
+    </header>
+    <main>
+        <figure data-file="img/iso/ikon/ikon-persyaratan.svg">
+            <div class="art" role="img" aria-label="Daftar persyaratan."></div>
+            <figcaption>Persyaratan</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-jadwal.svg">
+            <div class="art" role="img" aria-label="Kalender jadwal."></div>
+            <figcaption>Jadwal</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-cek-status.svg">
+            <div class="art" role="img" aria-label="Kaca pembesar di atas kartu."></div>
+            <figcaption>Cek status</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-tanya-jawab.svg">
+            <div class="art" role="img" aria-label="Dua balon percakapan."></div>
+            <figcaption>Tanya jawab</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-panduan.svg">
+            <div class="art" role="img" aria-label="Buku panduan."></div>
+            <figcaption>Panduan</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-daftar.svg">
+            <div class="art" role="img" aria-label="Tas sekolah baru."></div>
+            <figcaption>Daftar</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-alamat.svg">
+            <div class="art" role="img" aria-label="Penanda lokasi sekolah."></div>
+            <figcaption>Alamat</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-telepon.svg">
+            <div class="art" role="img" aria-label="Telepon meja."></div>
+            <figcaption>Telepon</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-pesan.svg">
+            <div class="art" role="img" aria-label="Ponsel dengan balon pesan."></div>
+            <figcaption>Pesan</figcaption>
+        </figure>
+        <figure data-file="img/iso/ikon/ikon-email.svg">
+            <div class="art" role="img" aria-label="Amplop surat."></div>
+            <figcaption>Email</figcaption>
+        </figure>
+    </main>
+    <p id="error" role="alert" hidden>Pratinjau gagal dimuat. Buka demo melalui server HTTP lokal.</p>
+    <script>
+        const page = document.documentElement;
+        const theme = document.querySelector("#theme");
+        const brand = document.querySelector("#brand");
+        const size = document.querySelector("#size");
+
+        function updatePreview() {
+            page.classList.toggle("dark", theme.value === "dark");
+            page.dataset.brand = brand.value;
+            page.dataset.size = size.value;
+        }
+
+        for (const control of [theme, brand, size]) {
+            control.addEventListener("change", updatePreview);
+        }
+        updatePreview();
+
+        async function loadIcon(figure) {
+            const response = await fetch(`../install/${figure.dataset.file}`);
+            if (!response.ok) throw new Error(figure.dataset.file);
+
+            const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
+            if (svg.localName !== "svg") throw new Error(figure.dataset.file);
+
+            svg.setAttribute("aria-hidden", "true");
+            figure.querySelector(".art").replaceChildren(svg);
+        }
+
+        Promise.all(Array.from(document.querySelectorAll("[data-file]"), loadIcon)).catch(() => {
+            document.querySelector("#error").hidden = false;
+        });
+    </script>
+</body>
+</html>

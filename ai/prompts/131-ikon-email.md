@@ -8,7 +8,7 @@ viewbox: 0 0 256 256
 files: img/iso/ikon/ikon-email.svg
 replaces: 045
 batch: iso-ikon
-status: open
+status: generated
 ---
 
 # 131 — ikon-email (feature icon: Email)
