@@ -1,7 +1,7 @@
 # SPMB — Agent Guide
 
 School admission system (Sistem Penerimaan Murid Baru) by **Arumi Studios**, offered as a service to many schools
-from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. **Rewrite in progress** (D-164…D-200,
+from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. **Rewrite in progress** (D-164…D-202,
 `docs/rewrite-plan.md`); the previous code is read only from the `react` branch until stage R20.
 
 ## Every session
