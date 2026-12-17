@@ -11,6 +11,7 @@ use App\Libraries\SetupChecklist;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Entities\User;
 use Modules\Analitik\Libraries\VisitStats;
+use Modules\DaftarUlang\Services\ReregistrationStats;
 use Modules\Pendaftaran\Models\AcademicYearModel;
 use Modules\Pendaftaran\Models\RegistrationWaveModel;
 use Modules\Pendaftaran\Services\RegistrationStats;
@@ -57,6 +58,10 @@ class Dashboard extends BaseController
                     'url'   => site_url('admin/pengunjung'),
                 ];
             } : null,
+            // Stage 15 (D-160): re-registration counts of the current year for staff who see or process it.
+            'reregistration' => $modules->isEnabled('DaftarUlang') && ($user->can('daftar-ulang.view') || $user->can('daftar-ulang.proses'))
+                ? static fn (): array => ReregistrationStats::dashboard($user)
+                : null,
             'setup' => $user->can('pengaturan.sekolah') || $user->can('sistem.server') ? static function () use ($user): array {
                 $steps = (new SetupChecklist())->steps($user);
 
