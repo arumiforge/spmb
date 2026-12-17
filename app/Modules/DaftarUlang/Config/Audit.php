@@ -20,6 +20,7 @@ return [
         'interview_finished'               => 'Wawancara selesai',
         'interview_exception'              => 'Wawancara dengan pengecualian',
         'interview_reopened'               => 'Wawancara dibuka lagi',
+        'reregistrations_exported'         => 'Data daftar ulang diunduh',
     ],
     'eventColors' => [
         'reregistration_started'           => 'blue',
@@ -35,6 +36,7 @@ return [
         'interview_finished'               => 'green',
         'interview_exception'              => 'yellow',
         'interview_reopened'               => 'yellow',
+        'reregistrations_exported'         => 'blue',
     ],
     'subjects' => [
         'reregistrations'          => 'Daftar ulang',

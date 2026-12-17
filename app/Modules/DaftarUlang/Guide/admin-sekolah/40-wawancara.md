@@ -18,7 +18,7 @@ Hasil wawancara berisi data pribadi orang tua, termasuk penghasilan. Karena itu 
 2. Di bagian **Izin wawancara**, pilih **Melihat dan mengisi** untuk pewawancara, atau **Hanya melihat** untuk orang yang cukup membaca hasilnya.
 3. Tekan **Simpan Data**.
 
-Petugas itu sekarang melihat tab **Wawancara** di halaman daftar ulang.
+Petugas itu sekarang melihat tab **Wawancara** di halaman daftar ulang dan panduan **Pewawancara** di halaman Panduan. Pewawancara juga perlu peran yang bisa membuka **Daftar Ulang**, misalnya Panitia.
 
 - Petugas tanpa izin wawancara hanya melihat status wawancaranya, misalnya **Selesai** atau **Belum wawancara**, tanpa isi jawabannya.
 - Statistik hanya menampilkan jumlah, tidak pernah data per orang tua.
