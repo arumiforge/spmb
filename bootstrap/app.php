@@ -1,5 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Middleware\EnsureCentralHost;
+use App\Http\Middleware\EnsureSchool;
+use App\Http\Middleware\IdentifySchool;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Resolve the school from the host on every request (D-165); unknown hosts get a neutral 404.
+        $middleware->append(IdentifySchool::class);
+
+        $middleware->alias([
+            'school' => EnsureSchool::class,
+            'central' => EnsureCentralHost::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

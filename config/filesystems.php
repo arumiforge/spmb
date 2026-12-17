@@ -33,8 +33,22 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Not served over HTTP: school files go through the `school` disk and authorised controllers.
+            'serve' => false,
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Files of the current school (rewrite plan §2.5). App\Tenancy\Tasks\PrefixStorageTask sets `root` to
+        // `schools_root`/<school uuid>; without a school `root` is an empty placeholder folder. Staging and
+        // production switch this disk to S3-compatible storage (R2) with the same layout.
+        'school' => [
+            'driver' => 'local',
+            'root' => storage_path('app/schools/_no_school'),
+            'schools_root' => storage_path('app/schools'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
             'report' => false,
         ],
 

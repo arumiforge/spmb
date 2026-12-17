@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -116,9 +114,12 @@ return [
     | stores, there might be other applications using the same cache. For
     | that reason, you may prefix every cache key to avoid collisions.
     |
+    | SPMB: the Valkey connection already prefixes keys with `spmb:<env>:`. This prefix is `central:` without a
+    | current school and `<school uuid>:` for a school (App\Tenancy\Tasks\PrefixCacheTask, D-165).
+    |
     */
 
-    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
+    'prefix' => env('CACHE_PREFIX', 'central:'),
 
     /*
     |--------------------------------------------------------------------------

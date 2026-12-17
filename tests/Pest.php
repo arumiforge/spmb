@@ -9,4 +9,6 @@ use Tests\TestCase;
  * is configured in tests/TestCase.php and tests/Support.
  */
 
+require_once __DIR__.'/Support/helpers.php';
+
 pest()->extend(TestCase::class)->in('Feature', 'Unit', 'Isolation');
