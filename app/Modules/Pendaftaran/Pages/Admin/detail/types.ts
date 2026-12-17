@@ -1,4 +1,5 @@
 import type { PageProps } from '@/types';
+import type { RegistrationMessages } from '@modules/Pesan/Pages/registration/types';
 
 import type { AdminChanges, AdminDocument } from '../types';
 
@@ -106,6 +107,8 @@ export type DetailProps = PageProps<{
     /** Null when the Tes module is off. */
     test: TestInfo | null;
     history: HistoryEntry[];
+    /** Null when the Pesan module is off or the user may not send messages (pesan.kirim). */
+    messages: RegistrationMessages | null;
     later: LaterArea[];
     changes: AdminChanges;
     duplicates: DuplicateMatch[];
