@@ -11,5 +11,5 @@ Halaman **Data Daftar Ulang** menampilkan semua murid yang diterima dan hasilnya
 > **Tips:** File Excel berisi identitas murid, kelas tempat murid diterima, status setiap bagian, jumlah berkas asli yang diterima, waktu konfirmasi, petugas, dan nomor bukti. Pekerjaan, pendidikan, jumlah tanggungan, dan penghasilan orang tua **tidak** pernah ikut, supaya data pribadi orang tua tetap aman.
 
 - Murid yang belum diterima, hasilnya belum diumumkan, atau pendaftarannya dibatalkan tidak tampil di halaman ini.
-- Setiap unduhan tercatat di **Riwayat**.
+- Setiap unduhan tercatat di **Riwayat Perubahan**.
 - Ringkasan daftar ulang juga tampil di dasbor, di kartu **Daftar ulang**.
