@@ -11,7 +11,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   no pushes to `main` or force pushes, auto-compact at 200K), a SessionStart hook for the git identity and the
   `worker` sub-agent.
 - Image roles `web`, `horizon`, `scheduler`, `migrate`; containers run read-only (CI smoke test checks it); trusted
-  proxies; weekly CI rebuild and rescan; Renovate pins GitHub Actions to commit SHAs.
+  proxies; weekly CI rebuild and rescan; Renovate pins GitHub Actions to commit SHAs and holds PHP 8.6 and
+  PostgreSQL 19 until 8.6.2 / 19.2 (D-201).
 - Rewrite stage R1 (foundation): Laravel 13.48 skeleton on PHP 8.5 in place of the older code; laravel/octane with
   FrankenPHP worker mode; PostgreSQL connections `central`, `reference` and `tenant`; Valkey for cache, sessions and
   queues.

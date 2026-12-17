@@ -1030,3 +1030,12 @@ Decision:
   who removes it by hand on GitHub before merging.
 - Not adopted from the light rules: a separate decisions file, rewriting decisions in place, dropping progress and
   hand-off files, or dropping the commit hook and CI check; SPMB's process stays.
+
+## D-201 — PHP 8.6 and PostgreSQL 19 only once stable (2026-12-18)
+Status: accepted (owner, 2026-12-18). Refines D-164 (PHP 8.6 "later by a decision", PostgreSQL 19 "after 19.2").
+Decision:
+- The stack moves to **PHP 8.6** once PHP 8.6.2 is released and the FrankenPHP image has a `php8.6` tag, provided the
+  non-blocking PHP 8.6 CI job is green; it moves to **PostgreSQL 19** once 19.2 is released.
+- Until then `renovate.json` holds both (`allowedVersions` on `php` 8.0–8.5 and `postgres` 10–18); Renovate PRs that
+  propose them are closed. When a threshold is reached, a short session removes the rule, lets Renovate open the
+  update, reads the upgrade notes and merges after CI is green.

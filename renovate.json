@@ -68,6 +68,16 @@
       "enabled": false
     },
     {
+      "description": "PHP 8.6 only once stable (D-201): hold the runtime on 8.5 until PHP 8.6.2 is released, then remove this rule. CI keeps testing 8.6 in the non-blocking job.",
+      "matchDepNames": ["php"],
+      "allowedVersions": "/^8\\.[0-5](\\..*)?$/"
+    },
+    {
+      "description": "PostgreSQL 19 only once stable (D-201, D-164): hold on 18 until PostgreSQL 19.2 is released, then remove this rule.",
+      "matchDepNames": ["postgres"],
+      "allowedVersions": "/^1[0-8]([.-].*)?$/"
+    },
+    {
       "description": "rector/rector 2.9.5 and later declare a conflict with every driftingly/rector-laravel release (2026-12-17): hold Rector below 2.9.5 until rector-laravel publishes a compatible version, then remove this rule.",
       "matchPackageNames": ["rector/rector"],
       "allowedVersions": "<2.9.5"

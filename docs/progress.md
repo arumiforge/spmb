@@ -43,6 +43,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
 3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
 
+- Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
+  in `renovate.json` and take the update.
+
 ## Blockers / waiting on
 
 - **Owner action**: the repository secret `RENOVATE_TOKEN` (D-179); until then the Renovate workflow skips with a
