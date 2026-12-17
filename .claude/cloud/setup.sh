@@ -5,13 +5,10 @@
 #
 #   if [ -f spmb/.claude/cloud/setup.sh ]; then bash spmb/.claude/cloud/setup.sh; else echo "spmb/.claude/cloud/setup.sh not found"; fi
 #
-# It runs as root after the repository is cloned. It is stack-aware (D-174):
-#
-# - composer.json requires laravel/framework (the rewrite, D-164) → PHP, Node, PostgreSQL, Valkey and FrankenPHP at
-#   the versions in stack.env; PostgreSQL tuned for throwaway tests; central, reference, template and per-worker test
-#   databases; composer install, npm ci, build, .env, demo install.
-# - otherwise (CodeIgniter 4, until rewrite stage 1 replaces it) → the CI4 path exactly as before (PHP 8.5, Node 24,
-#   MySQL, demo install), plus PostgreSQL, Valkey and FrankenPHP so the session can start the Laravel skeleton.
+# It runs as root after the repository is cloned (D-174, D-177): PHP, Node and pnpm, PostgreSQL, Valkey and FrankenPHP
+# at the versions in stack.env and package.json; PostgreSQL tuned for throwaway tests; central, reference, template and
+# per-worker test databases; composer install (with scripts/composer-seed-github.php first: the session proxy refuses
+# GitHub zip downloads but allows git), pnpm install, build, .env with local values and the demo install.
 #
 # Safe to run again (also by hand inside a session: `bash .claude/cloud/setup.sh`). Never put secrets in this file.
 set -euo pipefail
@@ -28,13 +25,10 @@ if [ -f "$repo/stack.env" ]; then
   set +a
 fi
 
-stack=ci4
-if [ -f "$repo/composer.json" ] && grep -q '"laravel/framework"' "$repo/composer.json"; then stack=laravel; fi
-
 log() { printf '\n==> %s\n' "$*"; }
 apt_install() { apt-get install -y -qq -o Acquire::Retries=5 "$@" >/dev/null; }
 
-log "SPMB setup: stack=$stack (repository $repo)"
+log "SPMB setup (repository $repo)"
 apt-get update -qq
 apt_install ca-certificates curl gnupg lsb-release
 # shellcheck disable=SC1091
@@ -52,15 +46,15 @@ install_php() {
     > /etc/apt/sources.list.d/php.list
   apt-get update -qq
   local p=php$PHP_VERSION
-  # cli brings pcntl/posix; common brings exif, fileinfo; mysql stays for the CI4 path.
+  # cli brings pcntl/posix; common brings exif, fileinfo.
   apt_install "$p-cli" "$p-common" "$p-intl" "$p-mbstring" "$p-gd" "$p-zip" "$p-xml" "$p-curl" "$p-bcmath" \
-    "$p-pgsql" "$p-redis" "$p-mysql" "$p-sqlite3"
+    "$p-pgsql" "$p-redis" "$p-sqlite3"
   update-alternatives --set php "/usr/bin/php$PHP_VERSION"
 }
 
 install_node() {
   local major=$1
-  if node -v 2>/dev/null | grep -q "^v$major\."; then log "Node $(node -v) already in place"; return; fi
+  if node -v 2>/dev/null | grep -q "^v$major\."; then log "Node $(node -v) already in place"; install_pnpm; return; fi
   log "Node $major (NodeSource)"
   curl -fsSL "https://deb.nodesource.com/setup_$major.x" | bash - >/dev/null
   apt_install nodejs
@@ -69,6 +63,22 @@ install_node() {
     for b in node npm npx; do
       if [ -e "$d/$b" ]; then ln -sf "/usr/bin/$b" "$d/$b"; fi
     done
+  done
+  install_pnpm
+}
+
+install_pnpm() {
+  # The version pinned in package.json ("packageManager": "pnpm@x.y.z"), the same one the image build uses (D-175).
+  local want
+  want=$(sed -n 's/.*"packageManager": *"pnpm@\([0-9.]*\)".*/\1/p' "$repo/package.json" 2>/dev/null || true)
+  [ -n "$want" ] || want=latest
+  if [ "$(pnpm -v 2>/dev/null || true)" = "$want" ]; then return; fi
+  log "pnpm $want"
+  npm install -g --no-audit --no-fund "pnpm@$want" >/dev/null
+  for d in /opt/node22/bin /usr/local/bin; do
+    if [ -e "$d/pnpm" ] && [ "$(readlink -f "$d/pnpm")" != "$(readlink -f "$(npm prefix -g)/bin/pnpm")" ]; then
+      ln -sf "$(npm prefix -g)/bin/pnpm" "$d/pnpm"
+    fi
   done
 }
 
@@ -162,12 +172,10 @@ write_services_helper() {
   cat > /usr/local/bin/spmb-services <<SVC
 #!/usr/bin/env bash
 # Start the SPMB session services again after the container was idle (written by .claude/cloud/setup.sh).
-if command -v mysqld >/dev/null 2>&1; then service mysql start >/dev/null 2>&1 || true; fi
 pg_ctlcluster $POSTGRES_VERSION main start >/dev/null 2>&1 || true
 valkey-cli ping >/dev/null 2>&1 || valkey-server --daemonize yes --save '' --appendonly no --bind 127.0.0.1 --logfile /var/log/valkey.log
 for _ in 1 2 3 4 5 6 7 8 9 10; do valkey-cli ping >/dev/null 2>&1 && break; sleep 1; done
 printf 'postgresql: %s | valkey: %s' "\$(pg_isready -p 5432 | sed 's/.* - //')" "\$(valkey-cli ping 2>&1)"
-if command -v mysqladmin >/dev/null 2>&1; then printf ' | mysql: %s' "\$(mysqladmin ping 2>&1)"; fi
 echo
 SVC
   chmod +x /usr/local/bin/spmb-services
@@ -175,75 +183,7 @@ SVC
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# CI4 path: unchanged from before the rewrite (D-074, D-113), until stage 1 replaces the CodeIgniter code.
-ci4_mysql() {
-  log "MySQL (CI4 path)"
-  apt_install mysql-server
-  # MySQL for a throwaway container (D-113): buffer pool ~27% of RAM, no fsync per commit, no
-  # binary log, no doublewrite. Fast for tests; never use these settings on a server.
-  local mem_mb pool_mb
-  mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  pool_mb=$(( mem_mb * 27 / 100 / 128 * 128 ))
-  [ "$pool_mb" -ge 256 ] || pool_mb=256
-  cat > /etc/mysql/mysql.conf.d/zz-spmb-session.cnf <<CNF
-[mysqld]
-innodb_buffer_pool_size = ${pool_mb}M
-innodb_flush_log_at_trx_commit = 0
-innodb_doublewrite = 0
-sync_binlog = 0
-disable_log_bin
-performance_schema = OFF
-max_connections = 300
-CNF
-  service mysql restart || service mysql start
-  mysql -e "CREATE DATABASE IF NOT EXISTS spmb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-  mysql -e "CREATE DATABASE IF NOT EXISTS spmb_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-  mysql -e "CREATE USER IF NOT EXISTS 'spmb'@'localhost' IDENTIFIED BY 'spmb'"
-  # spmb_test plus one database per parallel test worker / agent worktree (spmb_test_1, spmb_test_a1_2, …)
-  mysql -e "GRANT ALL ON spmb.* TO 'spmb'@'localhost'; GRANT ALL ON \`spmb\\_test%\`.* TO 'spmb'@'localhost'"
-}
-
-ci4_app() {
-  log "CI4 app: dependencies, build, demo install"
-  cd "$repo"
-  export COMPOSER_ALLOW_SUPERUSER=1
-  composer install --no-interaction --no-progress
-  npm ci --no-audit --no-fund
-  npm run build
-  if [ ! -f .env ]; then
-    cp env .env
-    cat >> .env <<'ENV'
-CI_ENVIRONMENT = development
-app.baseURL = 'http://localhost:8080/'
-database.default.hostname = 127.0.0.1
-database.default.database = spmb
-database.default.username = spmb
-database.default.password = spmb
-database.default.DBDriver = MySQLi
-database.default.charset = utf8mb4
-database.default.DBCollat = utf8mb4_unicode_ci
-database.tests.hostname = 127.0.0.1
-database.tests.database = spmb_test
-database.tests.username = spmb
-database.tests.password = spmb
-database.tests.DBDriver = MySQLi
-database.tests.charset = utf8mb4
-database.tests.DBCollat = utf8mb4_unicode_ci
-ENV
-    php spark key:generate
-  fi
-  # Dev Super Admin gets a random password, kept only inside this container.
-  local pw; pw="Dev-$(openssl rand -hex 8)-2027!"
-  if php spark spmb:install --demo --username superadmin --email super@demo.test \
-      --name "Pengelola Sistem" --password "$pw" </dev/null; then
-    echo "superadmin / super@demo.test : $pw" > /root/spmb-superadmin.txt
-  else
-    echo "spmb:install failed; run php spark spmb:install --demo manually"
-  fi
-}
-
-# ---------------------------------------------------------------------------------------------------------------
-# Laravel path (rewrite, D-164…).
+# Application (D-164…).
 set_env() { # set_env KEY VALUE: replace or append one line in .env
   if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
 }
@@ -252,9 +192,10 @@ laravel_app() {
   log "Laravel app: dependencies, build, .env, demo install"
   cd "$repo"
   export COMPOSER_ALLOW_SUPERUSER=1
+  php scripts/composer-seed-github.php
   composer install --no-interaction --no-progress
-  npm ci --no-audit --no-fund
-  npm run build
+  pnpm install --frozen-lockfile
+  pnpm run build
   if [ ! -f .env ]; then
     cp .env.example .env
     # Local, disposable values only (rewrite plan §2 and §9); real environments get theirs on the server.
@@ -291,14 +232,7 @@ install_postgres
 create_databases
 install_valkey
 install_frankenphp
-if [ "$stack" = laravel ]; then
-  install_node "$NODE_VERSION"
-  write_services_helper
-  [ -d "$repo" ] && laravel_app
-else
-  install_node 24 # D-069, CI4 path unchanged
-  ci4_mysql
-  write_services_helper
-  [ -d "$repo" ] && ci4_app
-fi
-log "SPMB setup done ($stack): php $(php -r 'echo PHP_VERSION;'), node $(node -v), $(psql --version | awk '{print "postgresql " $3}'), $(valkey-server --version | awk '{print $1 " " $3}'), $(frankenphp version | awk '{print "frankenphp " $2}')"
+install_node "$NODE_VERSION"
+write_services_helper
+[ -d "$repo" ] && laravel_app
+log "SPMB setup done: php $(php -r 'echo PHP_VERSION;'), node $(node -v), pnpm $(pnpm -v), $(psql --version | awk '{print "postgresql " $3}'), $(valkey-server --version | awk '{print $1 " " $3}'), $(frankenphp version | awk '{print "frankenphp " $2}')"

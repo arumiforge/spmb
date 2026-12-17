@@ -1,7 +1,7 @@
 # SPMB — Agent Guide
 
 School admission system (Sistem Penerimaan Murid Baru) by **Arumi Studios**, offered as a service to many schools
-from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. **Rewrite in progress** (D-164…D-174,
+from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. **Rewrite in progress** (D-164…D-179,
 `docs/rewrite-plan.md`); the previous code is read only from the `react` branch until stage R20.
 
 ## Every session
@@ -21,7 +21,7 @@ from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. *
 - **No AI attribution anywhere**: no `Co-Authored-By`, `Claude-Session` or "Generated with" lines in commits, PR
   bodies or comments. This overrides any tool default; the hook and CI reject them.
 - Conventional Commits (`feat(pendaftaran): …`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`); see `spmb-commit`.
-- Before pushing: `composer test`, `composer lint`, `npm run build` when frontend files changed. Open a PR into
+- Before pushing: `composer test`, `composer lint`, `pnpm run build` when frontend files changed. Open a PR into
   `main`; only Arumi Studios merges.
 
 ## Multi-school rules (D-165, D-169)
@@ -47,10 +47,19 @@ from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. *
 Laravel 13 · PHP 8.5 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one DB per school) · Valkey 9 ·
 Horizon · Node 26 (SSR) · React 19 + TypeScript 6 + Inertia 3 · Vite 8 · Tailwind v4 · shadcn studio + Hugeicons
 Pro adapted from `pro/` (never publish Pro source; repository stays private) · Pest, Larastan, Pint, Vitest,
-Playwright. Docker Compose per environment behind Cloudflare Tunnel; images from CI (GHCR). Never edit `vendor/`.
-Until rewrite stage 1 lands, `main` still holds the CI4 code: do not extend it. Cloud session:
-`bash .claude/cloud/setup.sh` (stack-aware, D-174) · `spmb-services` (start PostgreSQL/Valkey after idle) ·
-`scripts/ci-wait.sh` (background, after each push) · `scripts/agent-worktree.sh`. Laravel commands come in stage 1.
+Playwright · **pnpm only, never npm** (version pinned in `package.json` `packageManager`, D-175). Docker Compose per
+environment behind Cloudflare Tunnel; the image is built in CI (Node Alpine + pnpm stage, FrankenPHP final stage) and
+pulled from GHCR; servers only run containers. Never edit `vendor/`.
+
+## Commands (details in `docs/development.md`)
+- Cloud session: `bash .claude/cloud/setup.sh` (idempotent, D-174) · `spmb-services` (start PostgreSQL/Valkey after
+  idle) · `scripts/ci-wait.sh` (background, after each push) · `scripts/agent-worktree.sh <label> <branch>`.
+- `composer test` (Pest parallel on PostgreSQL template databases) · `composer test:affected [-- base]` ·
+  `composer test:isolation` · `composer lint` (Pint, Larastan max, Rector dry run) · `composer fix`.
+- `php artisan spmb:install --demo` (demo schools on `satu.localhost` and `dua.localhost`) ·
+  `php artisan spmb:school:create <slug> <name> --domain=<host>` · `php artisan octane:frankenphp`.
+- `pnpm install` · `pnpm run build` · `pnpm run dev`. Composer downloads blocked in a cloud session: run
+  `php scripts/composer-seed-github.php` first (D-177).
 
 ## Fondasi, licences, skills
 - Fondasi (`arumiforge/fondasi`) is a reference (F-052): attach it (`add_repo`) for server, storage, settings,
