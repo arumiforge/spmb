@@ -63,7 +63,7 @@ class LayananWhatsApp extends BaseController
                 'rotate'      => url_to('pesan.layanan.alamat-baru'),
                 'test'        => url_to('pesan.layanan.kirim-uji'),
             ],
-        ], lang: ['PesanPengaturan', 'PesanStatus', 'App']);
+        ], lang: ['PesanPengaturan', 'App']);
     }
 
     public function update(): RedirectResponse

@@ -52,7 +52,7 @@ describe('Pesan/LayananWhatsApp', () => {
     it('explains the fallback when no provider is connected', () => {
         show();
         expect(screen.getByTestId('provider-state')).toHaveTextContent('Belum tersambung.');
-        expect(screen.getByText(/Gunakan tombol WhatsApp untuk membuka pesan siap kirim/)).toBeInTheDocument();
+        expect(screen.getByTestId('provider-state')).toHaveTextContent('Panitia memakai tombol pesan siap kirim');
         expect(screen.getByText('Alamat dibuat saat pengaturan pertama kali disimpan.')).toBeInTheDocument();
         expect(screen.queryByLabelText(/Token perangkat Fonnte/)).not.toBeInTheDocument();
     });

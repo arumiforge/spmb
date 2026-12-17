@@ -116,9 +116,6 @@ export default function LayananWhatsApp() {
                         <p className="mt-1 text-sm" data-testid="provider-state">
                             {stateText[status]}
                         </p>
-                        {(status === 'none' || status === 'fonnte_no_token') && (
-                            <p className="mt-1 text-sm text-muted-foreground">{t('PesanStatus.noProvider.text')}</p>
-                        )}
                     </div>
                 </CardContent>
             </Card>
@@ -215,7 +212,7 @@ export default function LayananWhatsApp() {
                         title={t('PesanPengaturan.provider.sectionSending')}
                         description={t('PesanPengaturan.provider.sectionSendingHelp')}
                     >
-                        <div className="grid gap-5 md:grid-cols-3">
+                        <div className="grid items-start gap-5 sm:grid-cols-2 2xl:grid-cols-3">
                             {LIMIT_KEYS.map((key) => (
                                 <InputField<ProviderInput>
                                     key={key}

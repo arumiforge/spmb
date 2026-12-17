@@ -137,8 +137,8 @@ export default function TemplatPesanForm() {
                                     <p
                                         className={
                                             body.trim().length > limits.body
-                                                ? 'text-sm text-destructive'
-                                                : 'text-sm text-muted-foreground'
+                                                ? 'shrink-0 text-sm whitespace-nowrap text-destructive'
+                                                : 'shrink-0 text-sm whitespace-nowrap text-muted-foreground'
                                         }
                                         data-testid="body-count"
                                     >
