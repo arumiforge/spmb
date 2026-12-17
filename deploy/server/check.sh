@@ -343,6 +343,9 @@ for env in staging production; do
     if [ -d /run/systemd/system ] && ! systemctl is-enabled --quiet "spmb-tasks@$env.timer" 2>/dev/null; then
         todo "$env: hourly tasks timer is off (the next spmb deploy $env turns it on)."
     fi
+    if [ -d /run/systemd/system ] && ! systemctl is-enabled --quiet "spmb-pesan@$env.timer" 2>/dev/null; then
+        todo "$env: WhatsApp queue timer is off (the next spmb deploy $env turns it on)."
+    fi
 done
 if [ "${INIT[production]}" = 1 ] && [ ! -f "$APP_DIR/offsite.env" ]; then
     todo "Off-site backups not set up (spmb offsite setup, docs/deployment.md)."

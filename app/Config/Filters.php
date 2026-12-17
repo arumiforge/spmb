@@ -85,7 +85,9 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            'csrf',
+            // The WhatsApp provider's status webhook is called by the provider, not a browser (D-157); it is
+            // verified by a secret in its address instead.
+            'csrf' => ['except' => ['pesan/webhook/*']],
             'inertia', // asset version check for React pages (409), D-132
             // 'invalidchars',
         ],
@@ -136,8 +138,7 @@ class Filters extends BaseFilters
 
         // Feature tests post forms without a CSRF token; the filter itself is framework-tested.
         if (ENVIRONMENT === 'testing') {
-            $this->globals['before'] = array_values(array_diff($this->globals['before'], ['csrf']));
-            unset($this->filters['auth-rates']);
+            unset($this->globals['before']['csrf'], $this->filters['auth-rates']);
         }
     }
 }

@@ -1068,3 +1068,48 @@ Decision:
   result area follows visibility (`Libraries\PublishedResult`), not the raw `registrations.result_status`; cards and
   `/kartu/<token>` never show results. Outcome codes cannot be changed or removed once in use.
 Consequences: WhatsApp notices of a result (stage 14) hook into the publish step (`Services\ResultPublisher`).
+
+## D-157 — WhatsApp provider: Fonnte (2026-12-17)
+Status: accepted (user, 2026-12-17; answers interview round 2 Q5 and the stage 14 question of D-125)
+Context: D-125 step 2 needs a provider; the school pays for it. Whether the school already has a Fonnte account,
+a device (WhatsApp number) and a token is not known yet.
+Decision:
+- The school uses **Fonnte** (local WhatsApp gateway). The module stays provider-neutral (`WhatsAppDriver`
+  interface); stage 14 ships a fake driver (tests, demo, e2e) and a Fonnte driver built against Fonnte's
+  documented HTTP API: `POST https://api.fonnte.com/send` with the device token in the `Authorization` header,
+  and Fonnte's status webhook. The Fonnte driver is tested with a mocked HTTP client only; no session calls the
+  real API, and no token is ever written into the repository.
+- Super Admin connects the provider in Pengaturan → Layanan WhatsApp (permission `sistem.modul`, which only
+  Super Admin holds; `AuthGroups` unchanged): driver (none / uji coba / Fonnte), token, device number. The
+  token is stored encrypted in `settings` (`Pesan.fonnteToken`, the Encryption service as Asisten keys) and only
+  its last 4 characters ever reach the browser.
+- The webhook address carries a random secret (`/pesan/webhook/fonnte/<secret>`, CSRF exempt); a call without
+  the secret, or naming another device, is refused (403) and not stored. Accepted calls are logged raw in
+  `notification_events` and move a message's status forward only (never back from read to sent).
+- Without a provider (driver "none", or Fonnte without a usable token) nothing is queued for sending and the
+  screens offer the ready-message buttons of D-125 step 1 / D-139.
+Consequences: before wave 1 sending goes live, the owner or school creates the Fonnte account and device, enters
+the token on the settings screen and pastes the webhook address into Fonnte's device settings.
+
+## D-158 — WhatsApp sending module (Pesan) (2026-12-17)
+Status: accepted (overhaul stage 14; refines D-125, D-126, D-153)
+Decision:
+- New module `Pesan` ("Pesan WhatsApp", requires Pendaftaran). Menu: Kirim Pesan and Riwayat Pesan (group
+  Pengumuman, `pesan.kirim`), Templat Pesan (Pengaturan, `pesan.atur`), Layanan WhatsApp (Pengaturan,
+  `sistem.modul`).
+- Tables per schema 2.8 plus `notification_batches` (one row per send-out: template, audience as chosen, total,
+  skipped, time, who) and, on `notifications`, `batch_id`, `driver`, `next_attempt_at`, `locked_at`,
+  `delivered_at`, `read_at`. Templates carry `event` (`registration_received`, `result_published` or null for
+  manual ones). Three starting templates are installed switched off ("Halo Bapak/Ibu", no religious greeting).
+- Placeholders are a closed list (`Libraries\Placeholders`): nama, nomor, sekolah, kelas, gelombang,
+  tahun_ajaran, tautan_cek, jadwal_tes, hasil. Income, occupation, interview, NIK/NISN and payment data are not
+  in it (D-126); templates with any other `{…}` are refused, and rendering fills only listed keys.
+- Queue: `dedupe_key` = sha256(template + registration + event; a manual send-out uses its batch id as the event)
+  is unique, so a hook or a double click never queues twice. `pesan:kirim` claims due messages (`scheduled_at`
+  and `next_attempt_at` passed), sends at most `Pesan.batchSize` with `Pesan.pauseSeconds` between them, retries
+  retryable failures after 1, 5, 15 and 60 minutes up to `Pesan.maxAttempts`, and frees claims older than 10
+  minutes. It runs every minute from `spmb-pesan@<env>.timer` (`spmb pesan <env>`) and hourly in `spmb tasks`.
+- Hooks: "registration received" (event `registration_created`) and "result published"
+  (`ResultPublisher::publishResults`) queue a message only when the module is on, a provider is connected and
+  the event's template is active. Queuing runs after the registration or publication is saved and never throws
+  into it (D-125).
