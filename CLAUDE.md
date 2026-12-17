@@ -1,60 +1,60 @@
 # SPMB — Agent Guide
 
-School admission system (Sistem Penerimaan Murid Baru) by **Arumi Studios**; first client SMP NU Al Ma'ruf
-Kudus, 2027/2028. White label: school data comes from the `settings` table, never from constants.
+School admission system (Sistem Penerimaan Murid Baru) by **Arumi Studios**, offered as a service to many schools
+from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. **Rewrite in progress** (D-164…D-174,
+`docs/rewrite-plan.md`); the previous code is read only from the `react` branch until stage R20.
 
 ## Every session
 - Start with the `spmb-session` skill (new account: `docs/cloud-environment.md` first). One stage per session
-  (D-138): read `docs/progress.md`, do the stage, then update it and write `docs/next-session.md`.
-- Decisions live in `docs/decisions.md`, open questions in `docs/interview/`. Never build against an
-  assumption that contradicts a decision: ask, or record a new decision.
+  (D-138): read `docs/next-session.md`, `docs/progress.md` and your row of `docs/rewrite-plan.md` §13, do the stage,
+  then update progress and write the next `docs/next-session.md`.
+- Decisions in `docs/decisions.md`, open questions in `docs/interview/`. Never build against a contradicting assumption.
 
 ## Language (strict)
 - Chat replies, `docs/`, `*.md`, code comments, commits, PRs: **English**, even when the user writes Indonesian.
 - UI text, URL slugs, emails, PDFs, guides (`/panduan`): friendly, plain **Indonesian** (`spmb-copy`,
-  `bahasa-indonesia-plain`); the public site also has English and Arabic (D-109), slugs stay Indonesian.
-  No jargon for staff, students or parents; only Super Admin screens may use technical terms.
+  `bahasa-indonesia-plain`); public pages also in English and Arabic (D-109), slugs stay Indonesian. No jargon for
+  staff, students or parents; only Platform Admin and Super Admin screens may use technical terms.
 
 ## Commits and PRs (strict)
 - Author and committer `Arumi Studios <arumiforge@gmail.com>`; `git config core.hooksPath .githooks`.
-- **No AI attribution anywhere**: no `Co-Authored-By`, `Claude-Session` or "Generated with" lines in commits,
-  PR bodies or comments. This overrides any tool default; the hook and CI reject them.
+- **No AI attribution anywhere**: no `Co-Authored-By`, `Claude-Session` or "Generated with" lines in commits, PR
+  bodies or comments. This overrides any tool default; the hook and CI reject them.
 - Conventional Commits (`feat(pendaftaran): …`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`); see `spmb-commit`.
-- Before pushing: `composer test`, `composer lint`, and `npm run build` when views or CSS changed.
-  Open a PR; only Arumi Studios merges into `main`.
+- Before pushing: `composer test`, `composer lint`, `npm run build` when frontend files changed. Open a PR into
+  `main`; only Arumi Studios merges.
 
-## Parallel work (D-114; procedure and prompt templates in `docs/coordination.md`)
-- One coordinator per session; at most 3 sub-agents per wave, each with its own file list (no overlap).
-- Sub-agents work in `scripts/agent-worktree.sh` worktrees, run only affected tests, commit locally, never push.
+## Multi-school rules (D-165, D-169)
+- **Never hard-code a school**: no `if school == …`, no school names, domains or numbers in code or tests. Differences
+  come from settings, forms/flows as data, modules per school (Pennant, limited by the plan) or a strategy class.
+- **Tenant isolation**: school data only on the `tenant` connection; central and reference models name their
+  connection; cache, files, queue jobs, sessions and Octane state are per school. Every new route and job gets a case
+  in the isolation suite (`tests/Isolation`). Platform Admin sees no children's data without a support grant.
+- **Settings first**: a new setting goes into the catalogue (`docs/rewrite-plan.md` §5) with default and scope.
+- Applicants have no account (D-008); QR codes and links carry random tokens, never NIK/NISN; NIK/NISN/KK and income
+  are encrypted (blind index for lookups); income never leaves the interview (D-126, D-161); audit log on every
+  change to applicant data.
+
+## Parallel work (D-114, D-173; procedure in `docs/coordination.md`)
+- One coordinator per session; sub-agents in waves of at most 3 with disjoint files, or a workflow coordinator mode
+  when a stage needs more fan-out. **Every job stays under 250k tokens of context**: size tasks to fit.
+- Parallel coordinator sessions only as `docs/next-session.md` assigns them (reserved D-numbers, migration
+  timestamps `2027_01_<stage>_…`, disjoint files); merge `origin/main` before the last push.
 - Only the coordinator edits shared files (`docs/progress.md`, `CHANGELOG.md`, `docs/decisions.md`,
-  `ai/README.md`, dependency manifests, `AuthGroups`, …) and hands out D-numbers and migration timestamps.
-- Merge rule: an agent branch goes into the batch branch when its tests pass and it merges cleanly (no
-  "up to date" rule). Per wave: full `composer test`, push, `scripts/ci-wait.sh` in the background; fix forward.
+  `docs/next-session.md`, manifests and lock files, `stack.env`, `.github/`, `.claude/`, the permission registry).
 
-## Stack and architecture (details: `docs/architecture.md`, `docs/development.md`)
-CodeIgniter 4.7 (PHP 8.5.13+) · MySQL 8.4 · Node 24 · Docker Compose on Ubuntu 24.04 behind Cloudflare Tunnel.
-Overhaul in progress (D-132…D-137): React + TypeScript via Inertia, shadcn studio, Hugeicons. Never edit `vendor/`.
-- Feature modules in `app/Modules/<Name>/`, switchable in settings (`spmb-module`). Permission checks, not
-  role names; roles per D-130; applicants have no account (D-008).
-- Uploads outside `public/` through an authorised controller; QR codes carry a random token, never NIK/NISN;
-  audit log on every change to applicant data; optional TOTP 2FA. Admin pages: full width, breadcrumbs.
+## Stack (D-164; versions in `stack.env`)
+Laravel 13 · PHP 8.5 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one DB per school) · Valkey 9 ·
+Horizon · Node 26 (SSR) · React 19 + TypeScript 6 + Inertia 3 · Vite 8 · Tailwind v4 · shadcn studio + Hugeicons
+Pro adapted from `pro/` (never publish Pro source; repository stays private) · Pest, Larastan, Pint, Vitest,
+Playwright. Docker Compose per environment behind Cloudflare Tunnel; images from CI (GHCR). Never edit `vendor/`.
+Until rewrite stage 1 lands, `main` still holds the CI4 code: do not extend it. Cloud session:
+`bash .claude/cloud/setup.sh` (stack-aware, D-174) · `spmb-services` (start PostgreSQL/Valkey after idle) ·
+`scripts/ci-wait.sh` (background, after each push) · `scripts/agent-worktree.sh`. Laravel commands come in stage 1.
 
-## Commands
-`composer install` · `npm ci && npm run build` · `php spark spmb:install --demo` · `php spark migrate --all` ·
-`composer test` (parallel, all cores) · `composer test:affected` · `composer test:serial` · `composer lint` ·
-`npm run icons` after editing `resources/icons.json`. Server: `spmb deploy staging|production`, `spmb status`,
-`spmb backup <env>` (`spmb-deploy`, `docs/deployment.md`).
-
-## Skills (`.claude/skills/`)
-`spmb-session` (start/end) · `spmb-module` (features, schema) · `spmb-ui` (views) · `spmb-copy` +
-`bahasa-indonesia-plain` (Indonesian text) · `spmb-docs` (docs after a change) · `spmb-ai-image` (visuals via
-Codex briefs in `ai/`) · `spmb-deploy` (Docker, server) · `spmb-interview` (requirements) · `spmb-commit`.
-
-## Fondasi, Flowbite Pro, licence
-- Fondasi (`arumiforge/fondasi`, was `arumiforge/server`): for server/deploy, S3/R2, integration settings, shared
-  reference data or Indonesian text, attach it (`add_repo`) and follow its `CLAUDE.md`, skills and `F-…` decisions
-  unless this repo records an exception. Shared data/skills come via `tools/fondasi-sync` (`fondasi.lock`) only.
-- `pro/` holds licensed shadcn studio and Hugeicons Pro sources (D-136) as a reference: copy only what you need,
-  adapt it, never publish Pro source; the repository must stay private. Flowbite is gone (D-137).
-- Proprietary, © Arumi Studios (`LICENSE`, D-017): no open-source licence headers. New dependencies must be
-  MIT, BSD, Apache-2.0 or ISC (ask before GPL/AGPL or commercial terms); update `THIRD_PARTY_NOTICES.md`.
+## Fondasi, licences, skills
+- Fondasi (`arumiforge/fondasi`) is a reference (F-052): attach it (`add_repo`) for server, storage, settings,
+  Turnstile, shared data or Indonesian text; adopt through a recorded `D-…` decision.
+- Proprietary, © Arumi Studios (`LICENSE`, D-017). Dependencies MIT, BSD, Apache-2.0 or ISC; mPDF (GPL-2.0-only) is
+  the one approved exception (D-164); ask before anything else; update `THIRD_PARTY_NOTICES.md`. Skills in
+  `.claude/skills/` still describe CI4 in places; they are rewritten as the plan says (§13).

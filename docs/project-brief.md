@@ -117,7 +117,7 @@ Details in [requirements.md](requirements.md).
 ## Source 3 — Technical specification from the school (2026-12-07)
 
 "Rancangan Sistem Informasi Penerimaan Murid Baru — SMP NU Al Ma'ruf Kudus, TP 2027/2028" (SRS, flowcharts,
-database design, acceptance criteria). Gap analysis and open questions: [interview/round-02.md](interview/round-02.md).
+database design, acceptance criteria). What it settled is in `decisions.md` (D-115…D-131).
 
 - **Principles**: two interfaces (public site, admin site), two methods (self or assisted at school), one public
   form without any staff login, one database for identity, tests, documents, payments and equipment.
