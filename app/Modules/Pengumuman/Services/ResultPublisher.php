@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pengumuman\Services;
 
+use CodeIgniter\Events\Events;
 use CodeIgniter\I18n\Time;
 use Modules\Pendaftaran\Models\RegistrationModel;
 use Modules\Pengumuman\Models\AdmissionResultModel;
@@ -93,6 +94,8 @@ class ResultPublisher
         foreach ($rows as $row) {
             service('audit')->log('result_published', 'admission_results', (int) $row['id'], ['status' => AdmissionResultModel::APPROVED], ['status' => AdmissionResultModel::PUBLISHED]);
         }
+
+        Events::trigger('results_published', $announcementId, $regIds);
 
         return count($rows);
     }
