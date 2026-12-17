@@ -1,7 +1,7 @@
 # Decision Log
 
 Append only: a new decision gets the next number; a decision that no longer holds is superseded by a new one and
-then removed from this file (numbers are never reused). The rewrite decisions D-164…D-179 set the stack and the
+then removed from this file (numbers are never reused). The rewrite decisions D-164…D-200 set the stack and the
 multi-school model; the earlier decisions below are the ones still in force, condensed to the behaviour they fix.
 
 Retired numbers (superseded by the rewrite, never reuse): D-001, D-002, D-004, D-006, D-007, D-010, D-011, D-016, D-018,
@@ -969,3 +969,73 @@ Decision:
   missing.
 - Local: `compose.dev.yaml` (app, PostgreSQL, Valkey), started with
   `docker compose --env-file stack.env --env-file .env -f compose.dev.yaml up --build`.
+
+## D-198 — Monitoring through SIGRAK's ops panels, set up in S2 (2026-12-18)
+Status: accepted (owner, 2026-12-18; round 5, R5-1). Changes D-164 ("external monitoring is skipped for now").
+Decision:
+- SPMB uses SIGRAK's ops panels on `sigrak-1` as described in `docs/reference/app-on-sigrak-servers.md` §10:
+  GlitchTip (own organization `spmb`, projects `spmb-server` and `spmb-browser`, own DSNs and alert rules), Uptime
+  Kuma (monitor group `spmb`, HTTP monitor on the public `/up`), Netdata (sees the `spmb-*` containers). PgHero,
+  Portainer and Backrest are not shared; SPMB keeps its own backups (D-165).
+- Error reports carry no personal data: `sentry/sentry-laravel` (MIT) with `send_default_pii` false, no request
+  bodies, no SQL bindings, a `before_send` that removes names, NIK/NISN/KK, email, phone, IP, cookies, tokens and
+  form contents; browser errors go through an app route (`POST /errors`, throttled) that strips the same and forwards.
+  Never a `sigrak-*` network; on `sigrak-1` only the dedicated `spmb-ops-ingest` network.
+- Built in stage S2 with the staging stack, before any school goes live.
+
+## D-199 — Server runtime rules adapted from SIGRAK; Debian image base (2026-12-18)
+Status: accepted (owner, 2026-12-18; round 5, R5-2, R5-5, R5-7). Extends D-172 and D-179.
+Decision:
+- `docs/reference/app-on-sigrak-servers.md` is the server guide for S2–S6, with these SPMB differences: Valkey 9 (not
+  Redis 8, D-164); server secrets in `/opt/apps/spmb/<env>/app.env` (mode 600), because `stack.env` is the versions file
+  in git (D-173); central, reference and one database per school with pgBackRest WAL to R2 plus nightly per-school
+  dumps (D-165) in SPMB's own bucket; the app runs in UTC with a time zone per school (D-169); extra `ssr` and
+  `gotenberg` containers (plan §10.1).
+- Adopted as written: image built in CI and pulled from GHCR, tag = 12 commit characters, manual `deploy.sh` with
+  rollback and a backup before every production deploy (its migrate step covers central and every school), no server
+  credentials in CI, everything under `/opt/apps/spmb/`, a port from `/opt/apps/PORTS` (ports 8100–8199 from the top),
+  loopback-only published ports, own compose project, network, volumes, database and Valkey containers, health checks,
+  json-file logs 10 MB × 5, memory limits on every service, `check-app` for the server's `check.sh`.
+- **Users first**: `web`, PostgreSQL and Valkey have no CPU limit; `horizon` and `scheduler` keep a CPU limit and
+  `cpu_shares: 512`; deadline jobs on a `high` queue, bulk work on `low`, Horizon `waits` alerts.
+- **Fixed web workers**: `OCTANE_WORKERS` (default 4, start with 2–4 on `sigrak-1`), not one per host core; `auto`
+  stays available and counts the container's CPU limit.
+- **Two Valkey instances** in S2: queues and sessions (persistent, `noeviction`) and cache (no persistence,
+  `allkeys-lru`).
+- **Read-only containers**: `read_only`, tmpfs for `/tmp`, `bootstrap/cache`, `storage/framework` and `storage/logs`,
+  `cap_drop: ALL`, `no-new-privileges`; caches are rebuilt from `app.env` at every start. One image, the role is the
+  command: `web` (default), `horizon`, `scheduler`, `migrate` (`docker/entrypoint.sh`). Trusted proxies on, since the
+  app is reached only through cloudflared on loopback.
+- CI rebuilds and rescans `main` weekly (Mondays 03:41 WIB); Renovate pins GitHub Actions to commit SHAs.
+- The image stays on the Debian-based FrankenPHP tag (not Alpine); Trivy findings in Debian packages are handled by the
+  package upgrade in the base stage (D-179).
+
+## D-200 — Agent working rules adapted from SIGRAK's light rules (2026-12-18)
+Status: accepted (owner, 2026-12-18; round 5, R5-3, R5-4, R5-6). Changes D-173 (context limit) and the language
+rule for chat replies; keeps D-114, D-138 and the rest of D-173.
+Decision:
+- **Token limits**: the coordinator session stays under 200K tokens (`.claude/settings.json` auto-compacts at 200K;
+  at about 160K with more than a small step left: commit, push, hand off in `docs/next-session.md`); every sub-agent
+  run stays under 150K (at about 120K with work left it commits and reports what is left).
+- **Chat replies to the owner** in short, plain Indonesian. Repository text (docs, code, comments, commits, PRs) stays
+  English; UI text stays Indonesian.
+- **Protections in `.claude/`**: `settings.json` turns attribution off (`attribution`, `includeCoAuthoredBy`) and
+  denies pushes to `main` and force pushes; a SessionStart hook sets the Arumi Studios identity and `.githooks`. The
+  commit-msg hook and the commit-policy CI check stay.
+- **Sub-agents** use the `worker` agent (`.claude/agents/worker.md`: the coordinator's model at high effort), not
+  agents on a smaller model.
+- **No independent reviewer step**: CI and tests are enough (R5-6).
+- **PR footer**: a cloud session's network proxy appends a "Generated by Claude Code" footer to every PR body it
+  saves, and saving again adds it back. Sessions write bodies without it, read the saved body back and tell the owner,
+  who removes it by hand on GitHub before merging.
+- Not adopted from the light rules: a separate decisions file, rewriting decisions in place, dropping progress and
+  hand-off files, or dropping the commit hook and CI check; SPMB's process stays.
+
+## D-201 — PHP 8.6 and PostgreSQL 19 only once stable (2026-12-18)
+Status: accepted (owner, 2026-12-18). Refines D-164 (PHP 8.6 "later by a decision", PostgreSQL 19 "after 19.2").
+Decision:
+- The stack moves to **PHP 8.6** once PHP 8.6.2 is released and the FrankenPHP image has a `php8.6` tag, provided the
+  non-blocking PHP 8.6 CI job is green; it moves to **PostgreSQL 19** once 19.2 is released.
+- Until then `renovate.json` holds both (`allowedVersions` on `php` 8.0–8.5 and `postgres` 10–18); Renovate PRs that
+  propose them are closed. When a threshold is reached, a short session removes the rule, lets Renovate open the
+  update, reads the upgrade notes and merges after CI is green.

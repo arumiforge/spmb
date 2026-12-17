@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The app is reachable only through cloudflared on 127.0.0.1 (D-172, D-200): trust the forwarded headers, so
+        // request()->ip() is the visitor's address and the scheme is https.
+        $middleware->trustProxies(at: '*');
+
         // Resolve the school from the host on every request (D-165); unknown hosts get a neutral 404.
         $middleware->append(IdentifySchool::class);
 

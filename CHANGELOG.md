@@ -6,6 +6,13 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Interview round 5 (D-198…D-200): SIGRAK's server guide adopted as `docs/reference/app-on-sigrak-servers.md` with
+  SPMB's differences; monitoring through SIGRAK's ops panels planned for S2; `.claude/settings.json` (attribution off,
+  no pushes to `main` or force pushes, auto-compact at 200K), a SessionStart hook for the git identity and the
+  `worker` sub-agent.
+- Image roles `web`, `horizon`, `scheduler`, `migrate`; containers run read-only (CI smoke test checks it); trusted
+  proxies; weekly CI rebuild and rescan; Renovate pins GitHub Actions to commit SHAs and holds PHP 8.6 and
+  PostgreSQL 19 until 8.6.2 / 19.2 (D-201).
 - Rewrite stage R1 (foundation): Laravel 13.48 skeleton on PHP 8.5 in place of the older code; laravel/octane with
   FrankenPHP worker mode; PostgreSQL connections `central`, `reference` and `tenant`; Valkey for cache, sessions and
   queues.
@@ -38,6 +45,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- Token limits: coordinator under 200K, sub-agents under 150K (was 250k for every job); chat replies to the owner in
+  short Indonesian (D-200). Octane web workers default to a fixed 4 instead of one per CPU (D-199).
 - pnpm replaces npm everywhere, pinned through `packageManager` (D-175); the image is built in CI and pulled from GHCR.
 - `.claude/cloud/setup.sh` is Laravel-only (pnpm, Node 26, PostgreSQL 18, Valkey, FrankenPHP, demo install);
   `spmb-services` starts PostgreSQL and Valkey. `scripts/agent-worktree.sh` sets `TEST_DB_PREFIX` per worktree.

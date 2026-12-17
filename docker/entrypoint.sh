@@ -1,12 +1,18 @@
 #!/bin/sh
-# SPMB container entrypoint.
+# SPMB container entrypoint: one image, the role is the command (D-200).
 #
-# 1. Caches config, routes, events and views from the runtime environment (`php artisan optimize`); the build
-#    cannot do it because the environment (app.env on the server) only exists at runtime. SPMB_OPTIMIZE=false skips it.
-# 2. `octane` (the default command) starts Laravel Octane on FrankenPHP in worker mode, HTTP only on :8000.
-#    OCTANE_WORKERS: number of PHP workers; default = CPUs available to the container (cgroup CPU limit if set).
-#    OCTANE_MAX_REQUESTS: requests per worker before it is recycled (default 500).
-#    Anything else is executed as given, e.g. `php artisan horizon` or `php artisan schedule:work`.
+#   web (default; `octane` is the same)  Laravel Octane on FrankenPHP in worker mode, HTTP only on :8000
+#   horizon                              queue workers (Laravel Horizon, installed in a later stage)
+#   scheduler                            `php artisan schedule:work`
+#   migrate                              central and reference migrations, then every school database
+#   anything else                        executed as given
+#
+# The container runs read-only on the servers: bootstrap/cache, storage/framework and storage/logs are tmpfs, so the
+# caches are rebuilt from the runtime environment (app.env) at every start. SPMB_OPTIMIZE=false skips that.
+#
+# Workers (web): OCTANE_WORKERS, a fixed number (default 4). Do not count the host's cores: on a shared server
+# `web` has no CPU limit ("users first", D-200), so `auto` would start one worker per host core. `auto` is still
+# accepted and uses the container's CPU limit when one is set. OCTANE_MAX_REQUESTS recycles a worker (default 500).
 set -eu
 
 cd /app
@@ -31,23 +37,41 @@ cpu_count() {
     echo "$cpus"
 }
 
+mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+
 if [ "${SPMB_OPTIMIZE:-true}" = "true" ]; then
-    php artisan optimize --no-interaction
+    php artisan optimize --no-interaction >/dev/null
 fi
 
-if [ "${1:-octane}" = "octane" ]; then
-    [ "$#" -gt 0 ] && shift
-    workers="${OCTANE_WORKERS:-auto}"
-    if [ "$workers" = "auto" ]; then
-        workers="$(cpu_count)"
-    fi
-    exec php artisan octane:frankenphp \
-        --host=0.0.0.0 \
-        --port=8000 \
-        --admin-host=127.0.0.1 \
-        --workers="$workers" \
-        --max-requests="${OCTANE_MAX_REQUESTS:-500}" \
-        "$@"
-fi
+role="${1:-web}"
+[ "$#" -gt 0 ] && shift
 
-exec "$@"
+case "$role" in
+    web | octane)
+        workers="${OCTANE_WORKERS:-4}"
+        if [ "$workers" = "auto" ]; then
+            workers="$(cpu_count)"
+        fi
+        exec php artisan octane:frankenphp \
+            --host=0.0.0.0 \
+            --port=8000 \
+            --admin-host=127.0.0.1 \
+            --workers="$workers" \
+            --max-requests="${OCTANE_MAX_REQUESTS:-500}" \
+            "$@"
+        ;;
+    horizon)
+        exec php artisan horizon "$@"
+        ;;
+    scheduler)
+        exec php artisan schedule:work "$@"
+        ;;
+    migrate)
+        php artisan migrate --force --no-interaction
+        php artisan migrate --force --no-interaction --database=reference --path=database/migrations/reference
+        exec php artisan spmb:school:migrate --no-interaction "$@"
+        ;;
+    *)
+        exec "$role" "$@"
+        ;;
+esac
