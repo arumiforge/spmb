@@ -25,7 +25,11 @@ FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION} AS base
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 
 # opcache is built into PHP 8.5; install-php-extensions skips what is already there.
-RUN install-php-extensions pdo_pgsql pgsql redis intl zip gd bcmath pcntl opcache exif \
+# Debian security updates first: the base image tag can lag behind fixed packages (Trivy gate, D-179).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions pdo_pgsql pgsql redis intl zip gd bcmath pcntl opcache exif \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY docker/php/spmb.ini "$PHP_INI_DIR/conf.d/zz-spmb.ini"
@@ -92,7 +96,10 @@ COPY docker/entrypoint.sh /usr/local/bin/spmb-entrypoint
 
 # Octane's FrankenPHP worker script is generated here, not at start, because public/ is read-only at runtime.
 # The binary loses its file capabilities (no low ports needed on :8000), which lets it run as a normal user.
-RUN groupadd --gid "${APP_GID}" spmb \
+# Compilers and kernel headers (linux-libc-dev, libc6-dev, g++) are only needed to build extensions: not at runtime.
+RUN apt-get purge -y --auto-remove linux-libc-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid "${APP_GID}" spmb \
     && useradd --uid "${APP_UID}" --gid spmb --no-create-home --home-dir /app --shell /usr/sbin/nologin spmb \
     && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php \
     && rm -rf storage/framework/cache/* storage/framework/sessions/* storage/framework/views/* storage/logs/* \

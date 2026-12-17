@@ -4,3 +4,9 @@
 #   # CVE-2027-00000: libfoo in the base image, not reachable from PHP; no fix upstream yet. Expires 2027-03-31.
 #   CVE-2027-00000
 # Remove the entry when it expires or a fixed image is available; renewing it needs a new reason.
+
+# CVE-2026-97044, CVE-2026-97047: golang.org/x/net v0.63.0 compiled into the FrankenPHP 1.14.1 binary (fixed in
+# x/net 0.64.0). Hostnames come from our own config and Cloudflare; no reverse proxying to untrusted backends.
+# Needs a FrankenPHP release built with x/net >= 0.64 (Renovate bumps FRANKENPHP_VERSION). Expires 2027-02-28.
+CVE-2026-97044
+CVE-2026-97047
