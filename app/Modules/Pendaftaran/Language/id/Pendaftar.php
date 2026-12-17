@@ -209,6 +209,10 @@ return [
         'title'  => 'Bagian ini segera hadir',
         'text'   => 'Rincian {0} akan tampil di sini setelah fiturnya siap. Untuk sekarang, lihat statusnya di atas.',
         'status' => 'Status saat ini',
+        // Stage 15: the re-registration tab opens the workspace.
+        'reregistrationTitle' => 'Daftar ulang',
+        'reregistrationText'  => 'Berkas asli, wawancara, dan konfirmasi daftar ulang dicatat di halaman Daftar Ulang.',
+        'openReregistration'  => 'Buka Daftar Ulang',
     ],
 
     // Possible duplicates (D-032)

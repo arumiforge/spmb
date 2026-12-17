@@ -132,7 +132,9 @@ class AuthGroups extends ShieldAuthGroups
         'pesan.kirim' => 'Mengirim pesan WhatsApp kepada orang tua',
         'pesan.atur'  => 'Mengatur templat dan layanan pengiriman WhatsApp',
 
-        'daftar-ulang.proses' => 'Memproses daftar ulang',
+        'daftar-ulang.proses'  => 'Memproses daftar ulang: mencari murid, mencatat berkas asli, dan mengonfirmasi daftar ulang',
+        'daftar-ulang.view'    => 'Melihat daftar dan rekap daftar ulang, lalu mengunduhnya',
+        'daftar-ulang.setujui' => 'Menyetujui pengecualian daftar ulang dan wawancara, serta membuka lagi daftar ulang yang sudah dikonfirmasi',
 
         // D-126: in no role; granted per user (D-130).
         'wawancara.view' => 'Melihat hasil wawancara orang tua (pekerjaan dan penghasilan)',
@@ -184,7 +186,7 @@ class AuthGroups extends ShieldAuthGroups
             'dasbor.view', 'pendaftar.view', 'pendaftar.create', 'pendaftar.edit',
             'pendaftar.verifikasi', 'kartu.cetak', 'chat.balas',
             // D-051, D-063: one committee role for registration, test attendance, re-registration and equipment.
-            'tes.kehadiran', 'nilai.input', 'pesan.kirim', 'daftar-ulang.proses',
+            'tes.kehadiran', 'nilai.input', 'pesan.kirim', 'daftar-ulang.proses', 'daftar-ulang.view',
             'perlengkapan.view', 'perlengkapan.serahkan',
         ],
         'bendahara' => [
@@ -194,6 +196,7 @@ class AuthGroups extends ShieldAuthGroups
         ],
         'pimpinan' => [
             'dasbor.view', 'pendaftar.view', 'laporan.view', 'laporan.export', 'laporan.keuangan', 'analitik.view',
+            'daftar-ulang.view',
         ],
         'petugas_perlengkapan' => [
             'dasbor.view', 'perlengkapan.view', 'perlengkapan.serahkan', 'perlengkapan.stok',
