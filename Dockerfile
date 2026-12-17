@@ -11,7 +11,7 @@
 # Caddy's automatic HTTPS stays off). The same image runs Horizon and the scheduler with another command.
 
 # renovate: datasource=docker depName=php versioning=docker
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 # renovate: datasource=node-version depName=node versioning=node
 ARG NODE_VERSION=26
 # renovate: datasource=github-releases depName=php/frankenphp extractVersion=^v(?<version>.*)$
