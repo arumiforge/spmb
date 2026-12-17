@@ -11,6 +11,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
 use Modules\Pesan\Libraries\Drivers\FonnteDriver;
 use Modules\Pesan\Libraries\SecretBox;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Database\FastDatabase;
 
 /**
@@ -102,10 +103,24 @@ final class FonnteDriverTest extends CIUnitTestCase
         $this->assertSame('123', $result->messageId);
     }
 
+    #[DataProvider('provideRefusalsAreFinal')]
+    public function testRefusalsAreFinal(string $reason, string $expected): void
+    {
+        foreach (['status', 'Status'] as $key) {
+            $client = self::client([[200, (string) json_encode([$key => false, 'reason' => $reason, 'requestid' => 1])]]);
+            $result = (new FonnteDriver(self::TOKEN, $client))->send('6281234567890', 'Halo');
+
+            $this->assertFalse($result->ok);
+            $this->assertFalse($result->retryable, $reason);
+            $this->assertStringContainsString($expected, (string) $result->error);
+            $this->assertStringNotContainsString(self::TOKEN, (string) $result->error);
+        }
+    }
+
     /**
      * @return iterable<string, array{0: string, 1: string}>
      */
-    public static function finalReasons(): iterable
+    public static function provideRefusalsAreFinal(): iterable
     {
         yield 'token' => ['token invalid', 'Token layanan WhatsApp tidak berlaku'];
 
@@ -118,22 +133,6 @@ final class FonnteDriverTest extends CIUnitTestCase
         yield 'quota' => ['insufficient quota', 'Kuota layanan WhatsApp habis'];
 
         yield 'other' => ['something new', 'Pesan ditolak oleh layanan WhatsApp (something new)'];
-    }
-
-    /**
-     * @dataProvider finalReasons
-     */
-    public function testRefusalsAreFinal(string $reason, string $expected): void
-    {
-        foreach (['status', 'Status'] as $key) {
-            $client = self::client([[200, (string) json_encode([$key => false, 'reason' => $reason, 'requestid' => 1])]]);
-            $result = (new FonnteDriver(self::TOKEN, $client))->send('6281234567890', 'Halo');
-
-            $this->assertFalse($result->ok);
-            $this->assertFalse($result->retryable, $reason);
-            $this->assertStringContainsString($expected, (string) $result->error);
-            $this->assertStringNotContainsString(self::TOKEN, (string) $result->error);
-        }
     }
 
     public function testBusyServerNetworkAndUnreadableAnswersAreRetryable(): void

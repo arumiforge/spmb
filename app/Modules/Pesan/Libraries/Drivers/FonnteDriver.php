@@ -24,8 +24,7 @@ use Throwable;
  */
 final class FonnteDriver implements WhatsAppDriver
 {
-    public const URL = 'https://api.fonnte.com/send';
-
+    public const URL     = 'https://api.fonnte.com/send';
     public const TIMEOUT = 15;
 
     /**
@@ -34,19 +33,19 @@ final class FonnteDriver implements WhatsAppDriver
      * @var array<string, array{0: string, 1: bool}>
      */
     private const REASONS = [
-        'token invalid'                   => ['tokenInvalid', false],
-        'invalid token'                   => ['tokenInvalid', false],
-        'unknown user'                    => ['tokenInvalid', false],
-        'devices must belong'             => ['device', false],
-        'device must belong'              => ['device', false],
-        'input invalid'                   => ['input', false],
-        'target invalid'                  => ['target', false],
-        'invalid target'                  => ['target', false],
-        'insufficient quota'              => ['quota', false],
-        'disconnected device'             => ['disconnected', true],
-        'device disconnected'             => ['disconnected', true],
-        'request rate limit'              => ['busy', true],
-        'rate limit'                      => ['busy', true],
+        'token invalid'       => ['tokenInvalid', false],
+        'invalid token'       => ['tokenInvalid', false],
+        'unknown user'        => ['tokenInvalid', false],
+        'devices must belong' => ['device', false],
+        'device must belong'  => ['device', false],
+        'input invalid'       => ['input', false],
+        'target invalid'      => ['target', false],
+        'invalid target'      => ['target', false],
+        'insufficient quota'  => ['quota', false],
+        'disconnected device' => ['disconnected', true],
+        'device disconnected' => ['disconnected', true],
+        'request rate limit'  => ['busy', true],
+        'rate limit'          => ['busy', true],
     ];
 
     private readonly CURLRequest $client;
