@@ -402,14 +402,20 @@ class Pendaftar extends BaseController
      *
      * @param array<string, mixed> $row
      *
-     * @return list<array{key: string, group: string, status: string}>
+     * @return list<array{key: string, group: string, status: string, url?: string|null}>
      */
     private static function later(array $row): array
     {
         $out = [];
 
+        // Stage 15 (D-160): the re-registration tab links to the workspace for staff who process it.
+        $workspace = service('modules')->isEnabled('DaftarUlang') && auth()->user()?->can('daftar-ulang.proses')
+            ? site_url('admin/daftar-ulang/' . (int) $row['id'])
+            : null;
+
         foreach (self::LATER_TABS as $key => $column) {
-            $out[] = ['key' => $key, 'group' => self::STATUS_GROUPS[$column], 'status' => (string) $row[$column]];
+            $out[] = ['key' => $key, 'group' => self::STATUS_GROUPS[$column], 'status' => (string) $row[$column]]
+                + ($key === 'reregistration' ? ['url' => $workspace] : []);
         }
 
         return $out;

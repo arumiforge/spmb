@@ -128,11 +128,20 @@ class PanduanPetugas extends BaseController
     }
 
     /**
-     * @param array{group: string|null} $role
+     * The user's own guides: by role, or by one of the guide's permissions (Pewawancara: per-user wawancara.*).
+     *
+     * @param array{group: string|null, permissions?: list<string>} $role
      */
     private function isMine(array $role): bool
     {
-        return $role['group'] !== null && auth()->user()->inGroup($role['group']);
+        if ($role['group'] === null) {
+            return false;
+        }
+
+        $user = auth()->user();
+
+        return $user->inGroup($role['group'])
+            || array_filter($role['permissions'] ?? [], static fn (string $permission): bool => $user->can($permission)) !== [];
     }
 
     /**

@@ -120,6 +120,19 @@ describe('App/Dashboard', () => {
         expect(screen.getByText('1 langkah wajib tersisa')).toBeInTheDocument();
     });
 
+    it('shows the re-registration card when the user received it', () => {
+        show({
+            reregistration: {
+                year: '2027/2028',
+                total: 2,
+                interviewDone: 1,
+                statuses: [{ value: 'sudah', label: 'Sudah daftar ulang', count: 1, url: null }],
+                links: { list: '/admin/daftar-ulang/data', lookup: null },
+            },
+        });
+        expect(screen.getByTestId('dasbor-daftar-ulang')).toBeInTheDocument();
+    });
+
     it('says when there is no test session today', () => {
         show({ sessions: { date: '12 Desember 2026', items: [], url: null } });
         expect(screen.getByText('Tidak ada sesi tes hari ini.')).toBeInTheDocument();

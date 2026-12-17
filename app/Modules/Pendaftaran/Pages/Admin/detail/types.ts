@@ -39,6 +39,8 @@ export interface LaterArea {
     key: 'result' | 'reregistration' | 'payment' | 'equipment';
     group: string;
     status: string;
+    /** Re-registration only: the workspace (stage 15), for staff with daftar-ulang.proses. */
+    url?: string | null;
 }
 
 export interface TestInfo {

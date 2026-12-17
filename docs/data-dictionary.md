@@ -343,9 +343,19 @@ test_result_id (→ test_results, CASCADE), version (unique with test_result_id)
 | status | VARCHAR(20) | no | `belum` | mirrors `registrations.reregistration_status` |
 | exception_reason | VARCHAR(255) | yes | | |
 | started_at, confirmed_at | DATETIME | yes | | |
-| confirmed_by | INT UNSIGNED | yes | | → users, SET NULL |
-| proof_number | VARCHAR(30) | yes | | unique; counter `proof:<year_id>` |
+| started_by, confirmed_by | INT UNSIGNED | yes | | → users, SET NULL |
+| proof_number | VARCHAR(30) | yes | | unique; `DU-<start year>-<NNNN>`, counter `proof:<year_id>` (D-160) |
 | notes | TEXT | yes | | |
+
+### `reregistration_documents` (T) — paper originals (D-160, stage 15)
+
+| Column | Type | Null | Default | Note |
+| --- | --- | --- | --- | --- |
+| registration_id | INT UNSIGNED | no | | → registrations, CASCADE |
+| document_type_id | INT UNSIGNED | no | | → document_types, RESTRICT; unique with registration_id |
+| received_at / received_by | DATETIME / INT UNSIGNED | yes | | original received; → users, SET NULL |
+| returned_at / returned_by | DATETIME / INT UNSIGNED | yes | | original given back; → users, SET NULL |
+| note | VARCHAR(255) | yes | | |
 
 ### `interviews` (T) — permission `wawancara.view` / `wawancara.edit`
 

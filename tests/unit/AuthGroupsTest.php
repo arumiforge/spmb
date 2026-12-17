@@ -90,6 +90,9 @@ final class AuthGroupsTest extends CIUnitTestCase
 
         // D-051: Panitia also records test attendance, re-registration and uniform pickup; settings stay with Admin Sekolah.
         $this->assertSame(['superadmin', 'admin', 'panitia'], $holders('daftar-ulang.proses'));
+        // D-160: lists for Panitia and Pimpinan too; exceptions and reopening only Admin Sekolah.
+        $this->assertSame(['superadmin', 'admin', 'panitia', 'pimpinan'], $holders('daftar-ulang.view'));
+        $this->assertSame(['superadmin', 'admin'], $holders('daftar-ulang.setujui'));
         $this->assertSame(['superadmin', 'admin', 'panitia', 'petugas_perlengkapan'], $holders('perlengkapan.serahkan'));
         $this->assertNotContains('tes.atur', $this->config->matrix['panitia']);
         $this->assertNotContains('pengaturan.pendaftaran', $this->config->matrix['panitia']);
@@ -144,7 +147,7 @@ final class AuthGroupsTest extends CIUnitTestCase
 
         // Pimpinan reads only: no permission that changes data.
         foreach ($this->config->matrix['pimpinan'] as $permission) {
-            $this->assertContains($permission, ['dasbor.view', 'pendaftar.view', 'laporan.view', 'laporan.export', 'laporan.keuangan', 'analitik.view'], $permission);
+            $this->assertContains($permission, ['dasbor.view', 'pendaftar.view', 'laporan.view', 'laporan.export', 'laporan.keuangan', 'analitik.view', 'daftar-ulang.view'], $permission);
         }
 
         // Petugas Tes and Petugas Perlengkapan do not see applicant records or settings.
