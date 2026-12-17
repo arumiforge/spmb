@@ -79,7 +79,7 @@ final class MessageQueueTest extends CIUnitTestCase
         $this->assertSame('queued', $message['status']);
         $this->assertSame(NotificationModel::dedupeKey($tpl['id'], $budi['id'], 'batch:' . $result['batchId']), $message['dedupe_key']);
         $this->assertStringStartsWith('Halo Budi Santoso (' . $budi['registration_number'] . ') di ' . setting('School.name') . ', kelas Kelas Reguler', $message['body']);
-        $this->assertStringContainsString(url_to('cek-status'), $message['body']);
+        $this->assertStringContainsString(site_url('cek-status'), $message['body']);
         $payload = json_decode((string) $message['payload'], true);
         $this->assertSame('Budi Santoso', $payload['nama']);
         $this->assertSame([], array_diff(array_keys($payload), ['nama', 'nomor', 'sekolah', 'kelas', 'gelombang', 'tahun_ajaran', 'tautan_cek']));
