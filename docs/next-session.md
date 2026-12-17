@@ -6,6 +6,11 @@ read-only) can run at any time with its earlier prompt (it owns D-180…D-182, `
 `scripts/server-preflight.sh`). Paste one block per new session; each does its own stage and stops (D-138).
 Shared docs (progress, CHANGELOG, decisions): merge `origin/main` before the last push and keep every session's lines.
 Lock files: never hand-merge; after merging `origin/main`, regenerate (`composer update --lock`, `pnpm install`).
+Round 5 (2026-12-18) used D-198…D-200: the next free number after R4's range is D-201. Every session: coordinator
+under 200K tokens, sub-agents (`worker` agent) under 150K, chat replies to the owner in short Indonesian (D-200).
+S1 also reads `docs/reference/app-on-sigrak-servers.md` (SIGRAK's server guide, D-199: ports from the top of
+8100–8199, `/opt/apps/PORTS`, SIGRAK's ops panels); S2 builds compose, `deploy.sh`, backups, `check-app` and
+monitoring (D-198) from it.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.

@@ -7,6 +7,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly rebuild and rescan of main (new CVEs in the base image), Mondays 03:41 WIB; nothing is published.
+  schedule:
+    - cron: '41 20 * * 0'
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -259,11 +262,16 @@ jobs:
           cache-to: type=gha,scope=image,mode=max
           provenance: false
 
-      # /up must answer without PostgreSQL or Valkey: the container health check must not depend on them.
+      # /up must answer without PostgreSQL or Valkey: the container health check must not depend on them. The
+      # container runs as on the servers (D-200): read-only, tmpfs for caches and logs, no capabilities.
       - name: Smoke test (/up)
         run: |
           set -euo pipefail
           docker run -d --name spmb-smoke -p 127.0.0.1:8000:8000 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+            --tmpfs /tmp --tmpfs /app/bootstrap/cache:mode=1777 \
+            --tmpfs /app/storage/framework:mode=1777 --tmpfs /app/storage/logs:mode=1777 \
+            --tmpfs /config:mode=1777 --tmpfs /data:mode=1777 \
             -e APP_KEY="base64:$(openssl rand -base64 32)" \
             -e DB_HOST=db.invalid -e REDIS_HOST=valkey.invalid \
             spmb:ci

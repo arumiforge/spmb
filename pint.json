@@ -9,6 +9,9 @@
         "pro",
         "storage"
     ],
+    "notPath": [
+        "public/frankenphp-worker.php"
+    ],
     "rules": {
         "declare_strict_types": true,
         "strict_comparison": true,

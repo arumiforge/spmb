@@ -1,8 +1,8 @@
 # Rewrite plan (stage 0, 2026-12-17)
 
 > The plan for rebuilding SPMB as one multi-school application on Laravel 13 (D-164…D-174, interview round 4).
-> Order only, no dates (no deadline, D-164). One stage per session (D-138); every job fits 250k tokens of context
-> (D-173). A stage that turns out too big ends at a clean point and hands the rest to the next session.
+> Order only, no dates (no deadline, D-164). One stage per session (D-138); the coordinator stays under 200K tokens and every
+> sub-agent under 150K (D-200). A stage that turns out too big ends at a clean point and hands the rest to the next session.
 > The behaviour to rebuild is specified by the decisions in force (`docs/decisions.md`), `docs/data-dictionary.md`
 > and the previous code on the read-only `react` branch (§8); this plan says how and in which order.
 
@@ -444,7 +444,10 @@ only), commit policy.
 | `postgres` | `postgres:18` + pgBackRest | 2 CPU, 4 GB (shared_buffers 1 GB) | `pg_isready` |
 | `valkey` | `valkey/valkey:9.2` (AOF on, `maxmemory` 512 MB) | 0.5 CPU, 768 MB | `valkey-cli ping` |
 
-Staging uses about half of these. Only `app` publishes `127.0.0.1:<port from /opt/apps/PORTS>`. Volumes:
+Runtime rules from SIGRAK's server guide (D-199, `docs/reference/app-on-sigrak-servers.md`): `app`, `postgres`
+and Valkey get no CPU limit (users first), `horizon`/`scheduler` keep theirs with `cpu_shares: 512`; fixed
+`OCTANE_WORKERS`; Valkey split into a persistent queue/session instance and an evicting cache instance; read-only
+containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198). Staging uses about half of these. Only `app` publishes `127.0.0.1:<port from /opt/apps/PORTS>`. Volumes:
 `pgdata`, `valkeydata`, `pgbackrest` (spool). Logs json-file 10 MB × 5. `restart: unless-stopped`.
 
 ### 10.2 Deploy
@@ -550,7 +553,7 @@ version (R1: `spmb-session`, `spmb-commit`; R2: `spmb-module`; R3: `spmb-ui`; S2
 - Start with `spmb-session`; read `docs/next-session.md`, this plan's row, the decisions it names and the module's
   previous code and notes on the `react` branch (§8).
 - One coordinator per session; sub-agents in waves of at most 3 with disjoint files, or a workflow coordinator mode
-  when a stage needs more fan-out (D-173). Every job stays under 250k tokens of context: split by sub-module (e.g.
+  when a stage needs more fan-out (D-173). Coordinator under 200K tokens, sub-agents under 150K (D-200): split by sub-module (e.g.
   public vs staff pages) rather than by layer.
 - Only the coordinator edits shared files (`docs/progress.md`, `CHANGELOG.md`, `docs/decisions.md`,
   `docs/next-session.md`, `composer.json`/`package.json` and lock files, `PermissionRegistry`, `.github/`, `.claude/`,

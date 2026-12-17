@@ -59,7 +59,9 @@ branch, which the coordinator merges under the same merge rule.
 - **Workflow mode**: when a stage needs more fan-out than waves of three, the coordinator may switch to a workflow
   coordinator mode (a multi-agent workflow) instead of single sub-agents. The rules stay: one coordinator, disjoint
   file lists, shared files only by the coordinator, the merge rule, full suite and CI per wave.
-- **Context limit**: every job (the session, a sub-agent, a workflow agent) must fit in **250k tokens** of context.
+- **Context limit** (D-200): the coordinator session stays under **200K tokens** (auto-compact at 200K; at about 160K with
+  more than a small step left: commit, push, hand off); every sub-agent or workflow agent stays under **150K** (at about
+  120K with work left it commits and reports). Sub-agents use the `worker` agent (coordinator's model, high effort).
   Size tasks to fit: split by sub-module or page group (e.g. public vs staff pages of one module), give each task
   only the files and decisions it needs, and have agents report briefly. A job that runs out of room stops at a clean
   point and reports what is left.

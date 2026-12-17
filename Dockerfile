@@ -8,7 +8,8 @@
 #     --build-arg PHP_VERSION=8.5 --build-arg NODE_VERSION=26 --build-arg FRANKENPHP_VERSION=1.14.1 -t spmb .
 #
 # Runtime: `docker run -e APP_KEY=… -p 8000:8000 spmb` serves HTTP on :8000 (Cloudflare Tunnel terminates TLS, so
-# Caddy's automatic HTTPS stays off). The same image runs Horizon and the scheduler with another command.
+# Caddy's automatic HTTPS stays off). The role is the command: web (default), horizon, scheduler, migrate
+# (docker/entrypoint.sh, D-200). On the servers it runs read-only with tmpfs for caches and logs.
 
 # renovate: datasource=docker depName=php versioning=docker
 ARG PHP_VERSION=8.5
@@ -115,4 +116,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
     CMD ["curl", "--fail", "--silent", "--show-error", "--max-time", "4", "--output", "/dev/null", "http://127.0.0.1:8000/up"]
 
 ENTRYPOINT ["spmb-entrypoint"]
-CMD ["octane"]
+CMD ["web"]

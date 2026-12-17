@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "SPMB dependency updates (D-173): run weekly by .github/workflows/renovate.yml under the Arumi Studios account; never the hosted app.",
-  "extends": ["config:recommended", "docker:pinDigests"],
+  "extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests"],
   "timezone": "Asia/Jakarta",
   "dependencyDashboard": {
     "enabled": false
