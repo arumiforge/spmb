@@ -121,7 +121,7 @@ final class InterviewTab implements WorkspaceTab
     {
         return in_array($registration['interview_status'] ?? 'belum', ['selesai', 'pengecualian_disetujui'], true)
             ? []
-            : ['Wawancara orang tua belum selesai.'];
+            : [lang('Wawancara.blocker')];
     }
 
     /**

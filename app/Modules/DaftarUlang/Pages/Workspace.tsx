@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Notice } from '@/components/admin/Notice';
 import { StatusBadge } from '@/components/spmb';
@@ -37,6 +37,22 @@ export default function Workspace() {
         setTab(value);
         window.history.replaceState(window.history.state, '', `#${value}`);
     };
+
+    // Actions redirect back without the hash (the server never sees it): put the open tab back in the address,
+    // so a refresh after saving reopens the same tab.
+    const tabRef = useRef(tab);
+    useEffect(() => {
+        tabRef.current = tab;
+    }, [tab]);
+    useEffect(
+        () =>
+            router.on('navigate', () => {
+                if (window.location.hash === '' && tabRef.current !== CORE_TABS.summary) {
+                    window.history.replaceState(window.history.state, '', `#${tabRef.current}`);
+                }
+            }),
+        [],
+    );
 
     const post = (url: string, data: Record<string, string>, onSuccess?: () => void) => {
         setBusy(true);

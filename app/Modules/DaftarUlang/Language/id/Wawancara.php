@@ -8,6 +8,9 @@
  * message, an audit description or the proof.
  */
 return [
+    // Shown on the workspace summary (InterviewTab::blockers) to everyone who opens it.
+    'blocker' => 'Wawancara orang tua belum selesai.',
+
     // Workspace tab (Pages/wawancara/InterviewTab.tsx).
     'tab' => [
         'label'           => 'Wawancara',
