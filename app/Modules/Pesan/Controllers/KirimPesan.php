@@ -232,7 +232,7 @@ class KirimPesan extends BaseController
                 $example = [
                     'name'   => (string) $first['full_name'],
                     'number' => (string) $first['registration_number'],
-                    'phone'  => $message['phone'],
+                    'phone'  => $message['phone'] === null ? null : RiwayatPesan::maskPhone($message['phone']),
                     'body'   => $message['body'],
                 ];
             }

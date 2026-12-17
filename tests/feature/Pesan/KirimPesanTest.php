@@ -126,6 +126,8 @@ final class KirimPesanTest extends CIUnitTestCase
             $this->assertSame(1, $props['preview']['skipped']);
             $this->assertSame('Budi Santoso', $props['preview']['example']['name'], 'the first child with a valid number');
             $this->assertSame('Halo Bapak/Ibu Budi Santoso, nomor ' . $budi['registration_number'] . '.', $props['preview']['example']['body']);
+            $this->assertStringEndsWith('7001', (string) $props['preview']['example']['phone']);
+            $this->assertStringNotContainsString('628123456', (string) $props['preview']['example']['phone'], 'only the last 4 digits');
         });
 
         $this->assertInertia($this->actingAs($this->staff('admin'))->get('admin/pesan?templat=' . $tpl . '&pilih=' . $agus['id']), 'Pesan/KirimPesan', function (array $props) use ($agus): void {
