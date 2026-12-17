@@ -26,7 +26,7 @@ Tanyakan dengan sopan dan tenang. Jelaskan bahwa jawaban dijaga kerahasiaannya d
 1. Pilih **Pekerjaan**. Jika tidak ada di daftar, pilih **Lainnya**, lalu tulis pekerjaannya.
 2. Pilih **Pendidikan terakhir**.
 3. Di **Penghasilan**, pilih keadaannya: **Ada penghasilan**, **Tidak berpenghasilan**, **Tidak diketahui**, atau **Tidak berlaku** (misalnya sudah meninggal).
-4. Jika ada penghasilan, isi salah satu saja: **Jumlah per bulan** (angka saja, misalnya 2500000) atau **Rentang** penghasilan.
+4. Jika ada penghasilan, pilih caranya. Pilih **Jumlah per bulan** lalu tulis angkanya saja, misalnya 2500000. Atau pilih **Rentang** lalu pilih rentang penghasilannya.
 5. Isi **Jumlah tanggungan**, yaitu jumlah orang yang dibiayai.
 6. Ulangi untuk orang tua atau wali berikutnya, lalu tulis **Catatan wawancara** jika ada hal penting.
 7. Tekan **Simpan draf**.
@@ -52,7 +52,7 @@ Wawancara tidak harus selesai sekaligus. Misalnya ayah datang hari ini dan ibu d
 
 Status wawancara menjadi **Selesai**. Panitia sekarang bisa mengonfirmasi daftar ulang jika bagian lain juga sudah selesai.
 
-- Jika ternyata ada jawaban yang perlu diubah, tekan **Buka lagi**, tulis alasannya, lalu ubah jawabannya.
+- Jika ternyata ada jawaban yang perlu diubah, tekan **Buka lagi**, tulis alasannya, tekan **Buka lagi** sekali lagi, lalu ubah jawabannya.
 - Jika orang tua tidak bisa diwawancarai sama sekali, minta Admin Sekolah memberi pengecualian wawancara.
 
 ## Menjaga kerahasiaan data orang tua

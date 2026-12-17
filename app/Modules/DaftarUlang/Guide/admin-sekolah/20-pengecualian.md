@@ -8,17 +8,17 @@ Kadang murid tetap boleh daftar ulang walaupun ada yang belum selesai. Misalnya 
 4. Tulis alasannya dengan jelas, misalnya "Akta asli diserahkan paling lambat 30 Juni".
 5. Tekan **Konfirmasi**. Status menjadi **Sudah daftar ulang** dan alasannya tercatat di riwayat.
 
-> **Tips:** Jika hanya wawancara yang tidak bisa dilakukan, tekan **Kecualikan wawancara** di tab yang sama, lalu tulis alasannya. Status wawancara menjadi **Dikecualikan** dan tidak lagi menghalangi konfirmasi.
+> **Tips:** Jika hanya wawancara yang tidak bisa dilakukan, tekan **Kecualikan wawancara** di tab yang sama, tulis alasannya, lalu tekan **Kecualikan wawancara** sekali lagi di pesan yang muncul. Status wawancara menjadi **Dikecualikan** dan tidak lagi menghalangi konfirmasi.
 
-- Alasan pengecualian tercatat di **Riwayat** bersama nama Anda. Tulis alasan yang bisa dipahami petugas lain.
+- Alasan pengecualian tercatat di **Riwayat Perubahan** bersama nama Anda. Tulis alasan yang bisa dipahami petugas lain.
 
 ## Membuka lagi daftar ulang
 
 Pakai ini jika daftar ulang sudah dikonfirmasi, dicatat mengundurkan diri, atau dibatalkan, tetapi ternyata keliru.
 
-1. Buka halaman daftar ulang murid itu.
-2. Tekan **Buka lagi**.
-3. Tulis alasannya, lalu tekan tombol di pesan yang muncul untuk memastikan.
+1. Buka halaman daftar ulang murid itu, lalu buka tab **Ringkasan**.
+2. Di bagian **Tindakan**, tekan **Buka lagi**.
+3. Tulis alasannya, lalu tekan **Buka lagi** sekali lagi di pesan yang muncul.
 
 Status kembali menjadi **Sedang diproses**. Nomor bukti yang sudah ada tetap dipakai, jadi bukti yang sudah dicetak tidak perlu diganti nomornya.
 

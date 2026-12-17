@@ -3,12 +3,12 @@
 Saat daftar ulang, petugas mewawancarai orang tua atau wali tentang pekerjaan, pendidikan, penghasilan, dan jumlah tanggungan. Pilihan jawabannya Anda atur sendiri.
 
 1. Di menu kiri bagian Pengaturan, pilih **Wawancara**.
-2. Pilih daftar yang ingin diubah: **Pekerjaan**, **Pendidikan**, atau **Rentang penghasilan**.
-3. Ubah nama pilihan, atau tekan **Tambah pilihan** untuk menambah.
+2. Halaman ini berisi tiga daftar: **Pekerjaan**, **Pendidikan**, dan **Rentang penghasilan**. Cari daftar yang ingin diubah.
+3. Ubah isi **Nama pilihan**, atau tekan **Tambah pilihan** untuk menambah. Tombol panah atas dan bawah mengubah urutannya.
 4. Untuk rentang penghasilan, isi **Dari (Rp)** dan **Sampai (Rp)**. Keduanya boleh dikosongkan untuk rentang paling bawah atau paling atas.
-5. Tekan tombol **Simpan** di bawah daftar itu.
+5. Tekan tombol simpan di bawah daftar itu, misalnya **Simpan pekerjaan**.
 
-> **Tips:** Pilihan yang sudah dipakai di wawancara tidak bisa dihapus. Matikan saja dengan memilih **Tidak dipakai**, supaya tidak muncul lagi di wawancara baru.
+> **Tips:** Pilihan yang sudah dipakai di wawancara tidak bisa dihapus. Matikan saja sakelar **Dipakai** sampai tertulis **Tidak dipakai**, supaya pilihan itu tidak muncul lagi di wawancara baru.
 
 ## Memberi izin wawancara kepada petugas
 

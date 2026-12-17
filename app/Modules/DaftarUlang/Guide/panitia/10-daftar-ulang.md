@@ -15,13 +15,12 @@ Daftar ulang hanya untuk calon murid yang **diterima** dan hasilnya sudah diumum
 
 ## Mencatat berkas asli
 
-Di halaman daftar ulang, buka tab **Berkas Asli**. Setiap jenis berkas tampil dengan tanda **Wajib** atau **Tidak wajib**.
-
-1. Jika daftar ulang belum dimulai, tekan **Mulai daftar ulang**.
-2. Terima berkas asli dari orang tua, lalu cocokkan dengan data murid.
-3. Tekan **Terima** pada berkas itu. Nama Anda dan waktunya tercatat.
-4. Jika aslinya hanya ditunjukkan lalu dibawa pulang lagi, tekan **Kembalikan**.
-5. Jika perlu, tekan **Catatan** dan tulis keterangan singkat, misalnya "fotokopi disimpan".
+1. Jika daftar ulang belum dimulai, tekan **Mulai daftar ulang** di bagian **Tindakan** pada tab **Ringkasan**.
+2. Buka tab **Berkas Asli**. Setiap jenis berkas tampil dengan tanda **Wajib** atau **Tidak wajib**.
+3. Terima berkas asli dari orang tua, lalu cocokkan dengan data murid.
+4. Tekan **Terima** pada berkas itu. Nama Anda dan waktunya tercatat.
+5. Jika aslinya hanya ditunjukkan lalu dibawa pulang lagi, tekan **Kembalikan** pada berkas itu.
+6. Jika perlu, tekan **Catatan**, tulis keterangan singkat, misalnya "fotokopi disimpan", lalu tekan **Simpan catatan**.
 
 > **Tips:** Bagian atas tab menunjukkan berapa berkas wajib yang sudah diterima. Daftar ulang baru bisa dikonfirmasi setelah semua berkas wajib diterima.
 
@@ -33,7 +32,7 @@ Konfirmasi dilakukan setelah semua bagian selesai: berkas asli, wawancara, dan b
 
 1. Buka tab **Ringkasan**. Bagian **Yang belum selesai** menunjukkan apa saja yang masih kurang.
 2. Jika semuanya sudah lengkap, tekan **Konfirmasi daftar ulang**.
-3. Baca pesan yang muncul, lalu tekan **Konfirmasi**. Status berubah menjadi **Sudah daftar ulang** dan nomor bukti dibuat.
+3. Baca pesan yang muncul, lalu tekan **Konfirmasi daftar ulang** sekali lagi. Status berubah menjadi **Sudah daftar ulang** dan nomor bukti dibuat.
 4. Tekan **Unduh bukti** untuk mencetak bukti daftar ulang.
 5. Minta orang tua menandatangani bukti, lalu berikan satu lembar kepada mereka.
 
@@ -46,9 +45,9 @@ Konfirmasi dilakukan setelah semua bagian selesai: berkas asli, wawancara, dan b
 
 Pakai ini jika orang tua menyampaikan bahwa anaknya tidak jadi bersekolah di sini.
 
-1. Buka halaman daftar ulang murid itu.
-2. Tekan **Mengundurkan diri** jika orang tua sendiri yang memutuskan. Tekan **Batalkan daftar ulang** jika sekolah yang membatalkan.
+1. Buka halaman daftar ulang murid itu, lalu buka tab **Ringkasan**.
+2. Di bagian **Tindakan**, tekan **Mengundurkan diri** jika orang tua sendiri yang memutuskan. Tekan **Batalkan daftar ulang** jika sekolah yang membatalkan.
 3. Tulis alasannya dengan jelas.
-4. Tekan tombol di pesan yang muncul untuk memastikan.
+4. Tekan tombol yang sama sekali lagi di pesan yang muncul untuk memastikan.
 
 - Setelah itu daftar ulang berhenti. Hanya Admin Sekolah yang bisa membukanya lagi jika ternyata keliru.
