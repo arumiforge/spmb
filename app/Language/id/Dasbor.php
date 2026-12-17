@@ -66,4 +66,14 @@ return [
     'twoFactorOff' => 'Verifikasi dua langkah belum aktif. Nyalakan agar akun lebih aman.',
     'twoFactorSet' => 'Atur',
     'guide'        => 'Buka panduan penggunaan',
+
+    // Daftar Ulang card (overhaul stage 15, D-160).
+    'reregistration' => [
+        'title'         => 'Daftar ulang',
+        'eligible'      => '{0} calon murid diterima',
+        'interviewDone' => 'Wawancara selesai',
+        'empty'         => 'Belum ada calon murid yang diterima dan diumumkan.',
+        'openList'      => 'Lihat data daftar ulang',
+        'openLookup'    => 'Mulai daftar ulang',
+    ],
 ];

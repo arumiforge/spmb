@@ -178,6 +178,24 @@ final class PanduanTest extends CIUnitTestCase
         return implode("\n", array_map(static fn (array $section): string => $section['title'] . "\n" . $section['html'], $props['guide']['sections']));
     }
 
+    /**
+     * D-160: the Pewawancara guide follows the per-user interview permission, not a role.
+     */
+    public function testInterviewPermissionOpensThePewawancaraGuide(): void
+    {
+        $user = $this->makeUser('panitia');
+        $this->actingAs($user)->get('admin/panduan/pewawancara')->assertStatus(404);
+
+        $user->addPermission('wawancara.view');
+        $this->assertInertia($this->actingAs($user)->get('admin/panduan'), 'Panduan/Admin/Index', function (array $props): void {
+            $this->assertSame(['panitia', 'pewawancara'], array_column($props['guides'], 'slug'));
+        });
+        $this->assertInertia($this->actingAs($user)->get('admin/panduan/pewawancara'), 'Panduan/Admin/Show', function (array $props): void {
+            $this->assertSame('Panduan Pewawancara', $props['title']);
+            $this->assertStringContainsString('draf', mb_strtolower(self::guideText($props)));
+        });
+    }
+
     public function testPanitiaReadsOnlyTheirOwnGuide(): void
     {
         $user = $this->makeUser('panitia');
@@ -193,7 +211,7 @@ final class PanduanTest extends CIUnitTestCase
             $text = implode(' ', array_column($props['guides'][0]['sections'], 'text'));
             $this->assertStringContainsString('Verifikasi dua langkah', implode(' ', array_column($props['guides'][0]['sections'], 'title')) . ' ' . $text);
             $this->assertStringNotContainsString('<', $text);
-            $this->assertSame(['admin-sekolah', 'pimpinan', 'bendahara', 'petugas-tes', 'petugas-perlengkapan', 'super-admin'], array_column($props['locked'], 'slug'));
+            $this->assertSame(['admin-sekolah', 'pimpinan', 'bendahara', 'petugas-tes', 'petugas-perlengkapan', 'pewawancara', 'super-admin'], array_column($props['locked'], 'slug'));
             $this->assertArrayNotHasKey('url', $props['locked'][0]);
             $this->assertSame(site_url('panduan/calon-murid'), $props['public'][0]['url']);
         });
@@ -236,7 +254,7 @@ final class PanduanTest extends CIUnitTestCase
 
         $this->assertInertia($this->actingAs($user)->get('admin/panduan'), 'Panduan/Admin/Index', function (array $props): void {
             // Their own guide first, then every other staff guide; nothing locked.
-            $this->assertSame(['super-admin', 'admin-sekolah', 'panitia', 'pimpinan', 'bendahara', 'petugas-tes', 'petugas-perlengkapan'], array_column($props['guides'], 'slug'));
+            $this->assertSame(['super-admin', 'admin-sekolah', 'panitia', 'pimpinan', 'bendahara', 'petugas-tes', 'petugas-perlengkapan', 'pewawancara'], array_column($props['guides'], 'slug'));
             $this->assertSame([true, false], array_values(array_unique(array_column($props['guides'], 'mine'))));
             $this->assertContains('Panduan Panitia', array_column($props['guides'], 'title'));
             $this->assertSame([], $props['locked']);

@@ -92,6 +92,20 @@ settings, the decide dialog and the status page with the result (no browser erro
 screenshots `hasil-seleksi-*.png`). Finally the demo Panitia gets "akses ditolak" (403) on Hasil Seleksi. It needs the
 demo install, uses 3 of the 5 status lookups a minute, and registers a new child each run.
 
+`daftar-ulang.e2e.test.mjs` (stage 15) registers a Kelas Reguler child and, as the demo Admin Sekolah, makes it
+eligible on Hasil Seleksi (Diterima, approved, in "Hasil Seleksi Gelombang 1"). On the desk (`/admin/daftar-ulang`) it
+finds the child by registration number and again by the card QR: `qr.mjs` decodes the QR of the card PDF (the jsQR
+decoder inside `qr-scanner`'s worker, run in a Node vm) and the test types the card address into the field, as a USB
+scanner would; both open the same workspace. There it starts the re-registration, receives every required original
+and gives one back (Berkas Asli), fills the father's interview partly with an income of 4500000, saves a draft, opens
+the page again and finds the answers, finishes the interview, confirms on Ringkasan and downloads the PDF proof
+(`application/pdf`, carries the proof number, never the income as 4500000, 4.500.000 or 4,500,000). At 1280 and
+360 px it opens Data Daftar Ulang, the desk, the three workspace tabs and Pengaturan → Wawancara (no browser errors,
+nothing wider than the screen; screenshots `daftar-ulang-*.png`). The demo `admin` needs `wawancara.view` and
+`wawancara.edit` (DaftarUlang `DemoSeeder`; on an older database run
+`php spark db:seed 'Modules\DaftarUlang\Database\Seeds\DemoSeeder'`). The page links come from `app.baseURL`, so
+when serving on another port set `app.baseURL` in `.env` to that address. Each run registers a new child.
+
 ## Run locally
 
 1. Demo data on the database the app uses (a scratch database or the development one):
@@ -129,6 +143,9 @@ The CI job of overhaul stage 18 runs these tests against a fresh demo install.
   1280/360 px, Panitia access.
 - `hasil-seleksi.e2e.test.mjs` — decide → approve → attach to a result announcement → status page, result pages
   at 1280/360 px, Panitia access.
+- `daftar-ulang.e2e.test.mjs` — eligible child → lookup by number and card QR → originals → interview draft and
+  finish → confirm → PDF proof, re-registration pages at 1280/360 px.
+- `qr.mjs` — reads the QR of a card PDF (for the card lookup).
 - `register.mjs` — the steps of `/daftar` shared by both tests.
 - `helpers.mjs` — Playwright loading, `BASE_URL`, page setup with failure output, small helpers.
 - `fixtures.mjs` — writes a real JPEG photo and a minimal PDF letter to a temporary folder for the upload step, and

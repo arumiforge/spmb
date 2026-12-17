@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { DashboardReregistration, type ReregistrationBlock } from '@/components/admin/DashboardReregistration';
 import { EmptyState, StatusBadge } from '@/components/spmb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -77,6 +78,8 @@ export type DashboardProps = PageProps<{
     queue: { waiting: number; url: string } | null;
     sessions: { date: string; items: SessionItem[]; url: string | null } | null;
     visitors: { today: number; week: number; days: number[]; url: string } | null;
+    /** Stage 15: re-registration counts (DaftarUlang on, daftar-ulang.view or .proses); absent on older pages. */
+    reregistration?: ReregistrationBlock | null;
     setup: {
         steps: SetupStep[];
         progress: { done: number; total: number; requiredLeft: number; percent: number };
@@ -98,6 +101,7 @@ const waveTones: Record<string, 'success' | 'info' | 'neutral' | 'warning'> = {
 export default function Dashboard() {
     const { greeting, roles, twoFactor, registrations, queue, sessions, visitors, setup, links } =
         usePage<DashboardProps>().props;
+    const { reregistration } = usePage<DashboardProps>().props;
     const t = useT();
 
     return (
@@ -123,6 +127,7 @@ export default function Dashboard() {
             <div className="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">
                 {queue && <QueueCard queue={queue} />}
                 {sessions && <SessionsCard sessions={sessions} />}
+                {reregistration && <DashboardReregistration data={reregistration} />}
                 {registrations && <WavesCard data={registrations} />}
                 {registrations && <ClassesCard data={registrations} />}
                 {registrations && registrations.areas.map((area) => <AreaCard key={area.key} area={area} />)}

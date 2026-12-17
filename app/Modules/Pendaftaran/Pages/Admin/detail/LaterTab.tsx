@@ -1,4 +1,7 @@
+import { Link } from '@inertiajs/react';
+
 import { EmptyState, StatusBadge } from '@/components/spmb';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useT } from '@/lib/i18n';
 
@@ -15,12 +18,23 @@ export function LaterTab({ area }: { area: LaterArea }) {
                 <EmptyState
                     compact
                     icon="task-daily-01"
-                    title={t('Pendaftar.later.title')}
-                    description={t('Pendaftar.later.text', [name.toLowerCase()])}
+                    title={area.url ? t('Pendaftar.later.reregistrationTitle') : t('Pendaftar.later.title')}
+                    description={
+                        area.url
+                            ? t('Pendaftar.later.reregistrationText')
+                            : t('Pendaftar.later.text', [name.toLowerCase()])
+                    }
                     action={
-                        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                            {t('Pendaftar.later.status')}
-                            <StatusBadge group={area.group} status={area.status} />
+                        <span className="flex flex-col items-center gap-3">
+                            <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                                {t('Pendaftar.later.status')}
+                                <StatusBadge group={area.group} status={area.status} />
+                            </span>
+                            {area.url && (
+                                <Button asChild>
+                                    <Link href={area.url}>{t('Pendaftar.later.openReregistration')}</Link>
+                                </Button>
+                            )}
                         </span>
                     }
                 />

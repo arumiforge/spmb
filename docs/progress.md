@@ -9,6 +9,16 @@ personal data.
 
 **Overhaul (D-115…D-156)**: stages 0–12 merged into `react` (#64–#81). **Go given 2026-12-14 (D-154).**
 
+**Stage 15 (re-registration and interview) done** on `claude/overhaul-15-daftar-ulang`, PR #85 into `react`
+(three sub-agents, D-160…D-163; ran in parallel with stage 14, WhatsApp). Module DaftarUlang: lookup by number or
+card QR (accepted and announced children only, `Libraries\Eligibility`), workspace with Ringkasan, Berkas Asli and
+extension tabs (`WorkspaceTab` + `Pages/workspace/registry.tsx`: interview now, payment/equipment placeholders for
+stages 16–17), separate statuses, exceptions with a reason, proof number `DU-<year>-<NNNN>`, paper originals;
+interview tab for per-user `wawancara.*` (draft/resume, amount or band, never in exports/proof/audit values); proof
+PDF; Data Daftar Ulang + XLSX; dashboard card; guides incl. the new Pewawancara guide (D-163). PHP and Vitest suites,
+`DaftarUlangIncomeLeakTest` and Playwright `daftar-ulang.e2e` (3) green locally. Next: stages 16 and 17 in parallel
+once 14 and 15 are merged (`docs/next-session.md`).
+
 **Stage 13 (announcements and results) done** on `claude/overhaul-13-announcements`, PR #82 into `react` (two
 sub-agents, D-156; the first session stopped after the foundation, a second session finished it). Module Pengumuman:
 announcements (write, EN/AR versions, approve with a publish time, back to draft with a reason, publish now, delete
@@ -171,6 +181,7 @@ create your own branch from `main` instead.
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `claude/overhaul-15-daftar-ulang` | session overhaul-15 (coordinator; runs in parallel with stage 14) | Overhaul stage 15: re-registration (lookup by number/QR, workspace, paper originals, statuses, exceptions, proof PDF, lists) and interview (draft/resume, `wawancara.*`, income rules), 3 sub-agents (D-160…D-163) | PR open (#85) into `react` |
 | `claude/overhaul-13-announcements` | session overhaul-13 (coordinator; continued by a second session after the first stopped at the foundation) | Overhaul stage 13: announcements (write → approve → scheduled publish, public `/pengumuman`) and admission results (decide, bulk, audience, status page), 2 sub-agents (D-156) | PR open (#82) into `react` |
 | `claude/overhaul-12-scores` | session overhaul-12 (coordinator) | Overhaul stage 12: scores (components per year, entry per roster with versions, draft → approved → published, summaries, applicant guards), 2 sub-agents (D-155) | merged into `react` (#81) |
 | `claude/overhaul-11-hardening` | session overhaul-11 (coordinator) | Overhaul stage 11: wave 1 hardening, switch rehearsal on Docker, `spmb rehearse`/`spmb tasks`, setup from the pack, phone cards, go/no-go report (2 sub-agents, D-153) | merged into `react` (#80); owner said **go** (D-154) |
@@ -212,7 +223,15 @@ create your own branch from `main` instead.
 
 ## Next steps
 
-1. **Total overhaul (D-115…D-155)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–13 done (13 in PR #82); go given (D-154), so no fallback. Next: stage 14 (WhatsApp sending) from `origin/react` once #82 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December).
+0. **Stage 15 follow-ups**: "re-registration confirmed → WhatsApp message" (hook for stage 14's sending module, e.g.
+   from `ReregistrationService::confirm`); `interview_guardians.income_status` is NOT NULL DEFAULT `unknown`, so an
+   untouched guardian in a draft reads as "Tidak tahu" (D-161; a nullable column would need a migration); the previously
+   focused workspace tab keeps its focus outline; on 360 px the workspace tabs scroll sideways in their strip; the
+   applicant guide shows "Daftar ulang setelah diterima" before "Melihat hasil seleksi" (GuideBuilder orders by module);
+   an interviewer also needs a role with `daftar-ulang.proses` to reach the tab (D-163); the e2e decodes the card QR
+   from the card PDF (`tests/e2e/qr.mjs`) because the token is shown nowhere; `daftar-ulang.e2e` needs `app.baseURL`
+   to match the server port.
+1. **Total overhaul (D-115…D-163)**: follow `docs/overhaul-plan.md` section 4, one stage per session, started from `docs/next-session.md` (D-138). Stages 0–13 done (13 in PR #82); go given (D-154), so no fallback. Next: stage 14 (WhatsApp sending) from `origin/react` once #82 is merged; each stage PRs into `react`, `main` stays deployable until the switch (stage 19, 29–30 December).
    Stage 13 follow-ups: the registration detail shows no admission result yet (Pendaftar detail, LaterTab); the
    dashboard has no result block; `Pengumuman` detail borrows `TextDialog` from `@modules/Tes/Pages/persetujuan`
    (move it to the kit); `AnnouncementModel` uses `Auditable` without `registerAuditCallbacks()` (AnnouncementService
@@ -364,6 +383,7 @@ when the container idles).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-17 · session overhaul-15 · `claude/overhaul-15-daftar-ulang` — stage 15 (parallel with stage 14): coordinator migrations, module skeleton, permissions, eligibility rule, workspace tab registry, Pewawancara guide role; sub-agents: lookup + workspace + originals / interview + proof PDF + list settings / lists + XLSX + dashboard + guides, then e2e + income leak test; D-160…D-163; next-session prompts for stages 16 and 17. PR #85 into `react`. Next: stages 16 and 17 in parallel.
 - 2026-12-15 · session overhaul-13 · `claude/overhaul-13-announcements` — first session: module foundation (tables, models with visibility at query time, outcome settings, `pengumuman:terbitkan` in `spmb tasks`, D-156); second session: demo seeder entry, two sub-agents (announcements admin + public `/pengumuman` + schedule / Hasil Seleksi + outcome settings + status page + leak tests), both resumed after a usage-limit stop; Codex prompt checked (AGENTS.md now says PRs into `react`); 970 PHP + 652 Vitest tests green. PR #82 into `react`. Next: stage 14, WhatsApp sending.
 - 2026-12-15 · session overhaul-12 · `claude/overhaul-12-scores` — go recorded (D-154); coordinator: score migrations, shared models, `ScoreSummary`, menu group Nilai, audit and status labels; sub-agents: components + entry + versions / approval + announcement + applicant view + guards (both resumed after a usage-limit stop); Playwright `nilai.e2e`; D-155; 922 PHP + 613 Vitest tests green. PR #81 into `react`. Next: stage 13, announcements and results.
 - 2026-12-14 · session overhaul-11 · `claude/overhaul-11-hardening` — stage 11: switch rehearsed with the server CLI on local Docker stacks (`main` + 930 registrations → `react`), first-deploy step documented, `spmb tasks` + hourly timer, `spmb rehearse`, compose `pull_policy: never`; sub-agents: setup from the client pack (`setup.json`), stage 10 follow-ups + phone cards + `ponsel-360`; D-153; go/no-go report (recommend go). PR #80 into `react`. Next: owner's go/no-go and server steps, then stage 12.
@@ -373,4 +393,3 @@ when the container idles).
 - 2026-12-10 · session overhaul-7 · `claude/project-thread-r51zsa` — stage 7 with three sub-agents (home + info pages / Tanya Jawab + guides + search / Asisten widget): public site in React with SSR in three languages, `PublicSite` props, SEO head, `/baru` and the old views removed, hydration fix in the HTML minifier, `ModuleFileLocator` (no double command load in tests), D-149; 756 PHP + 342 Vitest + 9 Playwright tests green; Lighthouse mobile 98 (`/`) and 95 (`/daftar`) behind gzip. PR #76 into `react`. Next: stage 8, admin registrations.
 - 2026-12-10 · session overhaul-6 · `claude/overhaul-6-cek-status` — PR #55's tests ported as #73 (D-147, merged; #55 and #58 closed by the owner); stage 6: `/cek-status`, `/tautan/<token>`, `/cek-status/data`, `/cek-status/ubah`, applicant upload, card with photo and React `/kartu/<token>` (D-148), guides in three languages; 745 PHP + 248 Vitest + 5 Playwright tests green. PR #74 merged into `react`. Next: stage 7, public site.
 - 2026-12-09 · session overhaul-5 · `claude/overhaul-5-daftar` — stage 5 with three sub-agents (React pages / server / guides + Playwright): public form `/daftar` and `/daftar/selesai` in React, upload drafts attached in the registration transaction, `sequence_full` closed state, XSRF cookie refreshed on JSON answers, CI autoload fix (Composer no longer maps `App\\`), D-146; 724 PHP + 227 Vitest + 3 Playwright tests green. PR #72 into `react`. Next: stage 6, applicant access and card.
-- 2026-12-09 · session overhaul-4 · `pw/affectionate-babbage-aykkmg` — stage 4 with three sub-agents (school/security/features/server + users + profile / registration settings / documents + card + tes): every settings, user and profile page in React, settings-section and radio/checkbox-group kits, Inertia JSON bodies as POST values, D-145; 704 PHP + 188 Vitest tests green, CI green. PR #71 into `react`. Next: stage 5, public registration.
