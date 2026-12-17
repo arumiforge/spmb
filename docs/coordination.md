@@ -13,7 +13,7 @@ sessions cooperate. The repository is the only shared memory (`.claude/skills/sp
 
 **Shared files** (coordinator only): `docs/progress.md`, `CHANGELOG.md`, `docs/decisions.md` (and the
 next D-number), `docs/requirements.md`, `docs/roadmap.md`, `docs/rewrite-plan.md`, `docs/README.md`,
-`ai/README.md`, `composer.json`/`composer.lock`, `package.json`/`package-lock.json`, the permission registry
+`ai/README.md`, `composer.json`/`composer.lock`, `package.json`/`pnpm-lock.yaml`, the permission registry
 (`PermissionRegistry` and its test), `resources/icons.json`, `stack.env`, `.github/`, `.claude/`. The coordinator
 also hands out migration timestamps (each agent gets its own hour inside the stage's `2027_01_<nn>_…` range).
 A sub-agent that needs a change in one of these says so in its report instead.
@@ -26,11 +26,12 @@ A sub-agent that needs a change in one of these says so in its report instead.
    defaults) is done by the coordinator first and committed before the wave starts.
 2. **Waves of at most 3 sub-agents** (4 vCPU). For each task:
    `scripts/agent-worktree.sh a1 <batch-branch>-a1` → `../spmb-a1` with dependencies, built assets and its
-   own test database (`spmb_test_a1`, workers `spmb_test_a1_N`). Start the agents in the background with
+   own test databases (`TEST_DB_PREFIX=spmb_test_a1`: workers use `spmb_test_a1_<n>`, school databases
+   `spmb_test_a1_<n>_s_<slug>`, plus `spmb_test_a1_reference` and `spmb_test_a1_template`). Start the agents in the background with
    the template below; tasks that touch the same file go to a later wave.
-3. **Sub-agent work.** Only its files; `php scripts/test-parallel.php --affected=<batch-branch> --workers=2`
-   and `composer lint`; `npm run build` only when it changed views/CSS (and then checks pages at 360 and
-   1280 px); commits as Arumi Studios with Conventional Commits; never pushes, never edits shared files.
+3. **Sub-agent work.** Only its files; `composer test:affected -- <batch-branch>` and `composer lint`;
+   `pnpm run build` only when it changed frontend files (and then checks pages at 360 and 1280 px); commits
+   as Arumi Studios with Conventional Commits; never pushes, never edits shared files.
    Its final report: branch, commits, test result, files changed, and proposed changelog lines, decisions,
    progress notes or shared-file changes.
 4. **Merge rule** (no "must be up to date"): when an agent reports, the coordinator reads the diff and
@@ -39,7 +40,7 @@ A sub-agent that needs a change in one of these says so in its report instead.
    Then `git worktree remove ../spmb-a1 && git branch -d <agent-branch>` (its `spmb_test_a1*` databases
    can stay; the next run with that label empties them).
 5. **End of wave.** The coordinator applies the reported shared-file changes in one commit, runs
-   `composer test` (full suite, all cores), `composer lint`, `npm run build`, pushes, and starts
+   `composer test` (full suite, all cores), `composer lint`, `pnpm run build`, pushes, and starts
    `scripts/ci-wait.sh` as one background command. Next wave starts right away; if CI turns red, fix
    forward with a small commit on the batch branch (never revert other agents' work silently).
 6. **Batch PR.** One PR from the batch branch into `main` (template in `.github/`), opened after the first
@@ -51,8 +52,10 @@ branch, which the coordinator merges under the same merge rule.
 
 ## Rewrite rules (D-173)
 
-- **Commands**: `composer test` is Pest in parallel on PostgreSQL template databases (`docs/rewrite-plan.md` §9);
-  stage R1 defines the exact scripts and updates this page. Sub-agent worktrees get their own test databases (`spmb_test_<label>_<n>`).
+- **Commands** (`docs/development.md`): `composer test` (Pest in parallel on PostgreSQL template databases, all
+  cores), `composer test:affected -- [base] [-- <pest args>]` (tests of the changed files), `composer test:isolation`,
+  `composer lint` (Pint, Larastan max, Rector dry run), `composer fix`, `pnpm run build`. JavaScript packages with
+  pnpm only. Sub-agent worktrees get their own test databases (`spmb_test_<label>_<n>`, see step 2).
 - **Workflow mode**: when a stage needs more fan-out than waves of three, the coordinator may switch to a workflow
   coordinator mode (a multi-agent workflow) instead of single sub-agents. The rules stay: one coordinator, disjoint
   file lists, shared files only by the coordinator, the merge rule, full suite and CI per wave.
@@ -81,7 +84,7 @@ Wave 1:
 Wave 2 (after wave 1 is merged): <…>
 For each agent: scripts/agent-worktree.sh <label> <batch>-<label>, then start it in the background
 with the sub-agent template. Merge each agent when its tests pass and the merge is clean; at the end
-of a wave apply shared-file changes, run composer test + lint + npm run build, push, run
+of a wave apply shared-file changes, run composer test + lint + pnpm run build, push, run
 scripts/ci-wait.sh in the background, fix forward if CI is red. Update docs/progress.md last.
 ```
 
@@ -93,8 +96,8 @@ You are sub-agent <label> for SPMB. Work only in <worktree path> on branch <agen
 Task: <task>. You may create or change ONLY: <file list>. Migration timestamp: <…> (if any).
 Do not edit docs/progress.md, CHANGELOG.md, docs/decisions.md or any other shared file; do not
 add dependencies; do not push.
-Check: php scripts/test-parallel.php --affected=<batch branch> --workers=2, composer lint
-(npm run build + screenshots at 360/1280 px only if you changed views or CSS).
+Check: composer test:affected -- <batch branch>, composer lint
+(pnpm run build + screenshots at 360/1280 px only if you changed frontend files).
 Commit as Arumi Studios, Conventional Commits, no AI attribution.
 Report: commits, test result, files changed, and proposed CHANGELOG lines / decisions / progress
 notes / shared-file changes for the coordinator.
