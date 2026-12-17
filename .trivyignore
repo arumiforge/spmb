@@ -1,0 +1,6 @@
+# Trivy findings accepted for the application image (CI job `image`, D-173).
+#
+# Every entry needs a reason and an expiry date, on the comment line above it, for example:
+#   # CVE-2027-00000: libfoo in the base image, not reachable from PHP; no fix upstream yet. Expires 2027-03-31.
+#   CVE-2027-00000
+# Remove the entry when it expires or a fixed image is available; renewing it needs a new reason.

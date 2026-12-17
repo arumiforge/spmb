@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "SPMB dependency updates (D-173): run weekly by .github/workflows/renovate.yml under the Arumi Studios account; never the hosted app.",
+  "extends": ["config:recommended", "docker:pinDigests"],
+  "timezone": "Asia/Jakarta",
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "rangeStrategy": "bump",
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "prFooter": "Dependency update by the weekly Renovate run (D-173). Merge only after CI is green; a major update gets its own session that reads the upgrade guide.",
+  "vulnerabilityAlerts": {
+    "enabled": true
+  },
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-6 1-7 * *"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Runtime versions in stack.env and `ARG *_VERSION=` lines in Dockerfiles, each below a `# renovate: datasource=… depName=… [versioning=…] [extractVersion=…]` comment.",
+      "managerFilePatterns": ["/(^|/)stack\\.env$/", "/(^|/)Dockerfile[^/]*$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z0-9-]+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?[ \\t]*\\r?\\n(?:ARG[ \\t]+)?[A-Z0-9_]+_VERSION=(?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}{{#if (equals datasource 'docker')}}docker{{else}}semver-coerced{{/if}}{{/if}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One weekly PR for every non-major update.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
+    },
+    {
+      "description": "Every major update is its own PR.",
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    },
+    {
+      "description": "A new PHP minor moves the stack only by a decision (D-164): its own PR, never in the weekly group.",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["php"],
+      "matchUpdateTypes": ["minor"],
+      "groupName": "PHP runtime",
+      "groupSlug": "php-runtime"
+    },
+    {
+      "description": "Versions written in stack.env and Dockerfile ARG lines are plain tags: no digest pinning there.",
+      "matchManagers": ["custom.regex"],
+      "pinDigests": false
+    },
+    {
+      "description": "Node and PHP versions come from stack.env, not from package.json engines or composer.json.",
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["composer"],
+      "matchDepNames": ["php"],
+      "enabled": false
+    },
+    {
+      "description": "Conventional Commits for every update: chore(deps): …",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    }
+  ]
+}

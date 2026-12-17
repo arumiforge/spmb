@@ -42,7 +42,8 @@ return [
     |
     */
 
-    'server' => env('OCTANE_SERVER', 'roadrunner'),
+    // SPMB runs FrankenPHP in worker mode (D-164); the image starts it through docker/entrypoint.sh.
+    'server' => env('OCTANE_SERVER', 'frankenphp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -55,6 +56,7 @@ return [
     |
     */
 
+    // Cloudflare Tunnel terminates TLS; FrankenPHP serves plain HTTP and Caddy's automatic HTTPS stays off.
     'https' => env('OCTANE_HTTPS', false),
 
     /*
@@ -143,7 +145,8 @@ return [
     ],
 
     'flush' => [
-        //
+        // Per-school services (settings repository, permission cache, Pennant manager, translator, Inertia shared
+        // props) are added in stage R2 (docs/rewrite-plan.md §2.3).
     ],
 
     /*
@@ -227,7 +230,8 @@ return [
     |
     */
 
-    'max_execution_time' => 30,
+    // Seconds per request; long work (PDF, exports, imports) belongs in queued jobs.
+    'max_execution_time' => env('OCTANE_MAX_EXECUTION_TIME', 30),
 
     /*
     |--------------------------------------------------------------------------
