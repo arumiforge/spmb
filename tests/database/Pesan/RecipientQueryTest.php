@@ -127,6 +127,10 @@ final class RecipientQueryTest extends CIUnitTestCase
         $this->assertSame('Sabtu, 12 Juni 2027, 07.30–09.30 ' . setting('School.timezoneLabel'), $values->for($budi)['jadwal_tes']);
         $this->assertArrayNotHasKey('jadwal_tes', $values->for($citra));
         $this->assertArrayNotHasKey('jadwal_tes', (new PlaceholderValues(false, false))->for($budi), 'Tes off');
+
+        setting('Tes.scheduleVisible', false);
+        $this->assertArrayNotHasKey('jadwal_tes', $values->for($budi), 'schedule hidden from applicants');
+        setting()->forget('Tes.scheduleVisible');
         $this->assertArrayNotHasKey('jadwal_tes', $values->for($budi, ['nama']), 'only looked up when used');
 
         $query = new RecipientQuery();

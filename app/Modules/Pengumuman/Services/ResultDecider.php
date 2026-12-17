@@ -389,17 +389,20 @@ class ResultDecider
             $result = $work();
         } catch (Throwable $e) {
             $this->db->transRollback();
+            ResultPublisher::forget();
 
             throw $e;
         }
 
         if ($this->db->transStatus() === false) {
             $this->db->transRollback();
+            ResultPublisher::forget();
 
             throw new DomainException(lang('HasilSeleksi.saveFailed'));
         }
 
         $this->db->transCommit();
+        ResultPublisher::announce();
 
         return $result;
     }

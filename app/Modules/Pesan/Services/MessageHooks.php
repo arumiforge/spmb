@@ -13,7 +13,7 @@ use Throwable;
  * Automatic WhatsApp messages (D-125, D-158), registered in Config/Events.php:
  * - `registration_created` (RegistrationService::register, after the commit): the active "registration received"
  *   template for that child;
- * - `results_published` (ResultPublisher::publishResults, inside the publication's transaction): the active "result
+ * - `results_published` (ResultPublisher::announce, after the publication's transaction commits): the active "result
  *   published" template for every child whose result was published.
  *
  * A hook queues only while the Pesan module is on, a provider is connected and the event's template is active.

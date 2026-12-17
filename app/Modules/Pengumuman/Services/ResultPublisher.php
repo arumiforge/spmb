@@ -19,6 +19,40 @@ use Modules\Pengumuman\Models\AnnouncementModel;
 class ResultPublisher
 {
     /**
+     * Registrations whose result was published in the open transaction, per announcement.
+     *
+     * @var array<int, list<int>>
+     */
+    private static array $pending = [];
+
+    /**
+     * Fires `results_published(int $announcementId, list<int> $registrationIds)` for every publication since the
+     * last call, once no transaction is open any more. Callers run it after their commit, so a listener (the
+     * WhatsApp queue) can never roll a publication back (D-125, D-159).
+     */
+    public static function announce(): void
+    {
+        if (self::$pending === [] || db_connect()->transDepth > 0) {
+            return;
+        }
+
+        $pending       = self::$pending;
+        self::$pending = [];
+
+        foreach ($pending as $announcementId => $regIds) {
+            Events::trigger('results_published', $announcementId, $regIds);
+        }
+    }
+
+    /**
+     * Drops what a rolled-back transaction published.
+     */
+    public static function forget(): void
+    {
+        self::$pending = [];
+    }
+
+    /**
      * @return array{announcements: int, results: int}
      */
     public function publishDue(?string $now = null): array
@@ -60,6 +94,7 @@ class ResultPublisher
             $published = $this->publishResults($id, $now);
         }
         $db->transComplete();
+        $db->transStatus() ? self::announce() : self::forget();
 
         return $published;
     }
@@ -95,7 +130,8 @@ class ResultPublisher
             service('audit')->log('result_published', 'admission_results', (int) $row['id'], ['status' => AdmissionResultModel::APPROVED], ['status' => AdmissionResultModel::PUBLISHED]);
         }
 
-        Events::trigger('results_published', $announcementId, $regIds);
+        // Told to other modules (WhatsApp, D-158) only after the caller's transaction commits: announce().
+        self::$pending[$announcementId] = array_values(array_unique([...(self::$pending[$announcementId] ?? []), ...$regIds]));
 
         return count($rows);
     }

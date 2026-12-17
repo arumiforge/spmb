@@ -192,4 +192,33 @@ final class MessageHooksTest extends CIUnitTestCase
         $this->seeInDatabase('registrations', ['id' => $budi['id'], 'result_status' => 'published']);
         $this->assertSame(0, $this->messages());
     }
+
+    public function testResultHookRunsAfterTheCommitSoADatabaseErrorCannotUndoThePublication(): void
+    {
+        $this->activate('hasil_terbit');
+        $budi         = $this->makeRegistration();
+        $announcement = $this->resultAnnouncement((int) $budi['id']);
+        $depth        = null;
+        MessageHooks::useQueue(new class ($depth) extends MessageQueue {
+            public function __construct(private mixed &$depth)
+            {
+                parent::__construct();
+            }
+
+            public function queueEvent(array $template, string $event, array $rows, ?string $title = null): ?array
+            {
+                $this->depth = db_connect()->transDepth;
+                // A failing query inside an open transaction would mark it failed and roll the publication back.
+                db_connect()->query('SELECT * FROM no_such_table');
+
+                return null;
+            }
+        });
+
+        $this->assertSame(1, (new ResultPublisher())->publish($announcement));
+
+        $this->assertSame(0, $depth, 'the hook ran outside the transaction');
+        $this->seeInDatabase('announcements', ['id' => $announcement['id'], 'status' => 'published']);
+        $this->seeInDatabase('registrations', ['id' => $budi['id'], 'result_status' => 'published']);
+    }
 }

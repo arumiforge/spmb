@@ -67,11 +67,12 @@ final class PlaceholderValues
     }
 
     /**
-     * "Sabtu, 12 Juni 2027, 07.30–09.30 WIB", or null when the Tes module is off or there is no seat yet.
+     * "Sabtu, 12 Juni 2027, 07.30–09.30 WIB", or null when the Tes module is off, the school hides schedules from
+     * applicants (Tes.scheduleVisible, D-121, D-159) or there is no seat yet.
      */
     private function testSchedule(int $registrationId): ?string
     {
-        if (! $this->tes) {
+        if (! $this->tes || ! (bool) setting('Tes.scheduleVisible')) {
             return null;
         }
 

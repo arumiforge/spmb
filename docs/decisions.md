@@ -1130,3 +1130,13 @@ Decision:
   Statuses move forward only, with one exception: a failure reported after "sent" and before "delivered" marks
   the message failed, so staff can send it again; after delivered or read it is only logged. A body over 64 KB
   answers 413; a switched-off module answers 404 (its routes are not loaded).
+- Sending (package a2): a send-out carries a one-time key, so a second POST of the same form shows the first
+  send-out ("Pesan ini sudah dikirim tadi") and queues nothing. Each automatic event makes its own send-out (kind
+  `event`, no user); an empty one is deleted. Picked children win over filters (up to 2000); cancelled
+  registrations are left out unless the status filter asks for them, and hooks skip them. "Kirim ulang" works on
+  failed messages only (back to queued, attempts 0); "Batalkan" works on a scheduled send-out still waiting and
+  marks its queued messages failed with "Dibatalkan". Phone numbers show only their last 4 digits.
+- `{jadwal_tes}` stays empty while the school hides test schedules from applicants (`Tes.scheduleVisible`, D-121).
+- `results_published` fires only after the publication's transaction commits (`ResultPublisher::announce()`,
+  called by `publish()`, `ResultAudience` and `ResultDecider` after their commit; `forget()` on rollback), so a
+  database error while queuing can never roll back a publication (D-125).
