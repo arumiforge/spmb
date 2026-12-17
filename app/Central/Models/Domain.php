@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Central\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * A host name that resolves to a school (central database, D-166).
+ *
+ * @property int $id
+ * @property string $school_id
+ * @property string $host
+ * @property bool $is_primary
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read School $school
+ */
+class Domain extends Model
+{
+    protected $connection = 'central';
+
+    protected $table = 'domains';
+
+    /** @var list<string> */
+    protected $fillable = ['school_id', 'host', 'is_primary'];
+
+    /**
+     * Host names are compared lower case and without a trailing dot.
+     */
+    public static function normalizeHost(string $host): string
+    {
+        return rtrim(mb_strtolower(trim($host)), '.');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_primary' => 'boolean',
+            'created_at' => 'immutable_datetime',
+            'updated_at' => 'immutable_datetime',
+        ];
+    }
+
+    /**
+     * @return Attribute<string, string>
+     */
+    protected function host(): Attribute
+    {
+        return Attribute::make(set: static fn (string $value): string => self::normalizeHost($value));
+    }
+
+    /**
+     * @return BelongsTo<School, $this>
+     */
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+}

@@ -95,6 +95,8 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            // School staff live in the school's database (D-165).
+            'connection' => 'tenant',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,
