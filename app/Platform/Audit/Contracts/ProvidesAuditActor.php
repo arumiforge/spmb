@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Platform\Audit;
-
-use App\Platform\Audit\Contracts\AuditActor;
+namespace App\Platform\Audit\Contracts;
 
 /**
  * Implemented by an authenticatable model that knows its own audit actor, e.g. a platform user

@@ -7,6 +7,7 @@ namespace App\Platform\Audit;
 use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Audit\Contracts\AuditActorResolver;
 use App\Platform\Audit\Contracts\AuditActorType;
+use App\Platform\Audit\Contracts\ProvidesAuditActor;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Foundation\Application;

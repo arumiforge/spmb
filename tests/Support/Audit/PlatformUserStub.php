@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Audit;
 
 use App\Platform\Audit\Contracts\AuditActor;
-use App\Platform\Audit\ProvidesAuditActor;
+use App\Platform\Audit\Contracts\ProvidesAuditActor;
 use Illuminate\Foundation\Auth\User;
 
 /**
