@@ -36,6 +36,7 @@ const EXPECTED_SETTING_KEYS = [
     'school.identity.region_code', 'school.identity.phone', 'school.identity.whatsapp', 'school.identity.email',
     'school.identity.map_embed', 'school.identity.social_links', 'school.identity.motto',
     'school.identity.parent_organization_name', 'school.identity.parent_organization_logo',
+    'school.identity.tagline', 'school.identity.website', // R8
     'school.branding.brand_color', 'school.branding.logo_square', 'school.branding.logo_landscape',
     'school.branding.logo_dark', 'school.branding.app_icon', 'school.branding.share_image',
     'school.branding.favicon', 'school.branding.hero_photos', 'school.branding.art_accent',

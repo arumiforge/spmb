@@ -9,6 +9,7 @@ use App\Platform\Presets\PresetApplier;
 use App\Platform\Presets\PresetLoader;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Platform\Settings\Contracts\SettingValue;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Modules\FakeModules;
 use Tests\Support\Presets\PresetFiles;
 
@@ -46,4 +47,24 @@ it('applies a preset to one school only', function (): void {
     expect($after['settings']['school.identity.short_name'][1] ?? null)->toBe('Sekolah Demo')
         ->and($after['modules'])->not->toContain('contoh-dua')
         ->and($after['audit'])->toBeGreaterThan(0);
+});
+
+/**
+ * Preset images go to school A's disk only: school B, current before and after, gets no file and no setting.
+ */
+it('copies preset images to one school only', function (): void {
+    $a = school('a', makeCurrent: false);
+    $b = school('b');
+    $path = PresetFiles::withAssets(
+        ['version' => 1, 'settings' => new stdClass, 'assets' => ['school.branding.logo_square' => 'assets/logo.png']],
+        ['logo.png' => PresetFiles::png()],
+    );
+
+    resolve(PresetApplier::class)->apply(resolve(PresetLoader::class)->load($path), $a);
+
+    expect(School::current()?->slug)->toBe('b')
+        ->and(Storage::disk('school')->allFiles())->toBe([])
+        ->and(resolve(SchoolSettings::class)->has('school.branding.logo_square'))->toBeFalse()
+        ->and($a->execute(static fn (): array => Storage::disk('school')->allFiles()))->toBe(['branding/logo.png'])
+        ->and($a->execute(static fn (): mixed => resolve(SchoolSettings::class)->get('school.branding.logo_square')))->toBe('branding/logo.png');
 });

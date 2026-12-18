@@ -31,4 +31,30 @@ final class PresetFiles
 
         return $path;
     }
+
+    /** A 1x1 PNG image. */
+    public static function png(string $colour = 'red'): string
+    {
+        return base64_decode($colour === 'red'
+            ? 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC'
+            : 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC', true);
+    }
+
+    /**
+     * Writes a temporary preset file with `$files` (file name => contents) in its assets folder.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, string>  $files
+     */
+    public static function withAssets(array $data, array $files, string $name = 'uji'): string
+    {
+        $path = self::write($data, $name);
+        File::ensureDirectoryExists(dirname($path).'/assets');
+
+        foreach ($files as $file => $contents) {
+            File::put(dirname($path).'/assets/'.$file, $contents);
+        }
+
+        return $path;
+    }
 }

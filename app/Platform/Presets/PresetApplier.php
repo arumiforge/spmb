@@ -31,9 +31,12 @@ use Illuminate\Support\Str;
  * - Modules (only when the file has `modules`): synced to exactly that list (core modules stay on). In the default
  *   mode only while the school's modules were never chosen, that is while its audit log has no `school.modules`
  *   change; with `$overwrite` always.
+ * - Assets (PresetAssets): image files copied to the school disk and named in their settings, same rule as settings.
  * - `messages.webhook_secret`: generated (40 random characters) when the school has none.
- * - Document types, lists and templates: reported as not applied yet (later stages).
+ * - Table-backed sections (D-225): each registered section applier (PresetSections) in application order, between
+ *   assets and modules; a section with content but no applier is reported as not applied yet (pending), not an error.
  *
+ * Order: settings, assets, sections (Preset::SECTIONS), modules.
  * One tenant transaction per school. Resolves the scoped settings store, module manager and plan limits per call.
  */
 final readonly class PresetApplier
@@ -48,10 +51,13 @@ final readonly class PresetApplier
         private Container $container,
         private SettingsCatalogue $catalogue,
         private SettingCaster $caster,
+        private PresetAssets $assets,
+        private PresetSections $sections,
     ) {}
 
     /**
-     * Checks the parts of the preset that depend on the school's plan: modules, website languages and PDF engines.
+     * Checks the parts of the preset that depend on the school's plan (modules, website languages and PDF engines) and
+     * the content of every section that has a registered applier.
      *
      * @throws InvalidPreset
      */
@@ -85,6 +91,18 @@ final readonly class PresetApplier
                 }
             }
         }
+
+        foreach ($this->sections->all() as $key => $section) {
+            if (! $preset->hasSection($key)) {
+                continue;
+            }
+
+            $problems = $section->validate($preset->section($key));
+
+            if ($problems !== []) {
+                throw InvalidPreset::key($preset->file, $key, implode(' ', $problems));
+            }
+        }
     }
 
     /**
@@ -94,16 +112,18 @@ final readonly class PresetApplier
     {
         $this->check($preset, $school);
 
+        $actor ??= AuditActor::console(self::ACTOR);
+
         /** @var PresetResult */
         return $school->execute(fn (): PresetResult => $this->container->make(AuditActorResolver::class)->actingAs(
-            $actor ?? AuditActor::console(self::ACTOR),
+            $actor,
             fn (): PresetResult => $dryRun
-                ? $this->run($preset, $school, $overwrite, true)
-                : DB::connection('tenant')->transaction(fn (): PresetResult => $this->run($preset, $school, $overwrite, false)),
+                ? $this->run($preset, $school, $overwrite, true, $actor)
+                : DB::connection('tenant')->transaction(fn (): PresetResult => $this->run($preset, $school, $overwrite, false, $actor)),
         ));
     }
 
-    private function run(Preset $preset, School $school, bool $overwrite, bool $dryRun): PresetResult
+    private function run(Preset $preset, School $school, bool $overwrite, bool $dryRun, AuditActor $actor): PresetResult
     {
         $settings = $this->container->make(SchoolSettings::class);
         $added = $kept = $overwritten = [];
@@ -124,6 +144,11 @@ final readonly class PresetApplier
             }
         }
 
+        $assets = $this->assets->apply($preset, $settings, $overwrite, $dryRun);
+        $added = [...$added, ...$assets['added']];
+        $kept = [...$kept, ...$assets['kept']];
+        $overwritten = [...$overwritten, ...$assets['overwritten']];
+
         $generated = $settings->get(self::WEBHOOK_SECRET) === null;
 
         if ($generated) {
@@ -131,6 +156,14 @@ final readonly class PresetApplier
 
             if (! $dryRun) {
                 $settings->set(self::WEBHOOK_SECRET, Str::random(self::WEBHOOK_SECRET_LENGTH));
+            }
+        }
+
+        $sections = [];
+
+        foreach ($this->sections->all() as $key => $section) {
+            if ($preset->hasSection($key)) {
+                $sections[$key] = $section->apply($preset->section($key), $school, $overwrite, $dryRun, $actor);
             }
         }
 
@@ -146,7 +179,9 @@ final readonly class PresetApplier
             modulesOn: $on,
             modulesOff: $off,
             generatedWebhookSecret: $generated,
-            notAppliedYet: $preset->notAppliedYet(),
+            notAppliedYet: $this->sections->pending($preset),
+            copiedAssets: $assets['copied'],
+            sections: $sections,
         );
     }
 
