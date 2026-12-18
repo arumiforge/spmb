@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Central\Models\School;
 use App\Tenancy\Tasks\PrefixCacheTask;
 use App\Tenancy\Tasks\PrefixStorageTask;
+use App\Tenancy\Tasks\ResetPermissionsTask;
 use App\Tenancy\Tasks\ScopePennantTask;
 use App\Tenancy\Tasks\SetLocaleAndTimezoneTask;
 use App\Tenancy\Tasks\SwitchSchoolDatabaseTask;
@@ -56,6 +57,7 @@ return [
         PrefixCacheTask::class,
         PrefixStorageTask::class,
         ScopePennantTask::class,
+        ResetPermissionsTask::class,
         SetLocaleAndTimezoneTask::class,
     ],
 

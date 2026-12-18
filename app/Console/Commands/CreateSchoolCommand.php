@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Auth\Roles\RoleSynchronizer;
 use App\Central\Models\Domain;
 use App\Central\Models\School;
 use App\Enums\SchoolStatus;
@@ -25,7 +26,7 @@ use Throwable;
 #[Description('Create a school: central row, database from the template, migrations and domains')]
 final class CreateSchoolCommand extends Command
 {
-    public function handle(SchoolDatabaseManager $databases, PresetLoader $presets): int
+    public function handle(SchoolDatabaseManager $databases, PresetLoader $presets, RoleSynchronizer $roles): int
     {
         $slug = $this->stringArgument('slug');
         $name = trim($this->stringArgument('name'));
@@ -99,6 +100,7 @@ final class CreateSchoolCommand extends Command
         try {
             $databases->create($database);
             $databases->migrate($database);
+            $roles->syncSchool($school);
 
             foreach ($hosts as $index => $host) {
                 $school->domains()->create(['host' => $host, 'is_primary' => $index === 0]);

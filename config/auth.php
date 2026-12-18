@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Central\Models\PlatformUser;
 use App\Models\User;
 
 return [
@@ -40,9 +41,16 @@ return [
     */
 
     'guards' => [
+        // School staff (school hosts only, D-206).
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+        ],
+
+        // Platform Admins (central hosts only, D-206). App\Auth\AuthContext picks the guard per request.
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'platform_users',
         ],
     ],
 
@@ -67,6 +75,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'platform_users' => [
+            'driver' => 'eloquent',
+            'model' => PlatformUser::class,
         ],
 
         // 'users' => [
@@ -100,6 +113,14 @@ return [
             // School staff live in the school's database (D-165).
             'connection' => 'tenant',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'platform_users' => [
+            'provider' => 'platform_users',
+            'connection' => 'central',
+            'table' => 'platform_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

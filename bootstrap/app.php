@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\AuthContext;
 use App\Http\Frontend\ErrorPage;
 use App\Http\Frontend\TypeScriptServiceProvider;
 use App\Http\Middleware\EnableSsr;
@@ -34,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Resolve the school from the host on every request (D-165); unknown hosts get a neutral 404.
         $middleware->append(IdentifySchool::class);
+
+        // Then the sign-in guard of the host: `web` on a school host, `platform` on a central host (D-206).
+        $middleware->append(AuthContext::class);
 
         // Inertia pages and their shared props (D-140).
         $middleware->web(append: [HandleInertiaRequests::class]);
