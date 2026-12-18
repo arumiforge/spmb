@@ -221,6 +221,13 @@ final class RouteCoverage
         // R11 Pendaftaran and Berkas (app/Modules/{Pendaftaran,Berkas}).
         // R11 berkas (a1)
         // R11 pendaftaran form and drafts (a2)
+        'GET daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET en/daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET ar/daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'POST daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'PUT daftar/draf/langkah/{step}' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'DELETE daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
         // R11 pendaftaran submit and finish (b2)
         // end R11
     ];
