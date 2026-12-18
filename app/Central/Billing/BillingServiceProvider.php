@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Central\Billing;
 
+use App\Central\Billing\Access\SubscriptionGate;
 use App\Central\Billing\Lifecycle\TickSubscriptionsCommand;
 use App\Central\Billing\School\LanggananModule;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -48,7 +51,12 @@ final class BillingServiceProvider extends ServiceProvider
         // R9 lifecycle end
 
         // R9 gate (a3): the subscription gate on school hosts
+        // Through the HTTP kernel (as SupportServiceProvider): a group changed only on the router would be lost.
+        $httpKernel = $this->app->make(HttpKernelContract::class);
 
+        if ($httpKernel instanceof HttpKernel) {
+            $httpKernel->appendMiddlewareToGroup('web', SubscriptionGate::class);
+        }
         // R9 gate end
 
         // R9 reminders (b3)
