@@ -1,75 +1,57 @@
-import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { sharedProps } from '@/components/admin/test-props';
-import '@/components/spmb/test-dom';
-import { resetPage, setPage } from '@/components/spmb/test-inertia';
+import { renderPage, sharedProps } from '@/test/inertia';
+import type { SharedProps } from '@/types';
 
 import ErrorPage from './Error';
 
-vi.mock('@inertiajs/react', async () => ({ ...(await import('@/components/spmb/test-inertia')), Head: () => null }));
-
-const t = {
-    App: {
-        notFoundTitle: 'Halaman tidak ditemukan',
-        notFoundText: 'Alamatnya mungkin salah.',
-        backHome: 'Kembali ke Beranda',
-        backDashboard: 'Kembali ke Dasbor',
-        back: 'Kembali',
-        readGuide: 'Baca Panduan',
-        contactWhatsapp: 'Hubungi Panitia lewat WhatsApp',
-    },
-};
-
-function show(staff: boolean, features: string[] = ['Panduan'], whatsapp = '') {
-    setPage({
-        props: {
-            ...sharedProps({
-                t,
-                features,
-                auth: { user: staff ? { id: 1, name: 'Ani', username: 'ani', roles: ['admin'] } : null },
-                urls: {
-                    home: 'https://spmb.test/',
-                    dashboard: 'https://spmb.test/admin',
-                    profile: '',
-                    password: '',
-                    login: '',
-                    logout: '',
-                },
-            }),
-            status: 404,
-            whatsapp,
-        },
-    });
-    render(<ErrorPage />);
+function show(status: number, overrides: Partial<SharedProps> = {}) {
+    return renderPage('Error', ErrorPage, { ...sharedProps(overrides), status }, '/tidak-ada');
 }
 
-afterEach(() => resetPage());
+describe('Error page', () => {
+    it.each([
+        [403, 'Anda belum bisa membuka halaman ini', 'Kembali'],
+        [404, 'Halaman tidak ditemukan', 'Kembali'],
+        [419, 'Halaman sudah terlalu lama terbuka', 'Muat ulang'],
+        [429, 'Terlalu banyak percobaan', 'Kembali'],
+        [500, 'Ada kendala di sistem kami', 'Muat ulang'],
+        [503, 'Sedang ada perbaikan sebentar', 'Muat ulang'],
+    ])('explains status %i in plain words and links the guide', async (status, title, next) => {
+        await show(status);
 
-describe('App/Error', () => {
-    it('sends visitors to the public guide, next to home and WhatsApp', () => {
-        show(false, ['Panduan'], '6281234');
-
-        expect(screen.getByRole('link', { name: 'Baca Panduan' })).toHaveAttribute('href', 'https://spmb.test/panduan');
-        expect(screen.getByRole('link', { name: 'Kembali ke Beranda' })).toHaveAttribute('href', 'https://spmb.test/');
-        expect(screen.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/6281234');
+        expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+        expect(screen.getByText(`Kode ${status}`)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Baca Panduan' })).toHaveAttribute('href', '/panduan');
+        expect(screen.getByRole('link', { name: 'Kembali ke Beranda' })).toHaveAttribute('href', '/');
+        expect(screen.getByRole('button', { name: next })).toBeInTheDocument();
     });
 
-    it('sends signed-in staff to the dashboard guide', () => {
-        show(true);
+    it('sends signed-in staff back to the dashboard', async () => {
+        await show(403, { auth: { user: { id: 1, name: 'Ani', username: 'ani', roles: ['Panitia'] } } });
 
-        expect(screen.getByRole('link', { name: 'Baca Panduan' })).toHaveAttribute(
-            'href',
-            'https://spmb.test/admin/panduan',
-        );
-        expect(screen.getByRole('link', { name: 'Kembali ke Dasbor' })).toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Kembali ke Dasbor' })).toHaveAttribute('href', '/demo/dasbor');
     });
 
-    it('hides the button while the guide feature is switched off', () => {
-        show(false, []);
+    it('uses the Error and App language lines when the server sends them', async () => {
+        await show(404, {
+            locale: 'en',
+            t: {
+                Error: { 404: { title: 'Page not found', text: 'Check the address.' } },
+                App: { readGuide: 'Read the guide', backHome: 'Back to home', errorCode: 'Code {0}' },
+            },
+        });
 
-        expect(screen.queryByRole('link', { name: 'Baca Panduan' })).not.toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+        expect(screen.getByText('Code 404')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Read the guide' })).toHaveAttribute('href', '/panduan');
+        expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en');
+    });
+
+    it('treats an unknown status as a server error', async () => {
+        await show(418);
+
+        expect(screen.getByRole('heading', { name: 'Ada kendala di sistem kami' })).toBeInTheDocument();
     });
 });

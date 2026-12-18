@@ -1,9 +1,10 @@
-import { Toaster } from '@/components/spmb/Toaster';
 import { Head, usePage } from '@inertiajs/react';
 import { useEffect, type ReactNode } from 'react';
 
+import { Toaster } from '@/components/spmb/Toaster';
 import { Card, CardContent } from '@/components/ui/card';
 import { Icon } from '@/icons/Icon';
+import { useDocumentLanguage } from '@/lib/locale';
 import { forceLight } from '@/lib/theme';
 import type { SharedProps } from '@/types';
 
@@ -23,6 +24,7 @@ export default function AuthLayout({ children, title, art }: AuthLayoutProps) {
     // `logoWide`: the wide school logo, sent by the sign-in pages when one is uploaded (white label).
     const { school, urls, logoWide } = usePage<SharedProps & { logoWide?: string | null }>().props;
 
+    useDocumentLanguage();
     useEffect(() => forceLight(), []);
 
     return (

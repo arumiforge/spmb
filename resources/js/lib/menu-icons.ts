@@ -1,8 +1,8 @@
 import type { IconName } from '@/icons/Icon';
 
 /**
- * Menu icons are Lucide names (and the old aliases of the PHP icon() helper) in the module menus
- * (app/Modules/<Name>/Config/Menu.php, app/Config/Services.php). React shows Hugeicons instead (D-136);
+ * Menu icons are Lucide names (and a few older aliases) in the module menus sent with the `menu` shared
+ * prop. React shows Hugeicons instead (D-136);
  * unknown names fall back to a neutral icon so a new menu entry never breaks the sidebar.
  */
 export const MENU_ICONS: Record<string, IconName> = {

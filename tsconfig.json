@@ -27,6 +27,9 @@
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.tsx",
+        "resources/js/routes/**/*.ts",
+        "resources/js/actions/**/*.ts",
+        "resources/js/types/generated.d.ts",
         "app/Modules/**/Pages/**/*.ts",
         "app/Modules/**/Pages/**/*.tsx",
         "vite.config.ts",

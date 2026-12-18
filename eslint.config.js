@@ -1,4 +1,5 @@
-// ESLint for the React + TypeScript sources only; the old resources/js/*.js files stay unlinted until the switch.
+// ESLint for the React + TypeScript sources. Generated code (Wayfinder routes and actions, generated types,
+// icons) and build output (public/build, bootstrap/ssr) are not linted.
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
@@ -6,7 +7,21 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-    { ignores: ['node_modules', 'public', 'vendor', 'pro', 'build', 'resources/js/*.js', 'resources/js/icons/icons.generated.tsx'] },
+    {
+        ignores: [
+            'node_modules',
+            'public',
+            'vendor',
+            'pro',
+            'build',
+            'bootstrap/ssr',
+            'resources/js/routes',
+            'resources/js/actions',
+            'resources/js/wayfinder',
+            'resources/js/types/generated.d.ts',
+            'resources/js/icons/icons.generated.tsx',
+        ],
+    },
     {
         files: ['resources/js/**/*.{ts,tsx}', 'app/Modules/**/Pages/**/*.{ts,tsx}'],
         extends: [js.configs.recommended, ...tseslint.configs.recommended],

@@ -1,6 +1,6 @@
 /**
  * Pure query-string helpers of the server-side DataTable (components/spmb/DataTable.tsx) and its PHP side
- * (app/Libraries/DataTable/TableParams.php): `page`, `per_page`, `sort` (`col` / `-col`), `q`, `filter[key]`.
+ * (the Laravel table query class): `page`, `per_page`, `sort` (`col` / `-col`), `q`, `filter[key]`.
  */
 
 /** `meta` of a TableParams result. */

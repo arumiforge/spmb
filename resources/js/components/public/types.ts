@@ -2,7 +2,8 @@ import type { IconName } from '@/icons/Icon';
 import type { PageProps } from '@/types';
 
 /**
- * The public website chrome (`site` prop) from App\Libraries\Inertia\PublicProps::site(); keep the two in step.
+ * The public website chrome: the optional `site` page prop (sent by the website module once it exists), or a
+ * default built from the shared props (defaultChrome() in default-chrome.ts). Keep it in step with the server side.
  */
 export interface SiteNavItem {
     label: string;
@@ -41,44 +42,6 @@ export interface HomePopupData {
     preview: boolean;
 }
 
-export interface LanguageSuggestion {
-    code: 'en' | 'ar';
-    dir: 'ltr' | 'rtl';
-    text: string;
-    go: string;
-    stay: string;
-    url: string;
-    stayUrl: string;
-}
-
-/** One quick choice of the Asisten widget: a saved answer (asked through askUrl) or a link (asisten/buka/<n>). */
-export interface AsistenChoice {
-    position: number;
-    kind: 'answer' | 'link' | 'whatsapp';
-    label: string;
-    /** asisten/buka/<position> for links and WhatsApp; null for answers. */
-    url: string | null;
-    external: boolean;
-}
-
-/** "Tanya Asisten" widget (D-110), PublicProps::asisten(); null while the module or the widget is off. */
-export interface AsistenWidget {
-    /** GET: CSRF token for the first question (fetched on first use, so a page view starts no session). */
-    startUrl: string;
-    /** POST (JSON): a typed question or a choice. */
-    askUrl: string;
-    /** sessionStorage key of the conversation, per language. */
-    storageKey: string;
-    greeting: string;
-    /** The school's own picture, or null (the component's default). */
-    picture: string | null;
-    whatsappUrl: string | null;
-    maxLength: number;
-    choices: AsistenChoice[];
-    /** Labels, resolved in the page language (Asisten.<key> and App.opensNewTab). */
-    texts: Record<string, string>;
-}
-
 export interface SiteChrome {
     nav: SiteNavItem[];
     register: { label: string; url: string } | null;
@@ -101,8 +64,6 @@ export interface SiteChrome {
     partner: { name: string; logo: string | null } | null;
     ticker: { interval: number; items: TickerItem[] } | null;
     popup: HomePopupData | null;
-    suggestion: LanguageSuggestion | null;
-    asisten: AsistenWidget | null;
     /** Visitor numbers for the footer (Analitik, D-106), formatted; null while switched off. */
     visitors: {
         today: string;
@@ -112,5 +73,5 @@ export interface SiteChrome {
     } | null;
 }
 
-/** Props of a page inside PublicLayout. */
-export type PublicPageProps<T extends object = Record<string, never>> = PageProps<T & { site: SiteChrome }>;
+/** Props of a page inside PublicLayout; `site` is optional until the website module sends it. */
+export type PublicPageProps<T extends object = Record<string, never>> = PageProps<T & { site?: SiteChrome }>;

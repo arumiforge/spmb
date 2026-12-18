@@ -1,11 +1,14 @@
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { AppReady } from '@/components/AppReady';
+import { syncDocumentLanguage } from '@/lib/locale';
 import { resolvePage } from '@/lib/pages';
+import { pageTitle } from '@/lib/title';
+import type { SharedProps } from '@/types';
 
 // Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages (plan 1.2).
 const pages = {
@@ -14,15 +17,16 @@ const pages = {
     ...import.meta.glob<{ default: ComponentType }>(['../../app/Modules/*/Pages/**/*.tsx', '!**/*.test.tsx']),
 };
 
-void createInertiaApp({
-    title: (title) => {
-        const school = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content ?? 'SPMB';
+// <html lang dir> follows the page's language on every visit, not only on the first response (D-109).
+router.on('navigate', (event) => syncDocumentLanguage(event.detail.page.props as Partial<SharedProps>));
 
-        return title ? `${title} · ${school}` : school;
-    },
+void createInertiaApp({
+    title: (title, page) => pageTitle(title, page?.props),
     resolve: async (name) => (await resolvePage(name, pages)).default,
     setup({ el, App, props }) {
-        // Pages rendered by spmb-ssr (D-142) arrive with HTML inside #app: hydrate it instead of rendering again.
+        syncDocumentLanguage(props.initialPage.props as Partial<SharedProps>);
+
+        // Pages rendered by the SSR server (ssr.tsx) arrive with HTML inside the root: hydrate it.
         if (el.hasAttribute('data-server-rendered')) {
             hydrateRoot(
                 el,

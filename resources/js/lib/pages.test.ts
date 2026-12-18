@@ -1,27 +1,43 @@
 import { describe, expect, it } from 'vitest';
 
-import { pagePath, resolvePage } from './pages';
+import { pagePaths, resolvePage } from './pages';
 
-describe('pagePath', () => {
-    it('maps App pages to resources/js/pages', () => {
-        expect(pagePath('App/Dashboard')).toBe('./pages/Dashboard.tsx');
+describe('pagePaths', () => {
+    it('maps single names to resources/js/pages', () => {
+        expect(pagePaths('Error')).toEqual(['./pages/Error.tsx']);
     });
 
-    it('maps module pages to app/Modules/<Name>/Pages', () => {
-        expect(pagePath('Pendaftaran/Admin/Index')).toBe('../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx');
+    it('tries resources/js/pages first, then app/Modules/<Name>/Pages', () => {
+        expect(pagePaths('Pendaftaran/Admin/Index')).toEqual([
+            './pages/Pendaftaran/Admin/Index.tsx',
+            '../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx',
+        ]);
     });
 
-    it('rejects names without an owner', () => {
-        expect(() => pagePath('Dashboard')).toThrow(/Invalid page name/);
+    it('rejects names that could leave the page folders', () => {
+        expect(() => pagePaths('../secret')).toThrow(/Invalid page name/);
+        expect(() => pagePaths('')).toThrow(/Invalid page name/);
     });
 });
 
 describe('resolvePage', () => {
-    it('loads the module and fails clearly for unknown pages', async () => {
-        const Page = () => null;
-        const pages = { './pages/Dashboard.tsx': async () => ({ default: Page }) };
+    const Page = () => null;
+    const ModulePage = () => null;
 
-        await expect(resolvePage('App/Dashboard', pages)).resolves.toEqual({ default: Page });
-        await expect(resolvePage('App/Missing', pages)).rejects.toThrow(/Page not found: App\/Missing/);
+    it('loads lazy pages and fails clearly for unknown pages', async () => {
+        const pages = {
+            './pages/Demo/Beranda.tsx': async () => ({ default: Page }),
+            '../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx': async () => ({ default: ModulePage }),
+        };
+
+        await expect(resolvePage('Demo/Beranda', pages)).resolves.toEqual({ default: Page });
+        await expect(resolvePage('Pendaftaran/Admin/Index', pages)).resolves.toEqual({ default: ModulePage });
+        await expect(resolvePage('Missing', pages)).rejects.toThrow(/Page not found: Missing/);
+    });
+
+    it('accepts eager modules (SSR bundle)', async () => {
+        await expect(resolvePage('Error', { './pages/Error.tsx': { default: Page } })).resolves.toEqual({
+            default: Page,
+        });
     });
 });

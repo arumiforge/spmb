@@ -62,7 +62,7 @@ describe('AdminLayout', () => {
             'data-icon',
             'dashboard-square-01',
         );
-        expect(screen.getByText('SMP C')).toBeInTheDocument();
+        expect(screen.getByText('Contoh')).toBeInTheDocument();
     });
 
     it('shows breadcrumbs with the last one as the current page and the title', () => {
@@ -105,7 +105,7 @@ describe('AdminLayout', () => {
         expect(await screen.findByRole('menuitem', { name: 'Keluar' })).toHaveAttribute('href', '/keluar');
         expect(screen.getByRole('menuitem', { name: 'Ganti kata sandi' })).toHaveAttribute(
             'href',
-            '/admin/profil/kata-sandi',
+            '/profil/kata-sandi',
         );
         expect(screen.getByText('Panitia')).toBeInTheDocument();
     });
