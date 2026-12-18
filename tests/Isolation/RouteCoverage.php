@@ -19,6 +19,7 @@ final class RouteCoverage
     public const array CENTRAL = [
         'GET / @central' => 'platform landing page (central hosts only, middleware `central`)',
         'GET up' => 'health check, no data',
+        'GET referensi @central' => 'Platform Admin reference data, read-only (tests/Isolation/ReferensiPlatformIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
