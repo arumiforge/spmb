@@ -101,8 +101,10 @@ export default function Tampilan() {
                 title={t('PengaturanSekolah.look.sections.hero')}
                 intro={t('PengaturanSekolah.look.sections.heroHelp', { max: hero.max })}
                 icon="camera-01"
-                badge={t('PengaturanSekolah.look.heroCount', { count: hero.photos.length, max: hero.max })}
             >
+                <p className="text-sm font-medium">
+                    {t('PengaturanSekolah.look.heroCount', { count: hero.photos.length, max: hero.max })}
+                </p>
                 {hero.photos.length === 0 && (
                     <p className="text-sm text-muted-foreground">{t('PengaturanSekolah.look.heroEmpty')}</p>
                 )}

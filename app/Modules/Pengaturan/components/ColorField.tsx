@@ -55,7 +55,8 @@ export function ColorField({ name, label, description, fallback = '#2563eb', dis
                 <FormItem className={className}>
                     <FormLabel>{label}</FormLabel>
                     <div className="flex flex-wrap items-center gap-3">
-                        <input
+                        <div className="flex items-center gap-3">
+                            <input
                             type="color"
                             aria-label={t('Pengaturan.color.pick')}
                             value={colour}
@@ -74,7 +75,8 @@ export function ColorField({ name, label, description, fallback = '#2563eb', dis
                                 dir="ltr"
                                 className="w-32 font-mono uppercase"
                             />
-                        </FormControl>
+                            </FormControl>
+                        </div>
                         <span
                             aria-hidden="true"
                             className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-white"
