@@ -12,7 +12,7 @@ reference, one database per school), Valkey, React 19 + Inertia 3. Plan and stag
 No deadline: nothing goes live until the whole system is finished and tested (D-164).
 
 - **Stage R0 (plan, decisions, cloud setup) done** (merged).
-- **Stage R1 (foundation) done** on `r1/foundation` (PR #88): Laravel 13.48 + PHP 8.5 skeleton in place of the older
+- **Stage R1 (foundation) done** and merged (PR #88): Laravel 13.48 + PHP 8.5 skeleton in place of the older
   code; Octane/FrankenPHP; central/reference/tenant PostgreSQL; Valkey; spatie multitenancy with `IdentifySchool`,
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
@@ -31,15 +31,14 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `r1/foundation` | session rewrite-1 | Rewrite stage R1: foundation | PR #88 into `main` open |
-| `chore/round-05-adaptation` | session rewrite-1 | Round 5 adaptation (D-198…D-200) | PR into `main` open |
+| `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
 ## Next steps
 
-1. Owner: merge the stage R1 PR (#88) into `main`; add the repository secret `RENOVATE_TOKEN` (fine-grained PAT of
-   `arumiforge`, `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
+1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
+   `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
 2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
 3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
 
@@ -68,6 +67,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session housekeeping-1 · `igi/serene-bohr-nj22lt` — remaining work checked; detailed R2 coordinator
+  prompt (wave 0 + two waves of sub-agents) in `docs/next-session.md`; stale rows removed; old branches
+  `nty/vigilant-wozniak-lvnhku` and `pw/zealous-albattani-2rz2z1` (fully contained in `react`) deleted; next: R2 ∥ R3 ∥ R4.
 - 2026-12-18 · session rewrite-1 · `chore/round-05-adaptation` — Renovate token checked (rector conflict held, #89,
   #90); interview round 5: SIGRAK server guide and light rules adapted, D-198…D-200; next: R2 ∥ R3 ∥ R4.
 - 2026-12-17 · session rewrite-1 · `r1/foundation` — rewrite stage R1: old code removed, Laravel 13 skeleton,
