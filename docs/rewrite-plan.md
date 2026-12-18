@@ -218,7 +218,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 
 | Key | Default | Permission | From |
 | --- | --- | --- | --- |
-| `school.identity.*` (name, short name, NPSN, address, region code, phone, WhatsApp, email, map embed, social links, motto, parent organisation name + logo) | empty | `pengaturan.sekolah` | D-054, D-085, D-087 |
+| `school.identity.*` (name, short name, NPSN, address, region code, phone, WhatsApp, email, map embed, social links, motto, tagline, website, parent organisation name + logo) | empty | `pengaturan.sekolah` | D-054, D-085, D-087 |
 | `school.branding.*` (brand colour, logos square/landscape/dark, app icon, share image, favicon, hero photos ≤ 6, art accent) | neutral blue, none | `pengaturan.sekolah` | D-019, D-054, D-084 |
 | `school.timezone` | `Asia/Jakarta` (WIB; WITA `Asia/Makassar`, WIT `Asia/Jayapura`) | `pengaturan.sekolah` | D-169 |
 | `school.languages` | [id] (en, ar optional, within the plan) | `pengaturan.sekolah` | D-109 |
