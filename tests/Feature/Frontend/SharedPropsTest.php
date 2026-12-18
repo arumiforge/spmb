@@ -75,7 +75,7 @@ it('shares the school\'s identity and branding settings', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->where('school.tagline', 'Learning with joy')->etc());
 });
 
-it('passes on only http(s) and root-relative logo URLs', function (string $stored, ?string $shared): void {
+it('turns an uploaded logo into its school URL and passes on only http(s) and root-relative logo URLs', function (string $stored, ?string $shared): void {
     schoolSetting('a', 'school.branding.logo_square', $stored);
 
     $this->get('http://a.test/')->assertInertia(fn (Assert $page): Assert => $page->where('school.logo', $shared)->etc());
@@ -85,6 +85,10 @@ it('passes on only http(s) and root-relative logo URLs', function (string $store
     'script' => ['javascript:alert(1)', null],
     'protocol-relative' => ['//evil.example.test/logo.png', null],
     'bare path' => ['logo.png', null],
+    'uploaded file' => ['branding/logo_square-3f9a.png', '/aset/merek/logo_square-3f9a.png'],
+    'uploaded file in a sub-folder' => ['branding/lain/logo.png', null],
+    'path out of the folder' => ['branding/../rahasia.png', null],
+    'uploaded drawing' => ['branding/logo.svg', null],
 ]);
 
 it('shares only the translation groups of the page', function (): void {

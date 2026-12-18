@@ -21,6 +21,12 @@ final readonly class SchoolBranding
     /** Neutral brand colour when a school has not chosen one (the catalogue default). */
     public const string DEFAULT_COLOR = SettingsCatalogue::DEFAULT_BRAND_COLOR;
 
+    /** URL path that serves the school's uploaded branding images (`branding/<file>` on the `school` disk, D-224). */
+    public const string ASSET_PATH = '/aset/merek/';
+
+    /** A stored branding image: `branding/<file>`, one level, a safe file name and an image extension. */
+    public const string BRANDING_FILE = '#^branding/([A-Za-z0-9_-]+\.(?:png|jpe?g|webp))$#';
+
     public function __construct(private ?School $school, private ?SchoolSettings $settings = null) {}
 
     public static function current(): self
@@ -67,18 +73,35 @@ final readonly class SchoolBranding
     }
 
     /**
-     * URL of the school's square logo (`school.branding.logo_square`), or null when there is none. Only absolute
-     * http(s) URLs and root-relative paths are passed on, so a stored value never becomes a script URL.
+     * URL of the school's square logo (`school.branding.logo_square`), or null when there is none.
      */
     public function logo(): ?string
     {
         $logo = $this->text('school.branding.logo_square');
 
-        if ($logo === null) {
-            return null;
+        return $logo === null ? null : self::assetUrl($logo);
+    }
+
+    /**
+     * The URL of a stored image value: an uploaded file (`branding/<file>`) becomes `/aset/merek/<file>`; absolute
+     * http(s) URLs and root-relative paths are passed on; anything else is dropped, so a stored value never becomes
+     * a script URL or a path into another folder.
+     */
+    public static function assetUrl(string $value): ?string
+    {
+        $value = trim($value);
+
+        if (preg_match(self::BRANDING_FILE, $value, $match) === 1) {
+            return self::ASSET_PATH.$match[1];
         }
 
-        return preg_match('#^(?:https?://|/(?!/))#i', $logo) === 1 ? $logo : null;
+        return preg_match('#^(?:https?://|/(?!/))#i', $value) === 1 ? $value : null;
+    }
+
+    /** Whether a stored value is an uploaded branding file (`branding/<file>`). */
+    public static function isBrandingPath(string $value): bool
+    {
+        return preg_match(self::BRANDING_FILE, $value) === 1;
     }
 
     public function primaryColor(): string

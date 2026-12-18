@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Pengaturan\Providers;
 
+use App\Modules\Pengaturan\Http\Controllers\AsetMerekController;
 use App\Platform\Modules\Contracts\GuideSection;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Support\Facades\Route;
@@ -51,8 +53,16 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
 
     public function menu(): array
     {
-        // Filled per area as the pages land (D-224); every item names the permission of its page.
-        return [];
+        // Filled per area as the pages land (D-224); every item names the permission of its page. The sidebar is
+        // flat, so each page has its own entry.
+        return [
+            new MenuItem('pengaturan-sekolah', 'Identitas sekolah', route: 'pengaturan.sekolah', permission: 'pengaturan.sekolah', icon: 'school', group: 'pengaturan', order: 10),
+            new MenuItem('pengaturan-tampilan', 'Tampilan', route: 'pengaturan.tampilan', permission: 'pengaturan.sekolah', icon: 'app-window', group: 'pengaturan', order: 11),
+            new MenuItem('pengaturan-bahasa-waktu', 'Bahasa dan waktu', route: 'pengaturan.bahasa-waktu', permission: 'pengaturan.sekolah', icon: 'clock', group: 'pengaturan', order: 12),
+            new MenuItem('pengaturan-sistem', 'Sistem', route: 'pengaturan.sistem', permission: 'sistem.pengaturan', icon: 'settings', group: 'pengaturan', order: 40),
+            new MenuItem('pengaturan-pdf', 'PDF', route: 'pengaturan.pdf', permission: 'sistem.pengaturan', icon: 'file-text', group: 'pengaturan', order: 41),
+            new MenuItem('pengaturan-modul', 'Fitur', route: 'pengaturan.modul', permission: 'sistem.modul', icon: 'grid', group: 'pengaturan', order: 42),
+        ];
     }
 
     public function guideSections(): array
@@ -66,6 +76,12 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
 
     public function routes(): void
     {
+        // Uploaded logos, icons and photos of the current school (D-224): public, because the public pages, the
+        // sign-in page and browsers (favicon, share image) show them without an account.
+        Route::get('aset/merek/{file}', AsetMerekController::class)
+            ->where('file', '[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)')
+            ->name('aset.merek');
+
         Route::middleware(['auth:web'])->prefix('pengaturan')->name('pengaturan.')->group(static function (): void {
             foreach (self::ROUTE_FILES as $file) {
                 $path = __DIR__.'/../Routes/'.$file.'.php';
