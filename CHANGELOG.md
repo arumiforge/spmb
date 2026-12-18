@@ -6,6 +6,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Interview round 6 (D-203…D-205): server page for Platform Admin only, setup and provisioning checklists, neutral
+  default art with school-specific art in presets, UI patterns carried over, guides/scenarios/demo data reused, no
+  feature dropped; detailed coordinator prompt for stage R2 in `docs/next-session.md`.
 - Renovate Dependency Dashboard issue, Node updates in their own PR, and a weekly Claude session (Mondays 05:37
   WIB) that reports what the open dependency updates bring (D-202).
 - Interview round 5 (D-198…D-200): SIGRAK's server guide adopted as `docs/reference/app-on-sigrak-servers.md` with

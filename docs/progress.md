@@ -24,6 +24,8 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
 
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
+- **Interview round 6 (2026-12-18)**: reuse of the previous system settled (D-203…D-205): every old idea is rebuilt;
+  server page moves to Platform Admin; school-specific art lives in presets.
 
 ## Active work
 
@@ -49,6 +51,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Blockers / waiting on
 
+- **Owner action**: delete the old session branches `igi/gifted-davinci-j917i9`, `igi/dreamy-babbage-f2pzav`,
+  `pw/eager-archimedes-s119yf`, `art/codex-20261125-tombol-seni`, `nty/vigilant-wozniak-lvnhku`,
+  `pw/zealous-albattani-2rz2z1` (D-205; the session proxy refuses branch deletion).
 - **Owner action**: the repository secret `RENOVATE_TOKEN` (D-179); until then the Renovate workflow skips with a
   notice. GHCR is used by CI with the built-in token; servers will need a read-only pull token (S2).
 - **Domains**: `portalspmb.com` must be in the Cloudflare account before S3; the staging hostnames are one level deep
@@ -70,7 +75,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 - 2026-12-18 · session housekeeping-1 · `igi/serene-bohr-nj22lt` — remaining work checked; detailed R2 coordinator
   prompt (wave 0 + two waves of sub-agents) in `docs/next-session.md`; stale rows removed; old branches
   `nty/vigilant-wozniak-lvnhku` and `pw/zealous-albattani-2rz2z1` are fully contained in `react` and can be deleted by
-  the owner (the session proxy refuses branch deletion); next: R2 ∥ R3 ∥ R4.
+  the owner (the session proxy refuses branch deletion); interview round 6 answered (D-203…D-205); next:
+  R2 ∥ R3 ∥ R4.
 - 2026-12-18 · session rewrite-1 · `chore/round-05-adaptation` — Renovate token checked (rector conflict held, #89,
   #90); interview round 5: SIGRAK server guide and light rules adapted, D-198…D-200; next: R2 ∥ R3 ∥ R4.
 - 2026-12-17 · session rewrite-1 · `r1/foundation` — rewrite stage R1: old code removed, Laravel 13 skeleton,

@@ -7,7 +7,8 @@ read-only) can run at any time with its earlier prompt (it owns D-180…D-182, `
 coordinator form (wave 0 by the coordinator, then waves of sub-agents with disjoint files); R3 and R4 may follow it.
 Shared docs (progress, CHANGELOG, decisions): merge `origin/main` before the last push and keep every session's lines.
 Lock files: never hand-merge; after merging `origin/main`, regenerate (`composer update --lock`, `pnpm install`).
-Round 5 (2026-12-18) used D-198…D-200: D-201 and D-202 were used too; the next free number after R4's range is D-203. Every session: coordinator
+Round 5 (2026-12-18) used D-198…D-200: D-201 and D-202 were used too, round 6 used D-203…D-205 (reuse of the previous system); the next free
+number after R4's range is D-206. Every session: coordinator
 under 200K tokens, sub-agents (`worker` agent) under 150K, chat replies to the owner in short Indonesian (D-200).
 S1 also reads `docs/reference/app-on-sigrak-servers.md` (SIGRAK's server guide, D-199: ports from the top of
 8100–8199, `/opt/apps/PORTS`, SIGRAK's ops panels); S2 builds compose, `deploy.sh`, backups, `check-app` and
@@ -132,7 +133,7 @@ Done when: unit + feature + isolation tests for settings, modules, limits, audit
 (full), `composer test:isolation`, `composer lint` green; CI green.
 Then: docs/progress.md (current state, active work row, session log), CHANGELOG.md, docs/decisions.md (D-183…D-187),
 docs/next-session.md: keep R3/R4 lines; add the R2 result and the API names R5/R6/R8 will use; if you are the last
-of R2/R3/R4 to finish, write the R5 ∥ R6 ∥ S2 prompts (plan §13) with their D-number ranges from D-203.
+of R2/R3/R4 to finish, write the R5 ∥ R6 ∥ S2 prompts (plan §13) with their D-number ranges from D-206.
 Commit as Arumi Studios (Conventional Commits, no AI attribution), merge origin/main, regenerate locks if needed,
 push, ci-wait, read back the PR body and tell me in Indonesian to remove the proxy footer by hand. Then stop.
 ```

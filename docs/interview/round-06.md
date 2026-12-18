@@ -5,7 +5,7 @@ Focus: which ideas of the previous system (`react` branch and old session branch
 of the old session branches `igi/gifted-davinci-j917i9`, `igi/dreamy-babbage-f2pzav`, `pw/eager-archimedes-s119yf`
 and `art/codex-20261125-tombol-seni` is already in `react` in squashed form (server page, setup checklist, folding
 cards, ticker/popup/footer, three languages, region list, Statistik, Tanya Asisten, art buttons) and recorded as
-D-100…D-112. Answers will be recorded from D-203 (later stage ranges move up accordingly).
+D-100…D-112. Recorded as D-203…D-205.
 
 ## Questions
 
@@ -20,6 +20,17 @@ D-100…D-112. Answers will be recorded from D-203 (later stage ranges move up a
 | R6-7 | Demo applicant "Contoh Lengkap" and demo data (D-108) | a) keep in the `demo` preset · b) new demo data | presets, S2 |
 | R6-8 | Any feature of the previous system to drop instead of rebuilding | a) none: rebuild everything per D-171 · b) name the features | stage table §13 |
 
-## Answers
+## Answers (owner, 2026-12-18)
 
-Pending.
+The owner took every recommended option (a).
+
+| # | Answer | Decision |
+| --- | --- | --- |
+| R6-1 | Delete the old session branches now (owner, by hand: the session proxy refuses branch deletion) | D-205 |
+| R6-2 | "Kondisi server" for Platform Admin only, in the central panel (R7) | D-203 |
+| R6-3 | Setup checklist kept for the school's Super Admin (R8) plus a provisioning checklist in the central panel (R7) | D-203 |
+| R6-4 | Neutral default art with brand-token colours; school-specific art only as preset assets | D-204 |
+| R6-5 | Folding cards, "Isi halaman" rail, stepper and timeline carried over unchanged (R3) | D-204 |
+| R6-6 | Guides and e2e scenarios kept as the base, school values from settings | D-205 |
+| R6-7 | Demo data including "Contoh Lengkap" in the `demo` preset | D-205 |
+| R6-8 | No feature dropped | D-205 |
