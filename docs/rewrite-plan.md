@@ -253,7 +253,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `mail.sender_name`, `mail.reply_to` | empty = school name, school email | `pengaturan.sekolah` | D-169 |
 | `pdf.engine.{card,attendance,proof,receipt,invoice,report}` | gotenberg | Super Admin (`sistem.pengaturan`) | D-170 |
 | `pdf.fallback` (server engines only, within `plan.pdf_engines`) | [gotenberg, mpdf] | Super Admin (`sistem.pengaturan`) | D-194 |
-| `site.ticker.{enabled,text}`, `site.popup.{enabled,title,body,image,link_url}`, `site.footer_links`, `site.qna.enabled` (items: table), `site.home_sections`, `site.seo.{title,description}` | off / defaults | `situs.kelola` | D-103…D-105, D-072 |
+| `site.ticker.enabled` (messages: table `site_news_items`), `site.popup.{enabled,title,body,image,link_url}`, `site.footer_links`, `site.qna.enabled` (items: table `site_qna_items`), `site.home_sections`, `site.seo.{title,description}` | off / defaults | `situs.kelola` | D-103…D-105, D-072, D-235 |
 | `asisten.{widget_enabled,greeting,quick_choices,picture}`; `asisten.ai_enabled` (within plan) | off | `asisten.atur`; AI: `asisten.ai` | D-110 |
 | `analytics.footer_counter` | true | `analitik.view` | D-106 |
 | `security.two_factor_required_roles` | [Super Admin] | `sistem.keamanan` | D-022 |

@@ -9,10 +9,12 @@ use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Server\ServerServiceProvider;
 use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
+use App\Modules\Analitik\Providers\AnalitikServiceProvider;
 use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
+use App\Modules\Situs\Providers\SitusServiceProvider;
 use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
@@ -45,4 +47,7 @@ return [
     MonitoringServiceProvider::class,
     ServerServiceProvider::class,
     PlatformSettingsServiceProvider::class,
+    // R10 Situs and Analitik (D-235, D-236).
+    SitusServiceProvider::class,
+    AnalitikServiceProvider::class,
 ];

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Demo;
+namespace App\Modules\Situs\Http\Controllers;
 
 use App\Http\Frontend\SchoolBranding;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Demo home page of a school (`/`, `/en`, `/ar`; server-side rendered): shows the frontend foundation (shared
- * props, three languages, right to left) until the real public site arrives in R10.
+ * Home page of a school (`beranda`, `/`, `/en`, `/ar`; routes/web.php), served whether Situs is on or off (D-235).
+ * Placeholder on the demo page until wave 1.
  */
 final class BerandaController
 {

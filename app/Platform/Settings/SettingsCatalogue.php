@@ -46,7 +46,8 @@ final readonly class SettingsCatalogue
         'equipment.items' => 'table equipment items (R10)',
         'equipment.packages' => 'table equipment packages (R10)',
         'messages.templates' => 'table message templates (R7)',
-        'site.qna.items' => 'table of questions and answers on the website (site_* tables)',
+        'site.qna.items' => 'table site_qna_items: questions and answers on the website (R10, D-235)',
+        'site.ticker.items' => 'table site_news_items: messages of the news ticker (R10, D-235)',
     ];
 
     /**
@@ -307,7 +308,8 @@ final readonly class SettingsCatalogue
     }
 
     /**
-     * Website settings (`site.*`, D-103…D-105, D-072). Questions and answers themselves are a table (EXCLUDED).
+     * Website settings (`site.*`, D-103…D-105, D-072, D-235). Questions and answers and the ticker messages are tables
+     * (EXCLUDED).
      *
      * @return list<SettingDefinition>
      */
@@ -317,7 +319,6 @@ final readonly class SettingsCatalogue
 
         return [
             $this->schoolSetting('site.ticker.enabled', SettingType::Boolean, $site, false, label: 'Teks berjalan tampil'),
-            $this->schoolSetting('site.ticker.text', SettingType::Translated, $site, label: 'Teks berjalan'),
             $this->schoolSetting('site.popup.enabled', SettingType::Boolean, $site, false, label: 'Jendela pengumuman tampil'),
             $this->schoolSetting('site.popup.title', SettingType::Translated, $site, label: 'Judul jendela pengumuman'),
             $this->schoolSetting('site.popup.body', SettingType::Translated, $site, label: 'Isi jendela pengumuman'),

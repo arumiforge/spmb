@@ -5,6 +5,7 @@ import { defaultChrome } from '@/components/public/default-chrome';
 import { HomePopup } from '@/components/public/HomePopup';
 import { LanguageSuggestion } from '@/components/public/LanguageSuggestion';
 import { NewsTicker } from '@/components/public/NewsTicker';
+import { SeoHead } from '@/components/public/SeoHead';
 import { SiteFooter } from '@/components/public/SiteFooter';
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { TopBar } from '@/components/public/TopBar';
@@ -34,6 +35,7 @@ export default function PublicLayout({ children, chrome }: { children: ReactNode
             data-shell="public"
             className="flex min-h-svh flex-col bg-background text-foreground"
         >
+            <SeoHead />
             <a
                 href="#main"
                 className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-primary focus:shadow"

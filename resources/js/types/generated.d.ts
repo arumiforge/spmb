@@ -62,6 +62,11 @@ declare namespace App {
         }
     }
     namespace Modules {
+        namespace Analitik {
+            namespace Enums {
+                export type BreakdownDimension = 'page' | 'referrer' | 'device' | 'language';
+            }
+        }
         namespace Pengaturan {
             namespace Data {
                 export type AcademicYearData = {

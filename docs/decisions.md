@@ -1736,3 +1736,42 @@ Decision:
 - No svgo: Vite copies the SVGs as written. They are small (about 10 KB together) and compressed in transit; Codex
   delivers them tidy (`spmb-ai-image`). New SVG visuals go into `resources/img/<area>/` and are referenced from CSS
   or imported from TypeScript, never placed in `public/assets/img/`. WebP paintings stay in `public/assets/img/`.
+
+## D-235 — Public website (Situs): routes, data and the module switch (2026-12-19)
+Status: accepted. Stage R10. Builds on D-072, D-103…D-105, D-109, D-149.
+Context: the rewrite needs the public pages of a school back, as a switchable module, without breaking the public
+form of R11 (same layout, own `daftar` route) and without hard-coding any school.
+Decision:
+- Two switchable modules (Pennant, limited by `plan.modules`, on by default): `situs` (Situs sekolah) and `analitik`
+  (Statistik pengunjung, D-236). Neither is core.
+- Route names (each also `en.<name>` and `ar.<name>`, slugs stay Indonesian): `beranda` (`/`, in routes/web.php,
+  served even when Situs is off, with only the identity and the register button then), `situs.persyaratan`
+  (`/persyaratan`), `situs.jadwal` (`/jadwal`), `situs.tanya-jawab` (`/tanya-jawab`), `situs.panduan`
+  (`/panduan-pendaftaran`; `/panduan` belongs to Panduan, R20). These four are module routes: 404 when Situs is off.
+- SEO routes of every school host, outside the module gate and without the `web` group (no session, no cookie):
+  `situs.sitemap` (`/sitemap.xml`), `situs.robots` (`/robots.txt`; `public/robots.txt` is removed so the web server
+  does not answer it for every host), `situs.gambar-bagikan` (`/aset/situs/gambar-bagikan.png`, built with GD from
+  the branding, cached in the school's storage).
+- Data: questions and answers in `site_qna_items`, ticker messages in `site_news_items` (text, optional link and
+  date window); both keep `<col>`, `<col>_en`, `<col>_ar` columns like the R8 tables and are audited. The setting
+  `site.ticker.text` is dropped (`site.ticker.enabled` stays); the popup stays in `site.popup.*` settings and its
+  version is a hash of its content, so a changed popup shows again once.
+- The site chrome reaches the layout as the `site` page prop with the existing `SiteChrome` shape
+  (`resources/js/components/public/types.ts`), so `PublicLayout` keeps its props and R11 uses it unchanged. "Daftar"
+  buttons and document example links appear only when `Route::has()` finds R11's routes.
+Consequences: the admin pages for these tables and settings are R16. Translated fields fall back to Indonesian;
+`plan.languages` and `school.languages` decide which languages exist (Locales).
+
+## D-236 — Visitor counting without personal data (2026-12-19)
+Status: accepted. Stage R10. Implements D-106 and D-149 for the rewrite.
+Decision:
+- A terminable middleware of Analitik counts a request only when it is a public page (`PublicRoute::isPublic`), the
+  response is 200 HTML, the visitor is not a bot (user agent list) and nobody is signed in. Nothing about the visitor
+  is stored: no IP, no cookie. A one-way hash of IP + browser + a salt that changes every day (kept in the school's
+  cache) goes into a per-school Valkey set for that day only (expires after two days); a new member counts one
+  visitor.
+- Counters (page views, visitors, views per page path, referrer host, device class, language) are buffered in
+  Valkey per school and written in batches by the queued job `App\Modules\Analitik\Jobs\FlushVisits` (scheduled per
+  school where Analitik is on) as additive upserts into `analytics_daily` and `analytics_daily_breakdowns`.
+- The footer counter (today, this month, total) reads those tables, cached for a few minutes, while
+  `analytics.footer_counter` is on and Analitik is on.
