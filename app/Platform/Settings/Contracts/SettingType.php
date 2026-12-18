@@ -22,6 +22,8 @@ enum SettingType: string
     case Color = 'color';
     case Choice = 'choice';
     case List = 'list';
+    /** A list of whole numbers (for example reminder days). */
+    case IntegerList = 'integer_list';
     case Json = 'json';
     case Translated = 'translated';
     case Secret = 'secret';
