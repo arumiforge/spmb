@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake curl for tests/deploy/run.sh: /up exits with $FAKE_UP_RC, /kesehatan prints $FAKE_KESEHATAN (healthy JSON
+# by default; set it to an empty string for no answer).
+healthy='{"status":"ok","checks":{"central":"ok","reference":"ok","valkey":"ok","valkey_cache":"ok","storage":"ok","ssr":"skip","gotenberg":"ok"}}'
+url="${*: -1}"
+echo "curl $url" >>"${FAKE_LOG:?}"
+case "$url" in
+    */up) exit "${FAKE_UP_RC:-0}" ;;
+    */kesehatan) printf '%s' "${FAKE_KESEHATAN-$healthy}" ;;
+esac
+exit 0

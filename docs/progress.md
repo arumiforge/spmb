@@ -33,6 +33,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   presets (`umum`, `demo`, `spmb:preset:apply`), PostgreSQL conventions (UTF-8, `EnumCheck`, `AppendOnly`,
   translations cast, `maintenance` connection), data dictionary rewritten, `spmb-module` skill for Laravel 13.
 
+- **Stage S2 (staging stack) done** on PR #103 (D-215…D-218): production compose (read-only containers, two
+  Valkeys, SSR image, Gotenberg), `spmb` server CLI and `check-app`, `app.env` template, `GET /kesehatan`, CI stack
+  test (`spmb check` green against the CI images), `docs/deployment.md`, `docs/servers.md`. The first staging deploy
+  waits for S1's pre-flight and the owner's runbook steps (`docs/deployment.md` §4).
 - **Stage R6 (Referensi) done** on PR #102 (D-211…D-214): reference database (regions, SD/MI) read-only for the app,
   `referensi:import` (91,599 regions and 177,421 schools match the manifests, about 14 s), trigram search and public
   lookups, the school's own origin schools (`origin_schools_local`, staff page), Platform Admin reference page,
@@ -54,6 +58,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
 | `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
 | `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
+| `igi/dazzling-albattani-uebmia` | session S2 | Server stage S2: staging stack (Dockerfile, compose, `spmb` CLI, `app.env`, check-app, monitoring) | done, PR #103 into `main` open |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -78,6 +83,18 @@ One row per open branch. Do not work on a branch claimed here by another session
   sends `no-store` and `X-Robots-Tag: noindex`; `pdf_archive.created_by` convention in R6; cleanup of archive files
   left by a rolled-back outer transaction and an archive retention setting later; browser payload (fonts as URLs)
   and bundle size (lazy load). New CSS in `resources/pdf/base.css` must be mirrored in `resources/js/pdf/render.js`.
+- From S2 (open points, D-215…D-218):
+  - Owner: run S1 (pre-flight), then the first staging deploy from `docs/deployment.md` §4. That covers the GHCR
+    read-only token, deploy key, PORTS line, `spmb init/deploy/demo/check`, tunnel hostnames behind Access and
+    `check-app` in `check.sh`. Monitoring registrations follow §7.
+  - Next app stage that may edit `app/` (proposed R7, D-216): install Horizon (the container falls back to
+    `queue:work` until then), the `sentry/sentry-laravel` SDK with D-198's scrubbing, and `POST /errors`.
+  - Frontend/app: the central `GET /` returns 500 in the image (`welcome.blade.php` asks Vite for
+    `resources/css/app.css`, which is not in the manifest).
+  - Before a school goes live: an owner role for migrations next to the runtime role (append-only `REVOKE`s do not
+    bind the table owner `spmb_app`), a read-only role for the reference database, keeping `DB_ROOT_PASSWORD` out of
+    the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Stage S4: pgBackRest
+    WAL to R2 (D-165).
 - From R6 (open points, D-211…D-214): R5 grants `referensi.kelola` to the school roles and replaces
   `EnsurePlatformAdmin` (stand-in, 404 until a `platform` guard) with its platform middleware and permission; a
   ModuleRegistry hook for central-host module routes could replace the provider's `booting` callback; the lookups'
@@ -95,7 +112,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 ## Blockers / waiting on
 
 - **Owner action**: the repository secret `RENOVATE_TOKEN` (D-179); until then the Renovate workflow skips with a
-  notice. GHCR is used by CI with the built-in token; servers will need a read-only pull token (S2).
+  notice. GHCR is used by CI with the built-in token; each server needs a read-only pull token (`read:packages`), made
+  by the owner and typed only on the server (`docs/deployment.md` §4).
 - **Domains**: `portalspmb.com` must be in the Cloudflare account before S3; the staging hostnames are one level deep
   (`staging-<school>.portalspmb.com`, D-166).
 - **Staging server**: details unknown until the S1 pre-flight; production is `sigrak-1` (D-172).
@@ -109,11 +127,15 @@ One row per open branch. Do not work on a branch claimed here by another session
 - Codex art: `ai/` is in `main` since R1 (copied from `react`); new briefs go there. PR #83 (art into `react`) is the
   owner's to merge or close.
 - Open from R3: `R2:` stubs (enabled languages, branding, timezone, features) wait for R2's settings; the production
-  SSR container is for S2's compose (D-188).
+  SSR container is in S2's compose (D-217).
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session S2 · `igi/dazzling-albattani-uebmia` — server stage S2: production compose, SSR image,
+  `spmb` CLI + `check-app` + bash tests, `app.env` template, `/kesehatan`, CI stack test with `spmb check`,
+  deployment and servers docs, `spmb-deploy` skill (D-215…D-218); PR #103; next: S1 + first staging deploy by the
+  owner, R7 ∥ R8.
 - 2026-12-18 · session R6 · `igi/optimistic-darwin-avek2a` — rewrite stage R6: reference schema read-only for the
   app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
   schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module

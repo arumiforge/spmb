@@ -1,0 +1,21 @@
+# Added after deploy/compose.yaml when app.env sets SPMB_OPS_INGEST=1 (the `spmb` CLI adds `-f` for it).
+#
+# On sigrak-1 SPMB reports errors and metrics to SIGRAK's ops panels (GlitchTip, monitoring; D-198) through their
+# ingest network, which SIGRAK creates and owns. Only the app containers join it; databases, Valkey, SSR and
+# Gotenberg stay on the private network. Without that network on the host, `up` fails: keep SPMB_OPS_INGEST=0 there.
+
+services:
+  web:
+    networks:
+      ops-ingest: {}
+  horizon:
+    networks:
+      ops-ingest: {}
+  scheduler:
+    networks:
+      ops-ingest: {}
+
+networks:
+  ops-ingest:
+    external: true
+    name: spmb-ops-ingest

@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Fake docker for tests/deploy/run.sh: logs every call to $FAKE_LOG (with the SPMB_TAG it sees) and answers the
+# few calls the spmb CLI makes. Behaviour is steered with FAKE_* variables.
+set -euo pipefail
+echo "SPMB_TAG=${SPMB_TAG:-} $*" >>"${FAKE_LOG:?}"
+
+has() {
+    local needle=$1 arg
+    shift
+    for arg in "$@"; do [ "$arg" = "$needle" ] && return 0; done
+    return 1
+}
+
+case "${1:-}" in
+    compose)
+        shift
+        while [ "$#" -gt 0 ]; do
+            case "$1" in
+                -p | --project-directory | -f | --env-file) shift 2 ;;
+                *) break ;;
+            esac
+        done
+        sub=${1:-}
+        shift || true
+        case "$sub" in
+            up)
+                if has --wait-timeout "$@" && [ -n "${FAKE_UP_FAIL_TAG:-}" ] && [ "${SPMB_TAG:-}" = "$FAKE_UP_FAIL_TAG" ]; then
+                    echo "fake: container web is unhealthy" >&2
+                    exit 1
+                fi
+                ;;
+            run) exit "${FAKE_MIGRATE_RC:-0}" ;;
+            config)
+                # shellcheck disable=SC2086 # word splitting wanted
+                printf '%s\n' ${FAKE_SERVICES:-web horizon scheduler ssr gotenberg postgres valkey valkey-cache}
+                ;;
+            ps)
+                if has --format "$@" && [ -n "${FAKE_PS:-}" ]; then cat "$FAKE_PS"; fi
+                ;;
+            exec)
+                [ "${1:-}" = -T ] && shift
+                svc=$1
+                shift
+                all="$*"
+                if [ "$svc" = postgres ]; then
+                    case "$all" in
+                        *pg_dumpall*) echo "-- globals" ;;
+                        *pg_restore*) cat >/dev/null ;;
+                        *pg_dump*) echo "fake dump" ;;
+                        *"FROM schools"*)
+                            for s in ${FAKE_EXISTING_SLUGS:-}; do
+                                [[ $all == *"'$s'"* ]] && echo 1
+                            done
+                            ;;
+                        *"datname LIKE"*) printf 'spmb_central\nspmb_reference\nspmb_s_demo_satu\n' ;;
+                        *"SELECT 1 FROM pg_database"*) echo 1 ;;
+                        *psql*" -c "* | *psql*" -tAc "*) ;;
+                        *psql*) cat >/dev/null ;;
+                    esac
+                fi
+                ;;
+        esac
+        ;;
+    image)
+        # shellcheck disable=SC2086 # word splitting wanted
+        if [ "${2:-}" = ls ]; then printf '%s\n' ${FAKE_IMAGE_TAGS:-}; fi
+        ;;
+    volume) exit "${FAKE_VOLUME_RC:-0}" ;;
+    info) echo "${FAKE_DOCKER_ROOT:-/}" ;;
+    run)
+        # Throwaway tar container: create the archive in the host directory mounted at /b.
+        for arg in "$@"; do
+            case "$arg" in
+                *:/b) echo "fake tar" >"${arg%:/b}/storage.tar.gz" ;;
+            esac
+        done
+        ;;
+esac
+exit 0

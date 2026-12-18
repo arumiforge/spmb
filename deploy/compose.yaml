@@ -1,0 +1,326 @@
+# SPMB stack for one server environment (staging or production): rewrite plan §10.1, D-199.
+#
+# Never run by hand from the repository: the `spmb` CLI (deploy/server/spmb) calls it as
+#
+#   docker compose -p spmb-<env> --project-directory /opt/apps/spmb/<env> \
+#     -f /opt/apps/spmb/<env>/current/deploy/compose.yaml \
+#     [-f /opt/apps/spmb/<env>/current/deploy/compose.ops.yaml]   # when app.env sets SPMB_OPS_INGEST=1
+#     --env-file /opt/apps/spmb/<env>/current/stack.env --env-file /opt/apps/spmb/<env>/app.env <command>
+#
+# (`releases/<tag>` instead of `current` during a deploy). stack.env gives the image versions, app.env (mode 600,
+# never in git; template deploy/app.env.example) the secrets and settings. Because of --project-directory, relative
+# paths in this file resolve against /opt/apps/spmb/<env>: `env_file: app.env` is that environment's app.env, and the
+# PostgreSQL init scripts are mounted from postgres-initdb/ (the CLI copies deploy/postgres/initdb there before it
+# starts the data services; a fixed path, so a deploy does not recreate the database container).
+#
+# Rules from SIGRAK's server guide (docs/reference/app-on-sigrak-servers.md §0, §4, §7): only `web` publishes a port,
+# on 127.0.0.1; own database and Valkey containers, networks and named volumes; read-only app containers without
+# capabilities; memory limits everywhere; CPU limits only on background work (`web`, PostgreSQL and Valkey: users
+# first); no host network, privileged mode, added capabilities, devices, Docker socket or `sigrak-*` names.
+# Limits default to a small staging box; production raises them in app.env (WEB_MEMORY, HORIZON_MEMORY, ...).
+
+name: spmb-${SPMB_ENV:?set SPMB_ENV in app.env}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  logging: *logging
+
+x-app-depends: &app-depends
+  postgres:
+    condition: service_healthy
+  valkey:
+    condition: service_healthy
+  valkey-cache:
+    condition: service_healthy
+
+# web, horizon, scheduler and migrate: one image, the role is the command (docker/entrypoint.sh).
+x-app: &app
+  <<: *hardening
+  image: ${SPMB_IMAGE:-ghcr.io/arumiforge/spmb}:${SPMB_TAG:?set SPMB_TAG (the spmb CLI sets it on deploy)}
+  env_file:
+    - path: app.env
+      required: true
+  # Fixed by the stack, so app.env cannot point the app elsewhere. Secrets (DB_PASSWORD, REDIS_PASSWORD, APP_KEY)
+  # come from app.env.
+  environment:
+    DB_CONNECTION: central
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: spmb_central
+    DB_USERNAME: spmb_app
+    DB_APP_ROLE: spmb_app
+    # Private network without TLS between the containers.
+    DB_SSLMODE: disable
+    REFERENCE_DB_DATABASE: spmb_reference
+    TENANT_DB_TEMPLATE: spmb_template
+    TENANT_DB_PREFIX: spmb_s_
+    MAINTENANCE_DB_DATABASE: postgres
+    REDIS_HOST: valkey
+    REDIS_PORT: "6379"
+    REDIS_CACHE_HOST: valkey-cache
+    REDIS_CACHE_PORT: "6379"
+    REDIS_CACHE_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in app.env}
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    INERTIA_SSR_URL: http://ssr:13714
+    # The bundle lives in the `ssr` container, not in this one.
+    INERTIA_SSR_ENSURE_BUNDLE_EXISTS: "false"
+    PDF_GOTENBERG_URL: http://gotenberg:3000
+    SENTRY_RELEASE: ${SPMB_TAG}
+  tmpfs:
+    - /tmp
+    - /app/bootstrap/cache:mode=1777
+    - /app/storage/framework:mode=1777
+    # Octane keeps its server state here; the app logs to stderr.
+    - /app/storage/logs:mode=1777
+    - /config:mode=1777
+    - /data:mode=1777
+  volumes:
+    - storage:/app/storage/app
+  networks:
+    backend: {}
+    default: {}
+  depends_on: *app-depends
+
+services:
+  web:
+    <<: *app
+    command: [web]
+    ports:
+      # From /opt/apps/PORTS; cloudflared on the host forwards the hostnames to it.
+      - 127.0.0.1:${SPMB_PORT:?set SPMB_PORT in app.env}:8000
+    depends_on:
+      <<: *app-depends
+      ssr:
+        condition: service_healthy
+      gotenberg:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --show-error, --max-time, "4", --output, /dev/null, "http://127.0.0.1:8000/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 20s
+    deploy:
+      resources:
+        # No CPU limit: users first (D-199).
+        limits:
+          memory: ${WEB_MEMORY:-768M}
+
+  horizon:
+    <<: *app
+    command: [horizon]
+    depends_on:
+      <<: *app-depends
+      gotenberg:
+        condition: service_healthy
+    # PID 1 is the worker itself (the entrypoint execs it); no procps in the image.
+    healthcheck:
+      test: [CMD, grep, -qa, -e, horizon, -e, "queue:work", /proc/1/cmdline]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    # Lets running jobs finish.
+    stop_grace_period: 60s
+    cpu_shares: 512
+    deploy:
+      resources:
+        limits:
+          cpus: ${HORIZON_CPUS:-1}
+          memory: ${HORIZON_MEMORY:-512M}
+
+  scheduler:
+    <<: *app
+    command: [scheduler]
+    healthcheck:
+      test: [CMD, grep, -qa, -e, "schedule:work", /proc/1/cmdline]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    cpu_shares: 512
+    deploy:
+      resources:
+        limits:
+          cpus: ${SCHEDULER_CPUS:-0.5}
+          memory: ${SCHEDULER_MEMORY:-256M}
+
+  # One-off: `spmb deploy` runs it with `run --rm migrate` before the new containers start.
+  migrate:
+    <<: *app
+    command: [migrate]
+    restart: "no"
+    profiles: [tools]
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits:
+          memory: ${MIGRATE_MEMORY:-768M}
+
+  # Server-side rendering of public pages (D-142); built from the same commit (`--target ssr`).
+  ssr:
+    <<: *hardening
+    image: ${SPMB_IMAGE:-ghcr.io/arumiforge/spmb}:ssr-${SPMB_TAG:?set SPMB_TAG (the spmb CLI sets it on deploy)}
+    tmpfs:
+      - /tmp
+    networks:
+      backend: {}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:13714/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${SSR_MEMORY:-256M}
+
+  # PDF engine (Chromium), D-170. Internal only: it cannot fetch anything from the internet.
+  gotenberg:
+    <<: *hardening
+    image: gotenberg/gotenberg:${GOTENBERG_VERSION:?GOTENBERG_VERSION comes from stack.env}
+    command: [gotenberg, --api-timeout=60s, --chromium-auto-start=true, --libreoffice-auto-start=false]
+    tmpfs:
+      - /tmp:mode=1777
+      - /home/gotenberg:mode=1777
+    networks:
+      backend: {}
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --max-time, "4", --output, /dev/null, "http://127.0.0.1:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: ${GOTENBERG_MEMORY:-1G}
+
+  # Central, reference and one database per school (D-166). Runs as the image's postgres user, so no capabilities
+  # are needed. The init script runs once, on an empty volume.
+  postgres:
+    <<: *hardening
+    image: postgres:${POSTGRES_VERSION:?POSTGRES_VERSION comes from stack.env}
+    user: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      # The superuser can only log in through the socket inside the container (docker exec), never over TCP.
+      POSTGRES_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in app.env}
+      SPMB_APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in app.env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-256MB}
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-100}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      # The init scripts of this release (only read when the data volume is empty, on the first start).
+      - ./postgres-initdb:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql:mode=2777
+    shm_size: 256m
+    networks:
+      backend: {}
+    healthcheck:
+      # Over TCP: the init step's temporary server listens on the socket only, so this passes once init is done.
+      test: [CMD, pg_isready, --quiet, --host=127.0.0.1, --username=spmb_app, --dbname=spmb_central]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    stop_grace_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: ${PG_MEMORY:-1G}
+
+  # Queues and sessions: persistent (AOF), never evicts.
+  valkey:
+    <<: *hardening
+    image: valkey/valkey:${VALKEY_VERSION:?VALKEY_VERSION comes from stack.env}
+    user: valkey
+    environment:
+      # valkey-cli reads the password from here; the server command below too, so it is not in the container's
+      # command line.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in app.env}
+    command:
+      - sh
+      - -c
+      - >-
+        exec valkey-server --requirepass "$$REDISCLI_AUTH" --appendonly yes
+        --maxmemory ${VALKEY_MAXMEMORY:-192mb} --maxmemory-policy noeviction
+    volumes:
+      - valkey-data:/data
+    tmpfs:
+      - /tmp
+    networks:
+      backend: {}
+    healthcheck:
+      test: [CMD-SHELL, "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${VALKEY_MEMORY:-256M}
+
+  # Cache only: no persistence, evicts the least used keys.
+  valkey-cache:
+    <<: *hardening
+    image: valkey/valkey:${VALKEY_VERSION:?VALKEY_VERSION comes from stack.env}
+    user: valkey
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in app.env}
+    command:
+      - sh
+      - -c
+      - >-
+        exec valkey-server --requirepass "$$REDISCLI_AUTH" --save "" --appendonly no
+        --maxmemory ${VALKEY_CACHE_MAXMEMORY:-96mb} --maxmemory-policy allkeys-lru
+    tmpfs:
+      # The image declares /data a volume; a tmpfs keeps compose from creating an anonymous one.
+      - /data
+      - /tmp
+    networks:
+      backend: {}
+    healthcheck:
+      test: [CMD-SHELL, "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${VALKEY_CACHE_MEMORY:-128M}
+
+volumes:
+  postgres-data:
+  valkey-data:
+  storage:
+
+networks:
+  # Databases, Valkey, SSR and Gotenberg: no route to the internet.
+  backend:
+    internal: true
+  # web, horizon and scheduler also need egress (mail, WhatsApp, Cloudflare API).
+  default: {}

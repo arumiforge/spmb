@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# SPMB's part of the server check (docs/reference/app-on-sigrak-servers.md §6). The server's check.sh runs
+# /opt/apps/spmb/check-app and shows it under "App: spmb". Link it once:
+#   sudo ln -s /opt/apps/spmb/src/deploy/server/check-app /opt/apps/spmb/check-app
+#
+# Contract: read-only; prints [ok]/[--]/[!!] lines and NEXT: steps; exit 0 when fine; under 120 s.
+# Runs `spmb check <env>` for each environment that exists under $SPMB_ROOT.
+set -uo pipefail
+
+SPMB_ROOT="${SPMB_ROOT:-/opt/apps/spmb}"
+export SPMB_ROOT
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+spmb="$here/spmb"
+per_env_timeout="${SPMB_CHECK_TIMEOUT:-55}"
+
+rc=0
+found=0
+for env in staging production; do
+    [ -d "$SPMB_ROOT/$env" ] || continue
+    found=1
+    echo "spmb-$env:"
+    output="$(timeout "$per_env_timeout" "$spmb" check "$env" 2>&1)"
+    status=$?
+    # [..] lines are indented under the header; NEXT: lines stay at the start of the line.
+    while IFS= read -r line; do
+        case "$line" in
+            NEXT:*) echo "$line" ;;
+            *) echo "  $line" ;;
+        esac
+    done <<<"$output"
+    if [ "$status" -eq 124 ]; then
+        echo "  [!!] $env: check did not finish within ${per_env_timeout} s"
+    fi
+    [ "$status" -eq 0 ] || rc=1
+done
+
+if [ "$found" = 0 ]; then
+    echo "  [--] no SPMB environment under $SPMB_ROOT"
+    echo "NEXT: sudo $SPMB_ROOT/spmb init staging"
+fi
+exit "$rc"
