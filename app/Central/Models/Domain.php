@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
 
 /**
  * A host name that resolves to a school (central database, D-166).
@@ -34,7 +35,7 @@ class Domain extends Model
     /**
      * @var array<string, mixed>
      */
-    #[\Override]
+    #[Override]
     protected $attributes = [
         'status' => 'pending',
     ];
