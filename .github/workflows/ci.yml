@@ -507,7 +507,7 @@ jobs:
   publish:
     name: publish
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, test, js, audit, image]
+    needs: [lint, test, js, browser, audit, image]
     runs-on: ubuntu-26.04
     permissions:
       contents: read

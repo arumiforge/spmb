@@ -59,6 +59,7 @@ components and never published.
 | tailwindcss, @tailwindcss/vite, @tailwindcss/oxide, tw-animate-css, prettier-plugin-tailwindcss | MIT | CSS build |
 | lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
 | typescript, eslint, typescript-eslint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
+| @playwright/test, playwright, playwright-core (fsevents optional, MIT) | Apache-2.0 | Development only: browser tests (D-210) |
 | pdfmake, html-to-pdfmake | MIT | Browser PDF engine (D-170); bundled into the PDF page script |
 | pdfjs-dist | Apache-2.0 | PDF.js viewer (view only, D-170) |
 | other transitive build helpers | MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD, BlueOak-1.0.0 | `pnpm licenses list` |
