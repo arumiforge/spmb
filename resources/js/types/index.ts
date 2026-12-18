@@ -1,6 +1,6 @@
 /**
- * Shared props sent with every Inertia page (app/Libraries/Inertia/SharedProps.php).
- * Written by hand: keep this file in step with SharedProps::build().
+ * Shared props sent with every Inertia page (the Laravel HandleInertiaRequests middleware).
+ * Written by hand: keep this file in step with the middleware's share().
  */
 export interface AuthUser {
     id: number;
@@ -45,6 +45,8 @@ export interface Urls {
     password: string;
     login: string;
     logout: string;
+    /** The guide (`/panduan`), linked from error pages and help buttons. */
+    guide: string;
 }
 
 /** One breadcrumb; the last one (no url) is the current page. Admin pages pass `breadcrumbs` as a page prop. */
@@ -54,8 +56,8 @@ export interface Breadcrumb {
 }
 
 /**
- * One-time messages (session flashdata) in the page's top-level `flash` field (Inertia v3, D-140),
- * read with `usePage().flash`. Keys follow the old views: message/success, error, warning, info.
+ * One-time messages (session flash) in the page's top-level `flash` field (Inertia v3, D-140),
+ * read with `usePage().flash`. Keys: message/success, error, warning, info.
  */
 export interface Flash {
     message?: string;
@@ -66,7 +68,7 @@ export interface Flash {
     [key: string]: unknown;
 }
 
-/** Nested translations of the language namespaces the page asked for (CI4 language files). */
+/** Nested translations of the language groups the page asked for (Laravel lang files: App, Kit, Publik, …). */
 export interface Translations {
     [key: string]: string | Translations;
 }

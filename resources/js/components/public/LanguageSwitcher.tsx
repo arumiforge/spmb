@@ -5,6 +5,8 @@ import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
+import { rememberLanguage } from './language-memory';
+
 type Variant = 'bar' | 'menu' | 'footer';
 
 const STYLES: Record<Variant, { link: string; current: string }> = {
@@ -23,8 +25,9 @@ const STYLES: Record<Variant, { link: string; current: string }> = {
 };
 
 /**
- * "ID · EN · العربية" (D-109). Plain links, not Inertia visits: the server sets the language (and remembers it)
- * on a full page load. Hidden when only Indonesian is switched on.
+ * "ID · EN · العربية" (D-109). Plain links to this page in each language, never a redirect: a full page load
+ * renders it in that language, and the browser remembers the choice for the "Lanjutkan dalam bahasa …" offer.
+ * Hidden when only Indonesian is switched on.
  */
 export function LanguageSwitcher({ variant = 'footer', className }: { variant?: Variant; className?: string }) {
     const { languages, locale } = usePage<SharedProps>().props;
@@ -56,6 +59,7 @@ export function LanguageSwitcher({ variant = 'footer', className }: { variant?: 
                                 hrefLang={language.code}
                                 lang={language.code}
                                 dir={language.dir}
+                                onClick={() => rememberLanguage(language.code)}
                                 className={cn(
                                     style.link,
                                     'focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',

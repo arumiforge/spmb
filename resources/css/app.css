@@ -1,12 +1,20 @@
 /*
- * Tailwind v4 + shadcn/ui theme for the React frontend (D-132, D-137). Built by Vite.
- * The old Flowbite views keep resources/css/app.css until the switch; this file becomes app.css then.
- * White label (D-075): the root view sets --brand from the School.primaryColor setting; primary follows it.
- * Light theme by default (D-078); dark follows the .dark class.
+ * Tailwind v4 + shadcn/ui theme of the frontend (D-132, D-137). Built by Vite (laravel-vite-plugin).
+ * White label (D-075): the root Blade view sets --brand from the School.primaryColor setting; primary follows it.
+ * Light theme by default (D-078); dark follows the .dark class. Only shadcn tokens here, no fixed school colours.
  */
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 @import './art.css';
+/* Kit styles (stage R3, kits agent): `@import './kits.css';` goes on the next line. */
+
+/*
+ * Arabic (D-109): Noto Sans Arabic, Arabic subset only, so the files load only when Arabic text shows.
+ * Digits stay Western (formatting uses the `-u-nu-latn` extension, see resources/js/lib/locale.ts).
+ */
+@import '@fontsource/noto-sans-arabic/arabic-400.css';
+@import '@fontsource/noto-sans-arabic/arabic-600.css';
+@import '@fontsource/noto-sans-arabic/arabic-700.css';
 
 @source '../js/**/*.{ts,tsx}';
 @source '../../app/Modules/*/Pages/**/*.tsx';
@@ -107,5 +115,120 @@
     }
     body {
         @apply bg-background text-foreground antialiased;
+    }
+    :lang(ar),
+    [dir='rtl'] {
+        font-family: 'Noto Sans Arabic', var(--font-sans);
+    }
+}
+
+/* Guide pages (/panduan): Markdown rendered from the modules' guide folders. */
+@layer components {
+    .guide h2 {
+        @apply mt-10 mb-3 scroll-mt-24 border-b border-border pb-2 text-2xl font-bold text-foreground;
+    }
+
+    .guide h3 {
+        @apply mt-6 mb-2 text-lg font-semibold text-foreground;
+    }
+
+    .guide p {
+        @apply my-3 leading-relaxed text-foreground/85;
+    }
+
+    .guide ul {
+        @apply my-3 list-disc space-y-1 ps-6 text-foreground/85;
+    }
+
+    .guide ol {
+        @apply my-3 list-decimal space-y-2 ps-6 text-foreground/85;
+    }
+
+    .guide a {
+        @apply font-medium text-primary underline underline-offset-2 hover:no-underline;
+    }
+
+    .guide strong {
+        @apply font-semibold text-foreground;
+    }
+
+    .guide code {
+        @apply rounded bg-muted px-1.5 py-0.5 text-sm;
+    }
+
+    /* "> **Tips:** ..." becomes a tip box. */
+    .guide blockquote {
+        @apply my-4 rounded-lg border border-primary/25 bg-primary/5 px-4 py-1;
+    }
+
+    .guide blockquote p {
+        @apply text-foreground;
+    }
+}
+
+/* Print: only the content; navigation, sidebars and anything marked data-no-print stay off paper. */
+@media print {
+    nav,
+    [data-slot='sidebar'],
+    [data-slot='sidebar-inset'] > header,
+    [data-shell='public'] > :not(main),
+    [data-no-print] {
+        display: none !important;
+    }
+
+    [data-slot='sidebar-inset'],
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+}
+
+/*
+ * Motion (D-070): a soft entrance for page sections and tiles. Add `motion-rise` to an element;
+ * `style={{ '--rise-delay': '80ms' }}` staggers a row. Nothing moves when the visitor asks for reduced
+ * motion, and the element is fully visible without the animation (only opacity and transform change).
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .motion-rise {
+        animation: spmb-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--rise-delay, 0ms);
+    }
+
+    .motion-lift {
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .motion-lift:hover,
+    .motion-lift:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.25);
+    }
+
+    .motion-icon {
+        transition: transform 0.2s ease;
+    }
+
+    .motion-lift:hover .motion-icon {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes spmb-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
     }
 }

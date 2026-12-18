@@ -1,5 +1,5 @@
 /**
- * Light/dark theme per browser (D-078, D-142). The root view (app/Views/inertia.php) applies the saved
+ * Light/dark theme per browser (D-078, D-142). The root Blade view (resources/views/app.blade.php) applies the saved
  * choice before paint; this module reads and changes it afterwards. Light is the default.
  */
 export type Theme = 'light' | 'dark';

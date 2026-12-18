@@ -1,29 +1,39 @@
 import type { ComponentType } from 'react';
 
-type PageModule = { default: ComponentType };
-type Loaders = Record<string, () => Promise<PageModule>>;
+export type PageModule = { default: ComponentType };
+/** `import.meta.glob` result: loaders (lazy, client) or modules (eager, SSR). */
+export type PageMap = Record<string, PageModule | (() => Promise<PageModule>)>;
 
 /**
- * Maps an Inertia component name to its source file (plan 1.2):
- *   'App/Dashboard'            → ./pages/Dashboard.tsx
- *   'Pendaftaran/Admin/Index'  → ../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx
+ * Candidate source files of an Inertia component name, in lookup order (plan 1.2):
+ *   'Error'                    → ./pages/Error.tsx
+ *   'Demo/Beranda'             → ./pages/Demo/Beranda.tsx
+ *   'Pendaftaran/Admin/Index'  → ./pages/Pendaftaran/Admin/Index.tsx, then
+ *                                ../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx
+ * Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages.
  */
-export function pagePath(name: string): string {
-    const [owner, ...rest] = name.split('/');
-
-    if (!owner || rest.length === 0) {
-        throw new Error(`Invalid page name "${name}": use "App/<Page>" or "<Module>/<Page>".`);
+export function pagePaths(name: string): string[] {
+    if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(name)) {
+        throw new Error(`Invalid page name "${name}": use "<Page>", "<Folder>/<Page>" or "<Module>/<Page>".`);
     }
 
-    return owner === 'App' ? `./pages/${rest.join('/')}.tsx` : `../../app/Modules/${owner}/Pages/${rest.join('/')}.tsx`;
+    const [owner, ...rest] = name.split('/');
+    const paths = [`./pages/${name}.tsx`];
+
+    if (rest.length > 0) {
+        paths.push(`../../app/Modules/${owner}/Pages/${rest.join('/')}.tsx`);
+    }
+
+    return paths;
 }
 
-export async function resolvePage(name: string, pages: Loaders): Promise<PageModule> {
-    const loader = pages[pagePath(name)];
+export async function resolvePage(name: string, pages: PageMap): Promise<PageModule> {
+    const paths = pagePaths(name);
+    const entry = paths.map((path) => pages[path]).find((found) => found !== undefined);
 
-    if (!loader) {
-        throw new Error(`Page not found: ${name} (${pagePath(name)})`);
+    if (!entry) {
+        throw new Error(`Page not found: ${name} (${paths.join(' or ')})`);
     }
 
-    return loader();
+    return typeof entry === 'function' ? entry() : entry;
 }

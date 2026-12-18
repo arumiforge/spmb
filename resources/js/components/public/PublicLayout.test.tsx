@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PublicLayout from '@/layouts/PublicLayout';
 
-import { asistenProps } from './asisten/test-fixtures';
+import { LANGUAGE_KEY } from './language-memory';
 import { publicPage, siteChrome } from './fixtures';
 import { shouldShowPopup } from './popup-memory';
 import type { SiteChrome } from './types';
@@ -17,8 +17,8 @@ function Page() {
     );
 }
 
-async function mount(site: SiteChrome) {
-    const page = publicPage('Situs/Beranda', site);
+async function mount(site: SiteChrome | null, url = '/baru') {
+    const page = publicPage('Situs/Beranda', site, 'id', url);
     let app: React.ReactElement | null = null;
 
     await createInertiaApp({
@@ -35,6 +35,7 @@ async function mount(site: SiteChrome) {
 describe('PublicLayout', () => {
     beforeEach(() => {
         localStorage.clear();
+        sessionStorage.clear();
         Object.defineProperty(window, 'matchMedia', {
             configurable: true,
             value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
@@ -101,15 +102,35 @@ describe('PublicLayout', () => {
         expect(shouldShowPopup(3, 'always')).toBe(true);
     });
 
-    it('shows the Tanya Asisten button only while the widget is on', async () => {
-        const off = await mount(siteChrome());
-        expect(screen.queryByRole('button', { name: 'Tanya asisten' })).not.toBeInTheDocument();
-        off.unmount();
+    it('builds a default chrome from the shared props when no site prop is sent', async () => {
+        await mount(null, '/panduan');
 
-        await mount(siteChrome({ asisten: asistenProps() }));
-        fireEvent.click(screen.getByRole('button', { name: 'Tanya asisten' }));
+        expect(screen.getAllByRole('link', { name: 'Panduan' })[0]).toHaveAttribute('aria-current', 'page');
+        expect(screen.getAllByRole('link', { name: 'Beranda' })[0]).toHaveAttribute('href', '/');
+        expect(
+            screen.getByText(`© ${new Date().getFullYear()} Sekolah Contoh. Hak cipta dilindungi.`),
+        ).toBeInTheDocument();
+    });
 
-        expect(await screen.findByRole('dialog', { name: 'Tanya Asisten' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Biaya' })).toBeInTheDocument();
+    it('offers the remembered language without redirecting, and stays on request', async () => {
+        localStorage.setItem(LANGUAGE_KEY, 'ar');
+        await mount(siteChrome());
+
+        const go = await screen.findByRole('link', { name: /المتابعة باللغة العربية/ });
+        expect(go).toHaveAttribute('href', '/ar/baru');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Tetap di halaman ini' }));
+        await waitFor(() => expect(screen.queryByRole('link', { name: /المتابعة/ })).not.toBeInTheDocument());
+        expect(localStorage.getItem(LANGUAGE_KEY)).toBe('id');
+    });
+
+    it('remembers the language chosen with the switcher', async () => {
+        await mount(siteChrome());
+
+        const link = screen.getAllByRole('link', { name: /العربية/ })[0]!;
+        link.addEventListener('click', (event) => event.preventDefault());
+        fireEvent.click(link);
+
+        expect(localStorage.getItem(LANGUAGE_KEY)).toBe('ar');
     });
 });

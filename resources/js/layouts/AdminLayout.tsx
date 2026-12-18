@@ -1,4 +1,3 @@
-import { Toaster } from '@/components/spmb/Toaster';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -8,7 +7,9 @@ import { shellText } from '@/components/admin/text';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { UserMenu } from '@/components/admin/UserMenu';
 import { Separator } from '@/components/ui/separator';
+import { Toaster } from '@/components/spmb/Toaster';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { useDocumentLanguage } from '@/lib/locale';
 import type { Breadcrumb, SharedProps } from '@/types';
 
 /** Page props the shell reads, like the old PHP admin layout: title, subtitle and breadcrumbs. */
@@ -42,6 +43,7 @@ type AdminLayoutProps = {
  */
 export default function AdminLayout({ children, title, description, actions }: AdminLayoutProps) {
     const props = usePage<AdminPageProps>().props;
+    useDocumentLanguage();
     const pageTitle = title ?? props.title;
     const pageDescription = description ?? props.description;
     const breadcrumbs = props.breadcrumbs ?? (pageTitle ? [{ label: pageTitle }] : []);

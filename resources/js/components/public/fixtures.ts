@@ -1,8 +1,8 @@
-import type { Page } from '@inertiajs/core';
+import { type InertiaPage, pageObject, sharedProps } from '@/test/inertia';
 
 import type { SiteChrome } from './types';
 
-/** Test data for the public shell: a page object as PublicProps + SharedProps send it. */
+/** Test data for the public shell: a full `site` prop as the website module will send it. */
 export function siteChrome(overrides: Partial<SiteChrome> = {}): SiteChrome {
     return {
         nav: [
@@ -29,60 +29,53 @@ export function siteChrome(overrides: Partial<SiteChrome> = {}): SiteChrome {
         partner: null,
         ticker: null,
         popup: null,
-        suggestion: null,
-        asisten: null,
         visitors: null,
         ...overrides,
     };
 }
 
-export function publicPage(component: string, site: SiteChrome = siteChrome(), locale: 'id' | 'ar' = 'id'): Page {
-    return {
-        component,
-        url: '/baru',
-        version: 'v1',
-        encryptHistory: false,
-        clearHistory: false,
-        flash: {},
-        props: {
-            auth: { user: null },
-            can: [],
-            menu: [],
-            errors: {},
-            school: { name: 'SMP Contoh', shortName: 'Contoh', tagline: 'SPMB', logo: null, primaryColor: '#2563EB' },
-            locale,
-            dir: locale === 'ar' ? 'rtl' : 'ltr',
-            languages: [
-                { code: 'id', name: 'Bahasa Indonesia', label: 'ID', dir: 'ltr', url: '/baru' },
-                { code: 'ar', name: 'العربية', label: 'العربية', dir: 'rtl', url: '/ar/baru' },
-            ],
-            urls: {
-                home: '/',
-                dashboard: '/admin',
-                profile: '/admin/profil',
-                password: '/admin/profil/kata-sandi',
-                login: '/masuk',
-                logout: '/keluar',
-            },
-            features: ['Situs'],
-            t: {
-                App: {
-                    staffLogin: 'Masuk Petugas',
-                    openMenu: 'Buka menu',
-                    menu: 'Menu',
-                    contactTitle: 'Kontak sekolah',
-                },
-                Publik: {
-                    news: {
-                        region: 'Berita singkat',
-                        pause: 'Hentikan pergantian berita',
-                        play: 'Putar pergantian berita',
-                        next: 'Berita berikutnya',
-                    },
-                    popup: { close: 'Tutup' },
-                },
-            },
-            site,
+/** Labels of the App and Publik groups the public shell reads. */
+export const publicTranslations = {
+    App: {
+        staffLogin: 'Masuk Petugas',
+        openMenu: 'Buka menu',
+        menu: 'Menu',
+        contactTitle: 'Kontak sekolah',
+        languageLabel: 'Bahasa',
+        publicNavLabel: 'Menu utama',
+        footerRights: 'Hak cipta dilindungi.',
+    },
+    Publik: {
+        news: {
+            region: 'Berita singkat',
+            pause: 'Hentikan pergantian berita',
+            play: 'Putar pergantian berita',
+            next: 'Berita berikutnya',
         },
-    } as unknown as Page;
+        popup: { close: 'Tutup' },
+    },
+};
+
+export function publicPage(
+    component: string,
+    site: SiteChrome | null = siteChrome(),
+    locale: 'id' | 'ar' = 'id',
+    url = '/baru',
+): InertiaPage {
+    return pageObject(
+        component,
+        {
+            ...sharedProps({
+                locale,
+                languages: [
+                    { code: 'id', name: 'Bahasa Indonesia', label: 'ID', dir: 'ltr', url: '/baru' },
+                    { code: 'ar', name: 'العربية', label: 'العربية', dir: 'rtl', url: '/ar/baru' },
+                ],
+                features: ['Situs'],
+                t: publicTranslations,
+            }),
+            ...(site ? { site } : {}),
+        },
+        url,
+    );
 }
