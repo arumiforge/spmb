@@ -59,7 +59,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | done, PR #104 into `main` open |
+| `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | in progress |
+| `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | merged (PR #98) |
 | `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | merged (PR #102) |
 | `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | merged (PR #100) |

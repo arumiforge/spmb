@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Central\Models;
 
+use App\Enums\DomainStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Connection;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,15 +20,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $school_id
  * @property string $host
  * @property bool $is_primary
+ * @property DomainStatus $status result of the last status check (D-220)
+ * @property CarbonImmutable|null $checked_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read School $school
  */
 #[Connection('central')]
-#[Fillable(['school_id', 'host', 'is_primary'])]
+#[Fillable(['school_id', 'host', 'is_primary', 'status', 'checked_at'])]
 #[Table(name: 'domains')]
 class Domain extends Model
 {
+    /**
+     * @var array<string, mixed>
+     */
+    #[\Override]
+    protected $attributes = [
+        'status' => 'pending',
+    ];
+
     /**
      * Host names are compared lower case and without a trailing dot.
      */
@@ -43,6 +54,8 @@ class Domain extends Model
     {
         return [
             'is_primary' => 'boolean',
+            'status' => DomainStatus::class,
+            'checked_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];
