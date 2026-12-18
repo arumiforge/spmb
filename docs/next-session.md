@@ -72,7 +72,9 @@ Results of the finished stages (APIs later stages use):
 - Flow: `Forms\StandardFlow`; read the `applicant` flow to know which stages and options are on.
 - Number: `Support\NumberPattern` (tokens `{YEAR}`, `{YY}`, `{G}`, `{K}`, one counter; D-226) with
   `registration.number.*` settings; R11 owns the counter. `Support\SchoolTime` gives the school's time zone.
-- Setup checklist (D-227): CHECKLIST_PLACEHOLDER
+- Setup checklist (D-227): implement `Pengaturan\Checklist\ChecklistItem` (`key`, `label`, `hint`, `permission`,
+  `route`, `available`, `done`; cheap, stateless) and register it in your provider's `boot()` with
+  `$this->app->make(SetupChecklist::class)->register(new MyItem)`; the same key replaces a step in place.
 - Presets: register a `PresetSection` in a module provider's `boot()` through `PresetSections` (files:
   `UsesPresetFiles`); `umum`, `demo` and the client preset in `database/presets`; `spmb:preset:from-client`;
   helpers for tests in `tests/Support/Presets/PresetCatalogue.php`.

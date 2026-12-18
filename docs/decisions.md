@@ -1696,6 +1696,13 @@ Decision:
   R8 items; later modules add their own.
 - The dashboard shows the checklist to users with `pengaturan.sekolah` or `pengaturan.pendaftaran` while an item is
   open, with the count done; it hides when all are done. Items are computed per request (cheap counts), not stored.
+- API: an item implements `App\Modules\Pengaturan\Checklist\ChecklistItem` (`key`, `label`, `hint`, `permission`,
+  `route`, `available`, `done`) and is registered on the `SetupChecklist` singleton in a provider's `boot()`; a user
+  sees an item only with its permission and while `available()` is true. A route that does not exist yet shows
+  "Halamannya segera tersedia" instead of a link.
+- Identity counts as done with name, address and one contact (phone, WhatsApp or email); the logo with either logo;
+  the team with two or more active staff (support and deactivated accounts do not count). The "ready" message can be
+  hidden per user in the browser's storage (per host, so per school); no table or route is needed for it.
 
 ## D-228 — Form builder and flows as data (2026-12-18)
 Status: accepted (stage R8). Applies D-165 (forms and flows as data).
