@@ -19,6 +19,8 @@ final class RouteCoverage
     public const array CENTRAL = [
         'GET / @central' => 'platform landing page (central hosts only, middleware `central`)',
         'GET up' => 'health check, no data',
+        'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
+        'POST akses-dukungan/{grant}/masuk @central' => 'support hand-over (guard platform): only an active grant (tests/Isolation/SupportAccessIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -39,5 +41,10 @@ final class RouteCoverage
         'POST pengguna/{pengguna}/aktifkan' => 'tests/Isolation/PenggunaIsolationTest.php',
         'POST pengguna/{pengguna}/kata-sandi' => 'tests/Isolation/PenggunaIsolationTest.php',
         'DELETE pengguna/{pengguna}/verifikasi-dua-langkah' => 'tests/Isolation/PenggunaIsolationTest.php',
+        'GET pengguna/keamanan/akses-dukungan' => 'tests/Isolation/SupportAccessIsolationTest.php',
+        'POST pengguna/keamanan/akses-dukungan' => 'tests/Isolation/SupportAccessIsolationTest.php',
+        'DELETE pengguna/keamanan/akses-dukungan' => 'tests/Isolation/SupportAccessIsolationTest.php',
+        'DELETE pengguna/keamanan/akses-dukungan/sesi/{session}' => 'tests/Isolation/SupportAccessIsolationTest.php',
+        'GET dukungan/masuk/{token}' => 'tests/Isolation/SupportAccessIsolationTest.php',
     ];
 }

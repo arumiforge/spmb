@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
+use App\Central\Support\SupportServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
@@ -20,4 +21,5 @@ return [
     PdfServiceProvider::class,
     AuthServiceProvider::class,
     PenggunaServiceProvider::class,
+    SupportServiceProvider::class,
 ];

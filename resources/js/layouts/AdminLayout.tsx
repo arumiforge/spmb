@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { AdminBreadcrumbs } from '@/components/admin/AdminBreadcrumbs';
 import { AppSidebar } from '@/components/admin/AppSidebar';
+import { SupportBanner } from '@/components/admin/SupportBanner';
 import { shellText } from '@/components/admin/text';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { UserMenu } from '@/components/admin/UserMenu';
@@ -60,6 +61,7 @@ export default function AdminLayout({ children, title, description, actions }: A
             <AppSidebar />
             <SidebarInset>
                 <header className="sticky top-0 z-40 border-b bg-card">
+                    <SupportBanner />
                     <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-6">
                         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                             <SidebarTrigger label={shellText.toggleMenu} />
