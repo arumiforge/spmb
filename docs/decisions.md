@@ -1334,12 +1334,17 @@ Status: accepted (stage R6). Refines §6.3.
 Decision:
 - Search text is normalised in PHP (`SearchName::of`: ASCII, lower case, only letters and digits separated by single
   spaces) into `search_name` columns with trigram GIN indexes (`pg_trgm`, enabled in the reference database and in
-  every school database). Queries match on `search_name` with trigram similarity; an 8-digit query also matches the
-  NPSN exactly.
+  every school database). A query matches when `search_name` contains it or by word similarity (`q <% search_name`,
+  threshold 0.45 set with `set_config(…, true)` inside a read-only transaction, so it never outlives the query under
+  Octane); an 8-digit query also matches the NPSN exactly. Region search drops words such as desa, kel, kec, kab and
+  prov from the query.
 - Public JSON endpoints on school hosts, no account, throttled per IP (limits are class constants, no setting):
-  `GET /sekolah-asal/cari` (the school's active local list first, then the national list ranked by the school's
-  regency and province from `school.identity.region_code`, then similarity), `GET /wilayah/daftar` (children of a
-  region) and `GET /wilayah/cari`. Reads only; reads are not audited.
+  `GET /sekolah-asal/cari` (30/min; ranking: exact name or NPSN, the school's active local list, the school's
+  regency, its province from `school.identity.region_code`, then closeness; at most 20; `no-store`),
+  `GET /wilayah/daftar` (120/min; children of a region, `public, max-age=86400` with an ETag) and `GET /wilayah/cari`
+  (60/min; each result with its parents; `max-age=3600`). Each route has its own throttle counter. A query under three
+  characters answers an empty list; an unknown parent 404. Reads only; reads are not audited. Callers send
+  `Accept: application/json` and show their own text for 404 and 429 (Laravel's JSON bodies are in English).
 - Staff manage the school's list on `/admin/referensi/sekolah` with the module permission `referensi.kelola`
   (route middleware `can:referensi.kelola`; R5's roles grant it). The Referensi module is switchable and on by
   default.
