@@ -241,8 +241,10 @@ Then edit `/opt/apps/spmb/staging/app.env` as root and set:
 | `OCTANE_WORKERS` | 2-4 (a fixed number, never `auto` on a shared server) |
 
 Leave `SPMB_TAG` empty (the deploy writes it) and `SPMB_OPS_INGEST=0` (the staging server has no `spmb-ops-ingest`
-network). Copy the generated secrets (`APP_KEY`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `REDIS_PASSWORD`) into the
-password manager. `DB_PASSWORD` should not change after the first deploy (section 8).
+network). Copy the generated secrets (`APP_KEY`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `REDIS_PASSWORD`,
+`BLIND_INDEX_KEY`) into the password manager. `DB_PASSWORD` should not change after the first deploy (section 8);
+`BLIND_INDEX_KEY` (D-240) never changes once applicants exist, or duplicate checks stop finding earlier registrations.
+An existing `app.env` gets the new key from `spmb init <env>` (keys new in the template are appended).
 
 **6. Deploy.** It ends with `OK: spmb-staging runs <sha12>`.
 
