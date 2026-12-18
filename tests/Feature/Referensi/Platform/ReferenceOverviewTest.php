@@ -16,6 +16,10 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 const PLATFORM_REFERENSI = 'http://localhost/referensi';
 
+beforeEach(function (): void {
+    $this->withoutVite();
+});
+
 function actAsPlatformAdmin(): void
 {
     config(['auth.guards.platform' => ['driver' => 'session', 'provider' => 'users']]);

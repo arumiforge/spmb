@@ -15,6 +15,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  * reference data (never a school's own origin schools), and caches its counts in the central key space only.
  */
 beforeEach(function (): void {
+    $this->withoutVite();
     config(['auth.guards.platform' => ['driver' => 'session', 'provider' => 'users']]);
     $this->actingAs((new User)->forceFill(['id' => 1, 'name' => 'Admin Platform Contoh']), 'platform');
 });
