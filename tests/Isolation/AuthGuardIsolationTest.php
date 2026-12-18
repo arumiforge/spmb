@@ -59,7 +59,7 @@ it('does not carry a school session to another school', function (): void {
 });
 
 it('does not accept a platform session on a school host', function (): void {
-    $admin = PlatformUser::factory()->create();
+    $admin = PlatformUser::factory()->twoFactor()->create();
     school('a')->execute(static fn (): User => User::factory()->create());
     School::forgetCurrent();
 

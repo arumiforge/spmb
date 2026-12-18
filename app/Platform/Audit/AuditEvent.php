@@ -11,6 +11,8 @@ use App\Support\Enums\HasValues;
  * `force_deleted` marks a soft-deleted record that was removed for good (purges, D-147), so it is told apart from a
  * deletion that can still be undone. `imported` marks a bulk load from a bundled list (the reference import, D-211),
  * logged once per run instead of once per row.
+ * `signed_in` / `signed_out` record a staff member's or Platform Admin's sign-in
+ * and sign-out (R5, D-206), with the account as the audited record.
  */
 enum AuditEvent: string
 {
@@ -23,4 +25,6 @@ enum AuditEvent: string
     case ForceDeleted = 'force_deleted';
     case SettingChanged = 'setting_changed';
     case Imported = 'imported';
+    case SignedIn = 'signed_in';
+    case SignedOut = 'signed_out';
 }

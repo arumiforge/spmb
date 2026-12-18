@@ -62,7 +62,7 @@ it('keeps the school guard as the default for console commands and queue workers
 });
 
 it('keeps a user set directly on a guard (actingAs) across the guard refresh', function (): void {
-    $admin = PlatformUser::factory()->create();
+    $admin = PlatformUser::factory()->twoFactor()->create();
 
     $this->actingAs($admin, AuthContext::PLATFORM_GUARD)
         ->get('http://localhost'.AuthProbeRoutes::WHOAMI)

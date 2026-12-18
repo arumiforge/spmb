@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Auth\Accounts;
 use App\Auth\AuthContext;
+use App\Auth\Http\Middleware\EnsureAccountActive;
+use App\Auth\Http\Middleware\EnsurePasswordChanged;
+use App\Auth\Http\Middleware\EnsureTwoFactorEnrolled;
 use App\Http\Frontend\ErrorPage;
 use App\Http\Frontend\TypeScriptServiceProvider;
 use App\Http\Middleware\AssignRequestId;
@@ -43,8 +47,20 @@ return Application::configure(basePath: dirname(__DIR__))
         // Then the sign-in guard of the host: `web` on a school host, `platform` on a central host (D-206).
         $middleware->append(AuthContext::class);
 
-        // Inertia pages and their shared props (D-140).
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        // Inertia pages and their shared props (D-140), then the account checks after sign-in (D-207): a deactivated
+        // account is signed out, a temporary password must be changed and required two-step verification set up.
+        $middleware->web(append: [
+            HandleInertiaRequests::class,
+            EnsureAccountActive::class,
+            EnsurePasswordChanged::class,
+            EnsureTwoFactorEnrolled::class,
+        ]);
+
+        // Guests go to the sign-in page of the host; signed-in accounts away from it to their home page.
+        $middleware->redirectTo(
+            guests: static fn (): string => route('masuk'),
+            users: static fn (): string => Accounts::home(),
+        );
 
         $middleware->alias([
             'school' => EnsureSchool::class,
@@ -52,6 +68,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'locale' => SetPublicLocale::class,
             'lang' => ShareTranslations::class,
             'ssr' => EnableSsr::class,
+            'account.active' => EnsureAccountActive::class,
+            'account.password' => EnsurePasswordChanged::class,
+            'account.two-factor' => EnsureTwoFactorEnrolled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -17,8 +17,8 @@ import type { SharedProps } from '@/types';
 import { initials, shellText } from './text';
 
 /**
- * Account menu (shadcn studio dropdown-profile). Links are plain page loads: the profile pages are still
- * PHP views, and signing out must leave the Inertia app.
+ * Account menu (shadcn studio dropdown-profile). Profile links are plain page loads; signing out is a POST
+ * (with the CSRF token) that lands on the sign-in page.
  */
 export function UserMenu() {
     const { auth, urls } = usePage<SharedProps>().props;
@@ -75,10 +75,10 @@ export function UserMenu() {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild variant="destructive" className="gap-2 px-3 py-2">
-                    <a href={urls.logout}>
+                    <button type="button" className="w-full" onClick={() => router.post(urls.logout)}>
                         <Icon name="logout-01" className="size-5" />
                         {shellText.logout}
-                    </a>
+                    </button>
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

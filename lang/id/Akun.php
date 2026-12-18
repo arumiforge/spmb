@@ -93,4 +93,47 @@ return [
     'tfCodesPrint' => 'Cetak',
     'tfCodesDone' => 'Saya Sudah Menyimpannya',
     'tfCodesGone' => 'Kode cadangan hanya ditampilkan satu kali. Jika belum sempat disimpan, buat kode baru.',
+
+    // Sign-in results (R5)
+    'loginFailed' => 'Email, nama pengguna, atau kata sandi belum sesuai. Periksa lagi, lalu coba sekali lagi.',
+    'loginDeactivated' => 'Akun ini sedang tidak aktif. Hubungi Admin Sekolah jika Anda masih perlu masuk.',
+    'loginThrottled' => 'Terlalu sering mencoba. Tunggu :seconds detik, lalu coba lagi.',
+    'loginTitlePlatform' => 'Masuk ke Portal SPMB',
+    'loginIntroPlatform' => 'Halaman ini khusus Admin Platform. Gunakan email atau nama pengguna dan kata sandi Anda.',
+    'forgotPasswordPlatform' => 'Lupa kata sandi? Hubungi Admin Platform lain untuk membuat kata sandi baru.',
+    'loginOr' => 'atau',
+    'signedOut' => 'Anda sudah keluar. Sampai jumpa lagi.',
+    'signOut' => 'Keluar',
+    'verifyThrottled' => 'Kode salah terlalu sering untuk akun ini. Tunggu :minutes menit, lalu masuk lagi.',
+
+    // Passkey
+    'passkeyButton' => 'Masuk dengan Passkey',
+    'passkeyHelp' => 'Passkey memakai sidik jari, wajah, atau PIN perangkat Anda, jadi tidak perlu kata sandi dan kode.',
+    'passkeyWaiting' => 'Ikuti petunjuk di layar perangkat Anda…',
+    'passkeyFailed' => 'Masuk dengan passkey belum berhasil. Coba lagi, atau masuk dengan kata sandi.',
+    'passkeyCancelled' => 'Masuk dengan passkey dibatalkan.',
+    'passkeyUnsupported' => 'Perangkat atau peramban ini belum mendukung passkey. Silakan masuk dengan kata sandi.',
+    'passkeyExpired' => 'Waktu passkey sudah habis. Silakan coba lagi.',
+    'passkeyAdded' => 'Passkey berhasil ditambahkan.',
+    'passkeyAddFailed' => 'Passkey belum berhasil ditambahkan. Silakan coba lagi.',
+    'passkeyDeleted' => 'Passkey sudah dihapus.',
+    'passkeyNameRequired' => 'Beri nama passkey ini, misalnya "Ponsel saya".',
+    'passkeyNameTooLong' => 'Nama passkey paling banyak 100 karakter.',
+
+    // Forced password change and two-step setup (R5)
+    'passwordForcedPlatform' => 'Anda perlu membuat kata sandi baru sebelum melanjutkan.',
+    'newTooLong' => 'Kata sandi baru paling banyak 255 karakter.',
+    'newSameAsTemporary' => 'Kata sandi baru harus berbeda dari kata sandi sementara.',
+    'tfRequired' => 'Akun Anda wajib memakai verifikasi dua langkah. Aktifkan dulu sebelum melanjutkan.',
+    'tfCodePlaceholder' => '123456',
+    'tfCodeHelp' => 'Kode berganti setiap 30 detik. Pakai kode yang sedang tampil.',
+
+    // Home pages
+    'dasborTitle' => 'Dasbor',
+    'dasborWelcome' => 'Selamat datang, {0}!',
+    'dasborIntro' => 'Menu di samping berisi pekerjaan yang bisa Anda lakukan. Menu akan bertambah saat fitur lain diaktifkan.',
+    'platformTitle' => 'Beranda Platform',
+    'platformRole' => 'Admin Platform',
+    'platformWelcome' => 'Selamat datang, {0}!',
+    'platformIntro' => 'Di sini nanti Anda mengelola sekolah, paket, dan bantuan untuk sekolah.',
 ];

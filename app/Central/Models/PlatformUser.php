@@ -17,12 +17,15 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Passkeys\Passkey;
 
 /**
  * A Platform Admin (Arumi Studios, D-167, D-206): central database, `platform` guard, central hosts only. All
@@ -83,6 +86,32 @@ class PlatformUser extends Authenticatable implements Auditable, PasskeyUser, Pr
     protected function active(Builder $query): void
     {
         $query->whereNull('deactivated_at');
+    }
+
+    /**
+     * The account's passkeys in central `platform_passkeys`, keyed by `user_id` like the package's own table (the
+     * package default would look for `platform_user_id`).
+     *
+     * @return HasMany<Passkey, Model>
+     */
+    public function passkeys(): HasMany
+    {
+        $passkey = $this->passkeyModel();
+
+        return $this->newHasMany($passkey::query(), $this->relationParent(), $passkey->getTable().'.user_id', $this->getKeyName());
+    }
+
+    private function passkeyModel(): Passkey
+    {
+        return new PlatformPasskey;
+    }
+
+    /**
+     * The contract types the relation's parent as a plain model.
+     */
+    private function relationParent(): Model
+    {
+        return $this;
     }
 
     public function auditActor(): AuditActor

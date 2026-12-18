@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The fixed links every page knows (shared prop `urls`), in one place. Each comes from its named route once that
- * route exists and is `#` until then (staff routes arrive with sign-in in R5).
+ * route exists and is `#` until then. The sign-in routes of the central host carry no names (one copy per
+ * central host), so their paths, the same on every host, are the fallback; the central home page is `/`.
  */
 final class Urls
 {
@@ -19,11 +20,11 @@ final class Urls
     {
         return new UrlsData(
             home: self::named(PublicRoute::name(PublicRoute::HOME, Locales::current()), '/'),
-            dashboard: self::named('dasbor'),
+            dashboard: self::named('dasbor', '/'),
             profile: self::named('profil'),
             password: self::named('profil.kata-sandi'),
-            login: self::named('masuk'),
-            logout: self::named('keluar'),
+            login: self::named('masuk', '/masuk'),
+            logout: self::named('keluar', '/keluar'),
             guide: self::named('panduan', self::GUIDE),
         );
     }

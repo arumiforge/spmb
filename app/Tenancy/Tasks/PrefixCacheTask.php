@@ -72,6 +72,12 @@ final readonly class PrefixCacheTask implements SwitchTenantTask
         if (app()->resolved('session')) {
             resolve('session')->forgetDrivers();
             app()->forgetInstance('session.store');
+
+            // The redirector keeps the store it was made with: give it the new one, or `back()->withErrors()` would
+            // flash into the previous school's store, which is never saved.
+            if (app()->resolved('redirect')) {
+                resolve('redirect')->setSession(resolve('session.store'));
+            }
         }
     }
 
