@@ -1,7 +1,7 @@
 # Decision Log
 
 Append only: a new decision gets the next number; a decision that no longer holds is superseded by a new one and
-then removed from this file (numbers are never reused). The rewrite decisions D-164…D-202 set the stack and the
+then removed from this file (numbers are never reused). The rewrite decisions D-164…D-205 set the stack and the
 multi-school model; the earlier decisions below are the ones still in force, condensed to the behaviour they fix.
 
 Retired numbers (superseded by the rewrite, never reuse): D-001, D-002, D-004, D-006, D-007, D-010, D-011, D-016, D-018,
@@ -1053,3 +1053,37 @@ Decision:
   WIB) reads the open Renovate PRs, their release notes and CI, and reports to the owner: what is new, what SPMB
   could adopt (new features, deprecations, upgrade guides), what breaks, and which PRs are ready to merge. It only
   reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session.
+
+## D-203 — Server page and setup checklists in the multi-school system (2026-12-18)
+Status: accepted (owner, 2026-12-18; R6-2, R6-3). Changes the school-side server page of the previous system (D-112).
+Decision:
+- The "Kondisi server" page moves to the central panel for Platform Admin only (stage R7): versions, services, queues,
+  backups, disk and the migration status per school. School staff see nothing technical about the server.
+- The school dashboard keeps a setup checklist for the school's Super Admin; its items come from the settings
+  catalogue and the preset (stage R8: identity, branding, academic year, waves, documents, form, staff accounts), each
+  linking to the page that completes it.
+- The central panel gets a provisioning checklist per school (stage R7: database, preset, domain and DNS, Super Admin
+  invitation, subscription), next to the provisioning log.
+
+## D-204 — Art and UI patterns carried over for every school (2026-12-18)
+Status: accepted (owner, 2026-12-18; R6-4, R6-5). Refines D-135/D-141 and D-169.
+Decision:
+- The default Codex art is neutral, usable by any school: colours come from the school's brand tokens (`--art-*`,
+  D-141). Art made for one school (local motifs, a regional Asisten picture) is not a default: it becomes an asset of
+  that school's preset and can be chosen in branding. New briefs in `ai/` are written for the neutral set unless a
+  preset asks.
+- The UI patterns of the previous system carry over unchanged into the R3 kits and `spmb-ui`: folding cards and
+  settings sections (D-100), one column with the "Isi halaman" rail (D-102), the numbered stepper and the home
+  timeline (D-107, D-108).
+
+## D-205 — Guides, scenarios and demo data reused; no feature dropped (2026-12-18)
+Status: accepted (owner, 2026-12-18; R6-6…R6-8). Refines D-171.
+Decision:
+- The guides (`/panduan`) and e2e scenarios of `react` are the base for each module's stage: texts and scenarios are
+  kept, with school names, numbers, domains and formats replaced by values from settings (never hard-coded, D-169).
+- The demo data of the previous system, including the complete applicant "Contoh Lengkap" (D-108), goes into the
+  `demo` preset with invented values only.
+- No feature of the previous system is dropped: everything is rebuilt per D-171 and the stage table.
+- The old session branches whose commits are all in `react` (`igi/gifted-davinci-j917i9`,
+  `igi/dreamy-babbage-f2pzav`, `pw/eager-archimedes-s119yf`, `art/codex-20261125-tombol-seni`,
+  `nty/vigilant-wozniak-lvnhku`, `pw/zealous-albattani-2rz2z1`) are deleted now by the owner; `react` stays until R20.
