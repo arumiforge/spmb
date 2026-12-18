@@ -77,6 +77,23 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Cluster-level work (CREATE/DROP DATABASE, advisory locks of provisioning): the `postgres` database of the
+        // central cluster, with the central credentials (D-178, closed in R2).
+        'maintenance' => [
+            'driver' => 'pgsql',
+            'url' => env('MAINTENANCE_DB_URL'),
+            'host' => env('CENTRAL_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('CENTRAL_DB_PORT', env('DB_PORT', '5432')),
+            'database' => env('MAINTENANCE_DB_DATABASE', 'postgres'),
+            'username' => env('CENTRAL_DB_USERNAME', env('DB_USERNAME', 'spmb')),
+            'password' => env('CENTRAL_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
     ],
 
     // Database cloned for every new school (CREATE DATABASE … TEMPLATE …).
@@ -84,6 +101,12 @@ return [
 
     // Prefix of school databases: <prefix><slug>.
     'tenant_prefix' => env('TENANT_DB_PREFIX', 'spmb_s_'),
+
+    /*
+    | Role the application connects as on servers. Append-only tables (audit logs) revoke UPDATE and DELETE from it
+    | when it exists on the cluster (App\Support\Database\AppendOnly, D-187).
+    */
+    'app_role' => env('DB_APP_ROLE', 'spmb_app'),
 
     /*
     |--------------------------------------------------------------------------

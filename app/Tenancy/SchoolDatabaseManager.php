@@ -249,12 +249,6 @@ final class SchoolDatabaseManager
 
     public function maintenance(): Connection
     {
-        if (! is_array(config('database.connections.'.self::MAINTENANCE_CONNECTION))) {
-            /** @var array<string, mixed> $central */
-            $central = config('database.connections.central');
-            config(['database.connections.'.self::MAINTENANCE_CONNECTION => array_merge($central, ['database' => 'postgres'])]);
-        }
-
         return DB::connection(self::MAINTENANCE_CONNECTION);
     }
 
