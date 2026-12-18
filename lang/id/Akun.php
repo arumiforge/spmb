@@ -132,8 +132,5 @@ return [
     'dasborTitle' => 'Dasbor',
     'dasborWelcome' => 'Selamat datang, {0}!',
     'dasborIntro' => 'Menu di samping berisi pekerjaan yang bisa Anda lakukan. Menu akan bertambah saat fitur lain diaktifkan.',
-    'platformTitle' => 'Beranda Platform',
     'platformRole' => 'Admin Platform',
-    'platformWelcome' => 'Selamat datang, {0}!',
-    'platformIntro' => 'Di sini nanti Anda mengelola sekolah, paket, dan bantuan untuk sekolah.',
 ];

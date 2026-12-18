@@ -21,7 +21,7 @@ beforeEach(function (): void {
 /** The page a fully signed-in account of `$kind` can open. */
 function twoFactorHome(string $kind): string
 {
-    return $kind === 'platform' ? '/' : '/dasbor';
+    return $kind === 'platform' ? '/profil' : '/dasbor';
 }
 
 /** Starts a sign-in for an account with two-step verification and returns its authenticator secret. */
@@ -51,8 +51,9 @@ it('asks for the code after the password and signs in with the authenticator cod
     // Not signed in before the second step.
     S::get($this, $host, twoFactorHome($kind))->assertRedirect('http://'.$host.'/masuk');
 
+    // Back to the page asked for before signing in.
     S::post($this, $host, '/masuk/verifikasi', ['code' => S::code($secret)])
-        ->assertRedirect($kind === 'platform' ? 'http://localhost' : 'http://a.test/dasbor');
+        ->assertRedirect('http://'.$host.twoFactorHome($kind));
 
     S::get($this, $host, twoFactorHome($kind))->assertOk();
 })->with(['school', 'platform']);

@@ -19,7 +19,7 @@ it('creates a school with its database, migrations and domains', function (): vo
             '--domain' => ['Baru.Test', 'www.baru.test'],
         ])
             ->expectsOutputToContain('School [cmd-baru] created')
-            ->expectsOutputToContain('Invite Super Admin: TODO R5')
+            ->expectsOutputToContain('Super Admin: none invited')
             ->assertSuccessful();
 
         $school = School::query()->where('slug', 'cmd-baru')->firstOrFail();
