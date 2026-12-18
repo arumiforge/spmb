@@ -1,0 +1,33 @@
+/*
+ * CSS subset shared by every PDF engine (D-170, D-193): Gotenberg (Chromium), mPDF and pdfmake through
+ * html-to-pdfmake. Allowed: block flow, tables, text styling, borders, padding, margins, widths in mm or %.
+ * Not allowed: flex, grid, floats, positioning, CSS variables, calc(), pseudo-elements, web fonts other than the
+ * embedded DejaVu Sans. Page size and margins come from PdfOptions (@page is added by PdfHtml).
+ */
+@font-face { font-family: "DejaVu Sans"; font-weight: normal; font-style: normal; src: url("fonts/DejaVuSans.ttf"); }
+@font-face { font-family: "DejaVu Sans"; font-weight: bold; font-style: normal; src: url("fonts/DejaVuSans-Bold.ttf"); }
+@font-face { font-family: "DejaVu Sans"; font-weight: normal; font-style: italic; src: url("fonts/DejaVuSans-Oblique.ttf"); }
+@font-face { font-family: "DejaVu Sans"; font-weight: bold; font-style: italic; src: url("fonts/DejaVuSans-BoldOblique.ttf"); }
+
+body { font-family: "DejaVu Sans", dejavusans, sans-serif; font-size: 10pt; line-height: 1.35; color: #111111; margin: 0; }
+h1 { font-size: 16pt; font-weight: bold; margin: 0 0 4mm 0; }
+h2 { font-size: 13pt; font-weight: bold; margin: 5mm 0 3mm 0; }
+h3 { font-size: 11pt; font-weight: bold; margin: 4mm 0 2mm 0; }
+p { margin: 0 0 2mm 0; }
+small, .small { font-size: 8pt; }
+.muted { color: #555555; }
+.center { text-align: center; }
+.right { text-align: right; }
+.bold { font-weight: bold; }
+.mt { margin-top: 4mm; }
+.mb { margin-bottom: 4mm; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 3mm 0; }
+th, td { padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { font-weight: bold; }
+table.grid th, table.grid td { border: 0.3mm solid #444444; }
+table.grid th { background-color: #eeeeee; }
+table.fields td.label { width: 35%; color: #333333; }
+
+.box { border: 0.3mm solid #444444; padding: 3mm; margin: 0 0 3mm 0; }
+.page-break { page-break-after: always; }

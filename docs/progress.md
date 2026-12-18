@@ -34,6 +34,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
+| `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | in progress, PR into `main` |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 

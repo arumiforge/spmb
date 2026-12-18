@@ -35,6 +35,7 @@ jobs:
       valkey: ${{ steps.stack.outputs.VALKEY_VERSION }}
       valkey_minor: ${{ steps.stack.outputs.VALKEY_MINOR }}
       frankenphp: ${{ steps.stack.outputs.FRANKENPHP_VERSION }}
+      gotenberg: ${{ steps.stack.outputs.GOTENBERG_VERSION }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -130,6 +131,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # PDF engine (D-170); the PDF tests render the sample document on it (D-197).
+      gotenberg:
+        image: gotenberg/gotenberg:${{ needs.versions.outputs.gotenberg }}
+        ports:
+          - 3000:3000
+        options: >-
+          --health-cmd "curl -fsS http://localhost:3000/health"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     env:
       PHP: ${{ matrix.php == 'next' && needs.versions.outputs.php_next || needs.versions.outputs.php }}
       DB_HOST: 127.0.0.1
@@ -139,6 +150,9 @@ jobs:
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: 6379
       TEST_DB_PREFIX: spmb_test
+      PDF_GOTENBERG_URL: http://127.0.0.1:3000
+      # Every PDF engine and pdftotext must be present: a missing one fails instead of skipping (D-197).
+      PDF_TESTS_REQUIRE_ENGINES: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -182,6 +196,21 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --ansi
+
+      # The PDF tests read text with pdftotext and render the browser engine (pdfmake) with Node (D-197).
+      - name: pdftotext
+        run: |
+          command -v pdftotext || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils; }
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.versions.outputs.node }}
+          cache: pnpm
+
+      - name: JavaScript dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Pest (parallel)
         run: composer test
