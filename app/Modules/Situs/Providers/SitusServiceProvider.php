@@ -13,7 +13,9 @@ use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Inertia\Inertia;
 use Override;
 
@@ -58,14 +60,17 @@ final class SitusServiceProvider extends ModuleServiceProvider
 
     /**
      * The `site` and `seo` page props of public pages (PublicRoute::isPublic), R11's public form included; null on
-     * every other page. Closures, so they are worked out per request (Octane).
+     * every other page. Shared again on every matched route, because HandleInertiaRequests flushes the shared props
+     * after each request (Octane); closures, so they are only worked out when a page renders.
      */
     public function boot(): void
     {
-        Inertia::share([
-            'site' => static fn (Request $request): ?array => PublicRoute::isPublic($request) ? resolve(SiteChrome::class)->data() : null,
-            'seo' => static fn (Request $request): ?array => PublicRoute::isPublic($request) ? resolve(PageSeo::class)->data() : null,
-        ]);
+        Event::listen(RouteMatched::class, static function (): void {
+            Inertia::share([
+                'site' => static fn (Request $request): ?array => PublicRoute::isPublic($request) ? resolve(SiteChrome::class)->data() : null,
+                'seo' => static fn (Request $request): ?array => PublicRoute::isPublic($request) ? resolve(PageSeo::class)->data() : null,
+            ]);
+        });
     }
 
     public function routes(): void
