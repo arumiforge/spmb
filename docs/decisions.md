@@ -1775,3 +1775,25 @@ Decision:
   school where Analitik is on) as additive upserts into `analytics_daily` and `analytics_daily_breakdowns`.
 - The footer counter (today, this month, total) reads those tables, cached for a few minutes, while
   `analytics.footer_counter` is on and Analitik is on.
+
+## D-237 — Public site chrome and home page content (2026-12-19)
+Status: accepted. Stage R10. Builds on D-103…D-105 and D-235.
+Decision:
+- Popup: home page only (D-104), shown once per version (`version` = crc32 of the stored title, body, image and
+  link; remembered in `localStorage`, no cookie). The body is Markdown turned into HTML with raw HTML stripped and
+  unsafe links blocked, then limited to an allowlist of tags. `frequency` is always `once` and the ticker interval is
+  5000 ms (D-103): neither has a setting. The admin preview (`?popup=pratinjau`) is R16.
+- Footer links (`site.footer_links`): a list of `{label, href, external}`; internal links start with a single `/`,
+  external links are http(s); links to a Situs page missing from the menu are hidden and Situs links follow the
+  visitor's language. Empty: Tanya jawab and Panduan, when the menu shows them.
+- `site.home_sections`: a JSON list; each entry is a type string or `{type, enabled?, title?, body?}` with `type` in
+  `waves | dates | steps | photos | text`; `title`/`body` are a string or `{id, en?, ar?}` (Indonesian fallback);
+  `body` only for `text`, plain text with line breaks. Order kept; unknown types, broken entries and repeats of
+  non-text types ignored; `enabled: false` hides an entry; at most 12. Nothing recognised: `["waves", "dates",
+  "steps", "photos"]`. A band with nothing to show is skipped; while Situs is off only the hero shows.
+- Requirements page: a document shows when it is due at some point (`due_self`, else `due_assisted`); example-file
+  links need R11's route `berkas.contoh` with parameter `code` (`PersyaratanDocumentData::EXAMPLE_ROUTE`).
+- Waves: the quota shows when it is above 0 (no setting hides it; `online_quota` never shows). Test dates come from
+  the Tes module later; until then the test stage reads "Belum ditentukan".
+Consequences: R11 names its example download `berkas.contoh` (or changes the constant). R16 adds the admin pages
+and, if wanted, settings for popup frequency and ticker interval.
