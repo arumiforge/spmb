@@ -1650,6 +1650,9 @@ Decision:
   settings keep the stored path and a school route serves the file, so no URL with another school's path can work.
 - Translations: a shared `lang/<locale>/Pengaturan.php` and one file per area (`PengaturanSekolah`,
   `PengaturanPendaftaran`, `PengaturanSistem`, `PengaturanChecklist`), so parallel work does not collide.
+- A document type's code is derived from its name when it is created and never changes (applicant rows will point at
+  it). Uploading the first example file switches it on; removing it switches it off. A replaced file is deleted unless
+  another type still uses it.
 
 ## D-225 — Preset sections for lists, and client presets built from `clients/` (2026-12-18)
 Status: accepted (stage R8). Extends the preset format v1 of R2 (`Preset::PENDING_SECTIONS`); applies D-169, D-205.
@@ -1668,6 +1671,11 @@ Decision:
   form and flow, no waves). `demo` holds invented demo data (D-205): identity, three languages, an academic year,
   classes with statements, three waves, documents. The applicant "Contoh Lengkap" joins `demo` with the Pendaftaran
   stage, which owns applicants.
+- Section appliers implement `PresetSection` and are registered in the module provider's `boot()` through
+  `PresetSections`; a section that copies files implements `UsesPresetFiles`. Waves name their academic year by code,
+  so `academic_years` applies before `waves`. A document type's example file is written `template: "assets/<file>"`
+  in the preset and copied to `templates/<file>`; its content must match its extension. Registration number patterns
+  are checked by the preset tests, not by `PresetApplier::check()`.
 
 ## D-226 — Registration number pattern (2026-12-18)
 Status: accepted (stage R8). Fills `registration.number.strategy` = `pattern` (plan §5).
@@ -1700,3 +1708,9 @@ Decision:
 - The standard form has the five steps of the previous system (student, parents, school of origin, choices, check)
   and ships in `umum`. Flows (`flows`) hold the ordered stages an applicant passes (registration, documents, test,
   interview, announcement, re-registration) with switches per stage; modules read them instead of fixed code.
+- Shapes: a definition is `{steps: [{key, label: {id, en?, ar?}, sections: [{key, label, kind, fields?}]}]}` with
+  `kind` one of `fields`, `documents`, `statements`, `summary`; `FormDefinitionValidator` checks it on every save and
+  on preset apply. A flow (`flows.key = applicant`) is `{stages: [{key, enabled, options}]}`: `documents.check_by_staff`,
+  `test.has_scores`, `interview.with_parents` (interview off by default), `announcement.show_scores`,
+  `reregistration.with_payment`. Discarding a draft frees its version number for the next draft. Equipment joins the
+  flow with R22.
