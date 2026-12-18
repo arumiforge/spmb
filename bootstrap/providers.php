@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
 use App\Central\Admins\AdminsServiceProvider;
+use App\Central\Server\ServerServiceProvider;
 use App\Central\Support\SupportServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
+use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
 use App\Platform\Modules\ModulesServiceProvider;
 use App\Platform\Settings\SettingsServiceProvider;
 use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
 use App\Providers\TenancyServiceProvider;
+use Laravel\Horizon\HorizonServiceProvider as HorizonPackageServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -28,4 +32,9 @@ return [
     SupportServiceProvider::class,
     ReferensiServiceProvider::class,
     AdminsServiceProvider::class,
+    // R7 Monitoring (D-221, D-222): Horizon's discovery is off (composer.json), so its domain is set first.
+    HorizonServiceProvider::class,
+    HorizonPackageServiceProvider::class,
+    MonitoringServiceProvider::class,
+    ServerServiceProvider::class,
 ];

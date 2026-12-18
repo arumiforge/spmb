@@ -33,6 +33,31 @@ final class RouteCoverage
         'POST admin-platform/{admin}/aktifkan @central' => 'reactivate a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'POST admin-platform/{admin}/kata-sandi @central' => 'temporary password for a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'DELETE admin-platform/{admin}/verifikasi-dua-langkah @central' => 'switch off a Platform Admin\'s two-step verification (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        // R7 Monitoring
+        'GET horizon/api/batches @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/batches/retry/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/batches/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/completed @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/failed @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/failed/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/pending @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/jobs/retry/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/silenced @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/masters @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/jobs @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/jobs/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/queues @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/queues/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/monitoring @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/monitoring @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/monitoring/{tag} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'DELETE horizon/api/monitoring/{tag} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/stats @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/workload @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/{view?} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET kondisi-server @central' => 'platform page "Kondisi server" (guard platform), read-only, per school only name and migration state (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST errors @central' => 'browser error reports from central pages, scrubbed, no school (tests/Feature/Monitoring/BrowserErrorTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -109,5 +134,7 @@ final class RouteCoverage
         'PUT profil/kata-sandi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        // R7 Monitoring
+        'POST errors' => 'tests/Isolation/MonitoringIsolationTest.php',
     ];
 }
