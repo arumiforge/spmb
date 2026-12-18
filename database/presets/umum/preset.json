@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "settings": {
+        "school.timezone": "Asia/Jakarta",
+        "school.languages": ["id"],
+        "school.branding.brand_color": "#2563eb",
+        "registration.online_open": true,
+        "registration.number.format": "PMB-{YEAR}-{0000}",
+        "registration.number.scope": "academic_year",
+        "registration.turnstile": true,
+        "card.available_when": "immediately",
+        "messages.driver": "none",
+        "analytics.footer_counter": true
+    },
+    "document_types": [],
+    "lists": {},
+    "templates": {}
+}

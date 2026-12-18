@@ -1,0 +1,27 @@
+{
+    "version": 1,
+    "settings": {
+        "school.identity.short_name": "Sekolah Demo",
+        "school.identity.address": "Jalan Contoh No. 1, Kota Contoh",
+        "school.identity.email": "panitia@sekolah-demo.example",
+        "school.identity.motto": {
+            "id": "Belajar dengan gembira",
+            "en": "Learning with joy",
+            "ar": "نتعلم بفرح"
+        },
+        "school.timezone": "Asia/Jakarta",
+        "school.languages": ["id", "en", "ar"],
+        "school.branding.brand_color": "#0f766e",
+        "registration.online_open": true,
+        "registration.number.format": "DEMO-{YEAR}-{0000}",
+        "registration.turnstile": false,
+        "messages.driver": "fake",
+        "tes.instructions": {
+            "id": "Datang 30 menit sebelum tes dan bawa kartu pendaftaran.",
+            "en": "Arrive 30 minutes before the test and bring your registration card."
+        }
+    },
+    "document_types": [],
+    "lists": {},
+    "templates": {}
+}
