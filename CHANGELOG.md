@@ -161,6 +161,10 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - `CLAUDE.md`, `README.md`, `docs/progress.md`, `docs/roadmap.md`, `docs/README.md`, `docs/cloud-environment.md`
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
+### Fixed
+- The decorative SVGs (patterns, dividers, loaders, step cards, the register button) are bundled by Vite from
+  `resources/img/` into `public/build` instead of missing `/assets/img/…` copies (D-229).
+
 ### Removed
 - Lucide and Simple Icons from the icon build, `komponen.css` and the CodeIgniter-era pages of the frontend (R3).
 - The older CodeIgniter 4 code, its Docker/deploy files, MySQL path of the cloud setup and its scripts.

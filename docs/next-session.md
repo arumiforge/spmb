@@ -5,7 +5,8 @@ Start the next two coordinator sessions **in parallel** (D-173) once PR #104 is 
 **R8** (Pengaturan + presets). Paste one block per new session; each does its own stage and stops (D-138). S1
 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the
 server commands.
-Free D-numbers: R7 D-219…D-223, R8 D-224…D-228; the next free number after that is D-229.
+Free D-numbers: R7 D-219…D-223, R8 D-224…D-228; D-229 is taken (decorative SVGs through Vite), so the next free
+number is D-230.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code both stages touch:
@@ -13,7 +14,7 @@ scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Sh
 `tests/Isolation/RouteCoverage.php` (one `// R7` / `// R8` block each), `bootstrap/providers.php` (one line each),
 generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents under
 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short Indonesian
-(D-200). The last of R7/R8 to finish writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-229.
+(D-200). The last of R7/R8 to finish writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-230.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
