@@ -1713,7 +1713,8 @@ Decision:
   choice, date, yes/no). Saving a change creates a new draft version; publishing makes it the one used for new
   applicants, and earlier applicants keep the version they used.
 - The standard form has the five steps of the previous system (student, parents, school of origin, choices, check)
-  and ships in `umum`. Flows (`flows`) hold the ordered stages an applicant passes (registration, documents, test,
+  and ships in `umum`; the owner confirmed on 2026-12-18 that the form starts with the student's data (the
+  previous system asked for the class first). Flows (`flows`) hold the ordered stages an applicant passes (registration, documents, test,
   interview, announcement, re-registration) with switches per stage; modules read them instead of fixed code.
 - Shapes: a definition is `{steps: [{key, label: {id, en?, ar?}, sections: [{key, label, kind, fields?}]}]}` with
   `kind` one of `fields`, `documents`, `statements`, `summary`; `FormDefinitionValidator` checks it on every save and

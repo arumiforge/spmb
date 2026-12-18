@@ -127,8 +127,7 @@ One row per open branch. Do not work on a branch claimed here by another session
   detect free-text names inside exception messages; no trial column and the preset is not stored on `schools` (R9);
   suspended/archived schools are still served (R9); the front page shows no contact details until
   `platform.identity.*` is filled in; Sekolah, Domain and platform pages are Indonesian only (Platform Admin screens).
-- From R8 (open points, D-224…D-228): the owner confirms the form's step order (student first; the previous system
-  asked for the class first); `school.branding.art_accent` has one choice (`hijau`) until more art exists; no
+- From R8 (open points, D-224…D-228): `school.branding.art_accent` has one choice (`hijau`) until more art exists; no
   Pengaturan overview page (the crumb is not a link); PDF fallback engines outside the plan are dropped without a
   message; classes have no quota and waves no "Penuh" status (R11 decides); reorder writes `sort_order` directly
   (audited); a class cannot be deleted while statements point at it; the number-pattern change warning shows only
