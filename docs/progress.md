@@ -22,6 +22,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   cancelled payments, equipment and reports come back as R21–R23.
 - Old production server `spmb-prod` is not touched until the first school moves to the new system (D-166, stage S6).
 
+- **Stage R4 (PDF service) done** on PR #101 (D-193…D-197): `App\Pdf` renderer with Gotenberg, mPDF and browser
+  (pdfmake) engines, resolver and fallback (config stub until R2's settings), `pdf_archive` with SHA-256, pdftotext
+  harness; Gotenberg in `compose.dev.yaml` and CI.
+
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
 - **Interview round 6 (2026-12-18)**: reuse of the previous system settled (D-203…D-205): every old idea is rebuilt;
@@ -34,7 +38,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
-| `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | in progress, PR into `main` |
+| `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | done, PR #101 into `main` open |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -45,6 +49,12 @@ One row per open branch. Do not work on a branch claimed here by another session
 2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
 3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
 
+- From R4 (open points, D-195/D-196): add `resources/js/pdf/browser.js` to the Vite inputs and give
+  `PDF_BROWSER_ENTRY` its default (frontend); R5 binds `App\Pdf\Contracts\EngineSettings` to the settings store
+  (`pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines`, `platform.pdf.gotenberg_url`); the browser page route
+  sends `no-store` and `X-Robots-Tag: noindex`; `pdf_archive.created_by` convention in R6; cleanup of archive files
+  left by a rolled-back outer transaction and an archive retention setting later; browser payload (fonts as URLs)
+  and bundle size (lazy load). New CSS in `resources/pdf/base.css` must be mirrored in `resources/js/pdf/render.js`.
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -70,6 +80,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
+  engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
+  (D-193…D-197); PR #101; next: R5 ∥ R6 ∥ S2 once R2 and R3 are merged.
 - 2026-12-18 · session housekeeping-1 · `igi/serene-bohr-nj22lt` — remaining work checked; detailed R2 coordinator
   prompt (wave 0 + two waves of sub-agents) in `docs/next-session.md`; stale rows removed; old branches
   `nty/vigilant-wozniak-lvnhku` and `pw/zealous-albattani-2rz2z1` were fully contained in `react`; the owner
