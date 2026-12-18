@@ -76,6 +76,11 @@ export function browserEnv(): Record<string, string> {
         SESSION_DRIVER: 'redis',
         QUEUE_CONNECTION: 'sync',
         MAIL_MAILER: 'log',
+        // In-memory Cloudflare client and DNS resolver (D-220, local and testing only): provisioning and the domain
+        // page connect and check domains without a real account. The fake starts with no tunnel rule for the
+        // central host, so the app's tunnel service is given here.
+        CLOUDFLARE_FAKE: 'true',
+        CLOUDFLARE_TUNNEL_ORIGIN: `http://127.0.0.1:${PORT}`,
         BROADCAST_CONNECTION: 'null',
         // The server's stderr goes to storage/logs/browser-server.log (tests/Browser/server.ts).
         LOG_CHANNEL: 'stderr',

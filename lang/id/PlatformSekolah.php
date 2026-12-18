@@ -113,6 +113,8 @@ return [
         'created' => 'Dibuat',
         'domains' => 'Domain',
         'primary' => 'Utama',
+        'manageDomains' => 'Kelola domain',
+        'domainLink' => 'Kelola domain {0}',
         'domainStatus' => [
             'pending' => 'Belum diperiksa',
             'ok' => 'Berjalan',

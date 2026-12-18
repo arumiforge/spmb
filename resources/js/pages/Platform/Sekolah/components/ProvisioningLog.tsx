@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Icon, type IconName } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
 import { formatDate } from '@/lib/locale';
+import { cn } from '@/lib/utils';
 
 import { runTone } from '../status';
 import type { ProvisioningRun, StepStatus } from '../types';
@@ -80,13 +81,13 @@ export function ProvisioningLog({ run, slug }: { run: ProvisioningRun; slug: str
                         <li key={step.key} data-step={step.key} data-status={step.status} className="flex gap-3 py-3">
                             <Icon
                                 name={stepIcons[step.status]}
-                                className={
-                                    step.status === 'failed'
-                                        ? 'mt-0.5 size-5 text-destructive'
-                                        : step.status === 'done'
-                                          ? 'mt-0.5 size-5 text-emerald-600'
-                                          : `mt-0.5 size-5 text-muted-foreground${step.status === 'running' ? 'animate-spin' : ''}`
-                                }
+                                className={cn(
+                                    'mt-0.5 size-5',
+                                    step.status === 'failed' && 'text-destructive',
+                                    step.status === 'done' && 'text-emerald-600',
+                                    (step.status === 'pending' || step.status === 'running') && 'text-muted-foreground',
+                                    step.status === 'running' && 'animate-spin',
+                                )}
                                 aria-hidden
                             />
                             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

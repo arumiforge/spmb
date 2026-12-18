@@ -1,8 +1,10 @@
-import { usePage, usePoll } from '@inertiajs/react';
+import { Link, usePage, usePoll } from '@inertiajs/react';
 import { useEffect, type ReactNode } from 'react';
 
 import { StatusBadge } from '@/components/spmb';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 import { formatDate } from '@/lib/locale';
@@ -19,7 +21,7 @@ import type { ShowProps } from './types';
 const DOMAIN_TONE = { pending: 'neutral', ok: 'success', failed: 'danger' } as const;
 
 /**
- * One school (`/sekolah/{slug}`): its central data and domains, the D-203 checklist, the provisioning log (reloaded
+ * One school (`/sekolah/{slug}`): its central data and domains (each linked to the domain page), the D-203 checklist, the provisioning log (reloaded
  * every 2 s while the run is open) and the status actions. Nothing from the school's own database is shown.
  */
 export default function Show() {
@@ -28,6 +30,7 @@ export default function Show() {
     const t = useT();
     const temporaryPassword = temporaryPasswordFrom(page.flash);
     const open = run?.open ?? false;
+    const domainPage = `/sekolah/${school.slug}/domain`;
 
     const { start, stop } = usePoll(2000, { only: ['school', 'checklist', 'run', 'abilities'] }, { autoStart: false });
     useEffect(() => {
@@ -86,6 +89,14 @@ export default function Show() {
                 <Card>
                     <CardHeader>
                         <CardTitle>{t('PlatformSekolah.show.domains')}</CardTitle>
+                        <CardAction>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={domainPage}>
+                                    <Icon name="global" aria-hidden />
+                                    {t('PlatformSekolah.show.manageDomains')}
+                                </Link>
+                            </Button>
+                        </CardAction>
                     </CardHeader>
                     <CardContent>
                         {school.domains.length === 0 ? (
@@ -94,7 +105,13 @@ export default function Show() {
                             <ul className="flex flex-col gap-2">
                                 {school.domains.map((domain) => (
                                     <li key={domain.host} className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-sm">{domain.host}</span>
+                                        <Link
+                                            href={domainPage}
+                                            className="font-mono text-sm underline-offset-4 hover:underline"
+                                            aria-label={t('PlatformSekolah.show.domainLink', [domain.host])}
+                                        >
+                                            {domain.host}
+                                        </Link>
                                         {domain.primary && (
                                             <StatusBadge
                                                 group="domain"
