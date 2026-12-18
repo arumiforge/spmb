@@ -568,8 +568,8 @@ New tables use `jsonb` `{id,en,ar}` for translated text (D-187).
 
 | Table | Stage | Columns known so far |
 | --- | --- | --- |
-| `form_definitions` | planned (R8) | versioned form definition (jsonb) |
-| `flows` | planned (R8) | flows as data (jsonb) |
+| `form_definitions` (T) | built (R8, D-228) | `id` bigserial; `version` smallint unique; `status` text (CHECK: draft, published, archived; default draft; partial unique indexes allow one `draft` row and one `published` row); `definition` jsonb (steps → sections → fields, see `App\Modules\Pengaturan\Forms\FormDefinitionValidator`); `published_at` timestamptz null; `published_by` bigint null → users, SET NULL; `created_at`, `updated_at` timestamptz. Audited; publishing archives the previous version, discarding deletes the draft row |
+| `flows` (T) | built (R8, D-228) | `id` bigserial; `key` varchar(40) unique (`applicant`); `definition` jsonb `{stages: [{key, enabled, options}]}` checked by `App\Modules\Pengaturan\Forms\StandardFlow`; `created_at`, `updated_at` timestamptz. Audited |
 
 ### C.3 Registration core — R8 settings tables built, R11 applicant tables planned
 
