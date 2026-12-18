@@ -1,44 +1,17 @@
 # Next session
 
-R1–R4 are merged; R6 (PR #102) and S2 (PR #103) are merged; R5 is done on PR #104 (waits for the owner's merge).
-Start the next two coordinator sessions **in parallel** (D-173) once PR #104 is merged: **R7** (central panel I) and
-**R8** (Pengaturan + presets). Paste one block per new session; each does its own stage and stops (D-138). S1
-(server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the
-server commands.
-Free D-numbers: R7 D-219…D-223, R8 D-224…D-228; D-229 is taken (decorative SVGs through Vite), so the next free
-number is D-230.
+R1–R6 and S2 are merged. **R7 is done on PR #106** (waits for the owner's merge). **R8** (Pengaturan + presets) runs
+in parallel: its prompt is below. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can
+run whenever the owner can run the server commands.
+Free D-numbers: R8 D-224…D-228; D-229 is taken (decorative SVGs through Vite), so the next free number is D-230.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
-scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code both stages touch:
-`config/spmb-settings.php` (R7 adds `platform.*` keys only, R8 school keys only, each in its own block),
-`tests/Isolation/RouteCoverage.php` (one `// R7` / `// R8` block each), `bootstrap/providers.php` (one line each),
+scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
+(R8 school keys only), `tests/Isolation/RouteCoverage.php` (one `// R8` block), `bootstrap/providers.php` (one line),
 generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents under
 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short Indonesian
-(D-200). The last of R7/R8 to finish writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-230.
-
-```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R7 — central panel I (docs/rewrite-plan.md §13 row R7; D-166, D-167, D-203, D-216; R5 result below).
-Base: origin/main (with PR #104 merged). Own branch; push after the first commit, open the PR into main right away
-(ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R8. You own D-219…D-223, migrations 2027_01_07_HHMMSS (central), and: app/Central (except
-Support, which you may only call), app/Modules/Platform*, resources/js/pages/Platform, lang/<locale>/Platform*.php,
-the central `/` (PlatformHomeController: landing page for guests, platform home for Platform Admins), Horizon and
-Sentry setup, tests for those. Do not edit app/Modules/Pengaturan, database/presets, clients/ (R8), deploy/ except
-the env template lines your new keys need.
-Scope: Sekolah (list, create through a provisioning wizard with live log, retry and the provisioning checklist of
-D-203, suspend/archive status only; billing is R9), Domain (checklist, Cloudflare automation behind an interface
-with a fake client in tests, status check), "Kondisi server" page (D-203: reads `/kesehatan` facts, no shell),
-platform settings page (`platform.*` keys of §5), landing page on the central host (three languages, SSR). From
-D-216: install Horizon (dashboard for Platform Admins only), `sentry/sentry-laravel` with D-198's scrubbing, `POST
-/errors` for the frontend. Every page behind `auth:platform`; name routes for the first central host only.
-Platform Admin sees no children's data. Never hard-code a school.
-Done when: a browser test provisions a school end to end; domain checks run against the fake Cloudflare client;
-isolation cases for every new route; composer test, test:isolation, lint, pnpm build, test:browser green; CI green.
-Then: progress, CHANGELOG, decisions, the R7 result lines in docs/next-session.md, commit as Arumi Studios (no AI
-attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
-to remove the proxy footer by hand. Then stop.
-```
+(D-200). R8, finishing after R7, writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-230, and removes
+its own prompt.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -62,6 +35,25 @@ to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R7 result (PR #106, `igi/epic-gates-d42tsx`, D-219…D-223)** — for R8 onwards:
+- Provisioning: `App\Central\Schools\Provisioning\Provisioner` runs `ProvisioningSteps::STEPS` (database, migrate,
+  roles, plan, preset, domains, dns, super_admin) as `ProvisionSchool` on the `provisioning` queue; a new step is a
+  class implementing `ProvisioningStep` (idempotent, throws `ProvisioningFailed`) and one line in `STEPS`. Runs and
+  steps in `provisioning_runs` / `provisioning_steps`; `schools.status` has `provisioning`. `spmb:school:create` uses
+  the same engine (`--plan`, `--admin-email`, `--admin-name`). Suspend/activate/archive change the status only: R9
+  adds billing, trial and what a suspended school still serves.
+- Domains: `App\Central\Domains\Cloudflare\CloudflareClient` (HTTP and fake; `CLOUDFLARE_FAKE=true` in
+  local/testing), `DomainConnector::connect()`, `DomainChecker` (checklist), `domains.status`/`checked_at`,
+  `domain_checks`, `spmb:domains:check`. School proof at `/.well-known/spmb-sekolah`.
+- Monitoring: Horizon (discovery off; `App\Providers\HorizonServiceProvider`; supervisors `spmb-users` and
+  `spmb-background`), Sentry with `App\Monitoring\Scrubber`, `POST /errors` fed by
+  `resources/js/lib/error-reporter.ts`, "Kondisi server" (`app/Central/Server`).
+- Platform pages: `/sekolah`, `/sekolah/{school}/domain`, `/kondisi-server`, `/horizon` (first central host),
+  `/pengaturan-platform` (catalogue-driven, so new `platform.*` keys need no page change). The central `/` shows
+  the portal front page (`/en`, `/ar`, SSR) to guests and the Platform Admin home to Platform Admins
+  (`App\Central\Home`). Browser spec `tests/Browser/specs/platform-provisioning.spec.ts`.
+- Open points: `docs/progress.md` (Next steps, "From R7").
 
 **R3 result (PR #99, `claude/r3-frontend-foundation`)**: done; D-188…D-192. What later stages use:
 - Pages live in `app/Modules/<Owner>/Pages/<Name>.tsx`, rendered as `Inertia::render('<Owner>/<Name>')`; layouts via

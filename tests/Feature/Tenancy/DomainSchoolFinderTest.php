@@ -42,7 +42,7 @@ it('serves the platform page on central hosts and the school page on school host
     $this->withoutVite();
     school('a', makeCurrent: false);
 
-    $this->get('http://localhost/')->assertRedirect('http://localhost/masuk');
+    $this->get('http://localhost/')->assertOk()->assertViewIs('app')->assertSee('Platform\\/Landing', false);
     $this->get('http://localhost/masuk')->assertOk()->assertViewIs('app')->assertSee('Auth\\/Masuk', false);
     $this->get('http://a.test/')->assertOk()->assertViewIs('app');
 });

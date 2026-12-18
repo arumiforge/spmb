@@ -86,12 +86,18 @@ code (`App\Auth\Roles\SchoolRoles`, D-208) and are written into each school at c
 and by `php artisan spmb:roles:sync [--school=<slug>]`. A Platform Admin: `php artisan spmb:platform:admin <email>
 "<name>" [--username=<name>]` (temporary password shown once).
 
+New schools can also be added from the Platform Admin panel (`/sekolah/baru`, D-219). To try the Cloudflare steps
+locally without a real account, set `CLOUDFLARE_FAKE=true` and `CLOUDFLARE_TUNNEL_ORIGIN=http://127.0.0.1:8000` in
+`.env` (the fake starts without a tunnel rule for the central host). Leave both unset when running `composer test`:
+the domain tests expect Cloudflare to be unconfigured unless a test configures it.
+
 ## Running the app
 
 - `php artisan octane:frankenphp` serves the app with FrankenPHP workers on all cores. Restart it after PHP
   changes (`php artisan octane:reload`). Octane keeps the app in memory: never keep request or school state in
   static properties or singletons.
-- `php artisan queue:work` (or Horizon, once installed) runs queued jobs from Valkey. Jobs carry their school.
+- `php artisan horizon` (or `php artisan queue:work`) runs queued jobs from Valkey. Jobs carry their school. The
+  dashboard is at `/horizon` on the first central host, for Platform Admins only (D-221).
 - `pnpm run dev` starts the Vite dev server with hot reload.
 
 ## Tests

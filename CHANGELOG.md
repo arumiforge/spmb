@@ -6,6 +6,20 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R7 (central panel I, D-219…D-223): Sekolah pages for Platform Admins (list, four-step new-school
+  wizard, detail with the provisioning checklist and a live log) and a provisioning engine of ordered, retryable
+  steps (database, migrations, roles, plan, preset, domains, Cloudflare DNS, Super Admin with a one-time temporary
+  password); suspend, activate and archive (status only); `spmb:school:create` uses the same engine.
+- Domain page per school: status checklist (resolves, zone, DNS, tunnel rule, HTTPS, school proof at
+  `/.well-known/spmb-sekolah`), check history, "Hubungkan" through Cloudflare (`CloudflareClient` with a fake client
+  for tests and local work), daily `spmb:domains:check`.
+- "Kondisi server" page from the `/kesehatan` facts; Horizon with its dashboard for Platform Admins only; Sentry
+  (GlitchTip) with personal data scrubbed and `POST /errors` for browser errors.
+- Platform settings page (`/pengaturan-platform`) built from the catalogue, with write-only secrets, read-only
+  server keys and audited saves.
+- Portal front page on the central host at `/`, `/en` and `/ar` (SSR, Arabic right to left) and a Platform Admin
+  home with school counts, latest provisioning runs and failed domains.
+- Browser test that provisions a school end to end and checks and connects its domain against the fake Cloudflare.
 - Rewrite stage R5 (auth and accounts, D-206…D-210): sign-in with email or username on Laravel Fortify, two-step
   verification with recovery codes, forced change of a temporary password, passkeys (`laravel/passkeys`), forgot and
   reset password; two guards, `web` for school staff and `platform` for Platform Admins, chosen per host by

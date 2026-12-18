@@ -8,7 +8,7 @@ import { NewsTicker } from '@/components/public/NewsTicker';
 import { SiteFooter } from '@/components/public/SiteFooter';
 import { SiteHeader } from '@/components/public/SiteHeader';
 import { TopBar } from '@/components/public/TopBar';
-import type { PublicPageProps } from '@/components/public/types';
+import type { PublicPageProps, SiteChrome } from '@/components/public/types';
 import { Toaster } from '@/components/spmb/Toaster';
 import { useT } from '@/lib/i18n';
 import { useDocumentLanguage } from '@/lib/locale';
@@ -17,15 +17,15 @@ import { useDocumentLanguage } from '@/lib/locale';
  * Shell of the public website (D-137, D-142): top bar, sticky navbar (a sheet menu below lg), the offer to
  * continue in a remembered language, the news ticker, the page, the footer and the home popup. Rendered on the
  * server for SSR pages, so it reads only props during render (no window or localStorage outside effects).
- * The chrome comes from the optional `site` prop, else defaultChrome(); labels from the App and Publik language
- * groups. Direction: `dir` on <html> (root view, then useDocumentLanguage), and on the wrapper for SSR.
+ * The chrome comes from the `chrome` argument (a page with its own menu, like the portal's front page), else the
+ * optional `site` prop, else defaultChrome(); labels from the App and Publik language groups. Direction: `dir` on <html> (root view, then useDocumentLanguage), and on the wrapper for SSR.
  * Use logical classes only (ms-/me-/ps-/pe-/start-/end-), so RTL needs no extra styles.
  */
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default function PublicLayout({ children, chrome }: { children: ReactNode; chrome?: SiteChrome }) {
     const page = usePage<PublicPageProps>();
     const t = useT();
     const { locale, dir } = useDocumentLanguage();
-    const site = page.props.site ?? defaultChrome(page.props, page.url, t);
+    const site = chrome ?? page.props.site ?? defaultChrome(page.props, page.url, t);
 
     return (
         <div

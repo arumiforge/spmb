@@ -23,6 +23,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Inertia\Ssr\HttpGateway;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withProviders([
@@ -74,6 +75,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Unhandled exceptions to GlitchTip (D-198, D-222); nothing is sent without SENTRY_LARAVEL_DSN.
+        Integration::handles($exceptions);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );

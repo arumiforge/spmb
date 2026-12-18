@@ -12,11 +12,13 @@
         "inertiajs/inertia-laravel": "^3.8",
         "laravel/fortify": "^1.45",
         "laravel/framework": "^13.48.0",
+        "laravel/horizon": "^5.52",
         "laravel/octane": "^2.28",
         "laravel/pennant": "^1.28",
         "laravel/tinker": "^3.2.0",
         "laravel/wayfinder": "^0.1.23",
         "mpdf/mpdf": "^8.3",
+        "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-data": "^4.23",
         "spatie/laravel-multitenancy": "^4.3.2",
         "spatie/laravel-permission": "^8.6",
@@ -104,7 +106,7 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": []
+            "dont-discover": ["laravel/horizon"]
         }
     },
     "config": {
