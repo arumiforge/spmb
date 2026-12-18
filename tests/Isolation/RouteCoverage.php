@@ -90,6 +90,8 @@ final class RouteCoverage
         // R9 Pembayaran end
         // --
         // R9 Dokumen tagihan (b2)
+        'GET pembayaran/tagihan/{invoice}/pdf @central' => 'any school\'s invoice PDF for the Platform Admin (guard platform), read from that school\'s own archive (tests/Isolation/BillingDocumentIsolationTest.php)',
+        'GET pembayaran/{payment}/kuitansi/pdf @central' => 'any school\'s receipt PDF for the Platform Admin (guard platform), read from that school\'s own archive (tests/Isolation/BillingDocumentIsolationTest.php)',
         // R9 Dokumen tagihan end
         // R9 Billing end
         // R7 Landing
@@ -180,6 +182,8 @@ final class RouteCoverage
         // R9 Langganan sekolah end
         // --
         // R9 Dokumen sekolah (b2)
+        'GET langganan/tagihan/{invoice}/pdf' => 'tests/Isolation/BillingDocumentIsolationTest.php',
+        'GET langganan/kuitansi/{payment}/pdf' => 'tests/Isolation/BillingDocumentIsolationTest.php',
         // R9 Dokumen sekolah end
         // R9 end
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
