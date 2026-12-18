@@ -16,7 +16,8 @@
 # Environment (for operators and tests): SPMB_ROOT (default /opt/apps/spmb), SPMB_SRC (default $SPMB_ROOT/src),
 # SPMB_PORTS_FILE (default /opt/apps/PORTS), SPMB_FETCH=0 (no git fetch), SPMB_PULL=0 (no image pull),
 # SPMB_UP_TRIES / SPMB_UP_DELAY (probe of /up after a deploy), SPMB_PG_SUPERUSER (default postgres), SPMB_USE_JQ=0
-# (parse /kesehatan without jq, as on hosts that lack it), SPMB_LOG_TAIL (lines for `logs`, default 200).
+# (parse /kesehatan without jq, as on hosts that lack it), SPMB_LOG_TAIL (lines for `logs`, default 200),
+# SPMB_IMPORT_PHP_MEMORY (PHP memory limit of `reference`, default 512M).
 set -euo pipefail
 
 SPMB_ROOT="${SPMB_ROOT:-/opt/apps/spmb}"
@@ -59,6 +60,7 @@ Commands:
   deploy <env> <tag>              deploy the image of a commit (tag = first 12 hex characters)
   rollback <env>                  deploy the previous tag again, without migrations
   demo <env>                      staging only: create the missing demo schools of SPMB_DEMO_SCHOOLS
+  reference <env> [--force]       load the bundled reference data (regions, SD/MI) in a one-off container
   backup <env> [daily|pre-deploy] dump the databases, the storage volume and app.env into <env>/backups
   restore <env> <stamp> [--yes]   restore one backup run (asks for --yes first)
   check <env>                     read-only health check ([ok]/[--]/[!!] lines, NEXT: steps)
@@ -434,6 +436,19 @@ cmd_rollback() {
 
 # ---------------------------------------------------------------------------------------------------------------
 # demo
+
+# The reference import (D-211) peaks above the image's 256M PHP limit, so it runs in a one-off `migrate` container
+# (MIGRATE_MEMORY) with a higher limit instead of inside a web worker. Idempotent: it skips versions already loaded.
+cmd_reference() {
+    use_env "${1:-}"
+    shift
+    require_app_env
+    require_release
+    say "loading the reference data (regions, SD/MI); this takes a minute"
+    dc run --rm -T migrate php -d "memory_limit=${SPMB_IMPORT_PHP_MEMORY:-512M}" artisan referensi:import --no-interaction "$@" ||
+        die "reference import failed (see the output above)"
+    say "reference data loaded"
+}
 
 cmd_demo() {
     use_env "${1:-}"
@@ -848,6 +863,7 @@ main() {
         deploy) cmd_deploy "$@" ;;
         rollback) cmd_rollback "$@" ;;
         demo) cmd_demo "$@" ;;
+        reference) cmd_reference "$@" ;;
         backup) cmd_backup "$@" ;;
         restore) cmd_restore "$@" ;;
         check) cmd_check "$@" ;;

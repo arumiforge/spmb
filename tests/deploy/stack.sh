@@ -5,8 +5,8 @@
 #   tests/deploy/stack.sh <app-image> <ssr-image>       e.g. tests/deploy/stack.sh spmb:ci spmb-ssr:ci
 #
 # Steps: tag the images as ghcr.io/arumiforge/spmb:<sha12> and :ssr-<sha12> (sha12 = HEAD of SPMB_SRC), `spmb init
-# staging`, fill the non-secret settings, `spmb deploy` (migrations), `spmb demo` (two demo schools), `spmb check`
-# (must be green), then a school's home page through web + SSR. Leaves the stack running; tear it down with
+# staging`, fill the non-secret settings, `spmb deploy` (migrations), `spmb demo` (two demo schools), `spmb reference`
+# (the full reference import), `spmb check` (must be green), then a school's home page through web + SSR. Leaves the stack running; tear it down with
 # `deploy/server/spmb compose staging down -v`.
 set -euo pipefail
 
@@ -60,6 +60,10 @@ echo "::endgroup::"
 echo "::group::spmb demo staging"
 "$cli" demo staging
 "$cli" demo staging # idempotent: the second run creates nothing
+echo "::endgroup::"
+
+echo "::group::spmb reference staging"
+"$cli" reference staging # the full reference import within the migrate container's memory limit
 echo "::endgroup::"
 
 echo "::group::spmb check staging"

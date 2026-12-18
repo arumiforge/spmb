@@ -168,7 +168,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: ${MIGRATE_MEMORY:-512M}
+          memory: ${MIGRATE_MEMORY:-768M}
 
   # Server-side rendering of public pages (D-142); built from the same commit (`--target ssr`).
   ssr:

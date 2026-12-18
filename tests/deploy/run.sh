@@ -535,6 +535,10 @@ test_passthrough_commands() {
     assert_contains "$log" "--env-file $SPMB_ROOT/staging/app.env ps"
     run artisan staging
     assert_eq "$RC" 2 "artisan without arguments"
+    : >"$FAKE_LOG"
+    run reference staging --force
+    assert_eq "$RC" 0 "reference"
+    assert_contains "$(cat "$FAKE_LOG")" "run --rm -T migrate php -d memory_limit=512M artisan referensi:import --no-interaction --force"
 }
 
 test_lock_blocks_second_deploy() {

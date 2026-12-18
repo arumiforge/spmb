@@ -33,7 +33,7 @@ box); each can be raised in `app.env`.
 | `web` | `ghcr.io/arumiforge/spmb:<sha12>` | Laravel Octane on FrankenPHP, HTTP on :8000; the only published port, `127.0.0.1:${SPMB_PORT}` | `WEB_MEMORY` 768M (no CPU limit) | `curl http://127.0.0.1:8000/up` |
 | `horizon` | same image, command `horizon` | queue workers (`queue:work` on every queue until Horizon is installed) | `HORIZON_MEMORY` 512M (`HORIZON_CPUS` 1, `cpu_shares` 512) | the worker is PID 1 |
 | `scheduler` | same image, command `scheduler` | `php artisan schedule:work` | `SCHEDULER_MEMORY` 256M (`SCHEDULER_CPUS` 0.5, `cpu_shares` 512) | `schedule:work` is PID 1 |
-| `migrate` | same image, command `migrate` | one-off (profile `tools`): central, reference, then every school database | `MIGRATE_MEMORY` 512M | none |
+| `migrate` | same image, command `migrate` | one-off (profile `tools`): central, reference, then every school database | `MIGRATE_MEMORY` 768M | none |
 | `ssr` | `ghcr.io/arumiforge/spmb:ssr-<sha12>` | Node server-side rendering of public pages, :13714 | `SSR_MEMORY` 256M | `GET /health` |
 | `gotenberg` | `gotenberg/gotenberg:${GOTENBERG_VERSION}` | PDF engine (Chromium) | `GOTENBERG_MEMORY` 1G | `GET /health` |
 | `postgres` | `postgres:${POSTGRES_VERSION}` | central, reference and one database per school | `PG_MEMORY` 1G (no CPU limit); `PG_SHARED_BUFFERS` 256MB, `PG_MAX_CONNECTIONS` 100 | `pg_isready` as `spmb_app` |
@@ -75,7 +75,8 @@ CI (`.github/workflows/ci.yml`) builds every pull request and every push to `mai
    from `stack.env`; smoke-tests `/up` on a read-only container without a database; scans both with Trivy (HIGH and
    CRITICAL, unfixed ignored, `.trivyignore`); then runs the **stack test** `tests/deploy/stack.sh`: the real
    `deploy/compose.yaml` with exactly these images, operated by `deploy/server/spmb` as on staging (`init`, `deploy`
-   with migrations, `demo` twice, `check` must be green, each demo school's home page rendered by web + SSR,
+   with migrations, `demo` twice, `reference` (the full import),
+   `check` must be green, each demo school's home page rendered by web + SSR,
    `/kesehatan` answering 404 with a `CF-Ray` header) (D-218).
 2. `deploy-scripts` job: shellcheck on the server scripts and `bash tests/deploy/run.sh` (CLI tests with fake
    `docker` and `curl`).
@@ -149,6 +150,7 @@ Run as root: `sudo /opt/apps/spmb/spmb <command> <env> ...`; `<env>` is `staging
 | `deploy <env> <tag>` | fetches `src`, extracts `releases/<tag>`, pulls `web` and `ssr`, on production takes a `pre-deploy` backup (not on the very first deploy), starts postgres and both Valkeys, runs `migrate`, starts everything with `up --wait`, probes `/up`, swaps `current`, records `SPMB_TAG` and `previous-tag`, prunes old releases and old SPMB image tags (never a global prune) | the tag is not 12 hex characters; `app.env` is missing, still has `CHANGE_ME` or has no `SPMB_PORT`; the commit is not in `src`; another deploy, rollback or restore is running. Failed migrations stop it with the running release unchanged; a failed start or probe brings the previous release back |
 | `rollback <env>` | deploys `previous-tag` again, **without migrations** and without a backup | no previous tag recorded |
 | `demo <env>` | creates the missing schools of `SPMB_DEMO_SCHOOLS` with `spmb:school:create <slug> <name> --domain=<host> --preset=demo`; existing slugs are skipped | env is not `staging`; list empty; invalid slug or host; nothing deployed yet |
+| `reference <env> [--force]` | loads the bundled reference data (regions, SD/MI; `referensi:import`, D-211) in a one-off `migrate` container with PHP's limit at `SPMB_IMPORT_PHP_MEMORY` (512M; the import peaks near 360M, above the image's 256M); skips versions already loaded | nothing deployed yet; import errors |
 | `backup <env> [daily\|pre-deploy]` | dumps roles (`globals.sql`), every `spmb_` database (`pg_dump -Fc`), the storage volume (`storage.tar.gz`) and a copy of `app.env` into `backups/<stamp>-<kind>/` with a `manifest`; removes runs older than 7 days; off-site copy when `restic.env` exists. Default kind `daily` | nothing deployed; another backup still running after 15 min |
 | `restore <env> <stamp> [--yes]` | without `--yes`: prints the plan and changes nothing. With `--yes`: stops web, horizon and scheduler, restores roles, drops and restores each database, replaces the storage volume, starts everything and runs `check`. `app.env` is never restored | stamp unknown or ambiguous; run incomplete or made for the other env; no dump in it |
 | `check <env>` | read-only: `app.env` mode, release vs `SPMB_TAG`, every service running and healthy, `/up`, each `/kesehatan` check, the PORTS line, free disk (Docker root and `/opt/apps/spmb`), backup age, image. Prints `[ok]`, `[--]` (warning) and `[!!]` (problem) lines and `NEXT:` steps; exit 0 when fine | never |
@@ -252,6 +254,13 @@ sudo /opt/apps/spmb/spmb deploy staging <sha12>
 
 ```bash
 sudo /opt/apps/spmb/spmb demo staging
+```
+
+**7b. Reference data.** Regions and SD/MI schools for the forms' lookups (about a minute; run it again after a deploy
+whose release notes say the bundled data changed).
+
+```bash
+sudo /opt/apps/spmb/spmb reference staging
 ```
 
 **8. Check.** Every line should be `[ok]`; `[--] no backup yet` is expected on staging.

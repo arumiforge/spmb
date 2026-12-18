@@ -86,6 +86,7 @@ All commands run as `sudo /opt/apps/spmb/spmb <command> <env> …` (`<env>` = `s
 | `deploy <env> <tag>` | tag = 12 hex chars of a commit: extract release, pull `web`+`ssr`, production: `backup pre-deploy`, data services, `run --rm migrate`, `up --wait`, probe `/up`; on failure the old tag comes back |
 | `rollback <env>` | deploy `previous-tag` again, no migrations |
 | `demo <env>` | staging only: create missing demo schools from `SPMB_DEMO_SCHOOLS` (idempotent) |
+| `reference <env> [--force]` | `referensi:import` in a one-off `migrate` container (PHP limit 512M; the import needs more than the image's 256M) |
 | `backup <env> [daily\|pre-deploy]` | globals + `pg_dump` of every `spmb_*` DB, storage volume tarball, `app.env` copy, manifest; restic if configured |
 | `restore <env> <stamp> [--yes]` | prints the plan; with `--yes` stops app services, restores roles, DBs and storage, runs `check`; `app.env` is not restored |
 | `check <env>` | read-only: app.env mode, release vs `SPMB_TAG`, every service healthy, `/up`, `/kesehatan`, PORTS line, disk, backup age |
