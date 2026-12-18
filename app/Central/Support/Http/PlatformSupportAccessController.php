@@ -7,8 +7,8 @@ namespace App\Central\Support\Http;
 use App\Central\Models\PlatformUser;
 use App\Central\Support\Models\SupportGrant;
 use App\Central\Support\SupportHandover;
+use App\Tenancy\Tasks\SetLocaleAndTimezoneTask;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Date;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -41,12 +41,14 @@ final readonly class PlatformSupportAccessController
             'title' => __('Dukungan.platform.title'),
             'description' => __('Dukungan.platform.description'),
             'grants' => $grants,
-            'now' => Date::now()->toIso8601String(),
+            // The central host has no school time zone: the platform team reads times in the default one.
+            'timezone' => SetLocaleAndTimezoneTask::DEFAULT_DISPLAY_TIMEZONE,
         ]);
     }
 
     /**
-     * "Masuk": a one-time hand-over to the school's primary domain. A grant that ended meanwhile gives a 404.
+     * "Masuk": a one-time hand-over to the school's primary domain. A grant that ended meanwhile sends the admin
+     * back to the list with a message.
      */
     public function enter(Request $request, int $grant): HttpResponse
     {
