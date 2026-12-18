@@ -23,9 +23,9 @@ use Inertia\Response;
 
 /**
  * Home page of a school (`beranda`, `/`, `/en`, `/ar`; routes/web.php), served whether Situs is on or off (D-235).
- * The hero (name, tagline, motto, first photo or the logo) always shows; with Situs on, the sections of
- * `site.home_sections` follow (BerandaSectionData): this year's waves, coming dates, the steps of the school's flow,
- * more photos and the school's own texts. "Daftar" only once R11's form route exists.
+ * The hero (name, tagline, first photo or the logo; the motto is in the top bar) always shows; with Situs on, the
+ * sections of `site.home_sections` follow (BerandaSectionData): this year's waves, coming dates, the steps of the
+ * school's flow, more photos and the school's own texts. "Daftar" only once R11's form route exists.
  */
 final readonly class BerandaController
 {
@@ -56,7 +56,6 @@ final readonly class BerandaController
             hero: new BerandaHeroData(
                 name: $branding->name(),
                 tagline: $this->translated('school.identity.tagline', $locale),
-                motto: $this->translated('school.identity.motto', $locale),
                 photo: $photos[0] ?? null,
                 logo: $branding->logo(),
             ),

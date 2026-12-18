@@ -59,10 +59,10 @@ export function WaveCard({
             </div>
             <dl className="grid gap-3 sm:grid-cols-2">
                 <Row icon="calendar-03" label={t('SitusJadwal.opens')}>
-                    <Moment moment={wave.opens} />
+                    <Moment moment={wave.opens} stacked />
                 </Row>
                 <Row icon="clock-01" label={t('SitusJadwal.closes')}>
-                    <Moment moment={wave.closes} />
+                    <Moment moment={wave.closes} stacked />
                 </Row>
                 {wave.quota !== null && (
                     <Row icon="user-group" label={t('SitusJadwal.quota')}>

@@ -13,7 +13,7 @@ const photo = { src: '/aset/foto-1.webp', width: 1200, height: 800 };
 
 function show(props: Partial<BerandaProps> = {}, locale: SharedProps['locale'] = 'id', t: SharedProps['t'] = {}) {
     const page: BerandaProps = {
-        hero: { name: 'Sekolah Contoh', tagline: 'Belajar dengan gembira', motto: null, photo, logo: null },
+        hero: { name: 'Sekolah Contoh', tagline: 'Belajar dengan gembira', photo, logo: null },
         sections: [
             { type: 'waves', title: null, body: null },
             { type: 'dates', title: null, body: null },
@@ -91,7 +91,7 @@ describe('Situs/Beranda', () => {
 
     it('shows a logo panel in the brand colour without a photo', async () => {
         await show({
-            hero: { name: 'Sekolah Contoh', tagline: null, motto: null, photo: null, logo: '/aset/logo.webp' },
+            hero: { name: 'Sekolah Contoh', tagline: null, photo: null, logo: '/aset/logo.webp' },
         });
 
         expect(screen.queryByTestId('hero-photo')).not.toBeInTheDocument();

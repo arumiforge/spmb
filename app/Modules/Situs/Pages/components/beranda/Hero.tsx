@@ -13,8 +13,9 @@ interface HeroProps {
 }
 
 /**
- * The top of the home page: school name, tagline and motto, the state of registration and the calls to action, next
- * to the first branding photo (eager, high priority: it is the largest paint) or a logo panel in the brand colour.
+ * The top of the home page: school name and tagline (the motto is in the site's top bar), the state of registration
+ * and the calls to action, next to the first branding photo (eager, high priority: it is the largest paint) or a logo
+ * panel in the brand colour.
  */
 export function Hero({ hero, waves, academicYear, links }: HeroProps) {
     const t = useT();
@@ -40,11 +41,6 @@ export function Hero({ hero, waves, academicYear, links }: HeroProps) {
                 {hero.tagline && (
                     <p className="text-lg text-muted-foreground sm:text-xl" dir="auto" data-testid="hero-tagline">
                         {hero.tagline}
-                    </p>
-                )}
-                {hero.motto && (
-                    <p className="text-sm font-medium text-foreground/80 italic" dir="auto" data-testid="hero-motto">
-                        {hero.motto}
                     </p>
                 )}
                 {notice && (

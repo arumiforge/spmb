@@ -55,7 +55,7 @@ it('shows each school its own name, tagline, photos and sections', function (): 
         'steps',
         'unknown',
     ]);
-    schoolSetting('b', 'school.identity.motto', ['id' => 'Jujur dan disiplin']);
+    schoolSetting('b', 'school.identity.tagline', ['id' => 'Jujur dan disiplin']);
     school('b', makeCurrent: false);
 
     $this->get('http://a.test/en')
@@ -63,7 +63,6 @@ it('shows each school its own name, tagline, photos and sections', function (): 
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('Situs/Beranda')
             ->where('hero.tagline', 'Learning with joy')
-            ->where('hero.motto', null)
             ->where('hero.photo.src', SchoolBranding::assetUrl('branding/satu.webp'))
             ->where('hero.photo.width', 1200)
             ->where('photos.0.src', 'https://cdn.example.org/dua.webp')
@@ -77,8 +76,7 @@ it('shows each school its own name, tagline, photos and sections', function (): 
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('hero.name', 'Sekolah B')
-            ->where('hero.tagline', null)
-            ->where('hero.motto', 'Jujur dan disiplin')
+            ->where('hero.tagline', 'Jujur dan disiplin')
             ->where('hero.photo', null)
             ->where('photos', [])
             ->where('sections', array_map(

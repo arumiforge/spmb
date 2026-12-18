@@ -280,7 +280,6 @@ declare namespace App {
                 export type BerandaHeroData = {
                     name: string;
                     tagline: string | null;
-                    motto: string | null;
                     photo: App.Modules.Situs.Data.BerandaPhotoData | null;
                     logo: string | null;
                 };
