@@ -11,11 +11,16 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
-        laravel({
-            input: ['resources/js/app.tsx'],
-            ssr: 'resources/js/ssr.tsx',
-            refresh: true,
-        }),
+        // Vitest needs neither the manifest nor the hot file, and the plugin refuses a dev server when CI is set.
+        ...(process.env.VITEST
+            ? []
+            : [
+                  laravel({
+                      input: ['resources/js/app.tsx'],
+                      ssr: 'resources/js/ssr.tsx',
+                      refresh: true,
+                  }),
+              ]),
         react(),
         tailwindcss(),
         // Tests and CI runs without PHP skip the generation; the generated files are not committed.
