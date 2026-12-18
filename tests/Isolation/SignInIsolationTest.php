@@ -111,7 +111,9 @@ it('keeps school staff away from the central pages', function (): void {
 
     S::post($this, 'a.test', '/masuk', ['login' => 'staf@contoh.test', 'password' => 'password']);
 
-    S::get($this, 'localhost', '/')->assertRedirect('http://localhost/masuk');
+    // The central front page is public; school staff get the portal landing, never the Platform Admin home.
+    S::get($this, 'localhost', '/')->assertOk()->assertSeeHtml('Platform\\/Landing');
+    S::get($this, 'localhost', '/profil')->assertRedirect('http://localhost/masuk');
     S::get($this, 'localhost', '/ganti-kata-sandi')->assertRedirect('http://localhost/masuk');
     S::get($this, 'localhost', '/atur-verifikasi')->assertRedirect('http://localhost/masuk');
     S::get($this, 'localhost', '/atur-verifikasi/kode-cadangan')->assertRedirect('http://localhost/masuk');

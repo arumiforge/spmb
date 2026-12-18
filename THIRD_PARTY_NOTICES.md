@@ -35,6 +35,8 @@ else.
 | spatie/laravel-permission (school roles and permissions, D-167) | MIT |
 | pragmarx/google2fa, paragonie/constant_time_encoding, web-auth/webauthn-lib, web-auth/cose-lib, spomky-labs/cbor-php, spomky-labs/pki-framework, spomky-labs/aes-key-wrap | MIT |
 | symfony/property-access, symfony/property-info, symfony/serializer, symfony/type-info (WebAuthn library dependencies) | MIT |
+| laravel/horizon, laravel/sentinel (queue dashboard and supervisors, D-216) | MIT |
+| sentry/sentry, sentry/sentry-laravel, jean85/pretty-package-versions, nyholm/psr7, symfony/options-resolver, symfony/polyfill-php83 (error reporting, D-198, D-216) | MIT |
 | bacon/bacon-qr-code, dasprid/enum (QR code for two-step verification setup) | BSD-2-Clause |
 
 Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,

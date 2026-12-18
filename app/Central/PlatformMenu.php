@@ -22,6 +22,10 @@ final class PlatformMenu
      */
     private const array ITEMS = [
         ['home', '/', null, 'home'],
+        ['schools', '/sekolah', 'platform.sekolah.index', 'school'],
+        ['server', '/kondisi-server', 'platform.server', 'server'],
+        ['queues', '/horizon', 'horizon.index', 'chart-line'],
+        ['settings', '/pengaturan-platform', 'platform.pengaturan', 'settings'],
         ['admins', '/admin-platform', 'platform.admin.index', 'users'],
         ['support', '/akses-dukungan', 'platform.dukungan', 'key'],
         ['reference', '/referensi', 'platform.referensi.index', 'book'],

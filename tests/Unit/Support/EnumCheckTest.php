@@ -6,7 +6,7 @@ use App\Enums\SchoolStatus;
 use App\Support\Database\EnumCheck;
 
 it('builds an SQL list from a backed enum', function (): void {
-    expect(EnumCheck::sqlList(SchoolStatus::class))->toBe("'active', 'suspended', 'archived'")
+    expect(EnumCheck::sqlList(SchoolStatus::class))->toBe("'provisioning', 'active', 'suspended', 'archived'")
         ->and(EnumCheck::name('schools', 'status'))->toBe('schools_status_check');
 });
 
