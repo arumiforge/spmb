@@ -2,7 +2,8 @@
 # SPMB container entrypoint: one image, the role is the command (D-200).
 #
 #   web (default; `octane` is the same)  Laravel Octane on FrankenPHP in worker mode, HTTP only on :8000
-#   horizon                              queue workers (Laravel Horizon, installed in a later stage)
+#   horizon                              queue workers: Laravel Horizon, or `queue:work` on every queue while
+#                                        Horizon is not installed yet (it arrives in a later stage)
 #   scheduler                            `php artisan schedule:work`
 #   migrate                              central and reference migrations, then every school database
 #   anything else                        executed as given
@@ -61,7 +62,15 @@ case "$role" in
             "$@"
         ;;
     horizon)
-        exec php artisan horizon "$@"
+        if [ -d vendor/laravel/horizon ]; then
+            exec php artisan horizon "$@"
+        fi
+        # The queues of rewrite plan §2.4 in priority order, with `high` first and `low` last.
+        echo "spmb-entrypoint: Horizon is not installed; running queue:work on every queue instead" >&2
+        exec php artisan queue:work redis \
+            --queue=high,default,messages,pdf,provisioning,maintenance,low \
+            --sleep=3 --tries=3 --max-time=3600 \
+            "$@"
         ;;
     scheduler)
         exec php artisan schedule:work "$@"
