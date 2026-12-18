@@ -75,4 +75,6 @@ export interface SiteChrome {
 }
 
 /** Props of a page inside PublicLayout; `site` is optional until the website module sends it. */
-export type PublicPageProps<T extends object = Record<string, never>> = PageProps<T & { site?: SiteChrome | null; seo?: PageSeo | null }>;
+export type PublicPageProps<T extends object = Record<string, never>> = PageProps<
+    T & { site?: SiteChrome | null; seo?: PageSeo | null }
+>;
