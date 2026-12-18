@@ -135,3 +135,19 @@ R6 result (PR #102, `igi/optimistic-darwin-avek2a`, D-211…D-214) — APIs for 
 - Platform page `/referensi` (central hosts) is gated by the stand-in `Http\Middleware\EnsurePlatformAdmin` (404
   until a `platform` guard signs in): R5 or the next stage swaps it for the platform middleware and permission.
 - Tooling: module `Data` classes and `Enums` are in `composer types`; `composer test:slow` (group `slow`, own CI step).
+
+S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R8 and the server stages:
+- Stack: `deploy/compose.yaml` (+ `compose.ops.yaml`), app image `:<sha12>` and SSR image `:ssr-<sha12>`
+  (Dockerfile target `ssr`); server CLI `deploy/server/spmb` and `check-app`; template `deploy/app.env.example`;
+  operator guide `docs/deployment.md`; server facts `docs/servers.md`; skill `spmb-deploy`.
+- A new env key goes into `deploy/app.env.example` (generated secrets as `KEY=CHANGE_ME`) and, if a container needs
+  it explicitly, into compose. A new service needs the hardening anchors and changes in `tests/deploy/stack.sh` and
+  `tests/deploy/run.sh`. CI proves every change with `spmb check` against the CI images.
+- `GET /kesehatan` (central, server-only) reports central, reference, valkey, valkey_cache, storage, ssr and
+  gotenberg; extend it in `app/Http/Controllers/Health/KesehatanController.php` when a stage adds a required service.
+- For the R7 prompt (D-216): install Horizon (the `horizon` container runs `queue:work` until then), add the
+  `sentry/sentry-laravel` SDK with D-198's scrubbing and `POST /errors`, and fix the central `GET /` 500 (missing
+  Vite entry in `welcome.blade.php`).
+- Waiting on the owner: S1 pre-flight, then `docs/deployment.md` §4 (first staging deploy with demo schools and the
+  reference data (`spmb reference`) behind Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL to R2 in
+  stage S4.

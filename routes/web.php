@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Auth\Http\Controllers\PlatformHomeController;
 use App\Http\Controllers\Demo\BerandaController;
 use App\Http\Controllers\Demo\DasborController;
+use App\Http\Controllers\Health\KesehatanController;
 use App\Http\Controllers\Internal\SchoolProbeController;
 use App\Http\Frontend\PublicRoute;
 use App\Tenancy\DomainSchoolFinder;
@@ -23,8 +24,13 @@ use Illuminate\Support\Facades\Route;
 // clash with them. Registered first: a central host matches here before the school routes below. The sign-in
 // routes of both hosts are in app/Auth/routes.php.
 foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
-    Route::domain($centralHost)->middleware(['central', 'lang:Akun'])->group(function (): void {
-        Route::get('/', PlatformHomeController::class);
+    Route::domain($centralHost)->middleware('central')->group(function (): void {
+        Route::get('/', PlatformHomeController::class)->middleware('lang:Akun');
+
+        // Server health check for `spmb check` (127.0.0.1 only; 404 through Cloudflare). Without the `web` group:
+        // no session, cookies or Inertia. Unnamed: one route per central host, and duplicate names break
+        // `route:cache` (`php artisan optimize` in the image).
+        Route::get('/kesehatan', KesehatanController::class)->withoutMiddleware('web');
     });
 }
 

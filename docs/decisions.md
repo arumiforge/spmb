@@ -1466,3 +1466,82 @@ Decision:
   people and support, not a foreign key; the audit log stays the source of who did what.
 - `PdfArchiver::archive()` fills it from the current audit actor when the caller passes none, cut to 64 characters;
   an explicit value longer than the column still fails.
+
+## D-215 — Server health endpoint `/kesehatan` (2026-12-18)
+Status: accepted (stage S2). Refines plan §10.1 (health column) and §10.2 step 3.
+Decision:
+- `GET /kesehatan` on central hosts only, without the `web` middleware group (no session, cookie or CSRF), unnamed.
+  It returns JSON `{"status":"ok"|"fail","checks":{…}}` with HTTP 200 or 503. The checks are `central`,
+  `reference`, `valkey`, `valkey_cache`, `storage`, `ssr` and `gotenberg`, each `ok`, `fail` or `skip` (skip when the
+  service is not configured, e.g. SSR off in tests). It reports no versions, hosts or error texts.
+- It is for the server only: it answers 404 when a `CF-Ray` or `CF-Connecting-IP` header is present, so through the
+  tunnel it does not exist. `spmb check` and `check-app` call it on `127.0.0.1:<port>`; uptime monitors use the
+  public `/up`.
+- It is the one agreed exception to "S2 does not edit app/" (`app/Http/Controllers/Health/KesehatanController.php`,
+  one line in `routes/web.php`, an entry in the isolation route coverage, tests in `tests/Feature/Health`).
+- `config/database.php`: the `cache` Redis connection reads `REDIS_CACHE_*` (falls back to `REDIS_*`), for the
+  separate evicting cache Valkey of D-199.
+
+## D-216 — Server layout, the `spmb` CLI, backups and the monitoring split (2026-12-18)
+Status: accepted (stage S2). Implements D-166, D-172 and D-199 (§10.2); changes the timing in D-198.
+Decision:
+- Layout: `/opt/apps/spmb/src` (read-only clone with a deploy key), `/opt/apps/spmb/spmb` and `check-app` are links
+  into it. Per environment, `/opt/apps/spmb/<env>/` holds `app.env` (600), `releases/<tag>/` (a `git archive` of
+  `deploy/` and `stack.env`; the last 3 are kept), `current`, `previous-tag`, `backups/` and `postgres-initdb/`.
+  Compose project `spmb-<env>`. Port: the highest free one in 8100–8199, a line in `/opt/apps/PORTS`.
+- `spmb` (bash, run with sudo by the owner) has `init`, `deploy`, `rollback`, `demo`, `reference`, `backup`, `restore`,
+  `check`, `status`, `logs`, `artisan`, `compose`. `init` writes `app.env` with fresh secrets (`openssl rand`; `APP_KEY`
+  `base64:`); run again, it keeps every value and appends keys new in the template. `deploy` refuses while any `=CHANGE_ME` is left or while another `spmb` runs (flock). It pulls the
+  web and SSR images of the tag, makes a pre-deploy backup in production (not on the first deploy), runs the `migrate` one-off (central, reference, every
+  school), then `up --wait`. A failed migration leaves the running release unchanged. `rollback` starts the previous
+  tag without migrations (migrations stay two-step, §10.2). It removes only SPMB's own old image tags, never a
+  global prune. `demo` is staging only and idempotent. `reference` runs `referensi:import` (D-211) in a one-off
+  `migrate` container with PHP at 512M, because the import peaks near 360M, above the image's 256M limit for web
+  workers. `restore` needs `--yes`.
+- Backups now: one run = `pg_dump` of every SPMB database, a tar of the `storage` volume and a copy of `app.env`,
+  with a manifest, in `<env>/backups/<stamp>-<kind>/`. Production runs it daily from cron. An optional restic copy to SPMB's own bucket runs when
+  `<env>/restic.env` exists. pgBackRest WAL to R2 (D-165, D-199) comes in stage S4.
+- `check-app` (read-only, `[ok]/[--]/[!!]` lines and `NEXT:` steps, exit 0 when fine, under 120 s) is what the
+  server's `check.sh` calls; it runs `spmb check` for each environment that exists.
+- Monitoring (D-198), split: the server side is part of S2 (`deploy/compose.ops.yaml` joins only `spmb-ops-ingest`
+  when `SPMB_OPS_INGEST=1`; Uptime Kuma on `/up`, group `spmb`; Netdata; GlitchTip organization `spmb`). The app
+  side (the `sentry/sentry-laravel` SDK with the scrubbing of D-198, and the `POST /errors` route) is app code. It
+  moves to the next app stage that may edit `app/` (proposed: R7), together with installing Horizon. Meanwhile the
+  `horizon` container falls back to `queue:work`, and `SENTRY_*` in `app.env` stay empty.
+
+## D-217 — Production compose stack and the SSR image (2026-12-18)
+Status: accepted (stage S2). Implements plan §10.1 and D-199; closes R3's open point on the production SSR container.
+Decision:
+- `deploy/compose.yaml` has web, horizon, scheduler, migrate (profile `tools`), ssr, gotenberg, postgres, valkey and
+  valkey-cache. Every container is `read_only` with tmpfs, `cap_drop: ALL`, `no-new-privileges`, a memory limit, a
+  healthcheck and json-file logs 10 MB × 5. Only web publishes a port (`127.0.0.1:${SPMB_PORT}:8000`). Web, postgres
+  and both Valkeys have no CPU limit; horizon and scheduler keep one with `cpu_shares: 512`. Sizes come from
+  optional `app.env` variables, so staging can run smaller. Networks: an internal `backend` and `default`. Volumes:
+  `postgres-data`, `valkey-data`, `storage`.
+- SSR runs from its own image `ghcr.io/arumiforge/spmb:ssr-<sha12>` (Dockerfile target `ssr`: Node slim, the
+  self-contained `bootstrap/ssr/ssr.js`, user `node`, port 13714). This keeps Node out of the app image. `app` stays
+  the last Dockerfile stage and the Debian base is kept (D-199).
+- PostgreSQL: the `postgres` superuser is refused over TCP (`pg_hba`). The init script creates the role `spmb_app`
+  (LOGIN, CREATEDB), which owns `spmb_central` and `spmb_reference` and creates the school databases. The scripts are
+  mounted from the fixed `<env>/postgres-initdb` (copied by `deploy`), not from a release directory, so a deploy does
+  not recreate the database container. `DB_SSLMODE=disable` on the internal network.
+- Valkey split as D-199 says: `valkey` (AOF, `noeviction`) for queues and sessions, `valkey-cache` (`allkeys-lru`,
+  no persistence) for the cache.
+- Third-party images take their versions from `stack.env` (`POSTGRES_VERSION`, `VALKEY_VERSION`,
+  `GOTENBERG_VERSION`); the app and SSR images take the tag `spmb deploy` sets. No digests in compose for now.
+- Open (later decisions): `spmb_app` owns the tables, so the append-only `REVOKE`s do not bind it. An owner role
+  for migrations next to a runtime role is needed before a school goes live. The reference database gets a
+  read-only role at the same time. The app containers can read `DB_ROOT_PASSWORD` from `app.env` (low risk while the
+  superuser is refused over TCP). Changing `DB_PASSWORD` later also needs an `ALTER ROLE spmb_app`.
+
+## D-218 — The CI stack test is the proof that the stack runs (2026-12-18)
+Status: accepted (stage S2).
+Decision:
+- The CI `image` job builds and scans (Trivy) both the app and SSR images. It then runs `tests/deploy/stack.sh`: with
+  the real `spmb` CLI and `deploy/compose.yaml` it does `init`, `deploy`, `demo` twice (with two demo schools on
+  example hosts), `reference` (the full import) and `spmb check`. It requires that each school page is server-rendered and that `/kesehatan`
+  answers 404 with a Cloudflare header. On failure it prints `spmb status` and the logs; the stack is always taken
+  down. This is S2's "runs locally with the CI image" check, on every PR.
+- The `deploy-scripts` job runs shellcheck on every server script and `tests/deploy/run.sh` (the CLI with fake
+  `docker`/`curl`). `publish` needs both jobs and pushes `:<sha12>` and `:ssr-<sha12>` to GHCR.
+- CI holds no server credentials (D-199). The owner deploys by hand with `spmb deploy <env> <sha12>`.

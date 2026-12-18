@@ -18,6 +18,7 @@ final class RouteCoverage
     /** @var array<string, string> route => why it is central */
     public const array CENTRAL = [
         'GET / @central' => 'Platform Admin home, guests go to /masuk (central hosts only, middleware `central`)',
+        'GET kesehatan @central' => 'server health check (central hosts only, no school data)',
         'GET up' => 'health check, no data',
         'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
         'POST akses-dukungan/{grant}/masuk @central' => 'support hand-over (guard platform): only an active grant (tests/Isolation/SupportAccessIsolationTest.php)',
