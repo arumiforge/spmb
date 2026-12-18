@@ -151,6 +151,11 @@
         content: '';
     }
 
+    /* inset-inline-start sits on the right in right-to-left pages, so the centring shift changes side. */
+    [dir='rtl'] .stepper-item.is-done .step-circle::after {
+        transform: translate(50%, -62%) rotate(45deg);
+    }
+
     /* A step with something to fix: a red dot on the circle. */
     .stepper-item.has-error .step-circle::before {
         position: absolute;
@@ -331,7 +336,7 @@
         }
 
         /* Right to left: the line runs from the right, so the gradient turns round with it. */
-        .timeline-horizontal .timeline-item:not(:last-child):dir(rtl)::before {
+        [dir='rtl'] .timeline-horizontal .timeline-item:not(:last-child)::before {
             background: linear-gradient(to left, var(--primary), var(--timeline-line-end));
         }
     }
