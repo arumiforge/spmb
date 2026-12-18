@@ -81,9 +81,24 @@ final class RouteCoverage
         // R9 Billing (D-230): platform pages, guard platform, central connection only. Each area adds its routes
         // inside its own sub-block.
         // R9 Paket (a1)
+        'GET paket @central' => 'plans list (guard platform), central `plans` only (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET paket/baru @central' => 'add-plan form (guard platform) (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket @central' => 'add a plan (guard platform), central connection only, audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET paket/{plan}/ubah @central' => 'edit-plan form (guard platform) (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'PUT paket/{plan} @central' => 'save a plan (guard platform), central connection only, audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket/{plan}/pensiunkan @central' => 'retire a plan (guard platform), audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket/{plan}/pakai-lagi @central' => 'bring a retired plan back (guard platform), audited (tests/Isolation/BillingPlatformIsolationTest.php)',
         // R9 Paket end
         // --
         // R9 Langganan (a1)
+        'GET langganan @central' => 'every school\'s subscription (guard platform), central rows only, no children data (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET langganan/{school} @central' => 'one school\'s subscription and history (guard platform), central rows only (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/mulai @central' => 'start a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/perpanjang @central' => 'extend a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/ganti-paket @central' => 'change the plan (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/hentikan @central' => 'suspend a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/aktifkan @central' => 'activate a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/arsipkan @central' => 'archive a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
         // R9 Langganan end
         // --
         // R9 Pembayaran (b1)
