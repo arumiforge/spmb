@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Frontend;
 
+use App\Central\Models\School;
 use App\Http\Data\AuthData;
 use App\Http\Data\LanguageData;
 use App\Http\Data\MenuGroupData;
 use App\Http\Data\SchoolData;
 use App\Http\Data\UrlsData;
+use App\Platform\Modules\ModuleManager;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -90,12 +92,13 @@ final class SharedProps
     }
 
     /**
-     * Modules switched on for the school (Pennant, limited by the plan; rewrite plan §2.6). None yet.
+     * Keys of the modules that are on for the school (core ones included): Pennant limited by the plan, always
+     * through ModuleManager (rewrite plan §2.6, D-185). None without a school.
      *
      * @return list<string>
      */
     public static function features(): array
     {
-        return [];
+        return School::current() instanceof School ? resolve(ModuleManager::class)->enabled() : [];
     }
 }

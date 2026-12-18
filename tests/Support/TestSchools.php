@@ -6,8 +6,10 @@ namespace Tests\Support;
 
 use App\Central\Models\School;
 use App\Enums\SchoolStatus;
+use App\Platform\Settings\DatabaseSchoolSettings;
 use App\Tenancy\SchoolDatabaseManager;
 use App\Tenancy\Tasks\PrefixStorageTask;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
@@ -88,6 +90,9 @@ final class TestSchools
                     $tables,
                 )).' RESTART IDENTITY CASCADE');
             }
+
+            // Making the school current reads its settings (time zone) before the tables above were emptied.
+            Cache::store()->forget(DatabaseSchoolSettings::CACHE_KEY);
         });
 
         self::$storageRoots[] = PrefixStorageTask::schoolRoot($school->id);
