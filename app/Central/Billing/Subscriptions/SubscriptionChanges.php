@@ -220,6 +220,15 @@ final readonly class SubscriptionChanges
     }
 
     /**
+     * Stamps the last daily tick (D-231). `ticked_at` is bookkeeping, left out of the audit and the history.
+     */
+    public function markTicked(Subscription $subscription, CarbonImmutable $at): void
+    {
+        $subscription->ticked_at = $at;
+        $subscription->saveQuietly();
+    }
+
+    /**
      * @param  array{from_status?: SubscriptionStatus|null, to_status?: SubscriptionStatus|null, from_ends_on?: CarbonImmutable|null, to_ends_on?: CarbonImmutable|null, from_plan_id?: string|null, to_plan_id?: string|null, details?: array<string, mixed>}  $data
      */
     private function record(Subscription $subscription, SubscriptionEventType $type, ?string $reason, array $data): void
