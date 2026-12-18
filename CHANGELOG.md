@@ -31,6 +31,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - The Platform Admin home shows subscriptions and payments at a glance: subscriptions per status (each opening the
   filtered Langganan list), subscriptions ending in the next 14 days, schools held while a registration wave is
   open, payments waiting for review and the sum of payments confirmed this month.
+- Browser spec for the subscription payment round trip and the lapse steps (grace, read-only, suspended, activated).
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).

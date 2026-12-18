@@ -1,5 +1,31 @@
 # Next session
 
+**R9 paused — resume here first (session R9 hit its usage limit on 2026-12-19).** Branch `igi/vigilant-gauss-ij6dlk`,
+PR #109 (never merge it). Everything is committed and pushed: waves 1–3 (a1–a3, b1–b3, c1 home overview, c2 browser
+spec) are merged, `origin/main` (R11) is merged, and R11's `RegistrationGate` is bound to
+`SubscriptionRegistrationGate`. CI was green on c027e56. No worktrees or worker branches are left. To resume, start a
+session with: "Lanjutkan R9 dari catatan 'R9 paused' di docs/next-session.md. You are the COORDINATOR of this
+stage." and do, in order:
+1. Fix the flash bug: after a central billing action that calls `$school->execute()` (`BillingClock::today()`,
+   `BillingDocuments`, `ProofStorage`, `ReminderRecipients`), `App\Tenancy\Tasks\PrefixCacheTask` rebuilds the
+   session store on the way back to central, so the success toast ("Pembayaran diterima…", "Langganan … sudah aktif
+   lagi.") is written to a store that is never saved. Fix: when returning to central, put back the session store
+   the request started with. Add a feature test; then make `tests/Browser/specs/platform-billing.spec.ts` check
+   the toasts again (its comments mark where).
+2. Decide and fix: a payment confirmed during the trial extends `ends_on` by one period but the status stays
+   `trial` (`SubscriptionChanges::extendByPeriod()`). Proposed: move trial to active on a confirmed payment; add a
+   D-231 note, a test, and a spec check of the status.
+3. Wave-3 check: every R9 route and job has an isolation case (`tests/Isolation/RouteCoverage.php` R9 blocks,
+   `tests/Isolation/Billing*IsolationTest.php`).
+4. Full `composer test`, `composer test:isolation`, `composer lint`, `pnpm run build`, vitest, `pnpm run
+   test:browser -- --trace off`; merge `origin/main` again (keep every session's lines; locks never hand-merged);
+   `composer types`; push; `scripts/ci-wait.sh` in the background.
+5. Finish the docs: drop this paused block, adjust the R9 stage line and session log in `docs/progress.md`, then
+   update the PR #109 body (`docs/r9-pr-body.md` is the wave-1 draft: extend it from the R9 CHANGELOG lines, then
+   delete the file) with
+   `gh api -X PATCH repos/arumiforge/spmb/pulls/109 -F body=@…`, read it back, and tell the owner in short
+   Indonesian to remove the proxy footer by hand. Then stop.
+
 R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
 (R11 is done on PR #108; R9 and R10 each write their result block below when they finish). Next: **R12 ∥ R13** as
 two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
