@@ -63,7 +63,11 @@ describe('PageLayout', () => {
         const links = within(nav).getAllByRole('link');
         expect(links.map((link) => link.textContent)).toEqual(['Identitas', 'Kontak', 'Jadwal']);
         expect(links[0]).toHaveAttribute('href', '#identitas');
-        expect(within(links[1]).getByRole('img', { name: 'ada isian yang perlu diperbaiki' })).toBeInTheDocument();
+        expect(
+            within(within(nav).getByRole('link', { name: /Kontak/ })).getByRole('img', {
+                name: 'ada isian yang perlu diperbaiki',
+            }),
+        ).toBeInTheDocument();
         expect(rail().getByRole('button', { name: 'Simpan' })).toHaveAttribute('form', 'pengaturan');
         // The same list folds open above the content on smaller screens.
         expect(screen.getAllByRole('navigation', { name: 'Isi halaman' })).toHaveLength(2);

@@ -47,7 +47,9 @@ describe('Stepper', () => {
 
         const links = screen.getAllByRole('link');
         expect(links).toHaveLength(2);
-        await user.click(links[0]);
+        const [first] = links;
+        if (!first) throw new Error('no link');
+        await user.click(first);
         expect(onSelect).toHaveBeenCalledWith(0);
     });
 });
