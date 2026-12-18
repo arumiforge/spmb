@@ -29,6 +29,6 @@ final class EnsurePasswordChanged
             return $next($request);
         }
 
-        return redirect()->route('ganti-kata-sandi');
+        return to_route('ganti-kata-sandi');
     }
 }

@@ -6,6 +6,7 @@ namespace App\Auth\Http;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Passkeys\Support\WebAuthn;
 use Throwable;
@@ -19,18 +20,19 @@ final class PasskeyCredential
 {
     public static function fromRequest(Request $request): PublicKeyCredential
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'credential' => ['required', 'array'],
             'credential.id' => ['required', 'string'],
             'credential.rawId' => ['required', 'string'],
             'credential.type' => ['required', 'string', 'in:public-key'],
             'credential.response' => ['required', 'array'],
             'remember' => ['sometimes', 'boolean'],
-        ], [
-            'credential.*' => __('Akun.passkeyFailed'),
-            'credential.*.*' => __('Akun.passkeyFailed'),
-            'remember.*' => __('Akun.passkeyFailed'),
         ]);
+
+        // One plain message for any broken answer from the browser: the details mean nothing to the person.
+        if ($validator->fails()) {
+            throw ValidationException::withMessages(['credential' => __('Akun.passkeyFailed')]);
+        }
 
         try {
             $credential = WebAuthn::fromJson(json_encode($request->input('credential')) ?: '{}', PublicKeyCredential::class);

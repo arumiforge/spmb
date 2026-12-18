@@ -46,7 +46,8 @@ $signIn = static function (bool $named): void {
         $as(Route::get('atur-verifikasi/kode-cadangan', [TwoFactorSetupController::class, 'codes']), 'atur-verifikasi.kode-cadangan');
         $as(Route::post('profil/passkey/opsi', [PasskeyRegistrationController::class, 'options']), 'profil.passkey.opsi');
         $as(Route::post('profil/passkey', [PasskeyRegistrationController::class, 'store']), 'profil.passkey.simpan');
-        $as(Route::delete('profil/passkey/{passkey}', [PasskeyRegistrationController::class, 'destroy']), 'profil.passkey.hapus');
+        // `{id}`, not `{passkey}`: the package's global `passkey` binding would look in the wrong table on a school.
+        $as(Route::delete('profil/passkey/{id}', [PasskeyRegistrationController::class, 'destroy'])->whereNumber('id'), 'profil.passkey.hapus');
     });
 };
 

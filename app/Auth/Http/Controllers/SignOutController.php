@@ -29,6 +29,6 @@ final class SignOutController
         $request->session()->regenerateToken();
         Inertia::flash('message', __('Akun.signedOut'));
 
-        return redirect()->route('masuk');
+        return to_route('masuk');
     }
 }

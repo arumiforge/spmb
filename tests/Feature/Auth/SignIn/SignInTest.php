@@ -17,7 +17,7 @@ use Tests\Support\SignInSession as S;
  */
 beforeEach(function (): void {
     $this->withoutVite();
-    S::boot();
+    S::boot($this);
 });
 
 /** Where a signed-in account of `$kind` lands. */

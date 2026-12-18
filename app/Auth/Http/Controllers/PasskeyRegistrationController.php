@@ -30,7 +30,7 @@ final class PasskeyRegistrationController
 
     public function options(Request $request, GenerateRegistrationOptions $generate): JsonResponse
     {
-        $options = $generate(self::user());
+        $options = $generate($this->user());
         $request->session()->put(self::OPTIONS_KEY, WebAuthn::toJson($options));
 
         return response()->json(['options' => WebAuthn::toBrowserArray($options)]);
@@ -38,7 +38,7 @@ final class PasskeyRegistrationController
 
     public function store(Request $request, StorePasskey $store): JsonResponse
     {
-        $user = self::user();
+        $user = $this->user();
         $data = $request->validate(
             ['name' => ['required', 'string', 'max:100']],
             ['name.required' => __('Akun.passkeyNameRequired'), 'name.max' => __('Akun.passkeyNameTooLong')],
@@ -67,11 +67,10 @@ final class PasskeyRegistrationController
     /**
      * The passkey is looked up in the host's own table (school or central), and only among the account's passkeys.
      */
-    public function destroy(string $passkey, DeletePasskey $delete): RedirectResponse
+    public function destroy(string $id, DeletePasskey $delete): RedirectResponse
     {
-        $user = self::user();
-        $model = Passkeys::passkeyModel();
-        $passkey = ctype_digit($passkey) ? $model::query()->whereKey((int) $passkey)->first() : null;
+        $user = $this->user();
+        $passkey = Passkeys::passkeyModel()::query()->whereKey((int) $id)->first();
         abort_unless($passkey instanceof Passkey && $passkey->user()->is($user), 404);
 
         $delete($user, $passkey);
@@ -80,7 +79,7 @@ final class PasskeyRegistrationController
         return back();
     }
 
-    private static function user(): User|PlatformUser
+    private function user(): User|PlatformUser
     {
         $user = Accounts::current();
         abort_if($user === null, 403);

@@ -35,7 +35,7 @@ final class TwoFactorChallengeController
         $pending = PendingSignIn::get($request);
 
         if ($pending === null || PendingSignIn::expired($pending)) {
-            return self::cancel($request, $pending === null ? null : self::text('Akun.verifyExpired'));
+            return $this->cancel($request, $pending === null ? null : $this->text('Akun.verifyExpired'));
         }
 
         return Inertia::render('Auth/Verifikasi', [
@@ -49,13 +49,13 @@ final class TwoFactorChallengeController
         $pending = PendingSignIn::get($request);
 
         if ($pending === null || PendingSignIn::expired($pending)) {
-            return self::cancel($request, __('Akun.verifyExpired'));
+            return $this->cancel($request, __('Akun.verifyExpired'));
         }
 
         $user = Accounts::find($pending['id']);
 
         if ($user === null || ! $user->isActive() || ! Accounts::hasTwoFactor($user)) {
-            return self::cancel($request, __('Akun.verifyExpired'));
+            return $this->cancel($request, __('Akun.verifyExpired'));
         }
 
         $data = $request->validate(
@@ -63,19 +63,19 @@ final class TwoFactorChallengeController
             ['code.required' => __('Akun.verifyCodeRequired')],
         );
         $code = is_string($data['code']) ? $data['code'] : '';
-        $key = self::throttleKey($user);
+        $key = $this->throttleKey($user);
 
         if (RateLimiter::tooManyAttempts($key, self::ACCOUNT_MAX_ATTEMPTS)) {
-            return self::cancel($request, __('Akun.verifyThrottled', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]));
+            return $this->cancel($request, __('Akun.verifyThrottled', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]));
         }
 
-        $method = self::check($user, $code, $provider);
+        $method = $this->check($user, $code, $provider);
 
         if ($method === null) {
             RateLimiter::hit($key, self::ACCOUNT_DECAY_SECONDS);
 
             if (PendingSignIn::wrong($request) >= PendingSignIn::MAX_WRONG) {
-                return self::cancel($request, __('Akun.verifyTooManyAttempts'));
+                return $this->cancel($request, __('Akun.verifyTooManyAttempts'));
             }
 
             throw ValidationException::withMessages(['code' => __('Akun.verifyWrongCode')]);
@@ -90,7 +90,7 @@ final class TwoFactorChallengeController
      * Which kind of code was right (`kode_aplikasi` or `kode_cadangan`), or null. A recovery code is used up and
      * replaced by a new one; letter case and spaces do not matter.
      */
-    private static function check(User|PlatformUser $user, string $code, TwoFactorAuthenticationProvider $provider): ?string
+    private function check(User|PlatformUser $user, string $code, TwoFactorAuthenticationProvider $provider): ?string
     {
         $digits = preg_replace('/\s+/', '', $code) ?? '';
 
@@ -113,14 +113,14 @@ final class TwoFactorChallengeController
         return null;
     }
 
-    private static function text(string $key): string
+    private function text(string $key): string
     {
         $text = __($key);
 
         return is_string($text) ? $text : $key;
     }
 
-    private static function cancel(Request $request, ?string $message): RedirectResponse
+    private function cancel(Request $request, ?string $message): RedirectResponse
     {
         PendingSignIn::clear($request);
 
@@ -128,10 +128,10 @@ final class TwoFactorChallengeController
             Inertia::flash('error', $message);
         }
 
-        return redirect()->route('masuk');
+        return to_route('masuk');
     }
 
-    private static function throttleKey(User|PlatformUser $user): string
+    private function throttleKey(User|PlatformUser $user): string
     {
         $school = School::current();
 

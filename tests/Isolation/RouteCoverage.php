@@ -17,7 +17,7 @@ final class RouteCoverage
 {
     /** @var array<string, string> route => why it is central */
     public const array CENTRAL = [
-        'GET / @central' => 'platform landing page (central hosts only, middleware `central`)',
+        'GET / @central' => 'Platform Admin home, guests go to /masuk (central hosts only, middleware `central`)',
         'GET up' => 'health check, no data',
     ];
 
@@ -28,5 +28,37 @@ final class RouteCoverage
         'GET en' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET ar' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET demo/dasbor' => 'tests/Isolation/FrontendIsolationTest.php',
+        // Sign-in on school hosts and on the central host (D-206, D-207).
+        'GET masuk' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET masuk/verifikasi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/verifikasi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/passkey/opsi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/passkey' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST keluar' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET ganti-kata-sandi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST ganti-kata-sandi' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET atur-verifikasi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST atur-verifikasi' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET atur-verifikasi/kode-cadangan' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST profil/passkey/opsi' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST profil/passkey' => 'tests/Isolation/SignInIsolationTest.php',
+        'DELETE profil/passkey/{id}' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET dasbor' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET masuk @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET masuk/verifikasi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/verifikasi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/passkey/opsi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST masuk/passkey @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST keluar @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET ganti-kata-sandi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST ganti-kata-sandi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET atur-verifikasi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST atur-verifikasi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'GET atur-verifikasi/kode-cadangan @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST profil/passkey/opsi @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'POST profil/passkey @central' => 'tests/Isolation/SignInIsolationTest.php',
+        'DELETE profil/passkey/{id} @central' => 'tests/Isolation/SignInIsolationTest.php',
     ];
 }

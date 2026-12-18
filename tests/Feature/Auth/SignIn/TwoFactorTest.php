@@ -15,7 +15,7 @@ use Tests\TestCase;
  */
 beforeEach(function (): void {
     $this->withoutVite();
-    S::boot();
+    S::boot($this);
 });
 
 /** The page a fully signed-in account of `$kind` can open. */

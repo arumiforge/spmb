@@ -27,7 +27,7 @@ final class TwoFactorSetupController
 
     public function show(EnableTwoFactorAuthentication $enable): Response|RedirectResponse
     {
-        $user = self::user();
+        $user = $this->user();
 
         if (Accounts::hasTwoFactor($user)) {
             return redirect()->to(Accounts::home());
@@ -46,7 +46,7 @@ final class TwoFactorSetupController
 
     public function store(Request $request, TwoFactorAuthenticationProvider $provider): RedirectResponse
     {
-        $user = self::user();
+        $user = $this->user();
 
         if (Accounts::hasTwoFactor($user)) {
             return redirect()->to(Accounts::home());
@@ -67,7 +67,7 @@ final class TwoFactorSetupController
         $request->session()->put(self::CODES_KEY, true);
         Inertia::flash('message', __('Akun.tfEnabled'));
 
-        return redirect()->route('atur-verifikasi.kode-cadangan');
+        return to_route('atur-verifikasi.kode-cadangan');
     }
 
     /**
@@ -75,7 +75,7 @@ final class TwoFactorSetupController
      */
     public function codes(Request $request): Response|RedirectResponse
     {
-        $user = self::user();
+        $user = $this->user();
 
         if (! Accounts::hasTwoFactor($user) || $request->session()->pull(self::CODES_KEY) !== true) {
             return redirect()->to(Accounts::home());
@@ -87,7 +87,7 @@ final class TwoFactorSetupController
         ]);
     }
 
-    private static function user(): User|PlatformUser
+    private function user(): User|PlatformUser
     {
         $user = Accounts::current();
         abort_if($user === null, 403);

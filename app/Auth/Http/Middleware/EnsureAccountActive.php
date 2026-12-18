@@ -35,6 +35,6 @@ final class EnsureAccountActive
         $request->session()->regenerateToken();
         Inertia::flash('error', __('Akun.loginDeactivated'));
 
-        return redirect()->route('masuk');
+        return to_route('masuk');
     }
 }

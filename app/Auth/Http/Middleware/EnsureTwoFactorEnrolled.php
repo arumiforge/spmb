@@ -32,6 +32,6 @@ final class EnsureTwoFactorEnrolled
             return $next($request);
         }
 
-        return redirect()->route('atur-verifikasi');
+        return to_route('atur-verifikasi');
     }
 }

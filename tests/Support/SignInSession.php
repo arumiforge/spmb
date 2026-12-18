@@ -20,9 +20,15 @@ final class SignInSession
     /** Hosts the flows run on: a test school and the central host. */
     public const array HOSTS = ['school' => 'a.test', 'platform' => 'localhost'];
 
-    public static function boot(): void
+    /**
+     * Sessions live in Valkey so they survive the school switch between requests, and each test signs in from its
+     * own address: the route rate limits are counted per address in the shared cache and would otherwise add up
+     * across the tests of one process.
+     */
+    public static function boot(TestCase $test): void
     {
         config(['session.driver' => 'redis']);
+        $test->withServerVariables(['REMOTE_ADDR' => '10.'.random_int(0, 255).'.'.random_int(0, 255).'.'.random_int(1, 254)]);
     }
 
     /**
@@ -37,6 +43,7 @@ final class SignInSession
         $test->from($url);
         $response = match ($method) {
             'GET' => $test->get($url),
+            'JSON' => $test->withCredentials()->postJson($url, $data),
             'DELETE' => $test->delete($url, $data),
             default => $test->post($url, $data),
         };
@@ -55,6 +62,16 @@ final class SignInSession
     public static function post(TestCase $test, string $host, string $path, array $data = []): TestResponse
     {
         return self::send($test, 'POST', $host, $path, $data);
+    }
+
+    /**
+     * A POST as the browser's fetch() sends it (JSON in and out), with the session cookie.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function json(TestCase $test, string $host, string $path, array $data = []): TestResponse
+    {
+        return self::send($test, 'JSON', $host, $path, $data);
     }
 
     public static function get(TestCase $test, string $host, string $path): TestResponse

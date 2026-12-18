@@ -20,7 +20,7 @@ final class PlatformHomeController
         $user = Accounts::current();
 
         if ($user === null) {
-            return redirect()->route('masuk');
+            return to_route('masuk');
         }
 
         return Inertia::render('Platform/Beranda', [

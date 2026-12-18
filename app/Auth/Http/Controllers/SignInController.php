@@ -56,7 +56,7 @@ final class SignInController
         $login = is_string($data['login']) ? $data['login'] : '';
         $password = is_string($data['password']) ? $data['password'] : '';
         $remember = $request->boolean('remember');
-        $key = self::throttleKey($request, $login);
+        $key = $this->throttleKey($request, $login);
 
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             throw ValidationException::withMessages([
@@ -83,7 +83,7 @@ final class SignInController
             $request->session()->regenerate();
             PendingSignIn::start($request, $user, $remember);
 
-            return redirect()->route('masuk.verifikasi');
+            return to_route('masuk.verifikasi');
         }
 
         return self::complete($request, $user, $remember, 'kata_sandi');
@@ -102,7 +102,7 @@ final class SignInController
         return redirect()->intended(Accounts::home());
     }
 
-    private static function throttleKey(Request $request, string $login): string
+    private function throttleKey(Request $request, string $login): string
     {
         $school = School::current();
 
