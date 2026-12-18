@@ -1,7 +1,7 @@
 # Next session
 
 **R9 paused — resume here first (session R9 hit its usage limit on 2026-12-19).** Branch `igi/vigilant-gauss-ij6dlk`,
-PR #109 (never merge it). Everything is committed and pushed: waves 1–3 (a1–a3, b1–b3, c1 home overview, c2 browser
+PR #109 (never merge it). All committed and pushed: waves 1–3 (a1–a3, b1–b3, c1 home overview, c2 browser
 spec) are merged, `origin/main` (R11) is merged, and R11's `RegistrationGate` is bound to
 `SubscriptionRegistrationGate`. CI was green on c027e56. No worktrees or worker branches are left. To resume, start a
 session with: "Lanjutkan R9 dari catatan 'R9 paused' di docs/next-session.md. You are the COORDINATOR of this
