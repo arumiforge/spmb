@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
 use App\Central\Admins\AdminsServiceProvider;
+use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
@@ -28,4 +29,5 @@ return [
     SupportServiceProvider::class,
     ReferensiServiceProvider::class,
     AdminsServiceProvider::class,
+    SchoolsServiceProvider::class,
 ];

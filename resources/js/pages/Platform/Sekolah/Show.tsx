@@ -1,0 +1,127 @@
+import { usePage, usePoll } from '@inertiajs/react';
+import { useEffect, type ReactNode } from 'react';
+
+import { StatusBadge } from '@/components/spmb';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AdminLayout from '@/layouts/AdminLayout';
+import { useT } from '@/lib/i18n';
+import { formatDate } from '@/lib/locale';
+import type { SharedProps } from '@/types';
+
+import { Checklist } from './components/Checklist';
+import { ProvisioningLog } from './components/ProvisioningLog';
+import { StatusActions } from './components/StatusActions';
+import { TempPassword } from './components/TempPassword';
+import { schoolTone } from './status';
+import { temporaryPasswordFrom } from './temporary-password';
+import type { ShowProps } from './types';
+
+const DOMAIN_TONE = { pending: 'neutral', ok: 'success', failed: 'danger' } as const;
+
+/**
+ * One school (`/sekolah/{slug}`): its central data and domains, the D-203 checklist, the provisioning log (reloaded
+ * every 2 s while the run is open) and the status actions. Nothing from the school's own database is shown.
+ */
+export default function Show() {
+    const page = usePage<SharedProps & ShowProps>();
+    const { school, checklist, run, abilities } = page.props;
+    const t = useT();
+    const temporaryPassword = temporaryPasswordFrom(page.flash);
+    const open = run?.open ?? false;
+
+    const { start, stop } = usePoll(2000, { only: ['school', 'checklist', 'run', 'abilities'] }, { autoStart: false });
+    useEffect(() => {
+        if (open) start();
+        else stop();
+
+        return stop;
+    }, [open, start, stop]);
+
+    const row = (label: string, value: ReactNode) => (
+        <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+            <dt className="text-sm text-muted-foreground sm:w-32">{label}</dt>
+            <dd className="min-w-0 break-words">{value}</dd>
+        </div>
+    );
+
+    return (
+        <div className="flex flex-col gap-6">
+            {temporaryPassword && <TempPassword key={temporaryPassword.password} value={temporaryPassword} />}
+
+            <div className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex flex-wrap items-center gap-2">
+                            {t('PlatformSekolah.show.identity')}
+                            <StatusBadge
+                                group="school"
+                                status={school.status}
+                                tone={schoolTone[school.status]}
+                                label={t(`PlatformSekolah.status.${school.status}`)}
+                            />
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <dl className="flex flex-col gap-3">
+                            {row(t('PlatformSekolah.show.slug'), <span className="font-mono">{school.slug}</span>)}
+                            {row(
+                                t('PlatformSekolah.show.database'),
+                                <span className="font-mono">{school.database}</span>,
+                            )}
+                            {row(t('PlatformSekolah.show.plan'), school.plan ?? t('PlatformSekolah.list.noPlan'))}
+                            {school.createdAt &&
+                                row(
+                                    t('PlatformSekolah.show.created'),
+                                    <time dateTime={school.createdAt}>
+                                        {formatDate(school.createdAt, 'id', {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short',
+                                        })}
+                                    </time>,
+                                )}
+                        </dl>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('PlatformSekolah.show.domains')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {school.domains.length === 0 ? (
+                            <p className="text-muted-foreground">{t('PlatformSekolah.list.noDomain')}</p>
+                        ) : (
+                            <ul className="flex flex-col gap-2">
+                                {school.domains.map((domain) => (
+                                    <li key={domain.host} className="flex flex-wrap items-center gap-2">
+                                        <span className="font-mono text-sm">{domain.host}</span>
+                                        {domain.primary && (
+                                            <StatusBadge
+                                                group="domain"
+                                                status="primary"
+                                                tone="info"
+                                                label={t('PlatformSekolah.show.primary')}
+                                            />
+                                        )}
+                                        <StatusBadge
+                                            group="domain"
+                                            status={domain.status}
+                                            tone={DOMAIN_TONE[domain.status]}
+                                            label={t(`PlatformSekolah.show.domainStatus.${domain.status}`)}
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
+
+            <Checklist items={checklist} />
+            {run && <ProvisioningLog run={run} slug={school.slug} />}
+            <StatusActions school={school} abilities={abilities} />
+        </div>
+    );
+}
+
+Show.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
