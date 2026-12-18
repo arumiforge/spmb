@@ -1364,6 +1364,14 @@ Decision:
 - Staff manage the school's list on `/admin/referensi/sekolah` with the module permission `referensi.kelola`
   (route middleware `can:referensi.kelola`; R5's roles grant it). The Referensi module is switchable and on by
   default.
+- Platform Admin page `GET /referensi` (`platform.referensi.index`) on the central hosts only, read-only: dataset
+  versions, counts per region level and school level (inactive schools counted), region and reference school search
+  (`ReferenceSchoolSearch`, reference rows only, inactive included), import steps. Counts are cached 600 s in the
+  central cache under a key derived from `reference_versions`, so an import gives a new key. Module routes for central
+  hosts are registered in a `booting` callback, once per central host, before the school routes; only the first
+  host's route is named so `route:cache` accepts it. Until R5's platform login, `EnsurePlatformAdmin` answers 404
+  unless a `platform` guard exists and is signed in (404, not 403, as on school hosts); R5 replaces it with its
+  platform middleware and permission.
 
 ## D-213 — Guest audit actor (2026-12-18)
 Status: accepted (stage R6). Closes an open point of D-184 (audit log).
