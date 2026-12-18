@@ -28,5 +28,8 @@ final class RouteCoverage
         'GET en' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET ar' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET demo/dasbor' => 'tests/Isolation/FrontendIsolationTest.php',
+        'GET sekolah-asal/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/daftar' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
     ];
 }
