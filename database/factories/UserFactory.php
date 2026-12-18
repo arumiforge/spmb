@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
-use Laravel\Fortify\RecoveryCode;
 
 /**
  * Staff accounts of the current school (tests and demo data). Default password: `password`.
@@ -86,7 +85,7 @@ class UserFactory extends Factory
      */
     public static function twoFactorColumns(string $secret): array
     {
-        $codes = array_map(static fn (int $index): string => 'code-'.$index, range(1, 8));
+        $codes = self::recoveryCodes();
 
         return [
             'two_factor_secret' => Fortify::currentEncrypter()->encrypt($secret),
@@ -96,12 +95,12 @@ class UserFactory extends Factory
     }
 
     /**
-     * Random recovery codes in Fortify's format (for code that needs real ones).
+     * The recovery codes the twoFactor() state stores (in Fortify's format), for tests that sign in with one.
      *
      * @return list<string>
      */
     public static function recoveryCodes(): array
     {
-        return array_map(RecoveryCode::generate(...), range(1, 8));
+        return array_map(static fn (int $index): string => sprintf('kode%06d-test%06d', $index, $index), range(1, 8));
     }
 }
