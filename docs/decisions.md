@@ -1308,3 +1308,66 @@ Decision:
   driver's payload, writes the PDF as base64 into the page, `--dump-dom` prints it and pdftotext checks the text.
   `compose.dev.yaml` has the same Gotenberg service.
 - A fake driver (`FakePdfDriver::bind(failing: …)`) tests the fallback chain without engines.
+
+## D-206 — Sign-in stack and the two guards (2026-12-18)
+Status: accepted (stage R5). Refines D-021, D-024, D-167 and plan §2.1 step 6.
+Decision:
+- Laravel Fortify 1.45 for every sign-in flow, with its first-party passkeys (`laravel/passkeys`, WebAuthn); no
+  other auth package. spatie/laravel-permission for school roles (D-208).
+- Two guards: `web` (school staff, `users` on the `tenant` connection, school hosts only) and `platform` (Platform
+  Admin, `platform_users` on the `central` connection, central hosts only). An `AuthContext` middleware chooses the
+  guard from the host on every request (`Auth::shouldUse`, Fortify guard and password broker, passkey user and
+  passkey models, relying party id = the current host, allowed origin = the current origin), so the audit resolver
+  and every check use the right guard. Session cookies are host-only, so a session never crosses schools or the
+  central host; a school route ignores a `platform` session and the reverse.
+- One sign-in field accepts email or username (`username`: lower case letters, digits, dot, hyphen, underscore,
+  3–32 characters, unique per school). A deactivated account gets a friendly refusal; sign-in and the two-step code
+  are rate limited (D-023).
+- Platform Admins: all equal for now (no platform roles); created by `spmb:platform:admin` (temporary password shown
+  once) or by another Platform Admin; two-step verification is always required for them; passkeys allowed.
+
+## D-207 — Temporary passwords, two-step verification and passkeys (2026-12-18)
+Status: accepted (stage R5). Refines D-021, D-022, D-024.
+Decision:
+- A new account or an admin reset gets a random temporary password (shown once, never emailed) and
+  `password_change_required`; until the user picks a new one every page sends them to "Ganti kata sandi". The user
+  changes their own password in Profil (current password required).
+- Two-step verification is Fortify's TOTP with confirmation and eight recovery codes shown once (regenerating shows
+  new ones). Five wrong codes in one sign-in cancel it and send the user back to the sign-in page. Members of the
+  roles in `security.two_factor_required_roles` (school) and every Platform Admin are sent to setup until it is on
+  and cannot switch it off; an admin with `pengguna.edit` can switch off another user's two-step verification when
+  phone and codes are lost (audited).
+- Passkeys are optional, added and removed in Profil (name, last used). Signing in with a passkey requires user
+  verification and counts as both steps; it still respects deactivation and a forced password change.
+
+## D-208 — School roles from code, permissions per school (2026-12-18)
+Status: accepted (stage R5). Refines D-130, D-145, D-167, D-185.
+Decision:
+- The roles of D-130 (Super Admin, Admin Sekolah, Panitia, Bendahara, Pimpinan, Petugas Perlengkapan, Petugas Tes)
+  and their permissions are a catalogue in code (`App\Auth\Roles\SchoolRoles`), written into each school database
+  (laravel-permission tables on the `tenant` connection) at school creation and by `spmb:roles:sync`; the
+  permission cache is per school. Every permission key comes from `PermissionRegistry`; `wawancara.*` is never in a
+  role (granted per user). No role editor yet; checks are always by permission, never by role name.
+- A module's routes check its own permissions; a permission of a switched-off module grants nothing.
+- Rules of D-021/D-145 are enforced in policies: only `pengguna.kelola-admin` manages Super Admin accounts and the
+  role; nobody deactivates themselves or changes their own roles; the last active Super Admin cannot be demoted or
+  deactivated; deactivation keeps the data and can be undone; no hard delete of staff. Staff accounts count against
+  `plan.staff_accounts` (support users do not).
+
+## D-209 — Support access (2026-12-18)
+Status: accepted (stage R5). Implements D-167.
+Decision:
+- The school's Super Admin (`sistem.keamanan`) switches on support access with an end time (at most
+  `platform.support.max_grant_days`) and a role whose permissions support gets (default Admin Sekolah; never
+  `wawancara.*`), only when `plan.support_access` allows it. The grant lives in central `support_grants` and mirrors
+  `support.access.enabled/until` in the school settings. Switching it off or reaching the end time ends the grant.
+- The platform panel's "Akses dukungan" lists active grants; "Masuk" creates a one-time hand-over (random token,
+  stored hashed, bound to the Platform Admin and the school, valid `platform.support.handover_seconds`) and redirects
+  to a temporary signed URL on the school's primary domain. The school route consumes the token atomically and signs
+  in a hidden support user of that school (one per Platform Admin, no password, not in user lists or staff counts)
+  with the grant's role, marking the session with a `support_sessions` row.
+- Every request of a support session re-checks the grant and the session; an ended grant or session signs it out.
+  Pages show a "Mode bantuan" banner. Every change is audited with the Platform Admin as actor and the support
+  session id (`AuditActor::platformUser(..., supportSessionId)`), in the school's audit log; start and end are also
+  in the central audit log. The school sees active and past support sessions and can end them.
+- Without an active grant a Platform Admin gets nothing from any school route (isolation suite).
