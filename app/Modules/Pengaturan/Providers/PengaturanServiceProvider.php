@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Pengaturan\Providers;
 
 use App\Modules\Pengaturan\Http\Controllers\AsetMerekController;
+use App\Modules\Pengaturan\Presets\AcademicYearsSection;
+use App\Modules\Pengaturan\Presets\ClassesSection;
+use App\Modules\Pengaturan\Presets\DocumentTypesSection;
+use App\Modules\Pengaturan\Presets\StatementsSection;
+use App\Modules\Pengaturan\Presets\WavesSection;
 use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
+use App\Platform\Presets\PresetSections;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -91,5 +97,16 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
                 }
             }
         });
+    }
+
+    /**
+     * Preset sections of the R8 tables (D-225): academic years, classes with their statements, statements for every
+     * class, waves and document types.
+     */
+    public function boot(PresetSections $sections): void
+    {
+        foreach ([AcademicYearsSection::class, ClassesSection::class, StatementsSection::class, WavesSection::class, DocumentTypesSection::class] as $section) {
+            $sections->register($this->app->make($section));
+        }
     }
 }

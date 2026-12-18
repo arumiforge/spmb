@@ -72,7 +72,10 @@ it('builds a preset from a client folder', function (): void {
         ->and($documents['akta']['is_required'])->toBeFalse()
         ->and($documents['akta']['name'])->toBe(collect($standard->section('document_types'))->firstWhere('code', 'akta')['name'])
         ->and($documents['akta']['sort_order'])->toBe(1)
-        ->and($documents['piagam'])->toBe(['code' => 'piagam', 'name' => 'Piagam lomba', 'kind' => 'upload', 'sort_order' => 9, 'is_active' => true])
+        ->and($documents['piagam'])->toBe([
+            'code' => 'piagam', 'name' => 'Piagam lomba', 'kind' => 'upload', 'due_self' => 'registration', 'due_assisted' => 'registration',
+            'max_size_kb' => 2048, 'extensions' => 'jpg,png,pdf', 'sort_order' => 9, 'is_active' => true,
+        ])
         ->and($preset['form'])->toBe('standard')
         ->and($preset['flows'])->toBe('standard')
         ->and(json_encode($preset))->not->toContain('_catatan', 'abaikan');
@@ -134,6 +137,6 @@ it('names the file and the key of a client folder it cannot read', function (arr
         ->assertFailed();
 })->with([
     'unknown key' => [['murid' => []], 'key [murid]: unknown key'],
-    'unknown document type without a name' => [['documentTypes' => [['code' => 'piagam']]], 'key [documentTypes.0]: document type [piagam] is not in the standard list'],
+    'unknown document type without its fields' => [['documentTypes' => [['code' => 'piagam', 'name' => 'Piagam']]], 'key [documentTypes.0]: document type [piagam] is not in the standard list of the umum preset; give it kind, due_self, due_assisted, max_size_kb, extensions.'],
     'unknown number scope' => [['registration' => ['numberScope' => 'bulan']], 'key [registration.numberScope]'],
 ]);
