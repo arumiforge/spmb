@@ -35,6 +35,7 @@ export const MENU_ICONS: Record<string, IconName> = {
     megaphone: 'megaphone-01',
     'message-circle-question-mark': 'message-question',
     'circle-help': 'help-circle',
+    'life-buoy': 'user-switch',
     plus: 'add-01',
     school: 'school',
     server: 'computer',

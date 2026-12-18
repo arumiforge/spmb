@@ -23,7 +23,11 @@ use Laravel\Fortify\Fortify;
  */
 final class TwoFactorSetupController
 {
-    private const string CODES_KEY = 'auth.recovery_codes_once';
+    /**
+     * Session flag: the recovery codes may be shown once. `true` after turning it on; the path to go back to after new
+     * codes were made on the Profil page.
+     */
+    public const string CODES_KEY = 'auth.recovery_codes_once';
 
     public function show(EnableTwoFactorAuthentication $enable): Response|RedirectResponse
     {
@@ -71,26 +75,35 @@ final class TwoFactorSetupController
     }
 
     /**
-     * The recovery codes, shown once right after two-step verification was turned on.
+     * The recovery codes, shown once right after two-step verification was turned on or new codes were made on the
+     * Profil page.
      */
     public function codes(Request $request): Response|RedirectResponse
     {
         $user = $this->user();
 
-        if (! Accounts::hasTwoFactor($user) || $request->session()->pull(self::CODES_KEY) !== true) {
+        $once = $request->session()->pull(self::CODES_KEY);
+
+        if (! Accounts::hasTwoFactor($user) || ($once !== true && ! is_string($once))) {
             return redirect()->to(Accounts::home());
         }
 
+        // A local path set by the page that asked for the codes (the Profil page), else the home page.
+        $local = is_string($once) && str_starts_with($once, '/') && ! str_starts_with($once, '//');
+
         return Inertia::render('Auth/KodeCadangan', [
             'codes' => array_values(array_filter($user->recoveryCodes(), is_string(...))),
-            'urls' => ['done' => Accounts::home()],
+            'urls' => ['done' => $local ? url($once) : Accounts::home()],
         ]);
     }
 
+    /**
+     * The signed-in account; never the hidden support user (D-209), whose sign-in belongs to nobody.
+     */
     private function user(): User|PlatformUser
     {
         $user = Accounts::current();
-        abort_if($user === null, 403);
+        abort_if($user === null || Accounts::isSupport($user), 403);
 
         return $user;
     }

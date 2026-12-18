@@ -87,5 +87,16 @@ final class RouteCoverage
         'POST profil/passkey/opsi @central' => 'tests/Isolation/SignInIsolationTest.php',
         'POST profil/passkey @central' => 'tests/Isolation/SignInIsolationTest.php',
         'DELETE profil/passkey/{id} @central' => 'tests/Isolation/SignInIsolationTest.php',
+        // R5 Profil: the own-account page on school hosts and on the central host (app/Modules/Profil).
+        'GET profil' => 'tests/Isolation/ProfilIsolationTest.php',
+        'PUT profil' => 'tests/Isolation/ProfilIsolationTest.php',
+        'PUT profil/kata-sandi' => 'tests/Isolation/ProfilIsolationTest.php',
+        'POST profil/verifikasi/kode-cadangan' => 'tests/Isolation/ProfilIsolationTest.php',
+        'DELETE profil/verifikasi' => 'tests/Isolation/ProfilIsolationTest.php',
+        'GET profil @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        'PUT profil @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        'PUT profil/kata-sandi @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
     ];
 }

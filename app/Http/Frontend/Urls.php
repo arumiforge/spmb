@@ -21,8 +21,8 @@ final class Urls
         return new UrlsData(
             home: self::named(PublicRoute::name(PublicRoute::HOME, Locales::current()), '/'),
             dashboard: self::named('dasbor', '/'),
-            profile: self::named('profil'),
-            password: self::named('profil.kata-sandi'),
+            profile: self::named('profil', '/profil'),
+            password: self::named('profil', '/profil').'#kata-sandi',
             login: self::named('masuk', '/masuk'),
             logout: self::named('keluar', '/keluar'),
             guide: self::named('panduan', self::GUIDE),
