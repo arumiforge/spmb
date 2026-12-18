@@ -58,6 +58,56 @@ declare namespace App {
             };
         }
     }
+    namespace Modules {
+        namespace Referensi {
+            namespace Data {
+                export type OptionData = {
+                    value: string;
+                    label: string;
+                };
+                export type OriginSchoolData = {
+                    id: number;
+                    name: string;
+                    npsn: string | null;
+                    level: 'sd' | 'mi' | 'sdlb' | 'paket_a' | 'lainnya';
+                    levelLabel: string;
+                    status: 'negeri' | 'swasta' | null;
+                    statusLabel: string | null;
+                    provinceCode: string | null;
+                    regencyCode: string | null;
+                    districtCode: string | null;
+                    villageCode: string | null;
+                    provinceName: string | null;
+                    regencyName: string | null;
+                    districtName: string | null;
+                    villageName: string | null;
+                    isActive: boolean;
+                };
+                export type OriginSchoolInput = {
+                    name: string;
+                    npsn: string | null;
+                    level: App.Modules.Referensi.Enums.SchoolLevel;
+                    status: App.Modules.Referensi.Enums.SchoolStatus | null;
+                    region: App.Modules.Referensi.Data.RegionPathData;
+                };
+                export type RegionPathData = {
+                    provinceCode: string;
+                    provinceName: string;
+                    regencyCode: string;
+                    regencyName: string;
+                    districtCode: string;
+                    districtName: string;
+                    villageCode: string | null;
+                    villageName: string | null;
+                };
+            }
+            namespace Enums {
+                export type RegionLevel = 1 | 2 | 3 | 4;
+                export type SchoolLevel = 'sd' | 'mi' | 'sdlb' | 'paket_a' | 'lainnya';
+                export type SchoolStatus = 'negeri' | 'swasta';
+            }
+        }
+    }
 }
 declare namespace Illuminate {
     export type CursorPaginator<TKey, TValue> = {
