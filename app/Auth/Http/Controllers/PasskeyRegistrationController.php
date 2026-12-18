@@ -22,7 +22,8 @@ use Laravel\Passkeys\Support\WebAuthn;
 use Webauthn\PublicKeyCredentialCreationOptions;
 
 /**
- * Adding and removing the signed-in account's passkeys (D-207). The profile page (a later stage) calls these.
+ * Adding and removing the signed-in account's passkeys (D-207), called by the Profil page (app/Modules/Profil). The
+ * hidden support user (D-209) gets no passkeys: its sign-in goes through a support grant only.
  */
 final class PasskeyRegistrationController
 {
@@ -82,7 +83,7 @@ final class PasskeyRegistrationController
     private function user(): User|PlatformUser
     {
         $user = Accounts::current();
-        abort_if($user === null, 403);
+        abort_if($user === null || Accounts::isSupport($user), 403);
 
         return $user;
     }

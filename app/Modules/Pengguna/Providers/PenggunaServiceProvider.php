@@ -54,6 +54,8 @@ final class PenggunaServiceProvider extends ModuleServiceProvider
         return [
             new MenuItem('pengguna', 'Pengguna', route: 'pengguna.index', permission: 'pengguna.view', icon: 'users', group: 'pengaturan', order: 20),
             new MenuItem('keamanan', 'Keamanan', route: 'pengguna.keamanan', permission: 'sistem.keamanan', icon: 'shield', group: 'pengaturan', order: 30),
+            // The support access page (app/Central/Support/routes.php) sits under Keamanan; its own entry makes it easy to find.
+            new MenuItem('akses-dukungan', 'Akses dukungan', route: 'dukungan.akses', permission: 'sistem.keamanan', icon: 'life-buoy', group: 'pengaturan', order: 35),
         ];
     }
 

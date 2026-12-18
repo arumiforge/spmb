@@ -10,6 +10,9 @@ use App\Auth\Http\Controllers\SignInController;
 use App\Auth\Http\Controllers\SignOutController;
 use App\Auth\Http\Controllers\TwoFactorChallengeController;
 use App\Auth\Http\Controllers\TwoFactorSetupController;
+use App\Modules\Profil\Http\Controllers\PasswordController as ProfilePasswordController;
+use App\Modules\Profil\Http\Controllers\ProfileController;
+use App\Modules\Profil\Http\Controllers\TwoFactorController as ProfileTwoFactorController;
 use App\Tenancy\DomainSchoolFinder;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +26,10 @@ use Illuminate\Support\Facades\Route;
  * copies (which answer 404 there through `school`). Only the school copies are named: route('masuk') etc. build a
  * URL on the current host, so they serve both hosts; central route names would repeat per host and break
  * `route:cache`. Every route has an isolation case (tests/Isolation/RouteCoverage.php).
+ *
+ * The own-account page "Profil saya" (`/profil`) is the core module Profil (app/Modules/Profil). Its routes sit
+ * here rather than in the module's routes(), because module routes load on school hosts only and Platform Admins
+ * need the same page on the central host; see App\Modules\Profil\Providers\ProfilServiceProvider.
  */
 
 $signIn = static function (bool $named): void {
@@ -48,6 +55,15 @@ $signIn = static function (bool $named): void {
         $as(Route::post('profil/passkey', [PasskeyRegistrationController::class, 'store']), 'profil.passkey.simpan');
         // `{id}`, not `{passkey}`: the package's global `passkey` binding would look in the wrong table on a school.
         $as(Route::delete('profil/passkey/{id}', [PasskeyRegistrationController::class, 'destroy'])->whereNumber('id'), 'profil.passkey.hapus');
+
+        // Profil (app/Modules/Profil): the page, the name, the password and two-step verification.
+        Route::middleware('lang:Profil')->group(function () use ($as): void {
+            $as(Route::get('profil', [ProfileController::class, 'show']), 'profil');
+            $as(Route::put('profil', [ProfileController::class, 'update']), 'profil.simpan');
+            $as(Route::put('profil/kata-sandi', [ProfilePasswordController::class, 'update'])->middleware('throttle:10,1'), 'profil.kata-sandi.simpan');
+            $as(Route::post('profil/verifikasi/kode-cadangan', [ProfileTwoFactorController::class, 'regenerate'])->middleware('throttle:10,1'), 'profil.verifikasi.kode-cadangan');
+            $as(Route::delete('profil/verifikasi', [ProfileTwoFactorController::class, 'destroy'])->middleware('throttle:10,1'), 'profil.verifikasi.hapus');
+        });
     });
 };
 

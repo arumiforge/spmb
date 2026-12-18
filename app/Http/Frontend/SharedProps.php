@@ -153,10 +153,20 @@ final class SharedProps
         $menu = [];
 
         foreach ($groups as $group => $items) {
-            $menu[] = new MenuGroupData(label: $group === 'utama' ? '' : Str::headline($group), items: $items);
+            $menu[] = new MenuGroupData(label: $group === 'utama' ? '' : self::groupLabel($group), items: $items);
         }
 
         return $menu;
+    }
+
+    /**
+     * The heading of a menu group: `App.menuGroups.<group>`, or the key in words for a group without a line yet.
+     */
+    private static function groupLabel(string $group): string
+    {
+        $label = __('App.menuGroups.'.$group);
+
+        return is_string($label) && $label !== 'App.menuGroups.'.$group ? $label : Str::headline($group);
     }
 
     public static function school(): SchoolData
