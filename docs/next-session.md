@@ -1,52 +1,86 @@
 # Next session
 
-Stage R1 is merged into `main`; three coordinator sessions may run **in parallel** (D-173):
-**R2** (platform core backend), **R3** (frontend foundation) and **R4** (PDF service). S1 (server pre-flight,
-read-only) can run at any time with its earlier prompt (it owns D-180…D-182, `docs/servers.md`,
-`scripts/server-preflight.sh`). Paste one block per new session; each does its own stage and stops (D-138). R2 (PR #100) and R4
-(PR #101, merged) are done; their results are below. R3 follows the coordinator form of `docs/coordination.md`
-(wave 0 by the coordinator, then waves of sub-agents with disjoint files).
-Shared docs (progress, CHANGELOG, decisions): merge `origin/main` before the last push and keep every session's lines.
-Lock files: never hand-merge; after merging `origin/main`, regenerate (`composer update --lock`, `pnpm install`).
-Round 5 (2026-12-18) used D-198…D-200: D-201 and D-202 were used too, round 6 used D-203…D-205 (reuse of the previous system); the next free
-number after R4's range is D-206. Every session: coordinator
-under 200K tokens, sub-agents (`worker` agent) under 150K, chat replies to the owner in short Indonesian (D-200).
-S1 also reads `docs/reference/app-on-sigrak-servers.md` (SIGRAK's server guide, D-199: ports from the top of
-8100–8199, `/opt/apps/PORTS`, SIGRAK's ops panels); S2 builds compose, `deploy.sh`, backups, `check-app` and
-monitoring (D-198) from it.
+R1, R3 (PR #99) and R4 (PR #101) are merged; R2 (PR #100) is done and waits for the owner's merge. Start the next
+three coordinator sessions **in parallel** (D-173) once PR #100 is merged: **R5** (auth and accounts), **R6**
+(Referensi) and **S2** (staging stack). Paste one block per new session; each does its own stage and stops (D-138).
+S1 (server pre-flight, read-only; D-180…D-182) can still run whenever the owner can run the server commands; S2
+does not need S1 for its files, only for the first staging deploy.
+Free D-numbers: R5 D-206…D-210, R6 D-211…D-214, S2 D-215…D-218; the next free number after that is D-219.
+Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
+session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
+scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Every session: coordinator under 200K
+tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat
+replies to the owner in short Indonesian (D-200). The last of R5/R6/S2 to finish writes the R7 ∥ R8 prompts here
+(plan §13) with D-numbers from D-219.
 
 ```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.
-Stage: rewrite R3 — frontend foundation (docs/rewrite-plan.md §13 row R3; §2.6, §8; D-109, D-136, D-142, D-175).
-Base: origin/main. Own branch; push after the first commit, open the PR into main, never merge it.
-PARALLEL RUN with R2 and R4. You own D-188…D-192, migrations 2027_01_03_HHMMSS (if any), and: resources/js,
-resources/css, resources/views, resources/img, public/assets, resources/icons.json, vite.config.ts, tsconfig*,
-eslint/prettier/vitest configs, package.json/pnpm-lock.yaml (pnpm only; R4 adds only its PDF packages),
-app/Http/Middleware/HandleInertiaRequests.php, bootstrap/app.php, lang/, SetLocaleAndTimezoneTask. Not composer
-files except inertiajs/inertia-laravel, laravel/wayfinder, spatie/laravel-data + typescript-transformer: ask R2's
-PR to carry them, or add them and regenerate composer.lock after merging origin/main.
-Scope: Vite 8, Tailwind v4 theme, shadcn kits + Hugeicons from pro/ (adapted, D-136), layouts, art and icons copied
-from the react branch, Inertia 3 + SSR entry (Node 26) and an ssr service in compose.dev.yaml, Wayfinder (wrapped),
-laravel-data → TypeScript, i18n ID/EN/AR + RTL, error pages with "Baca Panduan", DataTable card layout on phones,
-ESLint/Prettier/Vitest; rewrite the spmb-ui skill.
-Done when: a demo public page (SSR, three languages) and a demo admin page render on a demo school host; Vitest +
-typecheck + build green; CI green (add js lint/test steps through R2's coordinator or in your own ci.yml lines).
-Then: progress, CHANGELOG, decisions, next-session lines for R3, commit as Arumi Studios, push, ci-wait, stop.
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: rewrite R5 — auth and accounts (docs/rewrite-plan.md §13 row R5; D-021, D-024, D-130, D-145; R2 APIs below).
+Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
+(ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R6 and S2. You own D-206…D-210, migrations 2027_01_05_HHMMSS, and: app/Modules/{Pengguna,Profil},
+app/Auth, app/Central/Support, app/Central/Models/PlatformUser.php, config/fortify.php, the auth routes and pages,
+lang/<locale>/{Auth,Pengguna,Profil}.php, tests for those; you may add laravel/fortify and a passkey package
+(MIT/BSD/Apache/ISC only; THIRD_PARTY_NOTICES.md) to composer.json. Do not edit app/Modules/Referensi,
+database/reference (R6), deploy/, docker/, Dockerfile (S2).
+Scope: Fortify (email or username, 2FA with recovery codes, forced password change), passkeys, the roles of D-130
+per school as permissions in the module registry, Pengguna + Profil pages (kits and layouts from R3), platform guard
+and platform admins, support access (grant, signed hand-over, marked sessions, audit). Also the open points that
+fall to R5: PlatformUser implements ProvidesAuditActor; bind App\Pdf\Contracts\EngineSettings to SchoolSettings and
+PlanLimits (D-194 keys); replace R3's `R2:` stubs (languages, branding, timezone, features) with the settings store
+and ModuleManager; an X-Request-Id middleware for the audit resolver. Platform Admin sees no children's data
+without a support grant; never hard-code a school; no client preset content (R8).
+Done when: browser tests for sign-in, 2FA, passkey (virtual authenticator) and support hand-over; isolation cases
+for both guards and every new route; composer test, test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, the R5 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
+to remove the proxy footer by hand. Then stop.
 ```
 
 ```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the coordinator of this stage.
-Stage: rewrite R4 — PDF service (docs/rewrite-plan.md §13 row R4; §2.7; D-164 mPDF, D-170, D-179).
-Base: origin/main. Own branch; push after the first commit, open the PR into main, never merge it.
-PARALLEL RUN with R2 and R3. You own D-193…D-197, migrations 2027_01_04_HHMMSS, and: app/Pdf, resources/pdf,
-resources/js/pdf, tests/Feature/Pdf; you may add ONLY mpdf/mpdf to composer.json and pdfmake, html-to-pdfmake,
-pdfjs-dist to package.json (regenerate locks after merging origin/main), a gotenberg service in compose.dev.yaml
-and in .github/workflows/ci.yml (GOTENBERG_VERSION from stack.env). THIRD_PARTY_NOTICES.md: your packages.
-Scope: PdfRenderer, Gotenberg/mPDF/browser (pdfmake) drivers, CSS-subset base, fallback chain, engine resolver
-(setting stub until R2's settings land), pdf_archive (SHA-256), test harness with a pdftotext check.
-Done when: a sample document renders on all three engines (text check), fallback test green; CI green.
-Then: progress, CHANGELOG, decisions, next-session lines for R4, commit as Arumi Studios, push, ci-wait, stop.
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: rewrite R6 — Referensi (docs/rewrite-plan.md §13 row R6; reference DB of D-164; R2 APIs below).
+Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
+(ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R5 and S2. You own D-211…D-214, migrations 2027_01_06_HHMMSS (reference and tenant), and:
+app/Modules/Referensi, database/reference, lang/<locale>/Referensi.php, tests for those. Do not edit app/Auth,
+app/Modules/{Pengguna,Profil}, app/Central/Support (R5), deploy/, docker/, Dockerfile (S2). If you need a
+permission check before R5 lands, gate through the module permissions in the registry, not a role name.
+Scope: reference DB import of regions and SD/MI from the bundled lists (old lists on the `react` branch), search
+endpoints with pg_trgm, local origin schools per school (tenant), Referensi pages (platform: reference data;
+school: its local list) with R3's kits. Decide the guest actor for public lookups (`AuditActorType::Guest` or
+`system('guest')`, open point from R2) and the `pdf_archive.created_by` convention (R4 open point). Reference data
+on the `reference` connection only; a school cannot write it.
+Done when: import counts match the manifests; search tests; "school cannot write reference" and isolation cases for
+every new route; composer test, test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, the R6 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
+to remove the proxy footer by hand. Then stop.
 ```
+
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: S2 — staging stack (docs/rewrite-plan.md §10.1 and §13 row S2; D-166, D-172, D-198, D-199;
+docs/reference/app-on-sigrak-servers.md; skill spmb-deploy).
+Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
+(ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R5 and R6. You own D-215…D-218, no migrations, and: deploy/, docker/, Dockerfile, compose files
+for staging/production, the `spmb` CLI, the `app.env` template, docs/deployment.md, docs/servers.md (shared with
+S1: keep its lines), the image and deploy jobs in .github/workflows/ci.yml. Do not edit app/ or resources/ except a
+health endpoint you agree in the PR body.
+Scope: production Dockerfile and compose (read-only containers, fixed web workers, ports from the top of 8100–8199
+and /opt/apps/PORTS, Debian image kept), the production SSR container (R3 open point), Gotenberg service (R4),
+`spmb` CLI (deploy, backup, restore, check, logs), check-app and monitoring of D-198, `app.env` template, GHCR
+read-only pull token (owner action), first staging deploy with 2–3 demo schools once S1's pre-flight is done.
+Never run commands on a server yourself: write them for the owner.
+Done when: the stack runs locally with the CI image (`spmb check` green against it); the staging deploy steps are
+written and, if the owner ran them, staging answers through the tunnel behind Access; CI green.
+Then: progress, CHANGELOG, decisions, the S2 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
+to remove the proxy footer by hand. Then stop.
+```
+
+Results of the finished stages (APIs later stages use):
 
 **R3 result (PR #99, `claude/r3-frontend-foundation`)**: done; D-188…D-192. What later stages use:
 - Pages live in `app/Modules/<Owner>/Pages/<Name>.tsx`, rendered as `Inertia::render('<Owner>/<Name>')`; layouts via
@@ -84,4 +118,3 @@ R2 result (PR #100, D-183…D-187) — APIs for R5, R6 and R8:
   connection; `docs/data-dictionary.md`; `.claude/skills/spmb-module` describes the module recipe.
 - Open points for later stages: `docs/progress.md` (Next steps, "From R2").
 
-After the wave: R5 ∥ R6 ∥ S2 (plan §13), prompts written by the last of R2/R3/R4 to finish.
