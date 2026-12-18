@@ -16,7 +16,7 @@
 # Environment (for operators and tests): SPMB_ROOT (default /opt/apps/spmb), SPMB_SRC (default $SPMB_ROOT/src),
 # SPMB_PORTS_FILE (default /opt/apps/PORTS), SPMB_FETCH=0 (no git fetch), SPMB_PULL=0 (no image pull),
 # SPMB_UP_TRIES / SPMB_UP_DELAY (probe of /up after a deploy), SPMB_PG_SUPERUSER (default postgres), SPMB_USE_JQ=0
-# (parse /kesehatan without jq, as on hosts that lack it).
+# (parse /kesehatan without jq, as on hosts that lack it), SPMB_LOG_TAIL (lines for `logs`, default 200).
 set -euo pipefail
 
 SPMB_ROOT="${SPMB_ROOT:-/opt/apps/spmb}"
@@ -212,16 +212,29 @@ cmd_init() {
     mkdir -p "$ENV_DIR"
     chmod 700 "$ENV_DIR"
 
+    [ -f "$example" ] || die "$example not found (is $SPMB_SRC a checkout of the repository?)"
+    local key value line added=() generated=()
     if [ -f "$APP_ENV_FILE" ]; then
         say "$APP_ENV_FILE exists; keeping its values"
+        # Keys a newer template added are appended with the template's value (secrets as CHANGE_ME, filled below).
+        while IFS= read -r line; do
+            key="${line%%=*}"
+            if ! grep -q "^${key}=" "$APP_ENV_FILE"; then
+                printf '%s\n' "$line" >>"$APP_ENV_FILE"
+                added+=("$key")
+            fi
+        done < <(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' "$example")
+        [ "${#added[@]}" -eq 0 ] || say "added new template keys: ${added[*]}"
     else
-        [ -f "$example" ] || die "$example not found (is $SPMB_SRC a checkout of the repository?)"
         cp "$example" "$APP_ENV_FILE"
         say "created $APP_ENV_FILE from deploy/app.env.example"
+        env_set "$APP_ENV_FILE" SENTRY_ENVIRONMENT "$ENV"
+        if [ "$ENV" = production ]; then
+            env_set "$APP_ENV_FILE" SPMB_DEMO_SCHOOLS ""
+        fi
     fi
     chmod 600 "$APP_ENV_FILE"
 
-    local key value generated=()
     while IFS= read -r key; do
         if [ "$key" = APP_KEY ]; then
             value="base64:$(openssl rand -base64 32)"
@@ -801,6 +814,12 @@ cmd_logs() {
     use_env "${1:-}"
     shift
     require_release
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --tail | --tail=* | -n) dc logs "$@"; return ;;
+        esac
+    done
     dc logs --tail "${SPMB_LOG_TAIL:-200}" "$@"
 }
 

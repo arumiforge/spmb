@@ -490,6 +490,28 @@ test_check_app() {
     assert_contains "$OUT" $'\nNEXT: sudo spmb init production'
 }
 
+test_init_production_values() {
+    run init production
+    assert_eq "$RC" 0 "init production"
+    local file="$SPMB_ROOT/production/app.env"
+    assert_eq "$(val "$file" SENTRY_ENVIRONMENT)" production
+    assert_eq "$(val "$file" SPMB_DEMO_SCHOOLS)" "" "no demo schools in production"
+    "$SPMB" init staging >/dev/null
+    assert_eq "$(val "$SPMB_ROOT/staging/app.env" SENTRY_ENVIRONMENT)" staging
+}
+
+test_init_adds_new_template_keys() {
+    "$SPMB" init staging >/dev/null
+    local file="$SPMB_ROOT/staging/app.env"
+    sed -i '/^MAIL_HOST=/d; /^REDIS_PASSWORD=/d' "$file"
+    run init staging
+    assert_eq "$RC" 0 "init with missing keys"
+    assert_contains "$OUT" "added new template keys: "
+    assert_eq "$(grep -c '^MAIL_HOST=' "$file")" 1 "MAIL_HOST back once"
+    [[ $(val "$file" REDIS_PASSWORD) =~ ^[0-9a-f]{64}$ ]] || fail "new secret key generated"
+    assert_not_contains "$(cat "$file")" CHANGE_ME
+}
+
 test_passthrough_commands() {
     ready staging
     run status staging
@@ -506,6 +528,10 @@ test_passthrough_commands() {
     log="$(cat "$FAKE_LOG")"
     assert_contains "$log" "exec -T web php artisan about --only=environment"
     assert_contains "$log" "logs --tail 200 web --since 10m"
+    : >"$FAKE_LOG"
+    run logs staging web --tail 50
+    assert_contains "$(cat "$FAKE_LOG")" "logs web --tail 50"
+    assert_not_contains "$(cat "$FAKE_LOG")" "--tail 200"
     assert_contains "$log" "--env-file $SPMB_ROOT/staging/app.env ps"
     run artisan staging
     assert_eq "$RC" 2 "artisan without arguments"
