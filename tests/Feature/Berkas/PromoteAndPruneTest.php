@@ -13,7 +13,6 @@ use App\Modules\Pengaturan\Models\DocumentType;
 use App\Tenancy\Tasks\PrefixStorageTask;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Pest\Mixins\Expectation;
 use Tests\Feature\Berkas\BerkasFixtures;
 use Tests\Support\Applicants;
 
@@ -85,8 +84,15 @@ it('refuses to promote when a draft file is gone, and leaves no copies behind', 
     $disk = Storage::disk(PrefixStorageTask::DISK);
     $disk->delete($letter->file_path);
 
-    expect(fn () => DB::connection('tenant')->transaction(fn () => resolve(UploadService::class)->promote($draft, $registration)))
-        ->toThrow(fn (UploadRefused $refused): Expectation => expect($refused->reason)->toBe(UploadRefused::MISSING));
+    $refused = null;
+
+    try {
+        DB::connection('tenant')->transaction(fn () => resolve(UploadService::class)->promote($draft, $registration));
+    } catch (UploadRefused $exception) {
+        $refused = $exception;
+    }
+
+    expect($refused?->reason)->toBe(UploadRefused::MISSING);
 
     expect($disk->allFiles('documents'))->toBe([])
         ->and($disk->exists($photo->file_path))->toBeTrue()
