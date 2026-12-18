@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Modules;
 
+use App\Central\Models\School;
 use App\Platform\Modules\Contracts\Module;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
@@ -49,15 +50,26 @@ abstract class ModuleServiceProvider extends ServiceProvider implements Module
     public function routes(): void {}
 
     /**
-     * Scheduled jobs; the registry runs them per school only where the module is on. Default: none.
+     * Scheduled jobs, defined once on the central schedule. Per-school work goes through forEachSchool(), which
+     * runs only for schools where the module is on (ModuleScheduler). Default: none.
      */
     public function schedule(Schedule $schedule): void {}
+
+    /**
+     * Runs `$callback` for every active school where this module is on, with the school current.
+     *
+     * @param  callable(School): mixed  $callback
+     */
+    protected function forEachSchool(callable $callback): void
+    {
+        resolve(ModuleScheduler::class)->eachSchool($this->key(), $callback);
+    }
 
     /**
      * Pennant feature name of the module.
      */
     final public function feature(): string
     {
-        return 'module:'.$this->key();
+        return ModuleRegistry::feature($this->key());
     }
 }
