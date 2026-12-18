@@ -110,5 +110,11 @@ final class RouteCoverage
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
+        'GET pengaturan/formulir' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'PUT pengaturan/formulir/draf' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'DELETE pengaturan/formulir/draf' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'POST pengaturan/formulir/terbitkan' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'GET pengaturan/alur' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'PUT pengaturan/alur' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
     ];
 }

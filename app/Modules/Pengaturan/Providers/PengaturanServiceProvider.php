@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Pengaturan\Providers;
 
+use App\Modules\Pengaturan\Presets\FlowsSection;
+use App\Modules\Pengaturan\Presets\FormSection;
 use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
+use App\Platform\Presets\PresetSections;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -24,7 +27,7 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
     public const string KEY = 'pengaturan';
 
     /** Route files of the areas, loaded in this order. */
-    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'sistem'];
+    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'pendaftaran-formulir', 'sistem'];
 
     public function key(): string
     {
@@ -62,6 +65,13 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
             new GuideSection('pengaturan-sekolah', 'Identitas dan tampilan sekolah', 'pengaturan/sekolah', ['super-admin', 'admin-sekolah'], order: 10),
             new GuideSection('pengaturan-pendaftaran', 'Tahun ajaran, kelas, gelombang, dan berkas', 'pengaturan/pendaftaran', ['super-admin', 'admin-sekolah'], order: 11),
         ];
+    }
+
+    public function boot(): void
+    {
+        $sections = $this->app->make(PresetSections::class);
+        $sections->register(new FormSection);
+        $sections->register(new FlowsSection);
     }
 
     public function routes(): void
