@@ -10,7 +10,8 @@
 # (`releases/<tag>` instead of `current` during a deploy). stack.env gives the image versions, app.env (mode 600,
 # never in git; template deploy/app.env.example) the secrets and settings. Because of --project-directory, relative
 # paths in this file resolve against /opt/apps/spmb/<env>: `env_file: app.env` is that environment's app.env, and the
-# PostgreSQL init scripts are mounted from releases/${SPMB_TAG} (which exists during the first deploy, `current` not).
+# PostgreSQL init scripts are mounted from postgres-initdb/ (the CLI copies deploy/postgres/initdb there before it
+# starts the data services; a fixed path, so a deploy does not recreate the database container).
 #
 # Rules from SIGRAK's server guide (docs/reference/app-on-sigrak-servers.md §0, §4, §7): only `web` publishes a port,
 # on 127.0.0.1; own database and Valkey containers, networks and named volumes; read-only app containers without
@@ -230,7 +231,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
       # The init scripts of this release (only read when the data volume is empty, on the first start).
-      - ./releases/${SPMB_TAG}/deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
+      - ./postgres-initdb:/docker-entrypoint-initdb.d:ro
     tmpfs:
       - /tmp
       - /var/run/postgresql:mode=2777

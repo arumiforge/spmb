@@ -354,6 +354,16 @@ do_deploy() {
         fi
     fi
 
+    # PostgreSQL's init scripts live at a fixed path (<env>/postgres-initdb), so the postgres container's
+    # configuration does not change with every tag and a deploy never recreates the database container. The scripts
+    # only run when the data volume is empty (first start).
+    if [ -d "$rel/deploy/postgres/initdb" ]; then
+        rm -rf "$ENV_DIR/postgres-initdb.new"
+        cp -a "$rel/deploy/postgres/initdb" "$ENV_DIR/postgres-initdb.new"
+        rm -rf "$ENV_DIR/postgres-initdb"
+        mv "$ENV_DIR/postgres-initdb.new" "$ENV_DIR/postgres-initdb"
+    fi
+
     say "starting the data services"
     SPMB_TAG="$tag" dc_in "$rel" up -d --wait postgres valkey valkey-cache
 
