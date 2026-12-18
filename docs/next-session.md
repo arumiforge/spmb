@@ -17,6 +17,30 @@ adds no staff permission), generated types (regenerate after merging). Every ses
 owner in short Indonesian (D-200). The last of R12/R13 to finish writes the next prompts here (plan §13: R14 onwards)
 with D-numbers from D-255, and removes both prompts.
 
+## R10 — paused before wrap-up (resume first)
+
+R10 (Situs public + Analitik counting, PR #110, branch `igi/relaxed-albattani-7ktxi5`) is built and paused for the
+usage limit. Done: waves a1–a3, b1–b3 merged; D-235…D-238; `origin/main` (R11) merged; `composer test`,
+`composer test:isolation` green after the merge; Lighthouse mobile on `/` 98 (all public pages ≥95). To resume, say
+"lanjutkan R10" in a new session on that branch, then (coordinator only, no new waves):
+1. `bash .claude/cloud/setup.sh`, `spmb-services`; `composer lint`, `pnpm run lint:js`, `pnpm run typecheck`,
+   `pnpm vitest run`, `pnpm run build`, then `BROWSER_TRACE=off pnpm run test:browser tests/Browser/specs/situs.spec.ts
+   tests/Browser/specs/situs-chrome.spec.ts tests/Browser/specs/ponsel-360.spec.ts` (R11's `daftar` route and
+   `berkas.contoh` now exist, so "Daftar" buttons and example links render; fix spec expectations if they assumed none).
+2. Docs: `docs/data-dictionary.md` C.11 analytics entry → the real tables of migration `2027_01_10_000300`;
+   CHANGELOG lines per wave; optional D-239 (share image: GD + DejaVuSans-Bold, cached at
+   `situs/gambar-bagikan/<hash>.png` on the school disk); `docs/progress.md` stage line, "From R10" open points
+   (icon chunk 260 KB, startTransition hydrate, App translations on public pages, sheet close button 16 px, hero photo
+   sizes, no settings for quota visibility/ticker interval/popup frequency → R16, footerText always '', unused
+   `Publik.home.*` keys, analytics admin pages → R16), session log, Active work row "PR #110 open".
+3. Replace this block with an "R10 result" block: public route names (`PublicRoute::HOME`, `situs.persyaratan`,
+   `situs.jadwal`, `situs.tanya-jawab`, `situs.panduan`, with `en.`/`ar.` variants; `situs.sitemap`, `situs.robots`,
+   `situs.gambar-bagikan`), layout props (`site` from SiteChrome, `seo` SeoData, public pages only), counting API
+   (CountVisit middleware, VisitBuffer, FlushVisits / `analitik:flush`, VisitorCounts binding,
+   `analytics.footer_counter`). No next-stage prompts.
+4. Merge `origin/main` again if it moved, push, `scripts/ci-wait.sh` in the background, update the PR #110 body
+   (no attribution), read it back, tell the owner to remove the proxy footer by hand. Stop.
+
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
 Stage: rewrite R12 — Kartu + applicant access (docs/rewrite-plan.md §13 row R12; D-008, D-126, D-161, D-240…D-244;
