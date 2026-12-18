@@ -262,8 +262,8 @@ describe('downloads', function (): void {
         $this->actingAs($admin, 'platform')->get('http://localhost/pembayaran/tagihan/999999/pdf')->assertNotFound();
 
         expect(School::current())->toBeNull()
-            ->and(route('pembayaran.tagihan.pdf', ['invoice' => $invoice->id], false))->toBe('/pembayaran/tagihan/'.$invoice->id.'/pdf')
-            ->and(route('pembayaran.kuitansi.pdf', ['payment' => $payment->id], false))->toBe('/pembayaran/'.$payment->id.'/kuitansi/pdf');
+            ->and(route('platform.pembayaran.tagihan.pdf', ['invoice' => $invoice->id], false))->toBe('/pembayaran/tagihan/'.$invoice->id.'/pdf')
+            ->and(route('platform.pembayaran.kuitansi.pdf', ['payment' => $payment->id], false))->toBe('/pembayaran/'.$payment->id.'/kuitansi/pdf');
     });
 
     it('refuses the platform downloads to guests and school staff', function (): void {

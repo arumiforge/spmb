@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\Route;
 
 /*
  * Invoice and receipt PDFs of every school for the Platform Admin (central hosts, guard `platform`, D-233).
- * Names `pembayaran.tagihan.pdf` and `pembayaran.kuitansi.pdf` on the first central host only.
+ * Names `platform.pembayaran.tagihan.pdf` and `platform.pembayaran.kuitansi.pdf` on the first central host only.
  */
 PlatformRoutes::group('BillingPembayaran', static function (bool $named): void {
     $invoice = Route::get('pembayaran/tagihan/{invoice}/pdf', [BillingPdfController::class, 'invoice'])->whereNumber('invoice');
     $receipt = Route::get('pembayaran/{payment}/kuitansi/pdf', [BillingPdfController::class, 'receipt'])->whereNumber('payment');
 
     if ($named) {
-        $invoice->name('pembayaran.tagihan.pdf');
-        $receipt->name('pembayaran.kuitansi.pdf');
+        $invoice->name('platform.pembayaran.tagihan.pdf');
+        $receipt->name('platform.pembayaran.kuitansi.pdf');
     }
 });
