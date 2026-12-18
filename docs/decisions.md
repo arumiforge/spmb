@@ -1797,3 +1797,19 @@ Decision:
   the Tes module later; until then the test stage reads "Belum ditentukan".
 Consequences: R11 names its example download `berkas.contoh` (or changes the constant). R16 adds the admin pages
 and, if wanted, settings for popup frequency and ticker interval.
+
+## D-238 — Visitor counting details (2026-12-19)
+Status: accepted. Stage R10. Refines D-236.
+Decision:
+- The daily salt and the visit buffer live on the default (non-evicting) Valkey connection under `<schoolId>:analitik:`,
+  not in the evicting school cache, so no counts are lost; the salt is random per day, the hash set expires after two
+  days. One Lua script per visit updates the buffer.
+- Counted: GET, status 200, full HTML (`Sec-Fetch-Dest` document or empty) or an Inertia navigation; never partial
+  reloads, prefetch/prerender, HEAD, signed-in users or bots (empty or non-`Mozilla/` user agent, plus a bot list).
+- Breakdowns: page = route name without the `en.`/`ar.` prefix; referrer = external host, lowercase, without
+  `www.`, `langsung` when there is none, same host not recorded; device = mobile, tablet or desktop; language = the
+  page locale. Values at most 191 characters, at most 50 distinct values per day and dimension, the rest `lainnya`.
+- Days follow the school's display time zone. `analitik:flush` runs every five minutes per school (one server) on the
+  `low` queue, one tenant transaction per run; on failure the pending buffer is kept and retried.
+- The footer counter is hidden while the total is 0 (a new site shows no row of zeros); cached per school for five
+  minutes and cleared after each flush.
