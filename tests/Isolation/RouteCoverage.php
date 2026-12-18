@@ -31,5 +31,10 @@ final class RouteCoverage
         'GET sekolah-asal/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
         'GET wilayah/daftar' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
         'GET wilayah/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'PUT admin/referensi/sekolah/{sekolah}' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/nonaktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/aktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
     ];
 }
