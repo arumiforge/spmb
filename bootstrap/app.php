@@ -2,15 +2,26 @@
 
 declare(strict_types=1);
 
+use App\Http\Frontend\ErrorPage;
+use App\Http\Frontend\TypeScriptServiceProvider;
+use App\Http\Middleware\EnableSsr;
 use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\EnsureSchool;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifySchool;
+use App\Http\Middleware\SetPublicLocale;
+use App\Http\Middleware\ShareTranslations;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
+use Inertia\Ssr\HttpGateway;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withProviders([
+        TypeScriptServiceProvider::class,
+    ])
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -24,13 +35,33 @@ return Application::configure(basePath: dirname(__DIR__))
         // Resolve the school from the host on every request (D-165); unknown hosts get a neutral 404.
         $middleware->append(IdentifySchool::class);
 
+        // Inertia pages and their shared props (D-140).
+        $middleware->web(append: [HandleInertiaRequests::class]);
+
         $middleware->alias([
             'school' => EnsureSchool::class,
             'central' => EnsureCentralHost::class,
+            'locale' => SetPublicLocale::class,
+            'lang' => ShareTranslations::class,
+            'ssr' => EnableSsr::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // School sites show their error pages in the school's look (Inertia page `Error`).
+        $exceptions->respond(ErrorPage::respond(...));
+    })
+    ->booted(function (Application $app): void {
+        // Server-side rendering only for routes with the `ssr` middleware (public pages, D-142). A slow or absent SSR
+        // server never breaks a page: after `inertia.ssr.timeout` seconds it renders in the browser instead.
+        $gateway = $app->make(HttpGateway::class);
+        $gateway->disable(fn (): bool => config('inertia.ssr.enabled') !== true || ! EnableSsr::wanted(request()));
+        $gateway->configureRequestUsing(function (PendingRequest $request): PendingRequest {
+            $timeout = config('inertia.ssr.timeout');
+
+            return is_numeric($timeout) ? $request->connectTimeout((float) $timeout) : $request;
+        });
     })->create();

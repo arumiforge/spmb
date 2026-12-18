@@ -1,0 +1,323 @@
+{
+    "about": "Icons used by the app; run `pnpm icons` and commit the output. hugeicons: Hugeicons Pro names (D-136) compiled from pro/hugeicons into resources/js/icons/icons.generated.tsx for the React pages; a string is Rounded Stroke, an object may set style (rounded-stroke, rounded-solid, rounded-bulk, rounded-duotone, rounded-twotone, sharp-stroke, sharp-solid), category (when a name is in two folders) and as (the key used in <Icon name>).",
+    "hugeicons": [
+        "tick-02",
+        "cancel-01",
+        "arrow-down-01-round",
+        "dashboard-square-01",
+        "user-group",
+        "checkmark-circle-02",
+        "information-circle",
+        {
+            "name": "school",
+            "category": "Education"
+        },
+        "calendar-03",
+        "file-01",
+        "logout-01",
+        "home-01",
+        {
+            "name": "user-add--01",
+            "as": "user-add-01"
+        },
+        {
+            "name": "dashboard-square-01",
+            "style": "rounded-bulk"
+        },
+        "browser",
+        "book-open-01",
+        "pie-chart",
+        "chart-column",
+        "chart-line-data-01",
+        "clipboard",
+        "clock-01",
+        "setting-01",
+        "grid-view",
+        "inbox",
+        "lock-key",
+        "link-01",
+        "megaphone-01",
+        "help-circle",
+        "message-question",
+        "add-01",
+        "security-check",
+        "sparkles",
+        "computer",
+        "menu-01",
+        {
+            "name": "sidebar-left",
+            "category": "Dashboard"
+        },
+        "search",
+        "sun-01",
+        {
+            "name": "moon",
+            "category": "Weather"
+        },
+        "globe",
+        "language-square",
+        {
+            "name": "user",
+            "category": "Users"
+        },
+        "user-circle",
+        "user-edit-01",
+        "arrow-left-01-round",
+        "arrow-right-01-round",
+        "arrow-up-01-round",
+        "arrow-left-double-round",
+        "arrow-right-double-round",
+        "arrow-up-down-round",
+        "unfold-more-round",
+        "unfold-less-round",
+        "more-horizontal",
+        "more-vertical",
+        "upload-04",
+        "cloud-upload",
+        "file-attachment",
+        "alert-02",
+        "alert-circle",
+        "filter",
+        "view",
+        "view-off",
+        "notification-01",
+        "delete-02",
+        "loading",
+        "search-remove",
+        "login-01",
+        "smart-phone-01",
+        "mail-01",
+        "location-01",
+        "call",
+        "whatsapp",
+        "facebook-01",
+        "instagram",
+        "youtube",
+        "tiktok",
+        "news",
+        "refresh",
+        "download-04",
+        "square-lock-02",
+        "edit-02",
+        "user-search-01",
+        {
+            "name": "inbox",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "alert-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "search-remove",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "square-lock-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "cloud-upload",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "computer",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "wrench-01",
+            "style": "rounded-bulk"
+        },
+        "copy-01",
+        "star",
+        "calendar-check-in-01",
+        {
+            "name": "qr-code",
+            "category": "Security"
+        },
+        "id",
+        "printer",
+        "image-01",
+        "arrow-up-02-round",
+        "arrow-down-02-round",
+        "floppy-disk",
+        "user-lock-01",
+        "toggle-on",
+        "file-download",
+        "file-edit",
+        "time-04",
+        "text-number-sign",
+        "repeat",
+        "user-block-01",
+        "user-check-01",
+        "square-unlock-02",
+        "note-edit",
+        "checkmark-badge-01",
+        "id-verified",
+        "password-validation",
+        "license",
+        "drag-04",
+        "square-lock-check-02",
+        "book-edit",
+        "file-export",
+        "file-remove",
+        "file-verified",
+        "file-search",
+        "task-done-02",
+        "user-multiple",
+        "package-receive",
+        "link-square-01",
+        "share-01",
+        "time-schedule",
+        "student-card",
+        "zoom-in-area",
+        "rotate-clockwise",
+        "task-01",
+        "calendar-01",
+        "copy-link",
+        "note-01",
+        "analytics-01",
+        "user-question-01",
+        "user-switch",
+        "arrow-data-transfer-horizontal-round",
+        "validation-approval",
+        "document-attachment",
+        "timer-02",
+        "task-daily-01",
+        "certificate",
+        {
+            "name": "file-search",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "user-multiple",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "student-card",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "task-done-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "time-schedule",
+            "style": "rounded-bulk"
+        },
+        "circle",
+        "door-01",
+        "calendar-plus-01",
+        "calendar-remove-01",
+        "calendar-block-01",
+        "user-arrow-left-right",
+        "chair-01",
+        "camera-01",
+        "user-remove-01",
+        "play",
+        "stop",
+        {
+            "name": "door-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "calendar-block-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "qr-code",
+            "style": "rounded-bulk",
+            "category": "Security"
+        },
+        {
+            "name": "calendar-03",
+            "style": "rounded-bulk"
+        },
+        "bot",
+        "api",
+        "connect",
+        "unlink-02",
+        "message-multiple-01",
+        "bubble-chat",
+        "bubble-chat-question",
+        "database-01",
+        "database-import",
+        "file-import",
+        "map-pin",
+        "eye",
+        "chart-bar-line",
+        "chart-increase",
+        "chart-histogram",
+        "chart-evaluation",
+        "sort-by-down-01",
+        "book-02",
+        "book-open-02",
+        "global",
+        "global-search",
+        "cursor-01",
+        "mouse-left-click-01",
+        "left-to-right-list-bullet",
+        "hierarchy-square-01",
+        "location-check-01",
+        "user-shield-01",
+        "crown",
+        "money-01",
+        "wallet-01",
+        "package",
+        "test-tube-01",
+        "time-quarter-pass",
+        "restore-bin",
+        "link-backward",
+        "text-wrap",
+        "quote-up",
+        {
+            "name": "bot",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "message-multiple-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "chart-histogram",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "news",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "link-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "analytics-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "time-quarter-pass",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "database-01",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "map-pin",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "chart-bar-line",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "book-open-02",
+            "style": "rounded-bulk"
+        },
+        {
+            "name": "school",
+            "style": "rounded-bulk",
+            "category": "Building Landmark Places"
+        }
+    ]
+}
