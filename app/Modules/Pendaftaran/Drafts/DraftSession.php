@@ -32,9 +32,9 @@ final readonly class DraftSession
      */
     public function current(): ?RegistrationDraft
     {
-        $token = $this->session->get(self::SESSION_KEY);
+        $token = $this->token();
 
-        if (! is_string($token) || $token === '') {
+        if ($token === null) {
             return null;
         }
 
@@ -42,6 +42,39 @@ final readonly class DraftSession
             ->where('token_hash', RegistrationDraft::hashToken($token))
             ->where('expires_at', '>', now())
             ->first();
+    }
+
+    /**
+     * Whether this session holds a draft token whose draft is no longer live (expired or already pruned), so the page
+     * can say "your time ran out" instead of "no form yet".
+     */
+    public function expired(): bool
+    {
+        return $this->token() !== null && ! $this->current() instanceof RegistrationDraft;
+    }
+
+    /**
+     * Delete this session's draft (live or expired) with its uploaded files, and forget it.
+     */
+    public function discard(): bool
+    {
+        $token = $this->token();
+        $this->forget();
+
+        if ($token === null) {
+            return false;
+        }
+
+        $draft = RegistrationDraft::query()->where('token_hash', RegistrationDraft::hashToken($token))->first();
+
+        if (! $draft instanceof RegistrationDraft) {
+            return false;
+        }
+
+        DraftFiles::delete($draft);
+        $draft->delete();
+
+        return true;
     }
 
     /**
@@ -86,6 +119,13 @@ final readonly class DraftSession
         $minutes = $this->settings->get('registration.applicant_session_minutes', 30);
 
         return is_int($minutes) ? $minutes : 30;
+    }
+
+    private function token(): ?string
+    {
+        $token = $this->session->get(self::SESSION_KEY);
+
+        return is_string($token) && $token !== '' ? $token : null;
     }
 
     private function expiresAt(): Carbon
