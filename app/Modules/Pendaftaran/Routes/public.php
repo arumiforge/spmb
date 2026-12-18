@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Frontend\PublicRoute;
 use App\Modules\Pendaftaran\Http\Controllers\DraftController;
 use App\Modules\Pendaftaran\Http\Controllers\FormulirController;
+use App\Modules\Pendaftaran\Http\Controllers\SelesaiController;
+use App\Modules\Pendaftaran\Http\Controllers\SubmitController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -33,3 +35,13 @@ Route::put('daftar/draf/langkah/{step}', [DraftController::class, 'update'])
 Route::delete('daftar/draf', [DraftController::class, 'destroy'])
     ->middleware('throttle:10,1,pendaftaran-draf-hapus')
     ->name('pendaftaran.draf.hapus');
+
+// Submit (D-146: 5 per minute per IP) and the finish page (one-time session value, D-241).
+Route::post('daftar/kirim', SubmitController::class)
+    ->middleware('throttle:5,1,pendaftaran-kirim')
+    ->name('pendaftaran.kirim');
+
+PublicRoute::get('daftar/selesai', SelesaiController::class, 'pendaftaran.selesai', [
+    'lang:PendaftaranKirim',
+    'throttle:60,1,pendaftaran-selesai',
+]);

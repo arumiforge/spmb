@@ -233,6 +233,10 @@ final class RouteCoverage
         'PUT daftar/draf/langkah/{step}' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
         'DELETE daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
         // R11 pendaftaran submit and finish (b2)
+        'POST daftar/kirim' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET en/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET ar/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         // end R11
     ];
 }
