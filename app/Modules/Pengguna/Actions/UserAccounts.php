@@ -46,7 +46,7 @@ final readonly class UserAccounts
     }
 
     /**
-     * @param  array{name: string, username: string, email: string|null}  $fields
+     * @param  array{name: string, username: string|null, email: string|null}  $fields
      * @param  list<SchoolRole>  $roles
      * @return array{0: User, 1: string} the account and its temporary password (shown once)
      */
@@ -70,7 +70,7 @@ final readonly class UserAccounts
     }
 
     /**
-     * @param  array{name: string, username: string, email: string|null}  $fields
+     * @param  array{name: string, username: string|null, email: string|null}  $fields
      * @param  list<SchoolRole>|null  $roles  null keeps the roles
      */
     public function update(User $user, array $fields, ?array $roles, ?InterviewAccess $interview): void

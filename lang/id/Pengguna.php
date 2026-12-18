@@ -39,10 +39,16 @@ return [
     ],
 
     'validation' => [
-        'usernameFormat' => 'Nama pengguna hanya boleh berisi huruf kecil, angka, titik, garis bawah atau tanda hubung.',
+        'nameRequired' => 'Isi nama lengkap.',
+        'nameTooLong' => 'Nama paling panjang 100 huruf.',
+        'usernameRequired' => 'Isi nama pengguna.',
+        'emailFormat' => 'Periksa lagi penulisan email.',
+        'usernameFormat' => 'Nama pengguna 3 sampai 32 karakter: huruf kecil, angka, titik, garis bawah atau tanda hubung.',
         'usernameTaken' => 'Nama pengguna ini sudah dipakai. Coba nama lain.',
         'emailTaken' => 'Email ini sudah dipakai akun lain.',
         'rolesRequired' => 'Pilih minimal satu peran.',
+        'interviewChoice' => 'Pilih salah satu akses wawancara.',
+        'usernameOrEmail' => 'Isi nama pengguna atau email, supaya orangnya tetap bisa masuk.',
     ],
 
     'interview' => [
@@ -104,11 +110,6 @@ return [
         'create' => 'Simpan pengguna',
         'cancel' => 'Batal',
         'ownRoles' => 'Peran akun Anda sendiri hanya bisa diubah oleh pengguna lain.',
-        'nameRequired' => 'Isi nama lengkap.',
-        'usernameRequired' => 'Isi nama pengguna.',
-        'usernameFormat' => 'Nama pengguna hanya boleh berisi huruf kecil, angka, titik, garis bawah atau tanda hubung (3 sampai 32 karakter).',
-        'emailFormat' => 'Periksa lagi penulisan email.',
-        'rolesRequired' => 'Pilih minimal satu peran.',
     ],
 
     'temporaryPassword' => [

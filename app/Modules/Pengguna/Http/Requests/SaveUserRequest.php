@@ -29,8 +29,10 @@ final class SaveUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
+            // A new account always gets a username; an older account may keep signing in with its email only.
             'username' => [
-                'required',
+                $creating ? 'required' : 'required_without:email',
+                'nullable',
                 ...Username::rules(),
                 Rule::unique(User::class, 'username')->ignore($ignore),
             ],
@@ -47,11 +49,21 @@ final class SaveUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.required' => Copy::get('validation.nameRequired'),
+            'name.max' => Copy::get('validation.nameTooLong'),
+            'username.required' => Copy::get('validation.usernameRequired'),
+            'username.min' => Copy::get('validation.usernameFormat'),
+            'username.max' => Copy::get('validation.usernameFormat'),
             'username.regex' => Copy::get('validation.usernameFormat'),
             'username.unique' => Copy::get('validation.usernameTaken'),
+            'username.required_without' => Copy::get('validation.usernameOrEmail'),
             'email.unique' => Copy::get('validation.emailTaken'),
+            'email.email' => Copy::get('validation.emailFormat'),
+            'email.max' => Copy::get('validation.emailFormat'),
             'roles.required' => Copy::get('validation.rolesRequired'),
             'roles.min' => Copy::get('validation.rolesRequired'),
+            'roles.*' => Copy::get('validation.rolesRequired'),
+            'interview' => Copy::get('validation.interviewChoice'),
         ];
     }
 
@@ -76,19 +88,19 @@ final class SaveUserRequest extends FormRequest
 
         $this->merge([
             'name' => is_string($this->input('name')) ? trim($this->input('name')) : $this->input('name'),
-            'username' => is_string($username) ? mb_strtolower(trim($username)) : $username,
+            'username' => is_string($username) && trim($username) !== '' ? mb_strtolower(trim($username)) : null,
             'email' => is_string($email) && trim($email) !== '' ? mb_strtolower(trim($email)) : null,
         ]);
     }
 
     /**
-     * @return array{name: string, username: string, email: string|null}
+     * @return array{name: string, username: string|null, email: string|null}
      */
     public function fields(): array
     {
         return [
             'name' => $this->string('name')->toString(),
-            'username' => $this->string('username')->toString(),
+            'username' => $this->filled('username') ? $this->string('username')->toString() : null,
             'email' => $this->filled('email') ? $this->string('email')->toString() : null,
         ];
     }
