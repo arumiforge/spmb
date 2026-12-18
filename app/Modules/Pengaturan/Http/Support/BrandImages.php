@@ -107,7 +107,7 @@ final readonly class BrandImages
             $this->disk()->delete($path);
 
             if ($exception instanceof ValidationException) {
-                throw ValidationException::withMessages(['file' => array_merge(...array_values($exception->errors()))]);
+                throw ValidationException::withMessages(['file' => SettingsForm::messages($exception)]);
             }
 
             throw $exception;

@@ -108,8 +108,14 @@ final readonly class SistemController
         foreach ($fields as $name => $key) {
             $choices = Lang::get('PengaturanSistem.choices.'.$key);
 
-            if (is_array($choices)) {
-                $labels[$name] = array_filter($choices, is_string(...));
+            if (! is_array($choices)) {
+                continue;
+            }
+
+            foreach ($choices as $choice => $label) {
+                if (is_string($label)) {
+                    $labels[$name][(string) $choice] = $label;
+                }
             }
         }
 

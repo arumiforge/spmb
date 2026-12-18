@@ -9,6 +9,7 @@ use App\Platform\Settings\Contracts\SettingDefinition;
 use App\Platform\Settings\Contracts\SettingType;
 use App\Platform\Settings\SettingCaster;
 use App\Platform\Settings\SettingsCatalogue;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -91,7 +92,7 @@ final readonly class SettingsForm
      * nothing and log nothing).
      *
      * @param  array<string, string>  $fields
-     * @param  array<string, mixed>  $input  form field => value (missing fields are left alone)
+     * @param  array<mixed>  $input  form field => value (missing fields are left alone; other keys are ignored)
      * @param  list<string>  $forget  secret fields to clear
      *
      * @throws ValidationException under the form field names
@@ -138,7 +139,7 @@ final readonly class SettingsForm
                 $this->caster->validate($definition, $new);
                 $writes[$key] = ['value' => $new];
             } catch (ValidationException $exception) {
-                $errors[$name] = array_values(array_unique(array_merge(...array_values($exception->errors()))));
+                $errors[$name] = self::messages($exception);
             }
         }
 
@@ -155,6 +156,16 @@ final readonly class SettingsForm
                 }
             }
         });
+    }
+
+    /**
+     * The messages of a validation failure, once each, for showing them under one form field.
+     *
+     * @return list<string>
+     */
+    public static function messages(ValidationException $exception): array
+    {
+        return array_values(array_unique(array_filter(Arr::flatten($exception->errors()), is_string(...))));
     }
 
     /**

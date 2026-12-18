@@ -27,7 +27,7 @@ final readonly class PdfController
     public function show(): Response
     {
         $title = Copy::get('PengaturanSistem.pdf.title');
-        $fields = self::fieldMap();
+        $fields = $this->fieldMap();
         $engines = $this->allowedEngines();
         $labels = array_combine(
             SettingsCatalogue::PDF_ENGINES,
@@ -56,17 +56,26 @@ final readonly class PdfController
 
     public function update(Request $request): RedirectResponse
     {
-        $fields = self::fieldMap();
+        $fields = $this->fieldMap();
         $input = $request->only(array_keys($fields));
         $engines = $this->allowedEngines();
 
         foreach ($input as $name => $value) {
-            $chosen = is_array($value) ? $value : [$value];
-
-            foreach ($chosen as $engine) {
-                if (in_array($engine, SettingsCatalogue::PDF_ENGINES, true) && ! in_array($engine, $engines, true)) {
-                    throw ValidationException::withMessages([$name => PlanLimitKey::PdfEngines->refusal()]);
+            if ($name === 'fallback') {
+                // The page offers only the plan's engines, so an engine left from an earlier plan is dropped here
+                // instead of refusing a value the person cannot see.
+                if (is_array($value)) {
+                    $input[$name] = array_values(array_filter(
+                        $value,
+                        static fn (mixed $engine): bool => ! in_array($engine, SettingsCatalogue::PDF_ENGINES, true) || in_array($engine, $engines, true),
+                    ));
                 }
+
+                continue;
+            }
+
+            if (in_array($value, SettingsCatalogue::PDF_ENGINES, true) && ! in_array($value, $engines, true)) {
+                throw ValidationException::withMessages([$name => PlanLimitKey::PdfEngines->refusal()]);
             }
         }
 
@@ -80,7 +89,7 @@ final readonly class PdfController
     /**
      * @return array<string, string> form field => catalogue key
      */
-    private static function fieldMap(): array
+    private function fieldMap(): array
     {
         $fields = [];
 

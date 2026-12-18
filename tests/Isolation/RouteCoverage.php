@@ -110,5 +110,21 @@ final class RouteCoverage
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
+        'GET aset/merek/{file}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'GET pengaturan/sekolah' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'PUT pengaturan/sekolah' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'GET pengaturan/tampilan' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'PUT pengaturan/tampilan' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'POST pengaturan/tampilan/gambar/{slot}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'DELETE pengaturan/tampilan/gambar/{slot}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'DELETE pengaturan/tampilan/gambar/foto-sampul/{file}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'GET pengaturan/bahasa-waktu' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'PUT pengaturan/bahasa-waktu' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
+        'GET pengaturan/sistem' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'PUT pengaturan/sistem' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'GET pengaturan/pdf' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'PUT pengaturan/pdf' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'GET pengaturan/modul' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'PUT pengaturan/modul/{module}' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
     ];
 }

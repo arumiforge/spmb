@@ -36,7 +36,7 @@ final readonly class BahasaWaktuController
     {
         $title = Copy::get('PengaturanSekolah.locale.title');
         $values = $this->form->values(self::FIELDS);
-        $selected = is_array($values['languages']) ? $values['languages'] : [];
+        $selected = is_array($values['languages']) ? array_filter($values['languages'], is_string(...)) : [];
 
         return Inertia::render('Pengaturan/BahasaWaktu', [
             'title' => $title,
@@ -66,8 +66,7 @@ final readonly class BahasaWaktuController
     {
         $request->validate(['languages' => ['array'], 'languages.*' => ['string']]);
 
-        /** @var list<string> $languages */
-        $languages = array_values(array_unique([self::BASE_LANGUAGE, ...$request->array('languages')]));
+        $languages = array_values(array_unique([self::BASE_LANGUAGE, ...array_filter($request->array('languages'), is_string(...))]));
 
         foreach ($languages as $code) {
             if ($code !== self::BASE_LANGUAGE && in_array($code, SettingsCatalogue::LANGUAGES, true)
@@ -76,10 +75,7 @@ final readonly class BahasaWaktuController
             }
         }
 
-        $this->form->save(self::FIELDS, [
-            'languages' => $languages,
-            'timezone' => $request->input('timezone'),
-        ]);
+        $this->form->save(self::FIELDS, ['languages' => $languages, ...$request->only('timezone')]);
 
         Inertia::flash('success', Copy::get('Pengaturan.saved'));
 
