@@ -230,8 +230,8 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `registration.number.strategy` | `pattern` | `pengaturan.pendaftaran` | D-169 layer 4 |
 | `registration.number.format` | `PMB-{YEAR}-{0000}` | `pengaturan.pendaftaran` | D-031, D-049, D-117 |
 | `registration.number.scope` | per academic year | `pengaturan.pendaftaran` | D-144 |
-| `registration.form` (fields: mode required/optional/staff/hidden, order, steps) (table) | standard five steps | `pengaturan.pendaftaran` | D-037, D-107, D-120, D-145 |
-| `registration.flow` (test, interview, payment, re-registration, equipment on/off) (table) | test on, others per modules | `pengaturan.pendaftaran` | D-169 layer 2 |
+| `registration.form` (fields: mode required/optional/staff/hidden, order, steps) (table `form_definitions`, versioned, D-228) | standard five steps | `pengaturan.pendaftaran` | D-037, D-107, D-120, D-145, D-228 |
+| `registration.flow` (stages registration, documents, test, interview, announcement, re-registration with options; equipment later) (table `flows`, key `applicant`, D-228) | all on except interview; registration and announcement cannot be switched off | `pengaturan.pendaftaran` | D-169 layer 2, D-228 |
 | `registration.method_question` | true | `pengaturan.pendaftaran` | D-119 |
 | `registration.duplicate_scope` | academic year | — (fixed) | D-045 |
 | `registration.applicant_session_minutes` | 30 | `pengaturan.pendaftaran` | D-034 |
