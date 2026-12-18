@@ -296,7 +296,9 @@ The national SD/MI list (D-057, D-058, D-211), imported from `database/reference
 Indexes: (search_name, district_name, regency_name) for the D-058 name match.
 
 The app role has SELECT only on the reference tables (`2027_01_06_010400`); imports use the `reference_owner`
-connection.
+connection. Only `referensi:import` writes them: regions upsert by `code` and are never deleted; schools match by
+NPSN, else by name, district and regency, an empty source cell keeps the stored value, a `*_code` stays null when its
+name could not be matched; `reference_versions` gets one row per list (`wilayah`, `sekolah-sd-mi`) (D-211).
 
 ---
 

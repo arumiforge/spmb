@@ -1328,6 +1328,22 @@ Decision:
   files) with manifests holding counts and checksums; `referensi:import` verifies them before writing and follows
   the D-058 rules (upsert by NPSN, else name + district + regency; never delete; never touch `is_active`; never wipe
   a value with an empty cell; `NP…` numbers are not NPSNs).
+- Import details: a mismatch with the manifest (count or checksum) refuses before anything is written; regions load
+  before schools, one transaction per list (a later failure keeps the lists already loaded); a version already in
+  `reference_versions` is skipped unless `--force` (`--only=<list>` loads one list); rows with the same NPSN in one
+  run are merged; an NPSN found later fills a school stored without one (matched by name and region); school region
+  names are kept as the source writes them (spaces collapsed) and a region code stays null when the name cannot be
+  matched. `source = 'bundled'`.
+- Region matcher (`RegionMatcher`), wider than the old one: "Kota Adm."/"Kab. Adm." and "Kep." → "Kepulauan",
+  district names starting with "Kota" are retried without it, and a one- or two-letter typo is accepted only among at
+  most 3 candidates under the known parent; a tie leaves the level empty. On the 2026-11-18 list every school gets a
+  province and regency, 1,108 have no district and 4,083 no village.
+- Each run that loads something writes one central audit event `imported` (new `AuditEvent::Imported`, CHECK
+  rebuilt on both audit tables), `auditable_type = 'reference_import'`, the list names as id, previous versions as
+  old values and versions plus counts as new values, actor console `referensi:import`.
+- Measured: the full import (91,599 regions; 177,421 schools, one duplicate NPSN merged; 3 `NP…` numbers stored
+  without NPSN) takes about 14 s and 330 MB; the test of it is in the `slow` group (`composer test:slow`, own CI
+  step), left out of `composer test`.
 
 ## D-212 — Reference search with pg_trgm and public lookup endpoints (2026-12-18)
 Status: accepted (stage R6). Refines §6.3.
