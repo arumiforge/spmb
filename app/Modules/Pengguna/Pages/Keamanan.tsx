@@ -1,9 +1,9 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
 
 import { SpmbForm, SubmitButton, useSpmbForm } from '@/components/spmb';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
@@ -16,7 +16,7 @@ const schema = z.object({ required: z.array(z.string()) });
 
 /**
  * "Keamanan" (sistem.keamanan): which roles must use two-step verification (`security.two_factor_required_roles`;
- * Super Admin always). The support access section is a placeholder until the support-access stage.
+ * Super Admin always). The support access section links to its own page (`dukungan.akses`, D-167, D-209).
  */
 export default function Keamanan() {
     const { roles, required } = usePage<SharedProps & KeamananProps>().props;
@@ -50,15 +50,17 @@ export default function Keamanan() {
                 </CardContent>
             </Card>
 
-            {/* Slot for the support access settings (Platform Admin support grants); built in a later stage. */}
-            <Card data-slot="support-access" aria-disabled="true" className="border-dashed">
+            {/* Support access (Platform Admin support grants) lives on its own page, `dukungan.akses`. */}
+            <Card data-slot="support-access">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        {t('Pengguna.security.supportTitle')}
-                        <Badge variant="secondary">{t('Pengguna.security.soon')}</Badge>
-                    </CardTitle>
+                    <CardTitle>{t('Pengguna.security.supportTitle')}</CardTitle>
                     <CardDescription>{t('Pengguna.security.supportDescription')}</CardDescription>
                 </CardHeader>
+                <CardContent>
+                    <Button variant="outline" asChild>
+                        <Link href="/pengguna/keamanan/akses-dukungan">{t('Pengguna.security.supportOpen')}</Link>
+                    </Button>
+                </CardContent>
             </Card>
         </div>
     );

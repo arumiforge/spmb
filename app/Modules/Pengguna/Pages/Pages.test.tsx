@@ -305,7 +305,7 @@ describe('Pengguna/Keamanan', () => {
         breadcrumbs: [{ label: 'Keamanan' }],
     };
 
-    it('keeps Super Admin on, sends the chosen roles and marks the support access slot', async () => {
+    it('keeps Super Admin on, sends the chosen roles and links to support access', async () => {
         const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
         const user = userEvent.setup();
         await renderPage('Pengguna/Keamanan', Keamanan, { ...sharedProps(), ...props }, '/pengguna/keamanan');
@@ -313,7 +313,10 @@ describe('Pengguna/Keamanan', () => {
         expect(screen.getByLabelText(/Super Admin/)).toBeChecked();
         expect(screen.getByLabelText(/Super Admin/)).toBeDisabled();
         expect(screen.getByLabelText(/Admin Sekolah/)).toBeChecked();
-        expect(screen.getByText('Pengguna.security.soon')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Pengguna.security.supportOpen' })).toHaveAttribute(
+            'href',
+            '/pengguna/keamanan/akses-dukungan',
+        );
 
         await user.click(screen.getByLabelText(/Panitia/));
         await user.click(screen.getByRole('button', { name: 'Pengguna.security.save' }));

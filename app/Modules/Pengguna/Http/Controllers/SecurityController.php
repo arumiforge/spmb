@@ -15,8 +15,8 @@ use Inertia\Response;
 
 /**
  * "Keamanan" (`/pengguna/keamanan`, permission `sistem.keamanan`, D-022, D-207): which roles must use two-step
- * verification. Super Admin always must. The support access section (D-167, D-209) is built separately and joins
- * this page later.
+ * verification. Super Admin always must. Support access (D-167, D-209) has its own page, `dukungan.akses`, which this
+ * page links to.
  */
 final readonly class SecurityController
 {

@@ -150,7 +150,7 @@ return [
         'save' => 'Simpan',
         'saved' => 'Pengaturan keamanan sudah disimpan.',
         'supportTitle' => 'Akses dukungan',
-        'supportDescription' => 'Di sini nanti Anda bisa mengizinkan tim SPMB membuka data sekolah untuk membantu Anda, dengan batas waktu.',
-        'soon' => 'Segera hadir',
+        'supportDescription' => 'Izinkan tim dukungan masuk ke sistem sekolah untuk membantu Anda, dengan batas waktu.',
+        'supportOpen' => 'Atur akses dukungan',
     ],
 ];
