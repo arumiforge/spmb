@@ -174,6 +174,7 @@ it('filters menus by permission and guide sections by role', function (): void {
 });
 
 it('answers 404 on a module route when the module is off', function (): void {
+    $this->withoutVite();
     school('a');
     modules()->disable('contoh-satu');
     school('b');

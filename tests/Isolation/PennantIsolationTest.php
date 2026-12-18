@@ -49,6 +49,7 @@ it('stores the switch in the school database, scoped to the school', function ()
 });
 
 it('answers module routes per school across requests in one application', function (): void {
+    $this->withoutVite();
     school('a');
     resolve(ModuleManager::class)->disable('contoh-satu');
     school('b');
