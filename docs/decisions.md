@@ -1371,3 +1371,15 @@ Decision:
   session id (`AuditActor::platformUser(..., supportSessionId)`), in the school's audit log; start and end are also
   in the central audit log. The school sees active and past support sessions and can end them.
 - Without an active grant a Platform Admin gets nothing from any school route (isolation suite).
+
+### D-210 — Browser tests with Playwright Test; request id first (R5)
+- Browser tests use Playwright Test (`@playwright/test`, pinned to the version of the cloud image's Chromium, now
+  1.63.0) instead of the Pest browser plugin named in plan §9: the virtual authenticator for passkeys needs a Chrome
+  DevTools Protocol session (`WebAuthn.addVirtualAuthenticator`), which the Pest plugin does not expose.
+- The app is served by PHP's built-in server against dedicated `spmb_browser_*` databases (never the dev or test
+  databases), set up by the testing-only `spmb:testing:browser-setup` with the two demo schools on `*.localhost`
+  hosts (a secure context, so WebAuthn works over http). Test data comes through the testing-only
+  `spmb:testing:fixture` command and classes in `tests/Browser/Fixtures`. Specs live in `tests/Browser/specs`;
+  `pnpm run test:browser`; CI job `browser` gates publishing.
+- `AssignRequestId` is the first middleware: it keeps a valid incoming `X-Request-Id` or makes one, captures the
+  audit request context once per request (Octane-safe) and returns the id on every response.
