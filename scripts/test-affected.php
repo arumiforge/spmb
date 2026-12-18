@@ -35,6 +35,9 @@ const FULL_SUITE = [
     'app/Providers/',
 ];
 
+/** Generated phpunit configuration for a run of several test files (git-ignored, removed after the run). */
+const AFFECTED_CONFIG = 'phpunit.affected.xml';
+
 chdir(dirname(__DIR__));
 
 [$baseArg, $pestArgs] = splitArguments(array_slice($argv ?? [], 1));
@@ -206,7 +209,30 @@ function affectedTests(array $changed, array $allTests): array
  */
 function runPest(array $tests, array $extra): int
 {
-    $command = implode(' ', array_map(escapeshellarg(...), [PHP_BINARY, 'vendor/bin/pest', '--parallel', ...$tests, ...$extra]));
+    if (count($tests) <= 1) {
+        return passthruPest([...$tests, ...$extra]);
+    }
+
+    // Paratest takes one path only: several files run through a copy of phpunit.xml whose only suite lists them.
+    // The copy sits next to phpunit.xml so its relative paths still resolve; it is removed afterwards.
+    $config = AFFECTED_CONFIG;
+    $files = implode('', array_map(static fn (string $test): string => '<file>'.htmlspecialchars($test, ENT_XML1).'</file>', $tests));
+    $xml = preg_replace('#<testsuites>.*?</testsuites>#s', '<testsuites><testsuite name="Affected">'.$files.'</testsuite></testsuites>', (string) file_get_contents('phpunit.xml'), 1);
+    file_put_contents($config, (string) $xml);
+
+    try {
+        return passthruPest(['--configuration', $config, ...$extra]);
+    } finally {
+        @unlink($config);
+    }
+}
+
+/**
+ * @param  list<string>  $args
+ */
+function passthruPest(array $args): int
+{
+    $command = implode(' ', array_map(escapeshellarg(...), [PHP_BINARY, 'vendor/bin/pest', '--parallel', ...$args]));
     passthru($command, $status);
 
     return $status;
