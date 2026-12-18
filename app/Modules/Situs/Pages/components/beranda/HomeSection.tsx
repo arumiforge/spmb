@@ -13,14 +13,21 @@ interface HomeSectionProps {
     children: ReactNode;
 }
 
-/** One band of the home page: a heading, an optional intro and its content, in the page's reading width. */
+/**
+ * One band of the home page: a heading, an optional intro and its content, in the page's reading width. Bands below
+ * the screen skip layout and paint until they come near (content-visibility), which keeps the first render short
+ * on phones; the estimated height keeps the scroll bar steady and the browser remembers the real one.
+ */
 export function HomeSection({ id, title, intro, muted = false, action, children }: HomeSectionProps) {
     const headingId = `${id}-title`;
 
     return (
         <section
             aria-labelledby={title ? headingId : undefined}
-            className={cn('py-10 sm:py-14', muted && 'bg-muted/50')}
+            className={cn(
+                'py-10 [contain-intrinsic-size:auto_40rem] [content-visibility:auto] sm:py-14 print:[content-visibility:visible]',
+                muted && 'bg-muted/50',
+            )}
             data-testid={`home-section-${id}`}
         >
             <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6">

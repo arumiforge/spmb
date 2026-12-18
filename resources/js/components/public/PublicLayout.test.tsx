@@ -78,6 +78,28 @@ describe('PublicLayout', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Hentikan pergantian berita' }));
         act(() => vi.advanceTimersByTime(9000));
         expect(screen.getByText('Berita dua')).toBeInTheDocument();
+
+        // The label alone tells the state; a pressed state on top would read as "pressed, play".
+        const play = screen.getByRole('button', { name: 'Putar pergantian berita' });
+        expect(play).not.toHaveAttribute('aria-pressed');
+        fireEvent.click(play);
+        act(() => vi.advanceTimersByTime(3000));
+        expect(screen.getByText('Berita satu')).toBeInTheDocument();
+    });
+
+    it('gives the footer contact links a tap target of at least 24 px', async () => {
+        await mount(siteChrome());
+
+        for (const href of ['tel:0291123', 'mailto:info@sekolah.test']) {
+            expect(document.querySelector(`footer a[href="${href}"]`)).toHaveClass('min-h-6');
+        }
+    });
+
+    it('loads the toaster after the page is shown', async () => {
+        await mount(siteChrome());
+
+        expect(screen.getByText('Isi halaman')).toBeInTheDocument();
+        await waitFor(() => expect(document.querySelector('section[aria-label^="Notifications"]')).not.toBeNull());
     });
 
     it('opens the popup once and remembers that it was closed', async () => {

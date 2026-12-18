@@ -26,7 +26,8 @@ export function ReadyCard({
             <h2 id="siap-title" className="text-xl font-semibold sm:text-2xl">
                 {t('SitusPersyaratan.actions.title')}
             </h2>
-            <p className="mt-2 text-muted-foreground">{t('SitusPersyaratan.actions.text')}</p>
+            {/* The muted grey falls under 4.5:1 on the brand tint, so a softened foreground instead. */}
+            <p className="mt-2 text-foreground/75">{t('SitusPersyaratan.actions.text')}</p>
             <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                 {register && (
                     <Button asChild size="lg">

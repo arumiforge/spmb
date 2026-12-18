@@ -109,13 +109,7 @@ export function NewsTicker({ ticker }: { ticker: NonNullable<SiteChrome['ticker'
                             <Icon name="arrow-left-01-round" flipRtl />
                             <span className="sr-only">{t('Publik.news.prev')}</span>
                         </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-pressed={paused}
-                            onClick={() => setPaused((p) => !p)}
-                        >
+                        <Button type="button" variant="ghost" size="icon-sm" onClick={() => setPaused((p) => !p)}>
                             {paused ? <PlayGlyph /> : <PauseGlyph />}
                             <span className="sr-only">{paused ? t('Publik.news.play') : t('Publik.news.pause')}</span>
                         </Button>
