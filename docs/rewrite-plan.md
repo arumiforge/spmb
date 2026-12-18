@@ -341,7 +341,7 @@ PHP: `app/Modules/<Name>/` with `Providers/<Name>ServiceProvider.php` (routes, m
 scheduled jobs, guide sections), `Http/`, `Models/`, `Data/` (laravel-data DTOs → TypeScript), `Actions/`,
 `Policies/`, `Database/Migrations/{tenant,central,reference}/`, `Lang/{id,en,ar}/`, `Guide/<peran>.md`,
 `Pages/*.tsx` (Inertia pages resolved by glob), `Tests/`. Core modules cannot be switched off: Pengaturan, Pengguna,
-Profil, Panduan, Riwayat.
+Profil, Panduan, Riwayat, Pendaftaran and Berkas (D-240).
 
 | Order | Module (UI name) | Depends on | Spec |
 | --- | --- | --- | --- |
