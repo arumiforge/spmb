@@ -1372,7 +1372,7 @@ Decision:
   in the central audit log. The school sees active and past support sessions and can end them.
 - Without an active grant a Platform Admin gets nothing from any school route (isolation suite).
 
-### D-210 — Browser tests with Playwright Test; request id first (R5)
+## D-210 — Browser tests and request id (2026-12-18)
 - Browser tests use Playwright Test (`@playwright/test`, pinned to the version of the cloud image's Chromium, now
   1.63.0) instead of the Pest browser plugin named in plan §9: the virtual authenticator for passkeys needs a Chrome
   DevTools Protocol session (`WebAuthn.addVirtualAuthenticator`), which the Pest plugin does not expose.
