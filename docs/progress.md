@@ -17,6 +17,7 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R3 (frontend foundation)**: PR #99 open (D-188…D-192); R2 (PR #100) and R4 (PR #101) run in parallel.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
   cancelled payments, equipment and reports come back as R21–R23.
@@ -34,6 +35,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
+| `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | PR #99 into `main` open |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -65,10 +67,15 @@ One row per open branch. Do not work on a branch claimed here by another session
 - **Legal (D-164)**: UU PDP documents are handled by the owner with a lawyer outside the repository.
 - Codex art: `ai/` is in `main` since R1 (copied from `react`); new briefs go there. PR #83 (art into `react`) is the
   owner's to merge or close.
+- Open from R3: `R2:` stubs (enabled languages, branding, timezone, features) wait for R2's settings; the production
+  SSR container is for S2's compose (D-188).
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session rewrite-r3 · `claude/r3-frontend-foundation` — stage R3: Inertia 3 + React 19 + SSR, three
+  languages with RTL, shared props as generated types, Wayfinder, kits and art from `react`, error pages, DataTable
+  phone cards, CI js job, `spmb-ui` skill rewritten; D-188…D-192; PR #99; next: R5 ∥ R6 ∥ S2 after R2/R4.
 - 2026-12-18 · session housekeeping-1 · `igi/serene-bohr-nj22lt` — remaining work checked; detailed R2 coordinator
   prompt (wave 0 + two waves of sub-agents) in `docs/next-session.md`; stale rows removed; old branches
   `nty/vigilant-wozniak-lvnhku` and `pw/zealous-albattani-2rz2z1` were fully contained in `react`; the owner
