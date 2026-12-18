@@ -56,7 +56,7 @@ final class StoreSchoolRequest extends FormRequest
             'extra_domains' => ['nullable', 'string', 'max:2000', $this->hostRule()],
             'admin_name' => ['required', 'string', 'max:100'],
             'admin_email' => ['required', 'string', 'email', 'max:254'],
-            'plan_id' => ['nullable', 'string', Rule::in(Plan::query()->where('active', true)->pluck('id')->all())],
+            'plan_id' => ['nullable', 'string', Rule::in(Plan::choosable()->pluck('id')->all())],
         ];
     }
 
