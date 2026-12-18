@@ -1,0 +1,833 @@
+#!/usr/bin/env bash
+# spmb: operate the SPMB stacks (staging | production) on a server (docs/rewrite-plan.md §10.2,
+# docs/reference/app-on-sigrak-servers.md §5–§7).
+#
+#   sudo /opt/apps/spmb/spmb help
+#
+# Runs as root (sudo). It never touches anything outside $SPMB_ROOT except Docker objects of the Compose project
+# `spmb-<env>` (and old tags of the SPMB image). Layout per environment:
+#
+#   $SPMB_ROOT/<env>/app.env            secrets and settings (mode 600), made by `spmb init <env>`
+#   $SPMB_ROOT/<env>/current            symlink to the running release
+#   $SPMB_ROOT/<env>/releases/<tag>/    `git archive <tag> deploy stack.env` (the last 3 are kept)
+#   $SPMB_ROOT/<env>/previous-tag       the tag before the current one (used by `spmb rollback`)
+#   $SPMB_ROOT/<env>/backups/           one directory per backup run (mode 700)
+#
+# Environment (for operators and tests): SPMB_ROOT (default /opt/apps/spmb), SPMB_SRC (default $SPMB_ROOT/src),
+# SPMB_PORTS_FILE (default /opt/apps/PORTS), SPMB_FETCH=0 (no git fetch), SPMB_PULL=0 (no image pull),
+# SPMB_UP_TRIES / SPMB_UP_DELAY (probe of /up after a deploy), SPMB_PG_SUPERUSER (default postgres), SPMB_USE_JQ=0
+# (parse /kesehatan without jq, as on hosts that lack it).
+set -euo pipefail
+
+SPMB_ROOT="${SPMB_ROOT:-/opt/apps/spmb}"
+SPMB_SRC="${SPMB_SRC:-$SPMB_ROOT/src}"
+SPMB_PORTS_FILE="${SPMB_PORTS_FILE:-/opt/apps/PORTS}"
+PG_SUPERUSER="${SPMB_PG_SUPERUSER:-postgres}"
+DEFAULT_IMAGE="ghcr.io/arumiforge/spmb"
+
+# Compose interpolation must come from app.env, never from the caller's shell.
+unset SPMB_TAG SPMB_PORT SPMB_IMAGE SPMB_ENV SPMB_OPS_INGEST
+
+ENV=""
+ENV_DIR=""
+APP_ENV_FILE=""
+
+# ---------------------------------------------------------------------------------------------------------------
+# Helpers
+
+die() {
+    echo "spmb: $*" >&2
+    exit 1
+}
+
+usage_die() {
+    echo "spmb: $*" >&2
+    echo "Run 'spmb help' for usage." >&2
+    exit 2
+}
+
+say() {
+    echo "==> $*"
+}
+
+usage() {
+    cat <<'EOF'
+Usage: spmb <command> <env> [arguments]     (<env> is staging or production; run with sudo)
+
+Commands:
+  init <env>                      create <env>/app.env from deploy/app.env.example with fresh secrets
+  deploy <env> <tag>              deploy the image of a commit (tag = first 12 hex characters)
+  rollback <env>                  deploy the previous tag again, without migrations
+  demo <env>                      staging only: create the missing demo schools of SPMB_DEMO_SCHOOLS
+  backup <env> [daily|pre-deploy] dump the databases, the storage volume and app.env into <env>/backups
+  restore <env> <stamp> [--yes]   restore one backup run (asks for --yes first)
+  check <env>                     read-only health check ([ok]/[--]/[!!] lines, NEXT: steps)
+  status <env>                    containers and the deployed tag
+  logs <env> [service] [--since 10m] [-f]
+                                  container logs (last 200 lines)
+  artisan <env> <args...>         php artisan in the web container
+  compose <env> <args...>         raw docker compose for this environment
+  help                            this text
+EOF
+}
+
+# Prints the value of KEY in a KEY=value file without sourcing it (last line wins, surrounding quotes removed).
+env_get() {
+    local file=$1 key=$2 value
+    [ -f "$file" ] || return 0
+    value="$(sed -n "s/^${key}=//p" "$file" | tail -n 1 | tr -d '\r')"
+    if [[ $value =~ ^\"(.*)\"$ ]] || [[ $value =~ ^\'(.*)\'$ ]]; then
+        value="${BASH_REMATCH[1]}"
+    fi
+    printf '%s' "$value"
+}
+
+# Sets KEY=value in a file (replaces the line or appends it), keeping the file's mode. The value travels in the
+# environment, never on a command line.
+env_set() {
+    local file=$1 key=$2 value=$3 tmp
+    tmp="$(mktemp "$file.XXXXXX")"
+    KEY="$key" VALUE="$value" awk '
+        index($0, ENVIRON["KEY"] "=") == 1 { print ENVIRON["KEY"] "=" ENVIRON["VALUE"]; found = 1; next }
+        { print }
+        END { if (!found) print ENVIRON["KEY"] "=" ENVIRON["VALUE"] }
+    ' "$file" >"$tmp"
+    chmod --reference="$file" "$tmp"
+    mv -f "$tmp" "$file"
+}
+
+# Exports the KEY=value lines of a file (comments and other lines ignored), for restic.env.
+export_env_file() {
+    local line value
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        if [[ $line =~ ^(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+            value="${BASH_REMATCH[3]}"
+            if [[ $value =~ ^\"(.*)\"$ ]] || [[ $value =~ ^\'(.*)\'$ ]]; then
+                value="${BASH_REMATCH[1]}"
+            fi
+            export "${BASH_REMATCH[2]}=$value"
+        fi
+    done <"$1"
+}
+
+trim() {
+    local s=$1
+    s="${s#"${s%%[![:space:]]*}"}"
+    s="${s%"${s##*[![:space:]]}"}"
+    printf '%s' "$s"
+}
+
+valid_tag() {
+    [[ $1 =~ ^[0-9a-f]{12}$ ]]
+}
+
+# Validates and selects the environment.
+use_env() {
+    case "${1:-}" in
+        staging | production) ;;
+        "") usage_die "missing environment (staging or production)" ;;
+        *) usage_die "unknown environment '$1' (use staging or production)" ;;
+    esac
+    ENV=$1
+    ENV_DIR="$SPMB_ROOT/$ENV"
+    APP_ENV_FILE="$ENV_DIR/app.env"
+}
+
+require_app_env() {
+    [ -f "$APP_ENV_FILE" ] || die "$APP_ENV_FILE is missing; run: sudo spmb init $ENV"
+    if grep -q '=CHANGE_ME$' "$APP_ENV_FILE"; then
+        die "$APP_ENV_FILE still has CHANGE_ME values: $(grep '=CHANGE_ME$' "$APP_ENV_FILE" | cut -d= -f1 | paste -sd' ')"
+    fi
+    local port
+    port="$(env_get "$APP_ENV_FILE" SPMB_PORT)"
+    [[ $port =~ ^[0-9]+$ ]] || die "SPMB_PORT is not set in $APP_ENV_FILE (take a free port from $SPMB_PORTS_FILE)"
+}
+
+require_release() {
+    [ -f "$ENV_DIR/current/deploy/compose.yaml" ] || die "no release is deployed for $ENV yet; run: sudo spmb deploy $ENV <tag>"
+}
+
+# Tag of the running release: the target of `current`, else SPMB_TAG from app.env.
+current_tag() {
+    local target tag
+    if [ -L "$ENV_DIR/current" ]; then
+        target="$(readlink "$ENV_DIR/current")"
+        tag="${target##*/}"
+        if valid_tag "$tag"; then
+            printf '%s' "$tag"
+            return 0
+        fi
+    fi
+    tag="$(env_get "$APP_ENV_FILE" SPMB_TAG)"
+    if valid_tag "$tag"; then
+        printf '%s' "$tag"
+    fi
+}
+
+# docker compose for a release directory (current or releases/<tag>), the contract's command line.
+dc_in() {
+    local rel=$1
+    shift
+    local files=(-f "$rel/deploy/compose.yaml")
+    if [ "$(env_get "$APP_ENV_FILE" SPMB_OPS_INGEST)" = 1 ]; then
+        files+=(-f "$rel/deploy/compose.ops.yaml")
+    fi
+    docker compose -p "spmb-$ENV" --project-directory "$ENV_DIR" "${files[@]}" \
+        --env-file "$rel/stack.env" --env-file "$APP_ENV_FILE" "$@"
+}
+
+dc() {
+    dc_in "$ENV_DIR/current" "$@"
+}
+
+image_name() {
+    local image
+    image="$(env_get "$APP_ENV_FILE" SPMB_IMAGE)"
+    printf '%s' "${image:-$DEFAULT_IMAGE}"
+}
+
+# Locks: one deploy/rollback/restore at a time per environment (fd 8), one backup at a time (fd 9).
+lock_deploy() {
+    exec 8>"$ENV_DIR/.deploy.lock"
+    flock -n 8 || die "another deploy, rollback or restore is running for $ENV"
+}
+
+lock_backup() {
+    exec 9>"$ENV_DIR/.backup.lock"
+    flock -w 900 9 || die "another backup of $ENV is still running"
+}
+
+psql_super() {
+    dc exec -T postgres psql -X -q -v ON_ERROR_STOP=1 -U "$PG_SUPERUSER" "$@"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# init
+
+cmd_init() {
+    use_env "${1:-}"
+    local example="$SPMB_SRC/deploy/app.env.example"
+    umask 077
+    mkdir -p "$ENV_DIR"
+    chmod 700 "$ENV_DIR"
+
+    if [ -f "$APP_ENV_FILE" ]; then
+        say "$APP_ENV_FILE exists; keeping its values"
+    else
+        [ -f "$example" ] || die "$example not found (is $SPMB_SRC a checkout of the repository?)"
+        cp "$example" "$APP_ENV_FILE"
+        say "created $APP_ENV_FILE from deploy/app.env.example"
+    fi
+    chmod 600 "$APP_ENV_FILE"
+
+    local key value generated=()
+    while IFS= read -r key; do
+        if [ "$key" = APP_KEY ]; then
+            value="base64:$(openssl rand -base64 32)"
+        else
+            value="$(openssl rand -hex 32)"
+        fi
+        env_set "$APP_ENV_FILE" "$key" "$value"
+        generated+=("$key")
+    done < <(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=CHANGE_ME\r\{0,1\}$/\1/p' "$APP_ENV_FILE")
+    value="$(env_get "$APP_ENV_FILE" APP_KEY)"
+    if grep -q '^APP_KEY=' "$APP_ENV_FILE" && [ -z "$value" ]; then
+        env_set "$APP_ENV_FILE" APP_KEY "base64:$(openssl rand -base64 32)"
+        generated+=(APP_KEY)
+    fi
+
+    env_set "$APP_ENV_FILE" SPMB_ENV "$ENV"
+    env_set "$APP_ENV_FILE" APP_ENV "$ENV"
+
+    if [ "${#generated[@]}" -gt 0 ]; then
+        say "generated new secrets for: ${generated[*]} (values are only in $APP_ENV_FILE)"
+    else
+        say "no secret needed a new value"
+    fi
+
+    local port
+    port="$(env_get "$APP_ENV_FILE" SPMB_PORT)"
+    if ! [[ $port =~ ^[0-9]+$ ]]; then
+        echo "NEXT: pick the highest free port in 8100-8199 from $SPMB_PORTS_FILE and set SPMB_PORT in $APP_ENV_FILE"
+    fi
+    echo "NEXT: check APP_URL, CENTRAL_DOMAINS (keep localhost,127.0.0.1), MAIL_* and the other settings in $APP_ENV_FILE"
+    echo "NEXT: add the line '<port> spmb-$ENV <hostname>' to $SPMB_PORTS_FILE"
+    if [ "$ENV" = staging ]; then
+        echo "NEXT: set SPMB_DEMO_SCHOOLS (slug|Name|host;...) for the demo schools"
+    fi
+    echo "NEXT: sudo spmb deploy $ENV <tag>   (tag = first 12 characters of the commit)"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# deploy / rollback
+
+# Writes releases/<tag> from the commit: deploy/ and stack.env, so compose always matches the image.
+extract_release() {
+    local tag=$1 rel="$ENV_DIR/releases/$1" tmp
+    if [ "${SPMB_FETCH:-1}" != 0 ]; then
+        say "fetching $SPMB_SRC"
+        git -C "$SPMB_SRC" fetch --quiet origin
+    fi
+    git -C "$SPMB_SRC" rev-parse --verify --quiet "$tag^{commit}" >/dev/null ||
+        die "commit $tag is not in $SPMB_SRC (pushed and fetched?)"
+    mkdir -p "$ENV_DIR/releases"
+    tmp="$ENV_DIR/releases/.$tag.tmp"
+    rm -rf "$tmp"
+    mkdir -p "$tmp"
+    git -C "$SPMB_SRC" archive "$tag" deploy stack.env | tar -x -p --no-same-owner -C "$tmp"
+    [ -f "$tmp/deploy/compose.yaml" ] || die "commit $tag has no deploy/compose.yaml"
+    if [ -d "$rel" ]; then
+        rm -rf "$rel.old"
+        mv "$rel" "$rel.old"
+    fi
+    mv "$tmp" "$rel"
+    rm -rf "$rel.old"
+}
+
+probe_up() {
+    local port tries=${SPMB_UP_TRIES:-10} delay=${SPMB_UP_DELAY:-3} i
+    port="$(env_get "$APP_ENV_FILE" SPMB_PORT)"
+    for ((i = 1; i <= tries; i++)); do
+        if curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$port/up"; then
+            return 0
+        fi
+        [ "$i" -lt "$tries" ] && sleep "$delay"
+    done
+    echo "spmb: /up does not answer on 127.0.0.1:$port" >&2
+    return 1
+}
+
+# Keeps the 3 newest releases plus the current and the previous one.
+prune_releases() {
+    local keep_current=$1 keep_previous=$2 n=0 tag
+    while IFS= read -r tag; do
+        n=$((n + 1))
+        if [ "$n" -le 3 ] || [ "$tag" = "$keep_current" ] || [ "$tag" = "$keep_previous" ]; then
+            continue
+        fi
+        rm -rf "${ENV_DIR:?}/releases/$tag"
+    done < <(find "$ENV_DIR/releases" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
+        -regex '.*/[0-9a-f]{12}' -printf '%T@ %f\n' | sort -rn | cut -d' ' -f2)
+}
+
+# Removes old tags of the SPMB image only (never `docker image prune`: the server may be shared). Tags that any
+# environment under $SPMB_ROOT still keeps a release for stay; images in use by a container cannot be removed
+# without -f, which is never used.
+prune_images() {
+    local image keep=" " tag base dir
+    image="$(image_name)"
+    for dir in "$SPMB_ROOT"/staging/releases/* "$SPMB_ROOT"/production/releases/*; do
+        [ -d "$dir" ] && keep+="${dir##*/} "
+    done
+    while IFS= read -r tag; do
+        base="${tag#ssr-}"
+        valid_tag "$base" || continue
+        [[ $keep == *" $base "* ]] && continue
+        docker image rm "$image:$tag" >/dev/null 2>&1 || true
+    done < <(docker image ls "$image" --format '{{.Tag}}' 2>/dev/null || true)
+}
+
+do_deploy() {
+    local tag=$1 mode=$2 current rel previous=""
+    require_app_env
+    lock_deploy
+    current="$(current_tag)"
+    rel="$ENV_DIR/releases/$tag"
+
+    if [ "$mode" = deploy ] || [ ! -f "$rel/deploy/compose.yaml" ]; then
+        extract_release "$tag"
+    fi
+
+    if [ "${SPMB_PULL:-1}" != 0 ]; then
+        say "pulling images for $tag"
+        SPMB_TAG="$tag" dc_in "$rel" pull --quiet web ssr
+    fi
+
+    if [ "$ENV" = production ] && [ "$mode" = deploy ]; then
+        if [ -f "$ENV_DIR/current/deploy/compose.yaml" ]; then
+            say "backup before the deploy"
+            lock_backup
+            do_backup pre-deploy
+        else
+            say "first deploy: nothing to back up yet"
+        fi
+    fi
+
+    say "starting the data services"
+    SPMB_TAG="$tag" dc_in "$rel" up -d --wait postgres valkey valkey-cache
+
+    if [ "$mode" = deploy ]; then
+        # Migrations must also work with the previous release (two-step changes); they are never rolled back.
+        say "running migrations"
+        SPMB_TAG="$tag" dc_in "$rel" run --rm migrate || die "migrations failed; the running release ($current) is unchanged"
+    fi
+
+    say "starting $tag"
+    if ! { SPMB_TAG="$tag" dc_in "$rel" up -d --wait --wait-timeout 300 --remove-orphans && probe_up; }; then
+        echo "spmb: deploy of $tag failed" >&2
+        if [ -n "$current" ] && [ "$current" != "$tag" ] && [ -f "$ENV_DIR/current/deploy/compose.yaml" ]; then
+            echo "spmb: bringing $current back" >&2
+            SPMB_TAG="$current" dc up -d --wait --wait-timeout 300 --remove-orphans ||
+                echo "spmb: $current did not come back healthy either; run: sudo spmb check $ENV" >&2
+        fi
+        exit 1
+    fi
+
+    # Remember: the release Compose reads from now on (atomic symlink swap), the tag and the previous tag.
+    touch "$rel"
+    if [ -d "$ENV_DIR/current" ] && [ ! -L "$ENV_DIR/current" ]; then
+        mv "$ENV_DIR/current" "$ENV_DIR/current.replaced-$(date -u +%Y%m%d%H%M%S)"
+    fi
+    ln -sfn "releases/$tag" "$ENV_DIR/.current.tmp"
+    mv -T "$ENV_DIR/.current.tmp" "$ENV_DIR/current"
+    env_set "$APP_ENV_FILE" SPMB_TAG "$tag"
+    if [ -n "$current" ] && [ "$current" != "$tag" ]; then
+        echo "$current" >"$ENV_DIR/previous-tag"
+    fi
+    [ -f "$ENV_DIR/previous-tag" ] && previous="$(cat "$ENV_DIR/previous-tag")"
+    prune_releases "$tag" "$previous"
+    prune_images
+    echo "OK: spmb-$ENV runs $tag"
+}
+
+cmd_deploy() {
+    use_env "${1:-}"
+    local tag=${2:-}
+    [ -n "$tag" ] || usage_die "usage: spmb deploy <env> <tag>"
+    valid_tag "$tag" || usage_die "tag must be 12 hex characters (the start of the commit): $tag"
+    do_deploy "$tag" deploy
+}
+
+cmd_rollback() {
+    use_env "${1:-}"
+    local tag
+    [ -f "$ENV_DIR/previous-tag" ] || die "no previous tag recorded for $ENV"
+    tag="$(tr -d '[:space:]' <"$ENV_DIR/previous-tag")"
+    valid_tag "$tag" || die "$ENV_DIR/previous-tag does not hold a valid tag"
+    say "rolling $ENV back to $tag (no migrations)"
+    do_deploy "$tag" rollback
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# demo
+
+cmd_demo() {
+    use_env "${1:-}"
+    [ "$ENV" = staging ] || die "demo schools are for staging only; refusing on $ENV"
+    require_app_env
+    require_release
+    local list entry slug name host exists created=0 skipped=0
+    list="$(env_get "$APP_ENV_FILE" SPMB_DEMO_SCHOOLS)"
+    [ -n "$list" ] || die "SPMB_DEMO_SCHOOLS is empty in $APP_ENV_FILE (slug|Name|host;...)"
+    local entries=()
+    IFS=';' read -r -a entries <<<"$list"
+    for entry in "${entries[@]}"; do
+        entry="$(trim "$entry")"
+        [ -n "$entry" ] || continue
+        IFS='|' read -r slug name host <<<"$entry"
+        slug="$(trim "$slug")"
+        name="$(trim "$name")"
+        host="$(trim "$host")"
+        [[ $slug =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "invalid slug in SPMB_DEMO_SCHOOLS: '$slug'"
+        [ -n "$name" ] || die "missing name for '$slug' in SPMB_DEMO_SCHOOLS"
+        [[ $host =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || die "invalid host for '$slug' in SPMB_DEMO_SCHOOLS: '$host'"
+        # The slug is validated above, so it is safe inside the SQL literal.
+        exists="$(psql_super -d spmb_central -tAc "SELECT 1 FROM schools WHERE slug = '$slug'")" ||
+            die "cannot read spmb_central.schools (was the first deploy migrated?)"
+        if [ "$(trim "$exists")" = 1 ]; then
+            say "$slug exists; skipped"
+            skipped=$((skipped + 1))
+            continue
+        fi
+        say "creating $slug ($host)"
+        dc exec -T web php artisan spmb:school:create "$slug" "$name" --domain="$host" --preset=demo
+        created=$((created + 1))
+    done
+    echo "OK: $created demo school(s) created, $skipped already there"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# backup / restore
+#
+# Stage S4 replaces the database dumps with pgBackRest (WAL archive, point-in-time recovery, R2) and nightly
+# per-school dumps; until then each run is a logical dump of every spmb_ database.
+
+do_backup() {
+    local kind=$1 out="$ENV_DIR/backups" stamp run final db dbs pgver volume tag
+    umask 077
+    mkdir -p "$out"
+    chmod 700 "$out"
+    stamp="$(date -u +%Y%m%d-%H%M%S)"
+    final="$out/$stamp-$kind"
+    run="$out/.$stamp-$kind.partial"
+    mkdir "$run"
+
+    dc exec -T postgres pg_dumpall -U "$PG_SUPERUSER" --globals-only >"$run/globals.sql"
+    dbs="$(psql_super -d postgres -tAc "SELECT datname FROM pg_database WHERE datname LIKE 'spmb\_%' AND datallowconn ORDER BY 1")"
+    [ -n "$dbs" ] || die "no spmb_ database found in spmb-$ENV"
+    for db in $dbs; do
+        [[ $db =~ ^spmb_[a-z0-9_]+$ ]] || continue
+        dc exec -T postgres pg_dump -U "$PG_SUPERUSER" -d "$db" -Fc >"$run/db-$db.dump"
+    done
+
+    volume="spmb-${ENV}_storage"
+    if docker volume inspect "$volume" >/dev/null 2>&1; then
+        pgver="$(env_get "$ENV_DIR/current/stack.env" POSTGRES_VERSION)"
+        # A throwaway container of the PostgreSQL image already on the server (no extra pull).
+        docker run --rm --network none -v "$volume:/s:ro" -v "$run:/b" --entrypoint tar "postgres:$pgver" \
+            -czf /b/storage.tar.gz -C /s .
+        chmod 600 "$run/storage.tar.gz"
+    else
+        echo "spmb: volume $volume not found; storage not backed up" >&2
+    fi
+
+    cp "$APP_ENV_FILE" "$run/app.env"
+    tag="$(current_tag)"
+    {
+        echo "env=$ENV"
+        echo "kind=$kind"
+        echo "stamp=$stamp"
+        echo "tag=$tag"
+        echo "databases=$(echo "$dbs" | paste -sd' ')"
+    } >"$run/manifest"
+    mv "$run" "$final"
+
+    # 7 days locally (partial runs included).
+    find "$out" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+
+    # Off-site: SPMB's own bucket (never SIGRAK's). restic.env (600) holds RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE
+    # and the bucket keys.
+    if [ -f "$ENV_DIR/restic.env" ]; then
+        if command -v restic >/dev/null 2>&1; then
+            (
+                export_env_file "$ENV_DIR/restic.env"
+                restic backup --quiet --tag "spmb-$ENV" --exclude '.*.partial' "$out"
+                restic forget --quiet --tag "spmb-$ENV" --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
+            )
+        else
+            echo "spmb: $ENV_DIR/restic.env exists but restic is not installed; off-site copy skipped" >&2
+        fi
+    fi
+    echo "OK: backup spmb-$ENV $kind $stamp in $final"
+}
+
+cmd_backup() {
+    use_env "${1:-}"
+    local kind=${2:-daily}
+    case "$kind" in
+        daily | pre-deploy) ;;
+        *) usage_die "backup kind must be daily or pre-deploy: $kind" ;;
+    esac
+    require_app_env
+    require_release
+    lock_backup
+    do_backup "$kind"
+}
+
+cmd_restore() {
+    use_env "${1:-}"
+    local stamp=${2:-} yes=0 run="" dir dumps=() dump db volume pgver log
+    [ "${3:-}" = --yes ] && yes=1
+    [ -n "$stamp" ] || usage_die "usage: spmb restore <env> <stamp> [--yes]"
+    [[ $stamp =~ ^[0-9]{8}-[0-9]{6}(-(daily|pre-deploy))?$ ]] || usage_die "invalid stamp: $stamp (e.g. 20270101-021700)"
+    for dir in "$ENV_DIR/backups/$stamp" "$ENV_DIR/backups/$stamp"-*; do
+        if [ -d "$dir" ]; then
+            [ -z "$run" ] || die "stamp $stamp matches more than one backup run; give the full name"
+            run=$dir
+        fi
+    done
+    [ -n "$run" ] || die "no backup run $stamp in $ENV_DIR/backups"
+    [ -f "$run/manifest" ] || die "$run is incomplete (no manifest)"
+    [ "$(env_get "$run/manifest" env)" = "$ENV" ] || die "$run was not made for $ENV"
+    for dump in "$run"/db-*.dump; do
+        [ -f "$dump" ] && dumps+=("$dump")
+    done
+    [ "${#dumps[@]}" -gt 0 ] || die "$run holds no database dump"
+
+    echo "Restore of spmb-$ENV from $run:"
+    echo "  1. stop web, horizon and scheduler"
+    echo "  2. restore roles (globals.sql); their passwords become those of that run (compare DB_PASSWORD and"
+    echo "     DB_ROOT_PASSWORD in app.env with $run/app.env)"
+    for dump in "${dumps[@]}"; do
+        db="${dump##*/db-}"
+        echo "  3. drop and restore database ${db%.dump}"
+    done
+    if [ -f "$run/storage.tar.gz" ]; then
+        echo "  4. replace the contents of volume spmb-${ENV}_storage"
+    fi
+    echo "  5. start the services and run spmb check"
+    echo "  app.env is NOT restored; its copy from that run is $run/app.env"
+    if [ "$yes" != 1 ]; then
+        echo "Nothing changed. Run again with --yes to restore: sudo spmb restore $ENV $stamp --yes"
+        exit 1
+    fi
+
+    require_app_env
+    require_release
+    lock_deploy
+    lock_backup
+    log="$ENV_DIR/backups/restore-$(date -u +%Y%m%d-%H%M%S).log"
+
+    say "stopping web, horizon and scheduler"
+    dc stop web horizon scheduler
+    dc up -d --wait postgres
+
+    say "restoring roles (messages in $log)"
+    dc exec -T postgres psql -X -U "$PG_SUPERUSER" -d postgres <"$run/globals.sql" >>"$log" 2>&1 || true
+
+    for dump in "${dumps[@]}"; do
+        db="${dump##*/db-}"
+        db="${db%.dump}"
+        [[ $db =~ ^spmb_[a-z0-9_]+$ ]] || die "unexpected dump name: $dump"
+        say "restoring $db"
+        if [ "$(trim "$(psql_super -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$db'")")" = 1 ]; then
+            psql_super -d postgres -c "ALTER DATABASE \"$db\" IS_TEMPLATE false"
+            psql_super -d postgres -c "DROP DATABASE \"$db\" WITH (FORCE)"
+        fi
+        dc exec -T postgres pg_restore -U "$PG_SUPERUSER" --create --exit-on-error -d postgres <"$dump" ||
+            die "pg_restore of $db failed; web, horizon and scheduler are stopped (sudo spmb compose $ENV up -d)"
+    done
+
+    if [ -f "$run/storage.tar.gz" ]; then
+        volume="spmb-${ENV}_storage"
+        pgver="$(env_get "$ENV_DIR/current/stack.env" POSTGRES_VERSION)"
+        say "restoring volume $volume"
+        docker run --rm --network none -v "$volume:/s" -v "$run:/b:ro" --entrypoint sh "postgres:$pgver" \
+            -c 'find /s -mindepth 1 -delete && tar -xzf /b/storage.tar.gz -C /s'
+    fi
+
+    say "starting the services"
+    dc up -d --wait --wait-timeout 300
+    echo "app.env was not restored; the copy from that run is $run/app.env"
+    cmd_check "$ENV"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# check (read-only; the check-app contract: [ok]/[--]/[!!] lines, NEXT: lines, exit 0 when fine, < 120 s)
+
+CHECK_RC=0
+c_ok() { echo "[ok] $*"; }
+c_warn() { echo "[--] $*"; }
+c_bad() {
+    echo "[!!] $*"
+    CHECK_RC=1
+}
+c_next() { echo "NEXT: $*"; }
+
+check_disk() {
+    local label=$1 path=$2 free
+    if free="$(df -P -- "$path" 2>/dev/null | awk 'NR == 2 { sub("%", "", $5); print 100 - $5 }')" && [ -n "$free" ]; then
+        if [ "$free" -lt 5 ]; then
+            c_bad "disk: $free % free on $label ($path)"
+        elif [ "$free" -lt 15 ]; then
+            c_warn "disk: only $free % free on $label ($path)"
+        else
+            c_ok "disk: $free % free on $label"
+        fi
+    else
+        c_warn "disk: cannot read free space of $label ($path)"
+    fi
+}
+
+check_health_json() {
+    local body=$1 lines key value
+    if [ "${SPMB_USE_JQ:-1}" != 0 ] && command -v jq >/dev/null 2>&1; then
+        lines="$(jq -r '.checks // {} | to_entries[] | "\(.key) \(.value)"' <<<"$body" 2>/dev/null || true)"
+    else
+        lines="$(tr -d '\n' <<<"$body" | sed -n 's/.*"checks"[[:space:]]*:[[:space:]]*{\([^}]*\)}.*/\1/p' |
+            tr ',' '\n' | tr -d '" ' | tr ':' ' ')"
+    fi
+    if [ -z "$lines" ]; then
+        c_bad "/kesehatan: unexpected answer"
+        return
+    fi
+    while read -r key value; do
+        [ -n "$key" ] || continue
+        case "$value" in
+            ok) c_ok "health $key: ok" ;;
+            skip) c_warn "health $key: skipped (not configured)" ;;
+            *) c_bad "health $key: ${value:-unknown}" ;;
+        esac
+    done <<<"$lines"
+}
+
+cmd_check() {
+    use_env "${1:-}"
+    CHECK_RC=0
+    local mode tag cur port expected ps svc line state health image web_image body name newest age root
+
+    if [ ! -f "$APP_ENV_FILE" ]; then
+        c_bad "$APP_ENV_FILE is missing"
+        c_next "sudo spmb init $ENV"
+        return 1
+    fi
+    mode="$(stat -c %a "$APP_ENV_FILE")"
+    if [ "$mode" = 600 ]; then
+        c_ok "app.env exists, mode 600"
+    else
+        c_bad "app.env has mode $mode (must be 600)"
+        c_next "sudo chmod 600 $APP_ENV_FILE"
+    fi
+
+    tag="$(env_get "$APP_ENV_FILE" SPMB_TAG)"
+    if [ ! -f "$ENV_DIR/current/deploy/compose.yaml" ]; then
+        c_bad "no release deployed"
+        c_next "sudo spmb deploy $ENV <tag>"
+        return 1
+    fi
+    cur="$(readlink "$ENV_DIR/current" 2>/dev/null || true)"
+    cur="${cur##*/}"
+    if [ "$cur" = "$tag" ]; then
+        c_ok "release $cur matches SPMB_TAG"
+    else
+        c_bad "current release (${cur:-none}) and SPMB_TAG (${tag:-empty}) differ"
+        c_next "sudo spmb deploy $ENV ${tag:-<tag>}"
+    fi
+
+    # Services: every service of the active profiles must be running, and healthy when it has a healthcheck.
+    if ! expected="$(dc config --services 2>/dev/null)"; then
+        c_bad "compose configuration does not load"
+        c_next "sudo spmb compose $ENV config"
+    else
+        ps="$(dc ps -a --format '{{.Service}}|{{.State}}|{{.Health}}|{{.Image}}' 2>/dev/null || true)"
+        local down=0
+        for svc in $expected; do
+            line="$(grep "^$svc|" <<<"$ps" | head -n 1 || true)"
+            IFS='|' read -r _ state health image <<<"$line"
+            [ "$svc" = web ] && web_image=$image
+            if [ -z "$line" ]; then
+                c_bad "service $svc: not created"
+                down=1
+            elif [ "$state" != running ]; then
+                c_bad "service $svc: $state"
+                down=1
+            elif [ -z "$health" ] || [ "$health" = healthy ]; then
+                c_ok "service $svc: running${health:+, healthy}"
+            elif [ "$health" = starting ]; then
+                c_warn "service $svc: running, health check starting"
+            else
+                c_bad "service $svc: $health"
+                down=1
+            fi
+        done
+        if [ "$down" = 1 ]; then
+            c_next "sudo spmb status $ENV; sudo spmb logs $ENV <service>"
+        fi
+    fi
+
+    port="$(env_get "$APP_ENV_FILE" SPMB_PORT)"
+    if ! [[ $port =~ ^[0-9]+$ ]]; then
+        c_bad "SPMB_PORT is not set in app.env"
+    else
+        if curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$port/up" 2>/dev/null; then
+            c_ok "/up answers on 127.0.0.1:$port"
+        else
+            c_bad "/up does not answer on 127.0.0.1:$port"
+            c_next "sudo spmb logs $ENV web"
+        fi
+        body="$(curl -sS -m 10 "http://127.0.0.1:$port/kesehatan" 2>/dev/null || true)"
+        if [ -z "$body" ]; then
+            c_bad "/kesehatan does not answer"
+        else
+            check_health_json "$body"
+        fi
+
+        if [ -f "$SPMB_PORTS_FILE" ]; then
+            name="$(awk -v p="$port" '$1 == p { print $2; exit }' "$SPMB_PORTS_FILE")"
+            if [ "$name" = "spmb-$ENV" ]; then
+                c_ok "port $port is listed in $SPMB_PORTS_FILE"
+            elif [ -n "$name" ]; then
+                c_bad "port $port is listed in $SPMB_PORTS_FILE for $name"
+            else
+                c_bad "port $port is not listed in $SPMB_PORTS_FILE"
+                c_next "add '$port spmb-$ENV <hostname>' to $SPMB_PORTS_FILE"
+            fi
+        else
+            c_warn "$SPMB_PORTS_FILE not found; port list not checked"
+        fi
+    fi
+
+    root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || true)"
+    check_disk "docker data root" "${root:-/var/lib/docker}"
+    check_disk "$SPMB_ROOT" "$SPMB_ROOT"
+
+    newest="$(find "$ENV_DIR/backups" -mindepth 2 -maxdepth 2 -name manifest -printf '%T@\n' 2>/dev/null |
+        sort -n | tail -n 1 | cut -d. -f1 || true)"
+    if [ -z "$newest" ]; then
+        if [ "$ENV" = production ]; then c_bad "no backup yet"; else c_warn "no backup yet"; fi
+        c_next "sudo spmb backup $ENV"
+    else
+        age=$((($(date +%s) - newest) / 3600))
+        if [ "$age" -le 26 ]; then
+            c_ok "newest backup is $age h old"
+        elif [ "$ENV" = production ]; then
+            c_bad "newest backup is $age h old"
+            c_next "sudo spmb backup $ENV; check the cron line"
+        else
+            c_warn "newest backup is $age h old"
+        fi
+    fi
+
+    if [ -n "${web_image:-}" ]; then
+        c_ok "image $web_image"
+    else
+        c_warn "image $(image_name):${tag:-unknown} (web not running)"
+    fi
+    return "$CHECK_RC"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# status / logs / artisan / compose
+
+cmd_status() {
+    use_env "${1:-}"
+    require_release
+    echo "spmb-$ENV: tag $(current_tag), previous $(cat "$ENV_DIR/previous-tag" 2>/dev/null || echo none)"
+    dc ps -a
+}
+
+cmd_logs() {
+    use_env "${1:-}"
+    shift
+    require_release
+    dc logs --tail "${SPMB_LOG_TAIL:-200}" "$@"
+}
+
+cmd_artisan() {
+    use_env "${1:-}"
+    shift
+    [ "$#" -gt 0 ] || usage_die "usage: spmb artisan <env> <args...>"
+    require_release
+    dc exec -T web php artisan "$@"
+}
+
+cmd_compose() {
+    use_env "${1:-}"
+    shift
+    [ "$#" -gt 0 ] || usage_die "usage: spmb compose <env> <args...>"
+    require_release
+    dc "$@"
+}
+
+main() {
+    local cmd=${1:-help}
+    [ "$#" -gt 0 ] && shift
+    case "$cmd" in
+        help | -h | --help) usage ;;
+        init) cmd_init "$@" ;;
+        deploy) cmd_deploy "$@" ;;
+        rollback) cmd_rollback "$@" ;;
+        demo) cmd_demo "$@" ;;
+        backup) cmd_backup "$@" ;;
+        restore) cmd_restore "$@" ;;
+        check) cmd_check "$@" ;;
+        status) cmd_status "$@" ;;
+        logs) [ "$#" -gt 0 ] || usage_die "missing environment"; cmd_logs "$@" ;;
+        artisan) [ "$#" -gt 0 ] || usage_die "missing environment"; cmd_artisan "$@" ;;
+        compose) [ "$#" -gt 0 ] || usage_die "missing environment"; cmd_compose "$@" ;;
+        *) usage_die "unknown command: $cmd" ;;
+    esac
+}
+
+main "$@"
