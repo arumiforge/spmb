@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
+use App\Central\Billing\Enums\SubscriptionStatus;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Central\Schools\Provisioning\Models\ProvisioningRun;
@@ -74,6 +75,7 @@ it('provisions a school end to end and invites the Super Admin without the passw
         ->and($run->steps->pluck('status')->map->value->unique()->all())->toBe(['done'])
         ->and($run->steps->pluck('key')->all())->toBe(['database', 'migrate', 'roles', 'plan', 'preset', 'domains', 'dns', 'super_admin'])
         ->and($run->invited_at)->not->toBeNull()
+        ->and($school->subscription?->status)->toBe(SubscriptionStatus::Trial)
         ->and($run->getRawOriginal('temporary_password'))->not->toBeNull()
         ->and($run->getRawOriginal('temporary_password'))->not->toBe($run->temporary_password)
         ->and(CentralAuditLog::query()->where('auditable_id', $school->id)->where('event', 'created')->exists())->toBeTrue();

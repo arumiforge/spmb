@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Central\Billing;
 
 use App\Central\Billing\Access\SubscriptionGate;
+use App\Central\Billing\Events\SubscriptionStatusChanged;
 use App\Central\Billing\Lifecycle\TickSubscriptionsCommand;
+use App\Central\Billing\Notifications\WhatsApp\FakeWhatsApp;
+use App\Central\Billing\Reminders\QueueStatusReminder;
+use App\Central\Billing\Reminders\RemindSubscriptionsCommand;
 use App\Central\Billing\School\LanggananModule;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -59,8 +64,23 @@ final class BillingServiceProvider extends ServiceProvider
         }
         // R9 gate end
 
-        // R9 reminders (b3)
+        // R9 reminders (b3): the daily reminder command after the tick, the status-change listener, WhatsApp fake
+        if ($this->app->runningInConsole()) {
+            $this->commands([RemindSubscriptionsCommand::class]);
+        }
 
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(RemindSubscriptionsCommand::class)
+                ->name('spmb:subscriptions:remind')
+                ->dailyAt('07:05')
+                ->onOneServer()
+                ->withoutOverlapping();
+        });
+
+        Event::listen(SubscriptionStatusChanged::class, QueueStatusReminder::class);
+
+        // Scoped: the fake's messages live for one request or job only (Octane, queue workers).
+        $this->app->scopedIf(FakeWhatsApp::class);
         // R9 reminders end
     }
 }
