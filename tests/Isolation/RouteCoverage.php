@@ -78,6 +78,20 @@ final class RouteCoverage
         // R7 Pengaturan platform
         'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
         'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        // R9 Billing (D-230): platform pages, guard platform, central connection only. Each area adds its routes
+        // inside its own sub-block.
+        // R9 Paket (a1)
+        // R9 Paket end
+        // --
+        // R9 Langganan (a1)
+        // R9 Langganan end
+        // --
+        // R9 Pembayaran (b1)
+        // R9 Pembayaran end
+        // --
+        // R9 Dokumen tagihan (b2)
+        // R9 Dokumen tagihan end
+        // R9 Billing end
         // R7 Landing
         'GET en @central' => 'portal front page in English, no school data (tests/Isolation/LandingIsolationTest.php)',
         'GET ar @central' => 'portal front page in Arabic, no school data (tests/Isolation/LandingIsolationTest.php)',
@@ -161,6 +175,13 @@ final class RouteCoverage
         'GET .well-known/spmb-sekolah' => 'tests/Isolation/DomainIsolationTest.php',
         // R7 Monitoring
         'POST errors' => 'tests/Isolation/MonitoringIsolationTest.php',
+        // R9 Langganan (D-230): the school Super Admin's subscription page on school hosts (app/Central/Billing/School).
+        // R9 Langganan sekolah (b1)
+        // R9 Langganan sekolah end
+        // --
+        // R9 Dokumen sekolah (b2)
+        // R9 Dokumen sekolah end
+        // R9 end
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
         'GET aset/merek/{file}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
         'GET pengaturan/sekolah' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',

@@ -21,7 +21,7 @@ use Laravel\Pennant\Feature;
 final class ModuleRegistry
 {
     /** Core modules: always on, cannot be switched off (rewrite plan §7). */
-    public const array CORE = ['pengaturan', 'pengguna', 'profil', 'panduan', 'riwayat'];
+    public const array CORE = ['pengaturan', 'pengguna', 'profil', 'panduan', 'riwayat', 'langganan'];
 
     public const string KEY_FORMAT = '/^[a-z]+(?:-[a-z]+)*$/';
 

@@ -28,6 +28,8 @@ final class PermissionRegistry
         'sistem.pengaturan' => 'Mengatur pengaturan teknis sekolah (pengiriman pesan, PDF, ukuran berkas, pengecekan robot)',
         'sistem.log' => 'Melihat log sistem',
         'sistem.keamanan' => 'Mengatur keamanan (verifikasi dua langkah per peran) dan akses bantuan tim Arumi Studios',
+        // R9 (D-230): the school's own subscription page; Super Admin only (no other role gets `sistem.*`).
+        'sistem.langganan' => 'Melihat paket langganan sekolah dan tagihannya, serta mengirim bukti pembayaran',
 
         'pengaturan.sekolah' => 'Mengubah identitas dan tampilan sekolah',
         'pengaturan.pendaftaran' => 'Mengatur tahun ajaran, kelas, gelombang, dan berkas wajib',

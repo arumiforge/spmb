@@ -112,6 +112,9 @@ return [
     'menu' => [
         'home' => 'Beranda',
         'schools' => 'Sekolah',
+        'plans' => 'Paket',
+        'subscriptions' => 'Langganan',
+        'payments' => 'Pembayaran',
         'server' => 'Kondisi server',
         'queues' => 'Antrean (Horizon)',
         'settings' => 'Pengaturan platform',

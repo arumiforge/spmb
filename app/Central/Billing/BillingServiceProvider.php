@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Central\Billing;
+
+use App\Central\Billing\School\LanggananModule;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Plans, subscriptions, invoices, payments and reminders (R9, D-230…D-234).
+ *
+ * - Platform pages: every file in Routes/ (one per area, each with its own central-host loop via PlatformRoutes).
+ * - School side: the core module `langganan` (School\LanggananModule), whose routes are in School/Routes/.
+ * - The daily lifecycle tick and reminders on the central scheduler, and the subscription gate on school hosts,
+ *   are added below by their areas (one marked block each).
+ */
+final class BillingServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->register(LanggananModule::class);
+    }
+
+    public function boot(): void
+    {
+        if (! $this->app->routesAreCached()) {
+            foreach (glob(__DIR__.'/Routes/*.php') ?: [] as $file) {
+                $this->loadRoutesFrom($file);
+            }
+        }
+
+        // R9 lifecycle (a2): commands and schedule
+
+        // R9 lifecycle end
+
+        // R9 gate (a3): the subscription gate on school hosts
+
+        // R9 gate end
+
+        // R9 reminders (b3)
+
+        // R9 reminders end
+    }
+}

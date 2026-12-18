@@ -182,6 +182,8 @@ Defaults below are the "Umum" preset; the "SMP NU Al Ma'ruf" preset differences 
 | `platform.subscription.archive_after_days` | 180 | suspended → archived |
 | `platform.subscription.reminder_days` | [30, 14, 7, 3, 1] | before the end date, email + WhatsApp |
 | `platform.subscription.hold_during_open_wave` | true | D-168 |
+| `platform.subscription.invoice_due_days` | 14 | days from issue to the invoice's due date (D-233) |
+| `platform.subscription.proof_max_kb` | 5120 | largest payment proof a school may upload, image or PDF (D-233) |
 | `platform.support.max_grant_days` | 7 | D-167 |
 | `platform.support.handover_seconds` | 60 | signed link lifetime |
 | `platform.ai.providers` | [] | Prism connections (driver, model, key encrypted, order), failover rest 5 min (D-110) |

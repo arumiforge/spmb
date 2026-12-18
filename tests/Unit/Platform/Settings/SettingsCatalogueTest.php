@@ -20,6 +20,7 @@ const EXPECTED_SETTING_KEYS = [
     'platform.subscription.trial_days', 'platform.subscription.grace_days', 'platform.subscription.read_only_days',
     'platform.subscription.archive_after_days', 'platform.subscription.reminder_days',
     'platform.subscription.hold_during_open_wave',
+    'platform.subscription.invoice_due_days', 'platform.subscription.proof_max_kb',
     'platform.support.max_grant_days', 'platform.support.handover_seconds',
     'platform.ai.providers', 'platform.ai.enabled',
     'platform.mail.mailer', 'platform.mail.scheme', 'platform.mail.host', 'platform.mail.port',

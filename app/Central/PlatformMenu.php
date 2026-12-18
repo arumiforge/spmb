@@ -23,6 +23,11 @@ final class PlatformMenu
     private const array ITEMS = [
         ['home', '/', null, 'home'],
         ['schools', '/sekolah', 'platform.sekolah.index', 'school'],
+        // R9 billing (D-230)
+        ['plans', '/paket', 'platform.paket.index', 'package'],
+        ['subscriptions', '/langganan', 'platform.langganan.index', 'calendar-days'],
+        ['payments', '/pembayaran', 'platform.pembayaran.index', 'wallet'],
+        // R9 billing end
         ['server', '/kondisi-server', 'platform.server', 'server'],
         ['queues', '/horizon', 'horizon.index', 'chart-line'],
         ['settings', '/pengaturan-platform', 'platform.pengaturan', 'settings'],

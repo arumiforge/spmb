@@ -1736,3 +1736,25 @@ Decision:
 - No svgo: Vite copies the SVGs as written. They are small (about 10 KB together) and compressed in transit; Codex
   delivers them tidy (`spmb-ai-image`). New SVG visuals go into `resources/img/<area>/` and are referenced from CSS
   or imported from TypeScript, never placed in `public/assets/img/`. WebP paintings stay in `public/assets/img/`.
+
+## D-230 — Billing schema and where the subscription lives (2026-12-19)
+Status: accepted (R9).
+Context: R2 left plans and `PlanLimits` reading `schools.plan_id`; R7 added manual school status actions. R9 adds
+subscriptions, invoices, payments and reminders, and the school's Super Admin needs a page for them.
+Decision:
+- Code in `app/Central/Billing` (models, enums, `SubscriptionChanges`, settings reader, Platform pages, jobs);
+  `Plan` stays in `App\Platform\Plans` and gains `description`, `sort_order` and `retired_at`. All billing tables are
+  central: `subscriptions` (one per school), `subscription_events` (append-only history: status, end date, plan and
+  hold changes with reason and actor), `subscription_invoices`, `subscription_payments`,
+  `subscription_payment_proofs`, `subscription_reminders` and `billing_counters`.
+- `SubscriptionChanges` is the only writer of a subscription. It records an event for every change, audits through
+  `AuditsChanges`, and mirrors the subscription onto `schools.plan_id` and `schools.status` (trial, active, grace and
+  read_only → active; suspended → suspended; archived → archived). A school still in provisioning is left alone.
+- `PlanLimits` keeps its public API and reads the plan from the subscription, falling back to `schools.plan_id`.
+- The period `academic_year` runs twelve months from the end date, like `yearly`; the school's academic year dates
+  are not used for billing.
+- The school side is the core module `langganan` (provider `App\Central\Billing\School\LanggananModule`, registered
+  by `BillingServiceProvider`), permission `sistem.langganan` (Super Admin only), React pages under
+  `resources/js/pages/Langganan`. `app/Modules/Pembayaran` stays free for the school-fee module (R21).
+- Central models audited from a Platform Admin host have no current school; `ModelAuditor` then takes the model's own
+  `school_id`, so every billing audit row names its school.

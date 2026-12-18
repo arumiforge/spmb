@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Plans;
 
+use App\Central\Billing\Models\Subscription;
 use App\Central\Models\School;
 use App\Platform\Plans\Exceptions\PlanLimitExceeded;
 use App\Platform\Plans\Models\Plan;
@@ -130,9 +131,14 @@ final class PlanLimits
     /**
      * Read from the database, not the model instance: the instance made current may predate a plan change.
      */
+    /**
+     * The plan of the school's subscription (D-230); a school without one (still provisioning, or older data) uses
+     * `schools.plan_id`, which SubscriptionChanges keeps equal to the subscription's plan.
+     */
     private function planIdOf(School $school): ?string
     {
-        $planId = School::query()->whereKey($school->id)->value('plan_id');
+        $planId = Subscription::query()->where('school_id', $school->id)->value('plan_id')
+            ?? School::query()->whereKey($school->id)->value('plan_id');
 
         return is_string($planId) ? $planId : null;
     }
