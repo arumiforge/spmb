@@ -48,7 +48,7 @@ it('makes a temporary password be changed before anything else', function (strin
         S::post($this, $host, '/masuk', ['login' => 'baru@contoh.test', 'password' => 'password']);
     }
 
-    S::get($this, $host, $kind === 'platform' ? '/' : '/dasbor')->assertRedirect('http://'.$host.'/ganti-kata-sandi');
+    S::get($this, $host, $kind === 'platform' ? '/profil' : '/dasbor')->assertRedirect('http://'.$host.'/ganti-kata-sandi');
 
     S::get($this, $host, '/ganti-kata-sandi')
         ->assertOk()
@@ -148,11 +148,11 @@ it('signs out an account deactivated while signed in', function (string $kind): 
         ? PlatformUser::query()->whereKey($user->id)->update(['deactivated_at' => now()])
         : school('a')->execute(static fn (): int => User::query()->whereKey($user->id)->update(['deactivated_at' => now()]));
 
-    S::get($this, $host, $kind === 'platform' ? '/' : '/dasbor')->assertRedirect('http://'.$host.'/masuk');
+    S::get($this, $host, $kind === 'platform' ? '/profil' : '/dasbor')->assertRedirect('http://'.$host.'/masuk');
 
     expect(S::flash($this, $host))->toMatchArray(['error' => __('Akun.loginDeactivated')]);
 
-    S::get($this, $host, $kind === 'platform' ? '/' : '/dasbor')->assertRedirect('http://'.$host.'/masuk');
+    S::get($this, $host, $kind === 'platform' ? '/profil' : '/dasbor')->assertRedirect('http://'.$host.'/masuk');
 })->with(['school', 'platform']);
 
 it('lets a hidden support user past the password and two-step checks', function (): void {

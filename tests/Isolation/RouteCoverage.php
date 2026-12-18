@@ -17,7 +17,7 @@ final class RouteCoverage
 {
     /** @var array<string, string> route => why it is central */
     public const array CENTRAL = [
-        'GET / @central' => 'Platform Admin home, guests go to /masuk (central hosts only, middleware `central`)',
+        'GET / @central' => 'Platform Admin home with central figures only (guard platform), the portal front page for everyone else (central hosts only, middleware `central`; tests/Isolation/LandingIsolationTest.php)',
         'GET kesehatan @central' => 'server health check (central hosts only, no school data)',
         'GET up' => 'health check, no data',
         'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
@@ -78,6 +78,9 @@ final class RouteCoverage
         // R7 Pengaturan platform
         'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
         'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        // R7 Landing
+        'GET en @central' => 'portal front page in English, no school data (tests/Isolation/LandingIsolationTest.php)',
+        'GET ar @central' => 'portal front page in Arabic, no school data (tests/Isolation/LandingIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */

@@ -96,7 +96,7 @@ it('refuses a wrong password and an unknown account with the same message', func
     S::post($this, S::HOSTS[$kind], '/masuk', ['login' => 'tidak.ada@contoh.test', 'password' => 'password']);
     expect(S::errors($this, S::HOSTS[$kind]))->toMatchArray(['login' => $failed]);
 
-    S::get($this, S::HOSTS[$kind], $kind === 'platform' ? '/' : '/dasbor')
+    S::get($this, S::HOSTS[$kind], $kind === 'platform' ? '/profil' : '/dasbor')
         ->assertRedirect('http://'.S::HOSTS[$kind].'/masuk');
 })->with(['school', 'platform']);
 
@@ -144,7 +144,7 @@ it('signs out, ends the session and records it', function (string $kind): void {
 
     S::post($this, S::HOSTS[$kind], '/keluar')->assertRedirect('http://'.S::HOSTS[$kind].'/masuk');
 
-    S::get($this, S::HOSTS[$kind], $kind === 'platform' ? '/' : '/dasbor')
+    S::get($this, S::HOSTS[$kind], $kind === 'platform' ? '/profil' : '/dasbor')
         ->assertRedirect('http://'.S::HOSTS[$kind].'/masuk');
 
     expect(signInAuditRows($kind, AuditEvent::SignedOut))->toBe(1);
