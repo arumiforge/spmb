@@ -21,6 +21,7 @@ final class RouteCoverage
         'GET up' => 'health check, no data',
         'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
         'POST akses-dukungan/{grant}/masuk @central' => 'support hand-over (guard platform): only an active grant (tests/Isolation/SupportAccessIsolationTest.php)',
+        'GET referensi @central' => 'Platform Admin reference data, read-only (tests/Isolation/ReferensiPlatformIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -35,5 +36,13 @@ final class RouteCoverage
         'DELETE pengguna/keamanan/akses-dukungan' => 'tests/Isolation/SupportAccessIsolationTest.php',
         'DELETE pengguna/keamanan/akses-dukungan/sesi/{session}' => 'tests/Isolation/SupportAccessIsolationTest.php',
         'GET dukungan/masuk/{token}' => 'tests/Isolation/SupportAccessIsolationTest.php',
+        'GET sekolah-asal/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/daftar' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'PUT admin/referensi/sekolah/{sekolah}' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/nonaktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/aktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
     ];
 }

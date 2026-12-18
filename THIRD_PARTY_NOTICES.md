@@ -98,8 +98,8 @@ The application image is built in CI and pulled from GHCR (D-175); it runs on se
 
 | Data | Source | Note |
 | --- | --- | --- |
-| National SD/MI list (brought back from the `react` branch in stage R6) | Public school reference data (Kemendikdasmen / Kemenag), compiled by Arumi Studios | Public data, no personal data (D-058) |
-| National region list (brought back from the `react` branch in stage R6) | [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) `db/wilayah.sql`, codes and names per Kepmendagri No 300.2.2-2138 Tahun 2025; MIT, Copyright (c) 2025 cahya dsn | Codes and names only; public data, no personal data (D-111). The MIT licence text follows below. |
+| National SD/MI list (`database/reference/sekolah-sd-mi`, stage R6) | Public school reference data (Kemendikdasmen / Kemenag), compiled by Arumi Studios | Public data, no personal data (D-058) |
+| National region list (`database/reference/wilayah`, stage R6) | [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) `db/wilayah.sql`, codes and names per Kepmendagri No 300.2.2-2138 Tahun 2025; MIT, Copyright (c) 2025 cahya dsn | Codes and names only; public data, no personal data (D-111). The MIT licence text follows below. |
 
 ### cahyadsn/wilayah (MIT)
 

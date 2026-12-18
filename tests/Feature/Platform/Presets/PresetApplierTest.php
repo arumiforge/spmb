@@ -119,7 +119,7 @@ it('writes nothing in a dry run', function (): void {
     expect($result->dryRun)->toBeTrue()
         ->and($result->added)->toBe(['school.identity.short_name', PresetApplier::WEBHOOK_SECRET])
         ->and($result->modules)->toBe(PresetResult::MODULES_SYNCED)
-        ->and($result->modulesOff)->toBe(['contoh-dua'])
+        ->and(fakeModulesOnly($result->modulesOff))->toBe(['contoh-dua'])
         ->and(presetAuditCount($school))->toBe(0)
         ->and($school->execute(static fn (): array => resolve(ModuleManager::class)->enabled()))->toContain('contoh-dua')
         ->and($school->execute(static fn (): bool => resolve(SchoolSettings::class)->has(PresetApplier::WEBHOOK_SECRET)))->toBeFalse();
@@ -133,7 +133,7 @@ it('syncs modules once in the default mode and always with overwrite', function 
     $result = applyPreset(PresetFiles::modules(), $school);
 
     expect($result->modules)->toBe(PresetResult::MODULES_SYNCED)
-        ->and($result->modulesOff)->toBe(['contoh-dua'])
+        ->and(fakeModulesOnly($result->modulesOff))->toBe(['contoh-dua'])
         ->and($enabled())->not->toContain('contoh-dua')
         ->and($enabled())->toContain('contoh-satu');
 
@@ -146,7 +146,7 @@ it('syncs modules once in the default mode and always with overwrite', function 
     $result = applyPreset(PresetFiles::modules(), $school, overwrite: true);
 
     expect($result->modules)->toBe(PresetResult::MODULES_SYNCED)
-        ->and($result->modulesOff)->toBe(['contoh-dua'])
+        ->and(fakeModulesOnly($result->modulesOff))->toBe(['contoh-dua'])
         ->and($enabled())->not->toContain('contoh-dua');
 });
 
@@ -171,3 +171,14 @@ it('reports the sections that later stages apply', function (): void {
     expect(applyPreset($path, $school)->notAppliedYet)->toBe(['lists' => 1])
         ->and(resolve(PresetLoader::class)->load($path))->toBeInstanceOf(Preset::class);
 });
+
+/**
+ * Keeps the fake modules of FakeModules: real modules a stage adds are switched by the preset as well.
+ *
+ * @param  list<string>  $keys
+ * @return list<string>
+ */
+function fakeModulesOnly(array $keys): array
+{
+    return array_values(array_filter($keys, static fn (string $key): bool => str_starts_with($key, 'contoh-')));
+}

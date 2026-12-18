@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * The actor of the current change (D-184), bound scoped (Octane, queue workers). In order:
  *  1. an actor set with actingAs() (innermost first) or carried by the queued job being processed,
  *  2. the signed-in user of the default guard (ProvidesAuditActor decides, e.g. a platform user; else a user),
- *  3. a routed web request without a user: the system actor named "guest" (applicants have no account, D-008),
+ *  3. a routed web request without a user: the guest actor (applicants have no account, D-008; D-213),
  *  4. the console, named after the running command when known,
  *  5. the system.
  *
@@ -59,7 +59,7 @@ final class ActorResolver implements AuditActorResolver
         }
 
         if ($this->request->isHttp()) {
-            return AuditActor::system('guest');
+            return AuditActor::guest();
         }
 
         if ($this->app->runningInConsole()) {

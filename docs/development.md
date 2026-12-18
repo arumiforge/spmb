@@ -103,13 +103,15 @@ and by `php artisan spmb:roles:sync [--school=<slug>]`. A Platform Admin: `php a
 | `composer test:affected -- <base> -- <pest args>` | Same against another branch or commit, with extra Pest arguments (e.g. `--filter=…`) |
 | `composer test:isolation` | Only the isolation suite (`tests/Isolation`) |
 | `pnpm run test:browser` (or `composer test:browser`) | The browser tests (`tests/Browser`), see below |
+| `composer test:slow` | Long tests left out of `composer test` (group `slow`, e.g. the full reference import); CI runs them too |
 
 `test:affected` (`scripts/test-affected.php`) looks at committed, staged, unstaged and untracked changes. A changed
 test runs itself; `app/Modules/<Module>/…` runs the tests of that module; another `app/…/<Class>.php` runs the tests
 whose path contains the class name. Changes to shared ground run the full suite: `tests/Isolation`, `tests/Support`,
 `tests/TestCase.php`, `tests/Pest.php`, `phpunit.xml`, `composer.lock`, `config/`, `bootstrap/`,
 `database/migrations/`, `routes/`, `app/Tenancy`, `app/Central`, `app/Providers`. Docs or frontend changes run no PHP
-test.
+test. Several selected files run through a generated `phpunit.affected.xml` (git-ignored, removed after the run),
+because the parallel runner takes one path only.
 
 Test databases (prefix `TEST_DB_PREFIX`, default `spmb_test`; worker `n` = 1, 2, …):
 

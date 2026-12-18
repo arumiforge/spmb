@@ -75,6 +75,10 @@
             "Composer\\Config::disableProcessTimeout",
             "pnpm run test:browser"
         ],
+        "test:slow": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php vendor/bin/pest --group=slow"
+        ],
         "lint": [
             "@php vendor/bin/pint --test",
             "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
@@ -118,6 +122,7 @@
         "test": "Pest in parallel on PostgreSQL template databases (docs/development.md)",
         "test:affected": "Tests of the files changed against origin/main (or the branch given)",
         "test:isolation": "Tenant isolation suite only",
+        "test:slow": "Long tests left out of composer test (group slow: the full reference import)",
         "lint": "Pint, Larastan (max), Rector dry run",
         "fix": "Rector and Pint, writing changes"
     }

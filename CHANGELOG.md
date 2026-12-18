@@ -37,6 +37,26 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   chain (Gotenberg → mPDF) limited by the plan's engines; DejaVu Sans on every engine, a CSS subset and A4/F4 paper;
   `pdf_archive` per school with SHA-256 and random file paths; sample document and pdftotext tests on all three
   engines; Gotenberg service in `compose.dev.yaml` and CI.
+- Rewrite stage R6 (Referensi, D-211…D-214): reference database with national regions and the SD/MI list
+  (`regions`, `schools_reference`, `reference_versions`), read-only for the app (models throw, the app role has
+  SELECT only); imports through a separate `reference_owner` connection.
+- `php artisan referensi:import [--force] [--only=…]` loads the bundled region list and SD/MI list: checks each file
+  against its manifest and refuses on mismatch, matches schools by NPSN or by name and region, never deletes rows or
+  wipes values with empty cells, skips versions already loaded and writes one central audit event (`imported`) per
+  run; `database/reference/README.md` on the list format and updates.
+- Public lookups on school hosts, no account, throttled per IP: `GET /sekolah-asal/cari` (national and the school's
+  own list, ranked by the school's region), `GET /wilayah/daftar` and `GET /wilayah/cari`; trigram search with
+  `pg_trgm` on normalised names.
+- Staff page "Sekolah Asal" (`/admin/referensi/sekolah`, permission `referensi.kelola`): the school's own origin
+  schools in `origin_schools_local` (add, edit, deactivate, activate; NPSN duplicates refused; audited), with a guide
+  page.
+- Platform Admin: read-only reference data page `/referensi` on the central hosts (dataset versions, counts per
+  region and school level, region and school search, import steps); a temporary access check until the platform
+  login (R5).
+- Audit: a `guest` actor for visitors without an account (D-213); archived PDFs name their creator by the audit
+  actor key (D-214).
+- TypeScript types are generated from module Data classes and Enums too; `composer test:slow` and a CI step for long
+  tests; `composer test:affected` runs several test files through a generated configuration.
 - Interview round 6 (D-203…D-205): server page for Platform Admin only, setup and provisioning checklists, neutral
   default art with school-specific art in presets, UI patterns carried over, guides/scenarios/demo data reused, no
   feature dropped; detailed coordinator prompt for stage R2 in `docs/next-session.md`.
