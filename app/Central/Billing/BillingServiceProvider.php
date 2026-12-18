@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Central\Billing;
 
+use App\Central\Billing\Lifecycle\TickSubscriptionsCommand;
 use App\Central\Billing\School\LanggananModule;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -31,6 +33,17 @@ final class BillingServiceProvider extends ServiceProvider
         }
 
         // R9 lifecycle (a2): commands and schedule
+        if ($this->app->runningInConsole()) {
+            $this->commands([TickSubscriptionsCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(TickSubscriptionsCommand::class)
+                ->name('spmb:subscriptions:tick')
+                ->dailyAt('00:15')
+                ->onOneServer()
+                ->withoutOverlapping();
+        });
 
         // R9 lifecycle end
 
