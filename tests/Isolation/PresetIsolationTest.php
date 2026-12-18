@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Central\Models\School;
+use App\Platform\Audit\Models\AuditLog;
+use App\Platform\Modules\ModuleManager;
+use App\Platform\Presets\PresetApplier;
+use App\Platform\Presets\PresetLoader;
+use App\Platform\Settings\Contracts\SchoolSettings;
+use App\Platform\Settings\Contracts\SettingValue;
+use Tests\Support\Modules\FakeModules;
+use Tests\Support\Presets\PresetFiles;
+
+/**
+ * @return array{settings: array<string, array{0: mixed, 1: mixed}>, audit: int, modules: list<string>}
+ */
+function presetSnapshot(School $school): array
+{
+    return $school->execute(static fn (): array => [
+        'settings' => array_map(static fn (SettingValue $value): array => [$value->source, $value->value], resolve(SchoolSettings::class)->all()),
+        'audit' => AuditLog::query()->count(),
+        'modules' => resolve(ModuleManager::class)->enabled(),
+    ]);
+}
+
+/**
+ * Applying a preset to school A, directly or through the command, writes settings, modules, the webhook secret and
+ * audit rows for A only; school B, current before and after, stays exactly as it was.
+ */
+it('applies a preset to one school only', function (): void {
+    FakeModules::register();
+    $a = school('a', makeCurrent: false);
+    $b = school('b');
+    resolve(SchoolSettings::class)->set('school.identity.short_name', 'Sekolah B');
+    $before = presetSnapshot($b);
+
+    resolve(PresetApplier::class)->apply(resolve(PresetLoader::class)->load(PresetFiles::modules()), $a, overwrite: true);
+    $this->artisan('spmb:preset:apply', ['preset' => 'demo', '--school' => ['a'], '--overwrite' => true])->assertSuccessful();
+
+    expect(School::current()?->slug)->toBe('b')
+        ->and(presetSnapshot($b))->toEqual($before)
+        ->and(resolve(SchoolSettings::class)->get(PresetApplier::WEBHOOK_SECRET))->toBeNull();
+
+    $after = presetSnapshot($a);
+    expect($after['settings']['school.identity.short_name'][1] ?? null)->toBe('Sekolah Demo')
+        ->and($after['modules'])->not->toContain('contoh-dua')
+        ->and($after['audit'])->toBeGreaterThan(0);
+});

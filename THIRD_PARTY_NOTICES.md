@@ -12,7 +12,7 @@ else.
 
 | Package | Licence |
 | --- | --- |
-| laravel/framework, laravel/octane, laravel/tinker, laravel/prompts, laravel/serializable-closure | MIT |
+| laravel/framework, laravel/octane, laravel/pennant, laravel/tinker, laravel/prompts, laravel/serializable-closure | MIT |
 | laravel/laravel (application skeleton: `app/`, `bootstrap/`, `config/`, `public/index.php`, `artisan`) | MIT |
 | spatie/laravel-multitenancy, spatie/laravel-package-tools | MIT |
 | brick/math, nesbot/carbon, carbonphp/carbon-doctrine-types, ramsey/uuid, ramsey/collection | MIT |

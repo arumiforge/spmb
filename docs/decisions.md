@@ -970,6 +970,99 @@ Decision:
 - Local: `compose.dev.yaml` (app, PostgreSQL, Valkey), started with
   `docker compose --env-file stack.env --env-file .env -f compose.dev.yaml up --build`.
 
+## D-183 — Settings store: typed catalogue, key/jsonb rows, environment first (2026-12-18)
+Status: accepted (stage R2). Implements D-169 layer 1 and `docs/rewrite-plan.md` §5.
+Decision:
+- Settings are key/value rows with a `jsonb` value: platform settings in central `platform_settings`, school settings
+  in each school database's `settings`. Only keys in `App\Platform\Settings\SettingsCatalogue` (type, default, scope,
+  permission, secret flag) can be read or written; an unknown key or a wrong type fails with a clear message.
+- A value is resolved in the order environment (read only, shown "Diatur oleh server") > stored > default. Environment
+  names are mapped once in `config/spmb-settings.php` (so `config:cache` keeps working); the keys in `ENV_ONLY` are
+  never stored.
+- Secrets are encrypted with the app key and masked (last four characters) in every value that leaves the store.
+- Contracts `SchoolSettings` and `PlatformSettings` (scoped, Octane-safe): school rows are cached per school and
+  invalidated on write; platform rows are read once per request; the stores are flushed on every school switch.
+  Each write dispatches `SettingChanged`, which the audit log records (D-184).
+- Rows of §5 that are tables (classes, waves, forms, fees, templates, …) or Pennant features (`school.modules`) are
+  not settings; they are listed in `SettingsCatalogue::EXCLUDED`. School settings are guarded by the permission named
+  in the catalogue (registry keys); platform settings are for Platform Admin / Super Admin only.
+Open: an `envOnly` flag on `SettingDefinition` could replace the `ENV_ONLY` list; `mail.sender_name`/`reply_to` fall
+back to the school's name and email at send time (R7); `school.languages` must stay within `plan.languages` (checked
+by the settings screen, R6); `platform.ai.providers` is one encrypted JSON value (R16 may split it).
+
+## D-184 — Audit log: append-only, per school and central, actor carried into jobs (2026-12-18)
+Status: accepted (stage R2). Implements the audit rule of D-165 and `docs/rewrite-plan.md` §6.
+Decision:
+- Audit rows are append-only: school data in the school's `audit_logs`, platform and plan changes in central
+  `central_audit_logs` (nullable `school_id`). Updates and deletes are refused by the models (`AppendOnlyBuilder`) and
+  by revoking UPDATE, DELETE and TRUNCATE from the application role (D-187).
+- Models implement `Auditable` and use `AuditsChanges`: create, update, delete, force delete and restore write only
+  the changed attributes. Encrypted, hashed, hidden or declared-sensitive attributes are logged as "diubah" (no
+  value); excluded attributes (income, D-126/D-161) and timestamps are never logged. Other actions use `AuditLogger`.
+- Each row records the actor (user, platform user, system, console command), request id, IP and browser. The actor
+  comes from a scoped `AuditActorResolver` (Octane-safe); queued jobs carry the actor and request id in their payload.
+Open: mass updates and raw queries are not audited (change audited data through models); `support_session_id` has no
+foreign key until R5; a `Guest` actor type may replace `system('guest')` for public forms (R8); an `X-Request-Id`
+response header needs middleware in `bootstrap/app.php` (R3's file).
+
+## D-185 — Modules as providers, Pennant per school, plan limits at read time (2026-12-18)
+Status: accepted (stage R2). Implements D-169 layer 3 and `docs/rewrite-plan.md` §5.2, §7.
+Decision:
+- A module is a service provider extending `ModuleServiceProvider` (key, label, permissions, menu, guide sections,
+  routes, schedule), tagged `spmb.modules` and collected by `ModuleRegistry`, which validates keys and that every
+  permission is in `PermissionRegistry`. Core modules (`pengaturan`, `pengguna`, `profil`, `panduan`, `riwayat`) are
+  always on.
+- A switchable module is the Pennant feature `module:<key>` in the school's `features` table, scope = school UUID
+  (`ScopePennantTask`); the stored value is the school's choice, default on.
+- Central `plans` and `plan_limits` (jsonb values keyed by `PlanLimitKey`; a missing row uses the default, null = no
+  limit) cap the school at read time: a module outside `plan.modules` reads as off without rewriting data, and
+  enabling it is refused. `PlanLimits` answers `limit`, `allows`, `assertAllows`, `allowsModule`.
+- Code checks a module only through `ModuleManager` or the `module:<key>` route middleware (404 when off), never raw
+  `Feature::active()`. Routes load in a `web` + `module:<key>` group; scheduled work uses `forEachSchool()`, which runs
+  only for schools where the module is on; menus and guide sections of an off module are hidden.
+Open: Pennant writes a row on the first read; a scoped `PlanLimits` can be stale in a long job; subscriptions and plan
+assignment screens come in R5/R9.
+
+## D-186 — Preset file format (2026-12-18)
+Status: accepted (stage R2). Implements the presets of `docs/rewrite-plan.md` §5 and D-165 (no school hard-coded).
+Decision:
+- A preset is `database/presets/<name>/preset.json`, format version 1: keys `version`, `settings`, optional `modules`,
+  `document_types`, `lists`, `templates`; unknown keys are refused. Repository presets are neutral (`umum`, `demo`);
+  client content comes in R8.
+- `settings` may hold only school-scope keys of the `SettingsCatalogue`; platform, env-only, excluded and secret keys
+  are refused. Values are validated against the catalogue before anything is written.
+- `PresetApplier::check()` validates the file, the modules and the plan for every target school before any write.
+  `apply()` adds only missing settings by default; `--overwrite` lets the file win; equal values are never rewritten
+  (idempotent, no audit rows).
+- `modules` absent: modules are left alone. Present: it is the list of modules on. Default mode syncs them only when
+  the school's audit log has no `school.modules` entry yet; `--overwrite` always syncs. The plan still caps them.
+- One tenant transaction per school under `AuditActor::console('spmb:preset:apply')`; a missing webhook secret is
+  generated (40 characters). `document_types`, `lists` and `templates` are shape-checked and reported as "not
+  applied yet" until their stages (R8, R19).
+- Commands: `spmb:preset:apply {preset} --school=… | --all [--overwrite] [--dry-run]`,
+  `spmb:school:create --preset=<name|path>`; `spmb:install --demo` applies `demo` to the demo schools.
+Open: no default preset on `school:create`; a dry run may let Pennant store module defaults; presets hold no secrets;
+the `fake` message driver in `demo` is for demo schools only.
+
+## D-187 — PostgreSQL schema conventions (2026-12-18)
+Status: accepted (stage R2). Implements `docs/rewrite-plan.md` §6.1.
+Decision:
+- Every database (central, reference, each school, templates) is created UTF-8 with the builtin `C.UTF-8` locale from
+  `template0` (`SchoolDatabaseManager::CREATE_OPTIONS`, cloud setup); SQL_ASCII rejects non-ASCII text inside jsonb.
+- Enums are `text` with a CHECK constraint `<table>_<column>_check` built by `App\Support\Database\EnumCheck` from a
+  backed enum; no native PostgreSQL enums.
+- Append-only tables revoke UPDATE, DELETE and TRUNCATE from the application role (`DB_APP_ROLE`) via
+  `App\Support\Database\AppendOnly`; migrations and maintenance run on the owner (`maintenance` connection).
+- Translated text: tables kept from the old app keep `<col>`, `<col>_en`, `<col>_ar` text columns (Indonesian in the
+  base column); new tables use one `jsonb` column `{id, en, ar}` cast with `App\Support\Casts\Translations` (`id`
+  required, other languages fall back to `id`).
+- Types: `uuid`, `text`, `jsonb`, `timestamptz`, `boolean`, `numeric`; described table by table in
+  `docs/data-dictionary.md`.
+- Primary keys: `id()` is `bigserial` on PostgreSQL (Laravel); the audit logs use `GENERATED ALWAYS AS IDENTITY`.
+  Tables from the Laravel scaffold (`users`, `password_reset_tokens`, `failed_jobs`, `job_batches`, Pennant's
+  `features`) keep `varchar(255)` as an accepted exception to the text rule.
+- The named `maintenance` connection (owner role, central database) closes the open point of D-178.
+
 ## D-198 — Monitoring through SIGRAK's ops panels, set up in S2 (2026-12-18)
 Status: accepted (owner, 2026-12-18; round 5, R5-1). Changes D-164 ("external monitoring is skipped for now").
 Decision:

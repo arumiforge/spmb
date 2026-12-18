@@ -1,0 +1,7 @@
+{
+    "version": 1,
+    "settings": {
+        "school.identity.short_name": "Uji Modul"
+    },
+    "modules": ["contoh-satu", "pengaturan"]
+}

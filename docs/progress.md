@@ -17,7 +17,7 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R3 (frontend foundation)**: PR #99 open (D-188…D-192); R4 merged (PR #101); R2 (PR #100) still open.
+- **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 merged (PR #101); R2 done on PR #100.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
   cancelled payments, equipment and reports come back as R21–R23.
@@ -26,6 +26,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
 - **Stage R4 (PDF service) done** on PR #101 (D-193…D-197): `App\Pdf` renderer with Gotenberg, mPDF and browser
   (pdfmake) engines, resolver and fallback (config stub until R2's settings), `pdf_archive` with SHA-256, pdftotext
   harness; Gotenberg in `compose.dev.yaml` and CI.
+
+- **Stage R2 (platform core backend) done** on PR #100 (D-183…D-187): settings store (`SettingsCatalogue`,
+  `SchoolSettings`, `PlatformSettings`, env > stored > default, encrypted secrets), append-only audit logs per school
+  and central with the actor carried into jobs, modules as providers with Pennant per school and plan limits,
+  presets (`umum`, `demo`, `spmb:preset:apply`), PostgreSQL conventions (UTF-8, `EnumCheck`, `AppendOnly`,
+  translations cast, `maintenance` connection), data dictionary rewritten, `spmb-module` skill for Laravel 13.
 
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
@@ -39,7 +45,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
-| `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | PR #99 into `main` open |
+| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
+| `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
 | `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
@@ -48,9 +55,17 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
-3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
+2. Owner: merge PR #100 (R2). R3 and R4 are merged.
+3. Then **R5 ∥ R6 ∥ S2** as three parallel sessions per `docs/next-session.md` (S1 whenever the owner can run the
+   server commands), and on through `docs/rewrite-plan.md` §13.
 
+- From R2 (open points, D-184…D-187): R5 makes `PlatformUser` implement `ProvidesAuditActor` and binds
+  `App\Pdf\Contracts\EngineSettings` to `SchoolSettings`/`PlanLimits`; R3 adds an `X-Request-Id` middleware (the audit
+  resolver reads it); R6 decides an `AuditActorType::Guest` (now `system('guest')`); rename `ContohIntiModule`'s key
+  when the real `riwayat` module arrives; an `envOnly` flag on `SettingDefinition` if more env-only keys appear;
+  mass/raw queries are not audited (review checklist); raw `Feature::active` skips the plan cap (use `ModuleManager`);
+  presets: no default on `school:create`, no secrets, `fake` driver only for demo; data dictionary open points 4–12
+  (`docs/data-dictionary.md`) go to their stages.
 - From R4 (open points, D-195/D-196): add `resources/js/pdf/browser.js` to the Vite inputs and give
   `PDF_BROWSER_ENTRY` its default (frontend); R5 binds `App\Pdf\Contracts\EngineSettings` to the settings store
   (`pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines`, `platform.pdf.gotenberg_url`); the browser page route
@@ -84,6 +99,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
+  modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
+  (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:
+  R5 ∥ R6 ∥ S2.
 - 2026-12-18 · session rewrite-r3 · `claude/r3-frontend-foundation` — stage R3: Inertia 3 + React 19 + SSR, three
   languages with RTL, shared props as generated types, Wayfinder, kits and art from `react`, error pages, DataTable
   phone cards, CI js job, `spmb-ui` skill rewritten; D-188…D-192; PR #99; next: R5 ∥ R6 ∥ S2 after R2/R4.
