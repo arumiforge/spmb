@@ -33,6 +33,13 @@ final class RouteCoverage
         'POST admin-platform/{admin}/aktifkan @central' => 'reactivate a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'POST admin-platform/{admin}/kata-sandi @central' => 'temporary password for a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'DELETE admin-platform/{admin}/verifikasi-dua-langkah @central' => 'switch off a Platform Admin\'s two-step verification (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        // R7 Domain
+        'GET sekolah/{school}/domain @central' => 'domains of a school with the checklist (guard platform), no children data (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain @central' => 'add a domain to a school (guard platform), central connection only (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/periksa @central' => 'run a domain\'s checklist (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/hubungkan @central' => 'connect a domain through Cloudflare (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/utama @central' => 'make a domain primary (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'DELETE sekolah/{school}/domain/{domain} @central' => 'remove a non-primary domain (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -109,5 +116,7 @@ final class RouteCoverage
         'PUT profil/kata-sandi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        // R7 Domain
+        'GET .well-known/spmb-sekolah' => 'tests/Isolation/DomainIsolationTest.php',
     ];
 }
