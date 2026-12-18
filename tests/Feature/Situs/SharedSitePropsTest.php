@@ -24,3 +24,14 @@ it('leaves the site and seo props empty on pages that are not public', function 
             ->where('site', null)
             ->where('seo', null));
 });
+
+it('prints robots and hreflang once, from the seo prop, when the page is not rendered on the server', function (): void {
+    schoolSetting('a', 'school.languages', ['id', 'en', 'ar']);
+
+    $html = $this->get('http://a.test/persyaratan')->assertOk()->getContent();
+
+    expect(substr_count((string) $html, 'name="robots"'))->toBe(1)
+        ->and($html)->toContain('content="noindex, nofollow"')
+        ->and($html)->toContain('hreflang="ar"')
+        ->and($html)->toContain('hreflang="x-default"');
+});

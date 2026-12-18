@@ -13,6 +13,8 @@ it('shows each school its own public pages', function (): void {
     $this->withoutVite();
     schoolSetting('a', 'school.languages', ['id', 'en', 'ar']);
     schoolSetting('b', 'school.languages', ['id', 'en', 'ar']);
+    schoolSetting('a', 'site.qna.enabled', true);
+    schoolSetting('b', 'site.qna.enabled', true);
 
     foreach (['persyaratan', 'en/jadwal', 'ar/tanya-jawab', 'panduan-pendaftaran'] as $path) {
         foreach (['a' => 'Sekolah A', 'b' => 'Sekolah B'] as $key => $name) {
