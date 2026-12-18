@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Central\Schools\Provisioning;
 
 use App\Central\Schools\Provisioning\Steps\DatabaseStep;
+use App\Central\Schools\Provisioning\Steps\DnsStep;
 use App\Central\Schools\Provisioning\Steps\DomainsStep;
 use App\Central\Schools\Provisioning\Steps\MigrateStep;
 use App\Central\Schools\Provisioning\Steps\PlanStep;
@@ -28,6 +29,7 @@ final readonly class ProvisioningSteps
         PlanStep::class,
         PresetStep::class,
         DomainsStep::class,
+        DnsStep::class,
         SuperAdminStep::class,
     ];
 
