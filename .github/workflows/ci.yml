@@ -279,6 +279,126 @@ jobs:
       - name: Build (client and SSR)
         run: pnpm run build
 
+  # Browser tests (D-210): Playwright (Chromium) against the built app served by PHP, with two demo schools on two
+  # hosts (tests/Browser). Traces are recorded only when a failed test is retried and uploaded only on failure.
+  browser:
+    name: browser
+    needs: versions
+    runs-on: ubuntu-26.04
+    services:
+      postgres:
+        image: postgres:${{ needs.versions.outputs.postgres }}
+        env:
+          POSTGRES_USER: spmb
+          POSTGRES_PASSWORD: spmb
+          POSTGRES_DB: spmb_central
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql:rw
+          --health-cmd "pg_isready -U spmb -d spmb_central"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      valkey:
+        image: valkey/valkey:${{ needs.versions.outputs.valkey_minor }}
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: spmb
+      DB_PASSWORD: spmb
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Tune PostgreSQL for tests
+        run: |
+          docker exec "${{ job.services.postgres.id }}" psql -U spmb -d spmb_central -v ON_ERROR_STOP=1 \
+            -c "ALTER SYSTEM SET fsync = off" \
+            -c "ALTER SYSTEM SET synchronous_commit = off" \
+            -c "ALTER SYSTEM SET full_page_writes = off" \
+            -c "SELECT pg_reload_conf()"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ needs.versions.outputs.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # The browser server sets its own key and databases (tests/Browser/support/env.ts); .env is for the build.
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.versions.outputs.node }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps --only-shell chromium
+          fi
+
+      - name: Build (client)
+        run: pnpm run build:client
+
+      - name: Browser tests
+        run: pnpm run test:browser
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-results
+          path: |
+            storage/browser/results
+            storage/logs/browser-server.log
+          retention-days: 7
+          if-no-files-found: ignore
+
   audit:
     name: audit
     needs: versions
