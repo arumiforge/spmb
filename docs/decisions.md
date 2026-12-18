@@ -1758,3 +1758,46 @@ Decision:
   `resources/js/pages/Langganan`. `app/Modules/Pembayaran` stays free for the school-fee module (R21).
 - Central models audited from a Platform Admin host have no current school; `ModelAuditor` then takes the model's own
   `school_id`, so every billing audit row names its school.
+
+## D-231 — Subscription lifecycle and the open-wave hold (2026-12-19)
+Status: accepted (R9). Builds on D-168 and D-230.
+Context: a lapsed subscription must lose access step by step, but never while the school is taking registrations.
+Decision:
+- `spmb:subscriptions:tick` runs daily at 00:15 on the central scheduler (`onOneServer`, `withoutOverlapping`) and
+  queues one `TickSubscription` job per school on the `maintenance` queue, unique per school per UTC day. The job
+  makes the school current only to read its time zone (`school.timezone`) and its registration waves, and leaves no
+  school current behind.
+- Steps are counted in the school's calendar days from `status_since`: trial or active past `ends_on` → grace
+  (from `ends_on` + 1); grace for `platform.subscription.grace_days` → read_only; read_only for `read_only_days` →
+  suspended; suspended for `archive_after_days` → archived. Each step starts on the day the previous one ran out, so
+  a late tick catches up and records every step with its own day (`details.effective_on`). A second run on the same
+  day changes nothing. `subscriptions.ticked_at` records the last tick and is not audited.
+- Hold (D-168): while `platform.subscription.hold_during_open_wave` is on and a switched-on (`is_active`) wave is
+  open in the school's time zone, trial and active still move to grace, but nothing leaves grace; the hold is
+  recorded once in the history. It ends when the wave closes or the setting is turned off; a grace that already ran
+  out then moves to read_only that day, and the read-only days count from there.
+- Platform Admin actions (extend, suspend, activate, archive, change plan) go through `SubscriptionChanges` with a
+  required reason; R7's school status actions become subscription actions when the school has a subscription.
+
+## D-232 — What each subscription state allows on a school host (2026-12-19)
+Status: accepted (R9). Builds on D-231.
+Decision:
+- One middleware, `App\Central\Billing\Access\SubscriptionGate`, is appended to the `web` group and acts only on
+  school hosts. `SchoolAccess` answers the same questions for code: `state()`, `mayAcceptRegistrations()` (no
+  subscription, trial, active or grace), `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`,
+  `forget()`. The status is read once per routed request and kept in a request attribute (Octane-safe); console and
+  queue code read it on every call. A school without a subscription counts as paid up, unless `schools.status` was
+  set to suspended or archived by hand, which then gives the state.
+- trial, active: no change. grace: everything works; signed-in staff get the shared prop `subscription` (state, end
+  date, message, link to `langganan` only for users with `sistem.langganan`).
+- read_only: GET and HEAD pass; other requests are refused (staff: back with an error message; JSON: 403; public: a
+  403 page), except the route-name patterns in `SubscriptionGate::READ_ONLY_ALLOWED` (sign-in and sign-out,
+  two-step, passkeys, forced set-up, password confirmation and reset, profile security, `dukungan.*`, `langganan*`,
+  `cek-status*`, `errors.store`). Applicant status-check routes must be named `cek-status*` (R12).
+- suspended: the friendly `errors.school-stopped` page with HTTP 503 and no school data (Inertia visits get a
+  full-page redirect), except `SubscriptionGate::SUSPENDED_ALLOWED` (sign-in, forced set-up, `dukungan.*`,
+  `langganan*`, `errors.store`), so the Super Admin can still pay; a valid support session is treated as read_only.
+  Central (Platform Admin) hosts are never gated.
+- archived: the same `errors.school-not-found` 404 as an unknown host.
+- The public registration form (R11) must check `SchoolAccess::mayAcceptRegistrations()` before showing or accepting
+  a registration.
