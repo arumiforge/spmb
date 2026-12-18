@@ -6,7 +6,6 @@ use App\Central\Models\School;
 use App\Modules\Situs\Contracts\VisitorCounts;
 use App\Modules\Situs\Models\SiteNewsItem;
 use App\Modules\Situs\Models\SiteQnaItem;
-use App\Modules\Situs\Providers\SitusServiceProvider;
 use App\Modules\Situs\Support\Chrome\Popup;
 use App\Platform\Modules\ModuleManager;
 use Illuminate\Support\Facades\Date;
@@ -23,23 +22,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Shares `site` and `seo` again: HandleInertiaRequests flushes shared props after each request, while
- * SitusServiceProvider shares them once at boot. Test-only stopgap until the provider shares them per request.
- */
-function reshareSite(): void
-{
-    $provider = app()->getProvider(SitusServiceProvider::class);
-    expect($provider)->toBeInstanceOf(SitusServiceProvider::class);
-    $provider?->boot();
-}
-
-/**
  * @return array<string, mixed>
  */
 function siteProp(string $url): array
 {
     $site = null;
-    reshareSite();
 
     test()->get($url)->assertOk()->assertInertia(function (Assert $page) use (&$site): Assert {
         $site = $page->toArray()['props']['site'] ?? null;
