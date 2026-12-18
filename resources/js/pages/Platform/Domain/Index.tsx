@@ -1,7 +1,8 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { EmptyState, InputField, SpmbForm, SubmitButton, useSpmbForm } from '@/components/spmb';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -15,7 +16,7 @@ import type { DomainPageProps } from './types';
 /**
  * Domains of one school (`/sekolah/{slug}/domain`, central hosts only): how Cloudflare is set up, a form to add a
  * domain, and a card per domain with its checklist, history and actions (check now, connect through Cloudflare,
- * make primary, remove).
+ * make primary, remove). The title action leads back to the school page.
  */
 export default function Index() {
     const { school, cloudflare, proofPath, domains } = usePage<SharedProps & DomainPageProps>().props;
@@ -108,4 +109,19 @@ export default function Index() {
     );
 }
 
-Index.layout = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
+/** Title action: back to the school page (`/sekolah/{slug}`). */
+function Actions() {
+    const { school } = usePage<SharedProps & DomainPageProps>().props;
+    const t = useT();
+
+    return (
+        <Button asChild variant="outline">
+            <Link href={`/sekolah/${school.slug}`}>
+                <Icon name="arrow-left-01-round" aria-hidden />
+                {t('PlatformDomain.page.backToSchool', [school.name])}
+            </Link>
+        </Button>
+    );
+}
+
+Index.layout = (page: ReactNode) => <AdminLayout actions={<Actions />}>{page}</AdminLayout>;

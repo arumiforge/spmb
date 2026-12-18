@@ -70,6 +70,15 @@ describe('Platform/Domain/Index', () => {
         expect(screen.getAllByRole('button', { name: 'PlatformDomain.page.makePrimary' })).toHaveLength(1);
     });
 
+    it('leads back to the school page', async () => {
+        await renderPage('Platform/Domain/Index', Index, { ...sharedProps(), ...props() }, '/sekolah/contoh/domain');
+
+        expect(screen.getByRole('link', { name: /PlatformDomain.page.backToSchool/ })).toHaveAttribute(
+            'href',
+            '/sekolah/contoh',
+        );
+    });
+
     it('hides the connect action and explains the manual steps without Cloudflare', async () => {
         await renderPage(
             'Platform/Domain/Index',

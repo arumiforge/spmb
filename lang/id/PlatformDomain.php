@@ -125,5 +125,6 @@ return [
         'manualSteps' => 'Cara manual: di tunnel, tambahkan public hostname untuk domain sekolah ke alamat aplikasi; lalu buat CNAME (proxied) ke {0}.',
         'manualStepsNoTunnel' => 'Cara manual: di tunnel, tambahkan public hostname untuk domain sekolah ke alamat aplikasi; Cloudflare membuat CNAME-nya sendiri.',
         'proof' => 'Pemeriksaan "sekolah ini" membuka {0} di domain sekolah.',
+        'backToSchool' => 'Kembali ke {0}',
     ],
 ];
