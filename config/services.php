@@ -40,6 +40,14 @@ return [
         'timeout' => 15,
     ],
 
+    // Cloudflare Turnstile on public forms (D-240). The keys are platform settings (`platform.turnstile.*`, env
+    // TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY). `fake` binds a verifier that passes every token but `fail`,
+    // honoured only in local and testing. `timeout` is in seconds.
+    'turnstile' => [
+        'fake' => (bool) env('TURNSTILE_FAKE', false),
+        'timeout' => 5,
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

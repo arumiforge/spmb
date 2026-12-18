@@ -62,6 +62,30 @@ declare namespace App {
         }
     }
     namespace Modules {
+        namespace Berkas {
+            namespace Enums {
+                export type StudentDocumentStatus = 'belum' | 'diunggah' | 'diterima' | 'ditolak' | 'perlu_diperbaiki';
+            }
+        }
+        namespace Pendaftaran {
+            namespace Enums {
+                export type AdministrationStatus = 'belum_lengkap' | 'lengkap' | 'ditutup';
+                export type ContactPhoneOwner = 'father' | 'mother' | 'guardian' | 'other';
+                export type DocumentProgress = 'incomplete' | 'pending' | 'to_follow' | 'complete';
+                export type EquipmentStatus = 'belum' | 'sebagian' | 'lengkap';
+                export type Gender = 'L' | 'P';
+                export type GuardianRelation = 'father' | 'mother' | 'guardian';
+                export type InterviewStatus = 'belum' | 'dalam_proses' | 'selesai' | 'pengecualian_disetujui';
+                export type OriginSchoolType = 'SD' | 'MI' | 'other';
+                export type PaymentStatus = 'belum_bayar' | 'cicilan' | 'lunas' | 'lebih_bayar' | 'bebas_biaya';
+                export type RegistrationChannel = 'public' | 'admin';
+                export type RegistrationMethod = 'mandiri' | 'dibantu';
+                export type RegistrationStatus = 'registered' | 'verified' | 'cancelled';
+                export type ReregistrationStatus = 'belum' | 'dalam_proses' | 'sudah' | 'mengundurkan_diri' | 'batal';
+                export type ResultStatus = 'none' | 'published';
+                export type TestStatus = 'unscheduled' | 'scheduled' | 'present' | 'absent' | 'finished';
+            }
+        }
         namespace Pengaturan {
             namespace Data {
                 export type AcademicYearData = {

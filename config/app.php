@@ -108,6 +108,13 @@ return [
     ],
 
     /*
+    | Key of the blind indexes (D-240, rewrite plan §6.2): App\Support\Security\BlindIndex derives one key per school
+    | from it and the school uuid. Changing it makes every stored blind index unreadable for duplicate checks.
+    */
+
+    'blind_index_key' => env('BLIND_INDEX_KEY'),
+
+    /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------

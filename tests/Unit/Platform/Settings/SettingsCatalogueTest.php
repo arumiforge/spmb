@@ -46,6 +46,7 @@ const EXPECTED_SETTING_KEYS = [
     // §5.3 school: admission flow
     'registration.online_open', 'registration.number.strategy', 'registration.number.format',
     'registration.number.scope', 'registration.method_question', 'registration.applicant_session_minutes',
+    'registration.draft_retention_hours', // R11
     'registration.turnstile', 'registration.form', 'registration.flow', 'registration.duplicate_scope',
     'documents.types', 'documents.image_max_edge', 'documents.image_quality', 'documents.image_upload_limit_kb',
     'card.available_when',

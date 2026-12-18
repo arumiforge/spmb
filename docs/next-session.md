@@ -1,60 +1,71 @@
 # Next session
 
-R1–R7 are merged; **R8 is done on PR #105** (waits for the owner's merge). Next:
-**R9 ∥ R10** as two parallel coordinator sessions, prompts below. S1 (server pre-flight) and the first staging deploy
-(`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-Free D-numbers: R9 D-230…D-234, R10 D-235…D-239 (D-229 is taken: decorative SVGs through Vite); the next free
-number is D-240.
+R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
+(R11 is done on PR #108; R9 and R10 each write their result block below when they finish). Next: **R12 ∥ R13** as
+two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
+access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
+required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
+can run the server commands.
+Free D-numbers: R12 D-245…D-249, R13 D-250…D-254; the next free number is D-255.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
-(R9 `platform.*` keys, R10 `site.*`/`analytics.*` keys only), `tests/Isolation/RouteCoverage.php` (one `// R9` and one
-`// R10` block), `bootstrap/providers.php` (one line each), generated types (regenerate after merging). Every
-session: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files
-(`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200). The last of R9/R10 to finish writes
-the next prompts here (plan §13: R11, then R12 ∥ R13) with D-numbers from D-240, and removes both prompts.
+(R12 `card.*`/`status_page.*` keys, R13 `staff.*`/`export.*` keys only), `tests/Isolation/RouteCoverage.php` (one
+`// R12` and one `// R13` block), `bootstrap/providers.php` (one line each), the permission registry (R13 only; R12
+adds no staff permission), generated types (regenerate after merging). Every session: coordinator under 200K tokens,
+`worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the
+owner in short Indonesian (D-200). The last of R12/R13 to finish writes the next prompts here (plan §13: R14 onwards)
+with D-numbers from D-255, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R9 — Central panel II (docs/rewrite-plan.md §13 row R9, §3 Langganan/Pembayaran, §5 platform.* and
-plan.*; D-168; R2/R4/R7 results below).
-Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
-right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R10. You own D-230…D-234, migrations 2027_01_09_HHMMSS (central), and: app/Central/Billing,
-resources/pdf templates for invoice/receipt, lang/<locale>/Billing*.php, the platform menu and Platform Admin home
-items for billing, tests for those. Do not edit app/Modules/Situs, app/Modules/Analitik or public pages (R10).
-Scope: Paket (plans with limits), Langganan (subscription per school, trial, lifecycle scheduler active → grace →
-read-only → suspended → archived with the platform.subscription.* days, hold during an open wave (D-168), history
-with reasons), what a suspended or read-only school still serves (the R1/R7 open point), Pembayaran (proofs
-uploaded by a school's Super Admin, payments recorded and confirmed/rejected by the Platform Admin, invoice and
-receipt PDFs through R4's renderer on every engine the plan allows), reminders by email and the platform's WhatsApp
-(fake driver only; no real Fonnte call). Settings first; every change audited; no school named in code or tests.
-Done when: lifecycle tests incl. "hold during open wave"; PDFs render on all allowed engines; isolation cases for
+Stage: rewrite R12 — Kartu + applicant access (docs/rewrite-plan.md §13 row R12; D-008, D-126, D-161, D-240…D-244;
+R11 result below; the previous `cek-status.e2e` on the `react` branch).
+Base: origin/main (with PRs for R9, R10 and R11 merged). Own branch; push after the first commit, open the PR into
+main right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R13. You own D-245…D-249, tenant migrations 2027_01_12_HHMMSS (each sub-agent its own hour), and:
+app/Modules/Kartu/**, app/Modules/Pendaftaran/Applicant*/** (new folders for the applicant side), the routes
+`pendaftaran.tautan` (`/tautan/{token}`, AccessLink::ROUTE) and `cek-status` (AccessLink::STATUS_ROUTE, public slug
+via PublicRoute in three languages, RTL), lang/<locale>/Kartu*.php and PendaftaranStatus*.php, tests and
+tests/Browser/specs/cek-status*.spec.ts. Do not edit app/Modules/Berkas, staff Pendaftaran pages (R13), app/Central,
+app/Modules/{Situs,Analitik} or the public layout (write needed changes in the PR text).
+Scope: Cek Status (registration number + date of birth, Turnstile, throttled, no NIK/NISN in the URL), the private
+link (ApplicantAccessToken::find, rotate on request), an applicant session scoped to one registration that expires,
+status page areas (progress, documents still missing with upload through UploadService, schedule, announcements),
+corrections the applicant may make while the school allows them (audited, AuditActor::guest()), card PDF through R4's
+renderer on the engine the setting picks, `/kartu/<token>` with a QR code that carries only a random token. Income
+fields never appear (D-126, D-161). Settings first (catalogue + §5).
+Done when: ported cek-status scenarios green on `umum` and `demo`; leak tests (one applicant session never reads
+another registration, another school or staff data); card PDF renders on every allowed engine; isolation cases for
 every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, the R9 result lines in docs/next-session.md, commit as Arumi Studios (no AI
-attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
-to remove the proxy footer by hand. Then stop.
+Then: progress, CHANGELOG, decisions, data dictionary, the R12 result block in docs/next-session.md, commit as Arumi
+Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
+Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R10 — Situs public + Analitik counting (docs/rewrite-plan.md §13 row R10, §5 site.*; D-072,
-D-081…D-109, D-149; R3/R8 results below).
-Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
-right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R9. You own D-235…D-239, migrations 2027_01_10_HHMMSS (tenant), and: app/Modules/Situs (public
-parts), app/Modules/Analitik (counting), lang/<locale>/Situs*.php and Analitik*.php, public layout pieces they need,
-tests and browser specs for those. Do not edit app/Central or app/Modules/Pengaturan (read R8's tables and settings).
-Scope: school home, persyaratan, jadwal, tanya jawab, public guide, news ticker, popup, footer, SEO (meta, sitemap,
-robots, share image from branding), all in three languages with RTL through PublicRoute (SSR), data from R8
-(identity, branding, academic year, waves, classes, document types, flows) and `site.*` settings with defaults;
-visitor counting without personal data (D-149) on the tenant connection. The admin side of Situs and Analitik is R16.
-Done when: the previous system's `situs.e2e` and `ponsel-360` scenarios ported and green on two neutral presets;
-Lighthouse mobile ≥ 95 on home; isolation cases for every new route and job; composer test, test:isolation, lint,
-pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, the R10 result lines in docs/next-session.md, commit as Arumi Studios (no AI
-attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
-to remove the proxy footer by hand. Then stop.
+Stage: rewrite R13 — Staff registrations + Berkas (docs/rewrite-plan.md §13 row R13; D-126, D-161, D-240…D-244; R11
+and R7 results below; the previous `petugas.e2e` on the `react` branch).
+Base: origin/main (with PRs for R9, R10 and R11 merged). Own branch; push after the first commit, open the PR into
+main right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R12. You own D-250…D-254, tenant migrations 2027_01_13_HHMMSS (each sub-agent its own hour), and:
+app/Modules/Pendaftaran/Staff/** (controllers, pages, actions for staff), app/Modules/Berkas/Staff/** (queue,
+verification, paper receipts), staff routes under the admin prefix, the permission registry entries for these
+screens, lang/<locale>/PendaftaranStaf*.php and BerkasStaf*.php, tests and tests/Browser/specs/petugas*.spec.ts. Read,
+do not rewrite, R11's public code (Form, Submit, Numbering, Duplicates, UploadService); a needed change there is a
+small, separate commit named in the PR text. Do not edit app/Modules/Kartu or Pendaftaran/Applicant* (R12).
+Scope: staff dashboard, Data Pendaftar (table with phone cards, filters, the quiet duplicate flag), registration
+detail, backup form (staff enter a registration for a family; channel = staff, same numbering and closing rules
+except the online switch), changes with reasons (audited), export with OpenSpout (never income or other D-126 data),
+Berkas queue (verify, reject with reason, replace), paper receipts PDF through R4's renderer. Decide the class quota
+open point (D-243) with the owner's interview answer if there is one, otherwise keep quotas per wave.
+Done when: ported petugas scenarios green on `umum` and `demo`; export test proves no D-126 field; permission tests
+for each screen; isolation cases for every new route and job; composer test, test:isolation, lint, pnpm build green;
+CI green.
+Then: progress, CHANGELOG, decisions, data dictionary, the R13 result block in docs/next-session.md, commit as Arumi
+Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
+Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
@@ -62,9 +73,9 @@ Results of the finished stages (APIs later stages use):
 **R9 result (PR #109, `igi/vigilant-gauss-ij6dlk`, D-230…D-234)** — for R10 onwards:
 - `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in
   console and queue code): `state()`, `mayAcceptRegistrations()` (true for no subscription, trial, active, grace),
-  `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`, `forget()`. The public registration form (R11)
-  must check `mayAcceptRegistrations()` before showing or accepting a registration; applicant status-check routes
-  must be named `cek-status*` (R12) to stay open in read_only.
+  `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`, `forget()`. R11's `RegistrationGate` is bound to
+  `Access\SubscriptionRegistrationGate` (allows exactly when `mayAcceptRegistrations()`); applicant status-check
+  routes must be named `cek-status*` (R12) to stay open in read_only.
 - Gate (`SubscriptionGate` on the `web` group, school hosts only, D-232): trial/active unchanged; grace adds the staff
   banner (shared prop `subscriptionBanner`; do not name a page prop that); read_only lets GET/HEAD through and
   refuses other requests except `SubscriptionGate::READ_ONLY_ALLOWED` route names; suspended shows
@@ -78,6 +89,40 @@ Results of the finished stages (APIs later stages use):
   `/paket`, `/langganan`, `/pembayaran` (route names `platform.*`). Commands: `spmb:subscriptions:tick` (00:15),
   `spmb:subscriptions:remind` (07:05).
 
+**R11 result (PR #108, `igi/affectionate-darwin-pp38xw`, D-240…D-244)** — for R12 onwards:
+- Routes (all behind `web` + `school`, core modules): `pendaftaran.formulir` GET `/daftar` (+`/en`, `/ar`, RTL;
+  Inertia `Pendaftaran/Formulir`), `pendaftaran.draf.mulai|tampil|simpan|hapus` (POST/GET/PUT
+  `daftar/draf/langkah/{step}`/DELETE under `/daftar/draf`), `pendaftaran.kirim` POST `/daftar/kirim` (throttled;
+  JSON 201 `{message, redirect}`, 422 with keys `form`, `consent`, `turnstile`, `answers.<step>.<field>`; 409 when the
+  draft is missing, expired or already sent), `pendaftaran.selesai` GET `/daftar/selesai` (+`/en`, `/ar`; one-time
+  session data, noindex), `berkas.unggah` POST `/daftar/berkas/{documentType}`, `berkas.hapus` DELETE
+  `/daftar/berkas/{uploadDraft}`, `berkas.lihat` GET `/daftar/berkas/{uploadDraft}/lihat` (signed, 5 minutes),
+  `berkas.contoh` GET `/contoh-berkas/{documentType}` (public example file; R10 links to it and to `/daftar`).
+- Models (tenant): Pendaftaran `Student` (NIK/NISN/KK encrypted with blind indexes through `BlindIndex`, no income
+  field), `Guardian`, `Registration`, `RegistrationHistory`, `RegistrationDraft`, `RegistrationCounter`,
+  `ConsentRecord`; Berkas `UploadDraft`, `StudentDocument`, `StudentDocumentVersion`. Enums in
+  `Pendaftaran/Enums` (statuses per step, channel, method, relation). Every change audited; guests through
+  `AuditActor::guest()`. `BLIND_INDEX_KEY` must be set on servers and never changed.
+- Access seam: `Access\ApplicantAccessToken` (`issue(Registration)`, `find(token)`, `hash()`; 32 random bytes, only
+  the hash stored) and `Access\AccessLink` (`forToken(token, locale)` uses route `pendaftaran.tautan` once R12 adds
+  it, else builds `/tautan/{token}`; `status()` uses route `cek-status`, null until it exists).
+- Gate: `Contracts\RegistrationGate` (`allows()`, `reason()`), bound to `OpenRegistrationGate` (always allowed);
+  R9's subscription class binds it. Closing rules: `Availability\RegistrationAvailability` (`check(?wave)`,
+  `lockForSubmit(wave)`, `isFull`) with `ClosedReason`.
+- Numbers: `Numbering\RegistrationNumberStrategy` (`allocate(wave, classType)` inside a tenant transaction, counter
+  row locked; default pattern `PMB-{YEAR}-{0000}`; `RegistrationNumbersExhausted`). Duplicates:
+  `Duplicates\DuplicateDetector::find(student, year, ?exceptId)` (blind-index match, quiet flag for staff).
+- Submit: `Submit\SubmitRegistration::submit(draft, SubmitInput)` → `SubmittedRegistration` (registration, access
+  token, possibleDuplicate); `SubmitRefused` carries field errors. Staff backup form (R13) reuses it with its own
+  channel.
+- Uploads: `Berkas\Uploads\UploadService` — `acceptsUploads(type)`, `storeDraftUpload(draft, type, file)` (type and
+  size checks, images re-encoded, plan storage limit), `deleteDraftUpload`, `draftUploads`, `deleteDraftFiles`,
+  `usedBytes`, `promote(draft, registration)` (inside the submit transaction; files deleted after commit),
+  `previewUrl`, `present`, `disk()`; refusals as `UploadRefused` with a reason code.
+- Turnstile: `App\Platform\Security\Turnstile\TurnstileVerifier` (Cloudflare verifier fails closed; fake verifier
+  only in local/testing with `TURNSTILE_FAKE`, passes every token except `''` and `fail`).
+- Commands: `pendaftaran:drafts:prune` (hourly), `berkas:prune` (daily). Browser fixtures: `uji-umum` school on
+  `umum.localhost` (umum preset) next to the demo schools; helpers in `tests/Browser/support/daftar.ts`.
 **R8 result (PR #105, `igi/zen-cerf-ens5hk`, D-224…D-228)** — for R9 onwards:
 - Module `app/Modules/Pengaturan` (core): pages under `/pengaturan/…` (`auth:web` + `can:pengaturan.sekolah`,
   `pengaturan.pendaftaran`, `sistem.pengaturan` or `sistem.modul`); route files in `Routes/` listed in the provider's

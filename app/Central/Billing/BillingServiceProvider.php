@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Central\Billing;
 
 use App\Central\Billing\Access\SubscriptionGate;
+use App\Central\Billing\Access\SubscriptionRegistrationGate;
 use App\Central\Billing\Events\SubscriptionStatusChanged;
 use App\Central\Billing\Lifecycle\TickSubscriptionsCommand;
 use App\Central\Billing\Notifications\WhatsApp\FakeWhatsApp;
 use App\Central\Billing\Reminders\QueueStatusReminder;
 use App\Central\Billing\Reminders\RemindSubscriptionsCommand;
 use App\Central\Billing\School\LanggananModule;
+use App\Modules\Pendaftaran\Contracts\RegistrationGate;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
@@ -30,6 +32,9 @@ final class BillingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->register(LanggananModule::class);
+
+        // The public form's subscription check (D-232, D-240); replaces Pendaftaran's always-allowed default.
+        $this->app->bind(RegistrationGate::class, SubscriptionRegistrationGate::class);
     }
 
     public function boot(): void
