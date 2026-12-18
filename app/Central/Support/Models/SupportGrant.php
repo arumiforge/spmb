@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Date;
  * @property Carbon $until
  * @property Carbon|null $ended_at
  * @property string|null $ended_by
+ * @property-read School $school required foreign key
  */
 #[Connection('central')]
 #[Table(name: 'support_grants')]
