@@ -78,9 +78,56 @@ describe('DataTable', () => {
         );
     });
 
-    it('keeps the table on every width without a card layout or without rows', () => {
-        const { rerender } = render(<DataTable columns={columns} result={result()} prop="pengguna" caption="Daftar" />);
+    it('shows each row as a card of "label: value" lines with the actions at the bottom by default', () => {
+        render(<DataTable columns={columns} result={result()} prop="pengguna" caption="Daftar pengguna" />);
+
+        const cards = screen.getByRole('list', { name: 'Daftar pengguna' });
+        expect(cards).toHaveClass('md:hidden');
+        expect(screen.getByRole('table', { name: 'Daftar pengguna' }).parentElement?.parentElement).toHaveClass(
+            'hidden',
+            'md:block',
+        );
+
+        const [first] = within(cards).getAllByRole('listitem');
+        const terms = within(first!)
+            .getAllByRole('term')
+            .map((term) => term.textContent);
+        expect(terms).toEqual(['Nama', 'Email']);
+        expect(
+            within(first!)
+                .getAllByRole('definition')
+                .map((value) => value.textContent),
+        ).toEqual(['Siti Aminah', 'siti@contoh.com']);
+
+        const actions = first!.querySelector('[data-slot="data-table-card-actions"]') as HTMLElement;
+        expect(within(actions).getByRole('button', { name: 'Ubah Siti Aminah' })).toBeInTheDocument();
+        expect(first!.lastElementChild?.lastElementChild).toBe(actions);
+    });
+
+    it('puts title columns on top, renames labels and leaves hidden columns out of the card', () => {
+        const tuned: DataTableColumn<Row>[] = [
+            { accessorKey: 'nama', header: 'Nama', meta: { card: 'title' } },
+            { accessorKey: 'email', header: () => <span>Surel</span>, meta: { cardLabel: 'Alamat surel' } },
+            { id: 'nomor', header: 'Nomor', cell: ({ row }) => row.original.id, meta: { card: 'hidden' } },
+        ];
+        render(<DataTable columns={tuned} result={result()} prop="pengguna" caption="Daftar pengguna" />);
+
+        const [first] = within(screen.getByRole('list', { name: 'Daftar pengguna' })).getAllByRole('listitem');
+        expect(first!.firstElementChild?.firstElementChild).toHaveTextContent('Siti Aminah');
+        expect(
+            within(first!)
+                .getAllByRole('term')
+                .map((term) => term.textContent),
+        ).toEqual(['Alamat surel']);
+        expect(within(first!).queryByText('Nomor')).not.toBeInTheDocument();
+    });
+
+    it('keeps the table on every width with card={false} or without rows', () => {
+        const { rerender } = render(
+            <DataTable columns={columns} result={result()} prop="pengguna" caption="Daftar" card={false} />,
+        );
         expect(screen.queryByRole('list', { name: 'Daftar' })).not.toBeInTheDocument();
+        expect(screen.getByRole('table', { name: 'Daftar' }).parentElement?.parentElement).not.toHaveClass('hidden');
 
         rerender(<DataTable columns={columns} result={result([])} prop="pengguna" caption="Daftar" card={() => 'x'} />);
         expect(screen.queryByRole('list', { name: 'Daftar' })).not.toBeInTheDocument();

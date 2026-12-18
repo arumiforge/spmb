@@ -1,5 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import { flexRender, useTable, type RowData, type SortingState, type Updater } from '@tanstack/react-table';
+import {
+    flexRender,
+    useTable,
+    type Header,
+    type Row,
+    type RowData,
+    type SortingState,
+    type Updater,
+} from '@tanstack/react-table';
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -28,7 +36,7 @@ import {
 } from '@/lib/table-query';
 import { cn } from '@/lib/utils';
 
-import { dataTableFeatures, type DataTableColumn } from './data-table-features';
+import { cardPlace, dataTableFeatures, type DataTableColumn } from './data-table-features';
 import { EmptyState } from './EmptyState';
 import { useKitText } from './kit-text';
 
@@ -59,11 +67,73 @@ export interface DataTableProps<TData extends RowData> {
     caption?: string;
     getRowId?: (row: TData, index: number) => string;
     /**
-     * Card layout for phones: when given, screens below `md` show one card per row (this content) instead of
-     * the table, which then only shows from `md` up. Without it the table scrolls sideways in its border.
+     * Card layout for phones: screens below `md` show one card per row instead of the table, which then only
+     * shows from `md` up. By default a card lists the columns as "label: value" lines with the actions at the
+     * bottom (column `meta.card` and `meta.cardLabel` tune it); a function renders its own card content;
+     * `false` keeps the table on every width (it then scrolls sideways in its border).
      */
-    card?: (row: TData) => ReactNode;
+    card?: ((row: TData) => ReactNode) | false;
     className?: string;
+}
+
+type DataTableHeader<TData extends RowData> = Header<typeof dataTableFeatures, TData, unknown>;
+
+/**
+ * The default phone card of a row: `title` columns as its heading, the other columns as "label: value" lines
+ * and the actions column at the bottom. Both layouts are in the page and CSS shows one per width, so the server
+ * render is right on the first paint; the hidden one is `display: none` and out of the accessibility tree.
+ */
+function RowCard<TData extends RowData>({
+    row,
+    headers,
+}: {
+    row: Row<typeof dataTableFeatures, TData>;
+    headers: Map<string, DataTableHeader<TData>>;
+}) {
+    const cells = row.getAllCells();
+    const of = (place: string) => cells.filter((cell) => cardPlace(cell.column) === place);
+    const value = (cell: (typeof cells)[number]) => flexRender(cell.column.columnDef.cell, cell.getContext());
+    const label = (cell: (typeof cells)[number]) => {
+        const def = cell.column.columnDef;
+        const header = headers.get(cell.column.id);
+
+        if (def.meta?.cardLabel) {
+            return def.meta.cardLabel;
+        }
+
+        return header && !header.isPlaceholder ? flexRender(def.header, header.getContext()) : cell.column.id;
+    };
+    const actions = of('actions');
+
+    return (
+        <div className="flex flex-col gap-3">
+            {of('title').map((cell) => (
+                <div key={cell.id} className="font-medium">
+                    {value(cell)}
+                </div>
+            ))}
+            <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1.5 text-sm">
+                {of('field').map((cell) => (
+                    <div key={cell.id} className="col-span-2 grid grid-cols-subgrid">
+                        <dt className="text-muted-foreground">{label(cell)}</dt>
+                        <dd className="min-w-0 break-words">{value(cell)}</dd>
+                    </div>
+                ))}
+            </dl>
+            {actions.length > 0 && (
+                <div
+                    data-slot="data-table-card-actions"
+                    className="flex flex-wrap items-center justify-end gap-2 border-t pt-3"
+                >
+                    {actions.map((cell) => (
+                        <div key={cell.id} className="flex flex-wrap items-center gap-2">
+                            {value(cell)}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
 }
 
 const ALL = '__all';
@@ -165,6 +235,10 @@ export function DataTable<TData extends RowData>({
     const from = meta.total === 0 ? 0 : (meta.page - 1) * meta.perPage + 1;
     const to = Math.min(meta.page * meta.perPage, meta.total);
     const columnCount = table.getAllLeafColumns().length;
+    const showCards = card !== false && data.length > 0;
+    const headers = new Map(
+        (table.getHeaderGroups().at(-1)?.headers ?? []).map((header) => [header.column.id, header] as const),
+    );
 
     const reset = () => {
         setSearch('');
@@ -233,7 +307,7 @@ export function DataTable<TData extends RowData>({
                 {toolbar && <div className="ms-auto flex flex-wrap items-center gap-2">{toolbar}</div>}
             </div>
 
-            {card && data.length > 0 && (
+            {showCards && (
                 <ul
                     aria-label={caption}
                     aria-busy={loading || undefined}
@@ -241,15 +315,15 @@ export function DataTable<TData extends RowData>({
                     className={cn('divide-y rounded-md border transition-opacity md:hidden', loading && 'opacity-60')}
                 >
                     {table.getRowModel().rows.map((row) => (
-                        <li key={row.id} className="px-4 py-3">
-                            {card(row.original)}
+                        <li key={row.id} data-slot="data-table-card" className="px-4 py-3">
+                            {card ? card(row.original) : <RowCard row={row} headers={headers} />}
                         </li>
                     ))}
                 </ul>
             )}
 
             <div
-                className={cn('overflow-hidden rounded-md border', card && data.length > 0 && 'hidden md:block')}
+                className={cn('overflow-hidden rounded-md border', showCards && 'hidden md:block')}
                 aria-busy={loading || undefined}
             >
                 <Table aria-label={caption} className={cn('transition-opacity', loading && 'opacity-60')}>
