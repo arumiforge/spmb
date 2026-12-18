@@ -155,7 +155,24 @@ declare namespace App {
                 export type AcademicYearStatus = 'draft' | 'active' | 'archived';
                 export type DocumentDue = 'registration' | 'reregistration' | 'none';
                 export type DocumentKind = 'upload' | 'paper';
+                export type FieldMode = 'required' | 'optional' | 'staff' | 'hidden';
+                export type FieldType =
+                    | 'text'
+                    | 'long_text'
+                    | 'number'
+                    | 'digits'
+                    | 'phone'
+                    | 'email'
+                    | 'date'
+                    | 'year'
+                    | 'choice'
+                    | 'yes_no'
+                    | 'region'
+                    | 'school'
+                    | 'class';
+                export type FormStatus = 'draft' | 'published' | 'archived';
                 export type QuotaMode = 'none' | 'close' | 'online_limit';
+                export type SectionKind = 'fields' | 'documents' | 'statements' | 'summary';
                 export type WaveStatus = 'not_open' | 'open' | 'closed' | 'finished';
             }
         }

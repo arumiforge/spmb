@@ -8,6 +8,8 @@ use App\Modules\Pengaturan\Http\Controllers\AsetMerekController;
 use App\Modules\Pengaturan\Presets\AcademicYearsSection;
 use App\Modules\Pengaturan\Presets\ClassesSection;
 use App\Modules\Pengaturan\Presets\DocumentTypesSection;
+use App\Modules\Pengaturan\Presets\FlowsSection;
+use App\Modules\Pengaturan\Presets\FormSection;
 use App\Modules\Pengaturan\Presets\StatementsSection;
 use App\Modules\Pengaturan\Presets\WavesSection;
 use App\Platform\Modules\Contracts\GuideSection;
@@ -32,7 +34,7 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
     public const string KEY = 'pengaturan';
 
     /** Route files of the areas, loaded in this order. */
-    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'sistem'];
+    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'pendaftaran-formulir', 'sistem'];
 
     public function key(): string
     {
@@ -101,11 +103,11 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
 
     /**
      * Preset sections of the R8 tables (D-225): academic years, classes with their statements, statements for every
-     * class, waves and document types.
+     * class, waves, document types, the form and the flows.
      */
     public function boot(PresetSections $sections): void
     {
-        foreach ([AcademicYearsSection::class, ClassesSection::class, StatementsSection::class, WavesSection::class, DocumentTypesSection::class] as $section) {
+        foreach ([AcademicYearsSection::class, ClassesSection::class, StatementsSection::class, WavesSection::class, DocumentTypesSection::class, FormSection::class, FlowsSection::class] as $section) {
             $sections->register($this->app->make($section));
         }
     }

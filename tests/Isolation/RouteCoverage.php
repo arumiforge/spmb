@@ -126,5 +126,11 @@ final class RouteCoverage
         'PUT pengaturan/pdf' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
         'GET pengaturan/modul' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
         'PUT pengaturan/modul/{module}' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'GET pengaturan/formulir' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'PUT pengaturan/formulir/draf' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'DELETE pengaturan/formulir/draf' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'POST pengaturan/formulir/terbitkan' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'GET pengaturan/alur' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
+        'PUT pengaturan/alur' => 'tests/Isolation/PengaturanFormulirIsolationTest.php',
     ];
 }
