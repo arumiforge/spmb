@@ -201,8 +201,9 @@ it('runs scheduled module work only for schools where the module is on', functio
 });
 
 /**
- * Keys of the menu items or guide sections of the fake modules and the core ones: real modules a stage adds are
- * left out so these cases keep testing the registry, not today's module list.
+ * Keys of the menu items or guide sections of the fake modules and the core ones (named after the module, plus the
+ * Pengguna module's `keamanan` entry): real modules a stage adds are left out so these cases keep testing the
+ * registry, not today's module list.
  *
  * @param  list<MenuItem|GuideSection>  $items
  * @return list<string>
@@ -213,6 +214,6 @@ function fakeOrCoreKeys(array $items): array
 
     return array_values(array_filter(
         $keys,
-        static fn (string $key): bool => str_starts_with($key, 'contoh-') || in_array($key, ModuleRegistry::CORE, true),
+        static fn (string $key): bool => str_starts_with($key, 'contoh-') || in_array($key, [...ModuleRegistry::CORE, 'keamanan'], true),
     ));
 }

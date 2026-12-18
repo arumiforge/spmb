@@ -286,7 +286,7 @@ it('keeps the support pages of a school away from the central host and the platf
     $superAdmin = SupportFixtures::superAdmin('a');
     School::forgetCurrent();
 
-    test()->actingAs($superAdmin)->get('http://localhost/pengguna/keamanan/akses-dukungan')->assertNotFound();
+    test()->actingAs($superAdmin, 'web')->get('http://localhost/pengguna/keamanan/akses-dukungan')->assertNotFound();
     resolve('auth')->forgetGuards();
     test()->actingAs(SupportFixtures::platformAdmin(), 'platform')->get('http://a.test/akses-dukungan')->assertNotFound();
 

@@ -19,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
 final class StaffAccounts
 {
     /**
-     * A staff user of the current school with the given roles (and direct permissions).
+     * A staff user of the current school with the given roles (and direct permissions). A Super Admin gets two-step
+     * verification, which the role always requires (D-207), so it reaches the page; other roles start without it.
      *
      * @param  list<string>  $permissions
      */
@@ -27,8 +28,11 @@ final class StaffAccounts
     {
         self::roles();
 
-        $user = User::factory()->create($attributes);
-        $user->syncRoles(array_map(static fn (SchoolRole $role): string => $role->value, is_array($roles) ? $roles : [$roles]));
+        $roles = is_array($roles) ? $roles : [$roles];
+        $factory = in_array(SchoolRole::SuperAdmin, $roles, true) ? User::factory()->twoFactor() : User::factory();
+
+        $user = $factory->create($attributes);
+        $user->syncRoles(array_map(static fn (SchoolRole $role): string => $role->value, $roles));
 
         if ($permissions !== []) {
             $user->givePermissionTo($permissions);

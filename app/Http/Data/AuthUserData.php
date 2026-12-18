@@ -21,7 +21,7 @@ final class AuthUserData extends Data
         public int $id,
         public string $name,
         public ?string $username,
-        public string $email,
+        public ?string $email,
         public bool $isSupport,
         public bool $isPlatform,
         public array $roles,

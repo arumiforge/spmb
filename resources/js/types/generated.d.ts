@@ -8,7 +8,7 @@ declare namespace App {
                 id: number;
                 name: string;
                 username: string | null;
-                email: string;
+                email: string | null;
                 isSupport: boolean;
                 isPlatform: boolean;
                 roles: string[];

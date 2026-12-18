@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use App\Auth\Roles\RoleSynchronizer;
 use App\Auth\Roles\SchoolRole;
+use App\Auth\Roles\TwoFactorRoles;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\SignInSession as S;
+use Tests\Support\SupportFixtures;
 
 /**
  * What happens right after the password (D-207): a temporary password must be changed, required two-step
@@ -154,9 +156,14 @@ it('signs out an account deactivated while signed in', function (string $kind): 
 })->with(['school', 'platform']);
 
 it('lets a hidden support user past the password and two-step checks', function (): void {
+    $grant = SupportFixtures::grant('a', SchoolRole::AdminSekolah);
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect();
+
+    // A support session (D-209) of a role that must use two-step verification, flagged for a password change.
     school('a');
-    $support = User::factory()->support()->mustChangePassword()->create();
+    resolve(TwoFactorRoles::class)->save([SchoolRole::AdminSekolah]);
+    User::query()->whereNotNull('support_platform_user_id')->sole()->forceFill(['password_change_required' => true])->saveQuietly();
     School::forgetCurrent();
 
-    $this->actingAs($support, 'web')->get('http://a.test/dasbor')->assertOk();
+    $this->get('http://a.test/dasbor')->assertOk();
 });

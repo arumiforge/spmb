@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Auth\Roles\SchoolRole;
+use App\Auth\Roles\TwoFactorRoles;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Models\User;
 use App\Platform\Audit\AuditEvent;
 use App\Platform\Audit\AuditLogger;
-use App\Platform\Settings\Contracts\SchoolSettings;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -24,13 +24,21 @@ use Illuminate\Support\Str;
 final class Accounts
 {
     /**
-     * The signed-in account of the current guard, if any.
+     * The signed-in account of the current host (school staff on a school host, Platform Admin on a central host).
      */
     public static function current(): User|PlatformUser|null
     {
-        $user = Auth::guard(AuthContext::guard())->user();
+        // Decided by the host, not by the default guard: `auth:web` on a school route switches the default guard
+        // before `school` answers 404 on a central host. A school account never counts there, or the reverse.
+        if (! School::current() instanceof School) {
+            $user = Auth::guard(AuthContext::PLATFORM_GUARD)->user();
 
-        return $user instanceof User || $user instanceof PlatformUser ? $user : null;
+            return $user instanceof PlatformUser ? $user : null;
+        }
+
+        $user = Auth::guard(AuthContext::SCHOOL_GUARD)->user();
+
+        return $user instanceof User ? $user : null;
     }
 
     /**
@@ -81,7 +89,7 @@ final class Accounts
 
     /**
      * Whether the account must have two-step verification on (D-207): every Platform Admin, and school staff with
-     * a role listed in `security.two_factor_required_roles` (entries are role names or their labels).
+     * a role listed in `security.two_factor_required_roles`, Super Admin always included (`TwoFactorRoles`).
      */
     public static function requiresTwoFactor(User|PlatformUser $user): bool
     {
@@ -93,22 +101,12 @@ final class Accounts
             return false;
         }
 
-        $listed = resolve(SchoolSettings::class)->get('security.two_factor_required_roles', []);
-        $roles = [];
+        $roles = array_map(
+            static fn (SchoolRole $role): string => $role->value,
+            resolve(TwoFactorRoles::class)->required(),
+        );
 
-        foreach (is_array($listed) ? $listed : [] as $entry) {
-            if (! is_string($entry)) {
-                continue;
-            }
-
-            foreach (SchoolRole::cases() as $role) {
-                if (Str::lower($entry) === $role->value || Str::lower($entry) === Str::lower($role->label())) {
-                    $roles[] = $role->value;
-                }
-            }
-        }
-
-        return $roles !== [] && $user->hasAnyRole($roles);
+        return $user->hasAnyRole($roles);
     }
 
     public static function hasTwoFactor(User|PlatformUser $user): bool

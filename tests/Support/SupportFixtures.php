@@ -27,7 +27,7 @@ final class SupportFixtures
         school($key);
         resolve(RoleSynchronizer::class)->sync();
 
-        $user = User::factory()->create(['name' => 'Bu Kepala '.strtoupper($key)]);
+        $user = User::factory()->twoFactor()->create(['name' => 'Bu Kepala '.strtoupper($key)]);
         $user->assignRole(SchoolRole::SuperAdmin->value);
 
         return $user;
@@ -45,7 +45,7 @@ final class SupportFixtures
 
     public static function platformAdmin(string $name = 'Rina Platform'): PlatformUser
     {
-        return PlatformUser::factory()->create(['name' => $name]);
+        return PlatformUser::factory()->twoFactor()->create(['name' => $name]);
     }
 
     /**

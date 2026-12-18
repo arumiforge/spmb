@@ -296,7 +296,7 @@ final readonly class SettingsCatalogue
 
             $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'analitik.view', true, label: 'Penghitung pengunjung di kaki halaman'),
 
-            $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['Super Admin'], label: 'Peran yang wajib verifikasi dua langkah'),
+            $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['super-admin'], label: 'Peran yang wajib verifikasi dua langkah'),
             $this->schoolSetting('support.access.enabled', SettingType::Boolean, 'sistem.keamanan', false, label: 'Akses bantuan tim Arumi Studios'),
             $this->schoolSetting('support.access.until', SettingType::DateTime, 'sistem.keamanan', label: 'Akses bantuan berlaku sampai'),
         ];

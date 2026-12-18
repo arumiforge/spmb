@@ -13,7 +13,7 @@ use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -68,7 +68,11 @@ final class PenggunaServiceProvider extends ModuleServiceProvider
 
     public function boot(): void
     {
-        Gate::policy(User::class, UserPolicy::class);
+        // Registered once the gate is first used: resolving it here would build the permission registrar and its
+        // cache store during boot, before a worker's cache prefix is set.
+        $this->callAfterResolving(GateContract::class, static function (GateContract $gate): void {
+            $gate->policy(User::class, UserPolicy::class);
+        });
 
         Route::bind(self::PARAMETER, static fn (string $value): User => User::query()
             ->staff()

@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Pengguna\Support;
+namespace App\Auth\Roles;
 
-use App\Auth\Roles\SchoolRole;
 use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Settings\Contracts\SchoolSettings;
 

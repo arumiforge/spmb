@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Pengguna\Http\Controllers;
 
 use App\Auth\Roles\SchoolRole;
+use App\Auth\Roles\TwoFactorRoles;
 use App\Modules\Pengguna\Support\Copy;
-use App\Modules\Pengguna\Support\TwoFactorRoles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

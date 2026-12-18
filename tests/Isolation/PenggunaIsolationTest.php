@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
+use App\Auth\Roles\TwoFactorRoles;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Models\User;
-use App\Modules\Pengguna\Support\TwoFactorRoles;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\StaffAccounts;
 

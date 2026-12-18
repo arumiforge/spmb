@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
-use App\Models\User;
 use App\Modules\Referensi\Http\Controllers\Platform\ReferenceOverviewController;
 use App\Modules\Referensi\Models\OriginSchoolLocal;
 use App\Modules\Referensi\Models\ReferenceVersion;
@@ -16,8 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 beforeEach(function (): void {
     $this->withoutVite();
-    config(['auth.guards.platform' => ['driver' => 'session', 'provider' => 'users']]);
-    $this->actingAs((new User)->forceFill(['id' => 1, 'name' => 'Admin Platform Contoh']), 'platform');
+    $this->actingAs(PlatformUser::factory()->twoFactor()->create(['name' => 'Admin Platform Contoh']), 'platform');
 });
 
 it('is not served on a school host', function (): void {

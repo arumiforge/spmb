@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
-use App\Modules\Pengguna\Support\TwoFactorRoles;
+use App\Auth\Roles\TwoFactorRoles;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use Inertia\Testing\AssertableInertia;
