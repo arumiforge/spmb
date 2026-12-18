@@ -1,0 +1,344 @@
+/*
+ * Styles of the shared React kits (resources/js/components/spmb) that utility classes cannot express well:
+ * numbered step circles joined by a line. Ported from the previous system's komponen.css with the same look
+ * (D-107 stepper, D-108 timeline), on the theme tokens (--primary follows the school's --brand, D-075), logical
+ * properties for right-to-left pages (D-109) and the .dark class for dark mode (D-078).
+ *
+ * .step-circle      numbered circle (filled primary colour by default)
+ * .stepper          step indicator of a multi-step form (Stepper.tsx)
+ * .timeline         ordered list as a timeline: vertical line on phones, horizontal with .timeline-horizontal
+ */
+@layer components {
+    .step-circle {
+        --circle-size: var(--step-size, 2.5rem);
+        position: relative;
+        display: inline-grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: var(--circle-size);
+        height: var(--circle-size);
+        border-radius: 9999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    /* ---------- Stepper ---------- */
+    .stepper {
+        --step-size: 1.75rem;
+        --step-line: color-mix(in oklab, var(--muted-foreground) 25%, var(--background));
+        scroll-margin-top: 6rem;
+    }
+
+    .stepper-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.375rem;
+        margin: 0 0 0.5rem;
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+    }
+
+    .stepper-summary-title {
+        font-weight: 600;
+        color: var(--foreground);
+    }
+
+    .stepper-progress {
+        height: 0.25rem;
+        margin-bottom: 1rem;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: var(--step-line);
+    }
+
+    .stepper-progress > span {
+        display: block;
+        width: var(--stepper-progress, 0%);
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+    }
+
+    .stepper-list {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .stepper-item {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* The line from the previous circle to this one; coloured once this step is reached. */
+    .stepper-item + .stepper-item::before {
+        position: absolute;
+        inset-block-start: calc(var(--step-size) / 2 + 0.25rem - 1px);
+        inset-inline-end: 50%;
+        width: 100%;
+        height: 2px;
+        border-radius: 9999px;
+        background: var(--step-line);
+        content: '';
+    }
+
+    .stepper-item.is-done::before,
+    .stepper-item.is-current::before {
+        background: var(--primary);
+    }
+
+    .stepper-link {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem;
+        border-radius: 0.75rem;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    a.stepper-link {
+        cursor: pointer;
+    }
+
+    .stepper-link:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .stepper .step-circle {
+        font-size: 0.8125rem;
+        border: 2px solid color-mix(in oklab, var(--muted-foreground) 40%, var(--background));
+        background: var(--background);
+        color: var(--muted-foreground);
+    }
+
+    .stepper-item.is-current .step-circle {
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 15%, transparent);
+    }
+
+    .stepper-item.is-done .step-circle {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    /* Done: a check mark instead of the number (the number stays for screen readers in the link text). */
+    .stepper-item.is-done .step-number {
+        opacity: 0;
+    }
+
+    .stepper-item.is-done .step-circle::after {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        width: 0.38em;
+        height: 0.7em;
+        border: solid var(--primary-foreground);
+        border-width: 0 0.15em 0.15em 0;
+        transform: translate(-50%, -62%) rotate(45deg);
+        content: '';
+    }
+
+    /* A step with something to fix: a red dot on the circle. */
+    .stepper-item.has-error .step-circle::before {
+        position: absolute;
+        inset-block-start: -0.2rem;
+        inset-inline-end: -0.2rem;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 9999px;
+        background: var(--destructive);
+        box-shadow: 0 0 0 2px var(--background);
+        content: '';
+    }
+
+    .stepper-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .dark .stepper-item.is-current .step-circle {
+        color: var(--foreground);
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 30%, transparent);
+    }
+
+    @media (width >= 48rem) {
+        .stepper {
+            --step-size: 2.5rem;
+        }
+
+        .stepper-summary,
+        .stepper-progress {
+            display: none;
+        }
+
+        .stepper .step-circle {
+            font-size: 1rem;
+        }
+
+        .stepper-label {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+            padding-inline: 0.25rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            line-height: 1.25;
+            text-align: center;
+            white-space: normal;
+            color: var(--muted-foreground);
+        }
+
+        .stepper-item.is-done .stepper-label {
+            color: color-mix(in oklab, var(--foreground) 80%, var(--background));
+        }
+
+        .stepper-item.is-current .stepper-label {
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .stepper-item.has-error .stepper-label {
+            color: var(--destructive);
+        }
+
+        a.stepper-link:hover .step-circle {
+            border-color: color-mix(in oklab, var(--primary) 70%, var(--background));
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .stepper .step-circle,
+        .stepper-item::before,
+        .stepper-progress > span {
+            transition:
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease,
+                width 0.35s ease;
+        }
+    }
+
+    /* ---------- Timeline (ordered list) ---------- */
+    .timeline {
+        --step-size: 2.75rem;
+        --timeline-gap: 1.5rem;
+        --timeline-line-end: color-mix(in oklab, var(--primary) 30%, var(--background));
+        display: grid;
+        gap: var(--timeline-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .dark .timeline {
+        --timeline-line-end: color-mix(in oklab, var(--primary) 45%, var(--background));
+    }
+
+    .timeline-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--step-size) minmax(0, 1fr);
+        align-items: start;
+        column-gap: 1rem;
+    }
+
+    .timeline-item > .step-circle {
+        z-index: 1;
+        grid-column: 1;
+        font-size: 1.0625rem;
+        /* A ring in the colour behind the list, so the line seems to stop at the circle. */
+        box-shadow: 0 0 0 5px var(--timeline-backdrop, var(--background));
+    }
+
+    .timeline-item > :not(.step-circle) {
+        grid-column: 2;
+    }
+
+    /* Vertical line from this circle down to the next one. */
+    .timeline-item:not(:last-child)::before {
+        position: absolute;
+        inset-block: calc(var(--step-size) / 2) calc(-1 * var(--timeline-gap));
+        inset-inline-start: calc(var(--step-size) / 2 - 1px);
+        width: 2px;
+        border-radius: 9999px;
+        background: linear-gradient(var(--primary), var(--timeline-line-end));
+        content: '';
+    }
+
+    /* Small version (side box of a form). */
+    .timeline-compact {
+        --step-size: 1.75rem;
+        --timeline-gap: 0.875rem;
+    }
+
+    .timeline-compact .timeline-item > .step-circle {
+        font-size: 0.8125rem;
+        box-shadow: none;
+    }
+
+    .timeline-compact .timeline-body {
+        padding-top: 0.2rem;
+    }
+
+    /* Horizontal from md: circles in one row joined by a line, content under them. */
+    @media (width >= 48rem) {
+        .timeline-horizontal {
+            --step-size: 3.25rem;
+            grid-template-columns: repeat(var(--timeline-columns, 3), minmax(0, 1fr));
+        }
+
+        .timeline-horizontal .timeline-item {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            row-gap: 1.25rem;
+            justify-items: center;
+        }
+
+        .timeline-horizontal .timeline-item > .step-circle,
+        .timeline-horizontal .timeline-item > :not(.step-circle) {
+            grid-column: 1;
+        }
+
+        .timeline-horizontal .timeline-item > :not(.step-circle) {
+            justify-self: stretch;
+        }
+
+        .timeline-horizontal .timeline-item:not(:last-child)::before {
+            inset-block: calc(var(--step-size) / 2 - 1px) auto;
+            inset-inline-start: 50%;
+            width: calc(100% + var(--timeline-gap));
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--timeline-line-end));
+        }
+
+        /* Right to left: the line runs from the right, so the gradient turns round with it. */
+        .timeline-horizontal .timeline-item:not(:last-child):dir(rtl)::before {
+            background: linear-gradient(to left, var(--primary), var(--timeline-line-end));
+        }
+    }
+
+    @media print {
+        .stepper {
+            display: none !important;
+        }
+    }
+}
