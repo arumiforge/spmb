@@ -17,6 +17,9 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R7 (central panel I) done** on PR #106 (D-219…D-223): Sekolah pages and provisioning engine, Domain page
+  with Cloudflare automation and checks, Kondisi server, Horizon, Sentry with scrubbing and `POST /errors`, platform
+  settings page, portal front page and Platform Admin home. R8 runs in parallel.
 - **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 (PR #101), R2 (PR #100), R6 (PR #102) and S2 (PR #103) merged.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
@@ -59,7 +62,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | in progress |
+| `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | PR open (PR #106) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | merged (PR #98) |
 | `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | merged (PR #102) |
@@ -75,8 +78,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
 2. Owner: merge PR #104 (R5). R1–R4, R6 and S2 are merged.
-3. Then **R7 ∥ R8** as two parallel sessions per `docs/next-session.md` (S1 and the first staging deploy whenever the
-   owner can run the server commands), and on through `docs/rewrite-plan.md` §13.
+3. R7 is done on PR #106 (waits for the owner's merge); R8 runs in parallel per `docs/next-session.md`. The last of
+   R7/R8 to finish writes the R9 ∥ R10 prompts (D-numbers from D-229). S1 and the first staging deploy whenever the
+   owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
   actor are done in R5/R6): rename `ContohIntiModule`'s key
@@ -93,9 +97,6 @@ One row per open branch. Do not work on a branch claimed here by another session
   - Owner: run S1 (pre-flight), then the first staging deploy from `docs/deployment.md` §4. That covers the GHCR
     read-only token, deploy key, PORTS line, `spmb init/deploy/demo/check`, tunnel hostnames behind Access and
     `check-app` in `check.sh`. Monitoring registrations follow §7.
-  - Next app stage that may edit `app/` (proposed R7, D-216): install Horizon (the container falls back to
-    `queue:work` until then), the `sentry/sentry-laravel` SDK with D-198's scrubbing, and `POST /errors`.
-  - The central `GET /` 500 in the image is fixed by R5's platform home page.
   - Before a school goes live: an owner role for migrations next to the runtime role (append-only `REVOKE`s do not
     bind the table owner `spmb_app`), a read-only role for the reference database, keeping `DB_ROOT_PASSWORD` out of
     the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Stage S4: pgBackRest
@@ -113,6 +114,15 @@ One row per open branch. Do not work on a branch claimed here by another session
   have no throttle (Admin Platform's have 20/min); `AccountActions`/`TempPassword` are duplicated in Pengguna and
   AdminPlatform (one shared component later); AdminPlatform, Profil and ReferensiPlatform text is Indonesian only;
   guide pages for Pengguna, Keamanan and Profil (R20); the browser tests run on PHP's built-in server, not Octane.
+- From R7 (open points, D-219…D-223): a provisioning run stuck in `running` (worker killed) cannot be retried (no
+  timeout); Horizon's job timeout (80 s) is below the queue's `retry_after` (90 s), so long provisioning steps need
+  their own queue connection; with several central hosts `/horizon` works only on the first, so its menu link 404s on
+  the others; the fake Cloudflare client keeps no state between requests (the browser test cannot see a fully green
+  checklist); the browser server uses the `sync` queue, so the log's polling is not exercised in the browser;
+  `platform.identity.logo` needs an upload field and bank accounts/AI connections are edited as JSON; Sentry cannot
+  detect free-text names inside exception messages; no trial column and the preset is not stored on `schools` (R9);
+  suspended/archived schools are still served (R9); the front page shows no contact details until
+  `platform.identity.*` is filled in; Sekolah, Domain and platform pages are Indonesian only (Platform Admin screens).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -139,6 +149,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session R7 · `igi/epic-gates-d42tsx` — rewrite stage R7: Sekolah pages and retryable provisioning
+  engine, Domain page with Cloudflare behind an interface and status checks, Kondisi server, Horizon, Sentry with
+  scrubbing and `POST /errors`, platform settings page, portal front page (three languages) and Platform Admin home,
+  browser test that provisions a school (D-219…D-223; waves 1–2); PR #106; next: R8 finish, then R9 ∥ R10.
 - 2026-12-18 · session R5 · `igi/magical-mayer-dumeod` — rewrite stage R5: Fortify sign-in (email or username),
   two-step with recovery codes, forced password change, passkeys, `web`/`platform` guards per host, D-130 roles per
   school, Pengguna, Profil and Platform Admin pages, support access with signed hand-over, settings wiring of R3's
@@ -173,9 +187,3 @@ One row per open branch. Do not work on a branch claimed here by another session
 - 2026-12-17 · session rewrite-1 · `r1/foundation` — rewrite stage R1: old code removed, Laravel 13 skeleton,
   tenancy core, test infrastructure and isolation suite, CI/Renovate/Docker, Laravel-only cloud setup with pnpm,
   D-175…D-179; wave of 3 sub-agents (a1 tenancy + tests, a2 CI + Docker, a3 lint + docs); next: R2 ∥ R3 ∥ R4.
-- 2026-12-17 · session rewrite-0 · `igi/modest-cerf-hgapaf` — rewrite stage R0: environment setup script fixed
-  (a stopped PostgreSQL 16 cluster aborted it); round 4 recorded; D-164…D-174; versions re-checked (Gotenberg 9.x,
-  PostgreSQL 19 out, TypeScript 7 out, Wayfinder/Prism pre-1.0, Renovate under the Arumi Studios identity);
-  `docs/rewrite-plan.md` with the stage table; `stack.env`; stack-aware `.claude/cloud/setup.sh` run green on both
-  paths; owner decided no `ci4-final` tag and no `react` → `main` merge (R4-17, R4-18): branch rebuilt on `main`,
-  old docs and logs removed, decisions condensed; next: R1 ∥ S1.

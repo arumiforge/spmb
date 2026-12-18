@@ -1611,3 +1611,25 @@ Decision:
   `resources/js/lib/error-reporter.ts` (uncaught errors, unhandled rejections, React root errors; each once, at most
   5 per minute, never during SSR). Only the path is kept; the school tag comes from the host. With an empty
   `SENTRY_BROWSER_DSN` the endpoint answers 204 and drops the report.
+
+## D-223 — Central front page, Platform Admin home and platform settings page (2026-12-18)
+Status: accepted (stage R7).
+Decision:
+- On a central host `/` serves a signed-in Platform Admin (guard `platform`) the Platform Admin home and everyone
+  else, school staff included, the portal front page; `/en` and `/ar` always show the front page. The central `/` is
+  no longer behind sign-in. The routes stay unnamed; language links fall back to the `beranda` names
+  (`PublicRoute::urlIn`). Controllers in `App\Central\Home`.
+- The front page is server-rendered in Indonesian, English and Arabic (right to left), names no school and reuses
+  the public shell through the `chrome` prop of `PublicLayout`. Contact details come from
+  `platform.identity.{name,email,phone}`; until they are filled in it says contact is not available yet.
+- The Platform Admin home reads central tables only (`schools`, `provisioning_runs`, `domains`): school counts per
+  status linking to the filtered list, the latest 5 runs, up to 10 failed domains with a total, and shortcuts that
+  appear only when their routes exist. It is client-rendered like other admin pages.
+- `/pengaturan-platform` is built from the settings catalogue: `platform.*` keys grouped by their second segment, one
+  form and one `PUT pengaturan-platform/{group}` per group, so new keys appear without page changes. Secrets are
+  write-only (the browser learns only whether one is set; empty keeps, typed replaces, "clear" removes). Env-only
+  keys show their status only; keys whose env variable is set are read-only with the variable's name; the server
+  refuses changes to both. Only changed values are saved, a group in one central transaction, audited per key by
+  the existing setting-changed entry (secrets masked).
+- Open: `platform.identity.logo` is a text path until an upload field exists; bank accounts and AI connections are
+  edited as JSON (AI connections are a secret, so write-only).
