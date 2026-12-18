@@ -13,6 +13,7 @@ use App\Platform\Modules\ModuleManager;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Plans\PlanLimitKey;
 use App\Platform\Plans\PlanLimits;
+use App\Platform\Presets\Contracts\UsesPresetFiles;
 use App\Platform\Presets\Exceptions\InvalidPreset;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Platform\Settings\SettingCaster;
@@ -35,6 +36,8 @@ use Illuminate\Support\Str;
  * - `messages.webhook_secret`: generated (40 random characters) when the school has none.
  * - Table-backed sections (D-225): each registered section applier (PresetSections) in application order, between
  *   assets and modules; a section with content but no applier is reported as not applied yet (pending), not an error.
+ *   A section that names files of the preset folder (UsesPresetFiles) has them checked with its data and copied to
+ *   the school disk right before it is applied.
  *
  * Order: settings, assets, sections (Preset::SECTIONS), modules.
  * One tenant transaction per school. Resolves the scoped settings store, module manager and plan limits per call.
@@ -99,6 +102,10 @@ final readonly class PresetApplier
 
             $problems = $section->validate($preset->section($key));
 
+            if ($problems === [] && $section instanceof UsesPresetFiles) {
+                $problems = $section->validateFiles($preset->section($key), $preset->directory);
+            }
+
             if ($problems !== []) {
                 throw InvalidPreset::key($preset->file, $key, implode(' ', $problems));
             }
@@ -160,9 +167,14 @@ final readonly class PresetApplier
         }
 
         $sections = [];
+        $copied = $assets['copied'];
 
         foreach ($this->sections->all() as $key => $section) {
             if ($preset->hasSection($key)) {
+                if ($section instanceof UsesPresetFiles) {
+                    $copied = [...$copied, ...$section->copyFiles($preset->section($key), $preset->directory, $overwrite, $dryRun)];
+                }
+
                 $sections[$key] = $section->apply($preset->section($key), $school, $overwrite, $dryRun, $actor);
             }
         }
@@ -180,7 +192,7 @@ final readonly class PresetApplier
             modulesOff: $off,
             generatedWebhookSecret: $generated,
             notAppliedYet: $this->sections->pending($preset),
-            copiedAssets: $assets['copied'],
+            copiedAssets: $copied,
             sections: $sections,
         );
     }

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  * The `assets` section of a preset (D-225): image files of the preset folder that become a school's look. Each entry
  * `"<setting key>": "assets/<file>"` copies `<preset folder>/assets/<file>` to the school disk as `branding/<file>`
  * and stores `branding/<file>` in the setting (through SchoolSettings, so audited). Only image settings may be named,
- * only plain image files directly in the preset's `assets` folder (no sub-folders, no `..`, no SVG).
+ * only plain image files directly in the preset's `assets` folder (no sub-folders, no `..`, no symbolic links, no SVG).
  *
  * Settings rule as for `settings`: a stored value is kept unless `$overwrite`; the same file and value again change
  * nothing. Holds no state: safe as a singleton.
@@ -58,17 +58,36 @@ final readonly class PresetAssets
             return 'must be "assets/<file>" naming one image file (png, jpg, jpeg, webp, gif or ico) directly in the preset\'s assets folder.';
         }
 
+        return $this->fileProblem($path, $directory, self::MIME_TYPES, 'an image');
+    }
+
+    /**
+     * What is wrong with a file `assets/<file>` of the preset folder (already checked against its path format), or
+     * null when it is fine: it must be a plain file directly in the preset's `assets` folder (no symbolic link, no
+     * sub-folder, nothing outside) whose content has one of `$mimeTypes`. Shared by the image assets and the document
+     * templates of the `document_types` section.
+     *
+     * @param  list<string>  $mimeTypes
+     * @param  string  $kind  what the file must be, for the message (`an image`, `a document`)
+     */
+    public function fileProblem(string $path, string $directory, array $mimeTypes, string $kind): ?string
+    {
         $folder = realpath($directory.DIRECTORY_SEPARATOR.self::FOLDER);
-        $file = realpath($directory.DIRECTORY_SEPARATOR.$path);
+        $given = $directory.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path);
+        $file = realpath($given);
 
         if ($folder === false || $file === false || ! is_file($file) || dirname($file) !== $folder) {
             return "file [{$path}] not found in the preset folder.";
         }
 
+        if (is_link($given) || is_link($directory.DIRECTORY_SEPARATOR.self::FOLDER)) {
+            return "file [{$path}] is a symbolic link; put the file itself in the preset folder.";
+        }
+
         $type = new finfo(FILEINFO_MIME_TYPE)->file($file);
 
-        if (! in_array($type, self::MIME_TYPES, true)) {
-            return "file [{$path}] is not an image (found ".($type === false ? 'unknown' : $type).').';
+        if (! in_array($type, $mimeTypes, true)) {
+            return "file [{$path}] is not {$kind} (found ".($type === false ? 'unknown' : $type).').';
         }
 
         return null;

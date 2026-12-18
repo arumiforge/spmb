@@ -40,10 +40,13 @@ final readonly class ClientPresetConverter
         'description', 'description_en', 'description_ar', 'is_active',
     ];
 
+    /** Keys a document type outside the standard list must give (the ones SaveDocumentType requires). */
+    private const array NEW_DOCUMENT_KEYS = ['name', 'kind', 'due_self', 'due_assisted', 'max_size_kb', 'extensions'];
+
     private const array DOCUMENT_KEYS = [
         'code', 'name', 'name_en', 'name_ar', 'description', 'description_en', 'description_ar', 'kind', 'in_form',
         'due_self', 'due_assisted', 'show_on_card', 'is_required', 'may_follow', 'max_size_kb', 'extensions',
-        'template', 'template_enabled', 'template_label', 'template_label_en', 'template_label_ar', 'sort_order',
+        'template', 'template_name', 'template_enabled', 'template_label', 'template_label_en', 'template_label_ar', 'sort_order',
         'is_active',
     ];
 
@@ -297,8 +300,10 @@ final readonly class ClientPresetConverter
             $code = is_string($type['code'] ?? null) ? $type['code'] : '';
             $base = $known[$code] ?? null;
 
-            if ($base === null && ! isset($type['name'])) {
-                throw InvalidPreset::key($this->display($setupFile), "documentTypes.{$index}", "document type [{$code}] is not in the standard list of the ".self::STANDARD.' preset; give it a name.');
+            $missing = $base === null ? array_values(array_diff(self::NEW_DOCUMENT_KEYS, array_keys($type))) : [];
+
+            if ($missing !== []) {
+                throw InvalidPreset::key($this->display($setupFile), "documentTypes.{$index}", "document type [{$code}] is not in the standard list of the ".self::STANDARD.' preset; give it '.implode(', ', $missing).'.');
             }
 
             $result[] = $this->ordered(['is_active' => true, ...($base ?? []), ...$type, 'sort_order' => $type['sort_order'] ?? $index + 1], self::DOCUMENT_KEYS);

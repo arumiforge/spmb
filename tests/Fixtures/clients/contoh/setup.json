@@ -10,14 +10,14 @@
     "documentTypes": [
         {"code": "akta", "is_required": false},
         {"code": "kk"},
-        {"code": "piagam", "name": "Piagam lomba", "kind": "upload", "sort_order": 9}
+        {"code": "piagam", "name": "Piagam lomba", "kind": "upload", "due_self": "registration", "due_assisted": "registration", "max_size_kb": 2048, "extensions": "jpg,png,pdf", "sort_order": 9}
     ],
     "waves": {
         "2028/2029": [
             {"name": "Gelombang 1", "number": 1, "opens_at": "2028-01-03 08:00", "closes_at": "2028-02-26 23:59", "quota": 50, "quota_mode": "close"}
         ],
         "2027/2028": [
-            {"number": 1, "name": "Gelombang 1", "opens_at": "2027-01-04 08:00", "closes_at": "2027-02-27 23:59"}
+            {"number": 1, "name": "Gelombang 1", "opens_at": "2027-01-04 08:00", "closes_at": "2027-02-27 23:59", "quota_mode": "none"}
         ]
     }
 }

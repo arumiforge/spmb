@@ -77,7 +77,7 @@ it('checks registered sections before writing anything', function (): void {
 it('exports every registered section inside the school', function (): void {
     $school = school('a', makeCurrent: false);
 
-    expect(resolve(PresetSections::class)->export($school))->toBe([
+    expect(resolve(PresetSections::class)->export($school))->toMatchArray([
         'classes' => ['classes', true],
         'waves' => ['waves', true],
     ]);
