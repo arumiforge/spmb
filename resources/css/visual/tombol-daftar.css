@@ -16,8 +16,8 @@
         --tombol-gradien-akhir: var(--tombol-ke, var(--color-primary-700));
         --tombol-bayangan: 0 6px 16px -6px color-mix(in srgb, var(--color-primary-700) 45%, transparent);
         --tombol-cincin: inset 0 0 0 0 transparent;
-        --tombol-pola: url("/assets/img/pola/pola-kawung.svg");
-        --tombol-ornamen: url("/assets/img/tombol/tombol-ornamen.svg");
+        --tombol-pola: url("../../img/pola/pola-kawung.svg");
+        --tombol-ornamen: url("../../img/tombol/tombol-ornamen.svg");
         position: relative;
         isolation: isolate;
         display: inline-flex;
@@ -145,8 +145,8 @@
         width: 1.1em;
         height: 1.1em;
         background-color: currentColor;
-        -webkit-mask: var(--memuat-topeng, url("/assets/img/memuat/memuat-kecil.svg")) center / contain no-repeat;
-        mask: var(--memuat-topeng, url("/assets/img/memuat/memuat-kecil.svg")) center / contain no-repeat;
+        -webkit-mask: var(--memuat-topeng, url("../../img/memuat/memuat-kecil.svg")) center / contain no-repeat;
+        mask: var(--memuat-topeng, url("../../img/memuat/memuat-kecil.svg")) center / contain no-repeat;
         content: "";
     }
 
@@ -185,8 +185,8 @@
 
     @media (prefers-reduced-motion: reduce) {
         .tombol-daftar[aria-busy="true"] .tombol-daftar-isi::before {
-            -webkit-mask-image: var(--memuat-topeng-diam, url("/assets/img/memuat/memuat-kecil.svg#diam"));
-            mask-image: var(--memuat-topeng-diam, url("/assets/img/memuat/memuat-kecil.svg#diam"));
+            -webkit-mask-image: var(--memuat-topeng-diam, url("../../img/memuat/memuat-kecil.svg#diam"));
+            mask-image: var(--memuat-topeng-diam, url("../../img/memuat/memuat-kecil.svg#diam"));
         }
     }
 

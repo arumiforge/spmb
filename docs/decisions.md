@@ -1722,3 +1722,17 @@ Decision:
   `test.has_scores`, `interview.with_parents` (interview off by default), `announcement.show_scores`,
   `reregistration.with_payment`. Discarding a draft frees its version number for the next draft. Equipment joins the
   flow with R22.
+
+## D-229 — Decorative SVGs go through Vite (2026-12-18)
+Status: accepted. Replaces the SVG part of D-086 (`scripts/minify-assets.mjs`, svgo copies in `public/assets/img/`).
+Context: the CSS in `resources/css/visual/` pointed at `/assets/img/{pola,pemisah,memuat,langkah,tombol}/*.svg`, the
+copies D-086's script wrote at build time. The rewrite dropped that script, so the image had no such files.
+Decision:
+- The visual CSS refers to the originals with relative paths (`url("../../img/pola/pola-kawung.svg")`) and is
+  imported in `resources/css/app.css`. Vite fingerprints each SVG into `public/build/assets/`, so the image gets them
+  from the existing `public/build` copy with long-lived caching. No extra build step, dependency or git-ignore entry.
+- `build.assetsInlineLimit` in `vite.config.ts` keeps files from `resources/img/` as files, not data URIs: the CSS
+  every page loads stays small, each SVG is cached on its own, and `memuat-kecil.svg#diam` needs a real file.
+- No svgo: Vite copies the SVGs as written. They are small (about 10 KB together) and compressed in transit; Codex
+  delivers them tidy (`spmb-ai-image`). New SVG visuals go into `resources/img/<area>/` and are referenced from CSS
+  or imported from TypeScript, never placed in `public/assets/img/`. WebP paintings stay in `public/assets/img/`.

@@ -3,7 +3,8 @@
 R1–R7 are merged; **R8 is done on PR #105** (waits for the owner's merge). Next:
 **R9 ∥ R10** as two parallel coordinator sessions, prompts below. S1 (server pre-flight) and the first staging deploy
 (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-Free D-numbers: R9 D-229…D-233, R10 D-234…D-238; the next free number is D-239.
+Free D-numbers: R9 D-230…D-234, R10 D-235…D-239 (D-229 is taken: decorative SVGs through Vite); the next free
+number is D-240.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
@@ -11,7 +12,7 @@ scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Sh
 `// R10` block), `bootstrap/providers.php` (one line each), generated types (regenerate after merging). Every
 session: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files
 (`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200). The last of R9/R10 to finish writes
-the next prompts here (plan §13: R11, then R12 ∥ R13) with D-numbers from D-239, and removes both prompts.
+the next prompts here (plan §13: R11, then R12 ∥ R13) with D-numbers from D-240, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -19,7 +20,7 @@ Stage: rewrite R9 — Central panel II (docs/rewrite-plan.md §13 row R9, §3 La
 plan.*; D-168; R2/R4/R7 results below).
 Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R10. You own D-229…D-233, migrations 2027_01_09_HHMMSS (central), and: app/Central/Billing,
+PARALLEL RUN with R10. You own D-230…D-234, migrations 2027_01_09_HHMMSS (central), and: app/Central/Billing,
 resources/pdf templates for invoice/receipt, lang/<locale>/Billing*.php, the platform menu and Platform Admin home
 items for billing, tests for those. Do not edit app/Modules/Situs, app/Modules/Analitik or public pages (R10).
 Scope: Paket (plans with limits), Langganan (subscription per school, trial, lifecycle scheduler active → grace →
@@ -41,7 +42,7 @@ Stage: rewrite R10 — Situs public + Analitik counting (docs/rewrite-plan.md §
 D-081…D-109, D-149; R3/R8 results below).
 Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R9. You own D-234…D-238, migrations 2027_01_10_HHMMSS (tenant), and: app/Modules/Situs (public
+PARALLEL RUN with R9. You own D-235…D-239, migrations 2027_01_10_HHMMSS (tenant), and: app/Modules/Situs (public
 parts), app/Modules/Analitik (counting), lang/<locale>/Situs*.php and Analitik*.php, public layout pieces they need,
 tests and browser specs for those. Do not edit app/Central or app/Modules/Pengaturan (read R8's tables and settings).
 Scope: school home, persyaratan, jadwal, tanya jawab, public guide, news ticker, popup, footer, SEO (meta, sitemap,
