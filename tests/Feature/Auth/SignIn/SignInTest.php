@@ -48,7 +48,7 @@ it('shows the sign-in page on both hosts', function (string $kind): void {
     S::get($this, S::HOSTS[$kind], '/masuk')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Auth/Masuk', shouldExist: false)
+            ->component('Auth/Masuk')
             ->where('isPlatform', $kind === 'platform')
             ->where('urls.submit', 'http://'.S::HOSTS[$kind].'/masuk')
             ->has('t.Akun')
@@ -184,7 +184,7 @@ it('shows the staff welcome page in the admin shell with the menu', function ():
     S::get($this, 'a.test', '/dasbor')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Dasbor', shouldExist: false)
+            ->component('Dasbor')
             ->where('name', 'Budi Santoso')
             ->where('menu.0.items.0.url', 'http://a.test/dasbor')
             ->where('menu.0.items.0.active', true)

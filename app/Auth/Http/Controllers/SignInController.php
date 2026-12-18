@@ -30,8 +30,11 @@ final class SignInController
 
     public const int DECAY_SECONDS = 60;
 
-    public function show(): Response
+    /** Opening the sign-in page drops a half-finished sign-in (the "cancel" link of the code page). */
+    public function show(Request $request): Response
     {
+        PendingSignIn::clear($request);
+
         return Inertia::render('Auth/Masuk', [
             'isPlatform' => AuthContext::isPlatform(),
             'urls' => [

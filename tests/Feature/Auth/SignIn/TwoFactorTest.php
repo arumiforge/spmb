@@ -43,7 +43,7 @@ it('asks for the code after the password and signs in with the authenticator cod
     S::get($this, $host, '/masuk/verifikasi')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Auth/Verifikasi', shouldExist: false)
+            ->component('Auth/Verifikasi')
             ->where('urls.submit', 'http://'.$host.'/masuk/verifikasi')
             ->where('auth.user', null)
             ->etc());
@@ -98,6 +98,14 @@ it('lets a pending sign-in expire after ten minutes', function (string $kind): v
     S::post($this, $host, '/masuk/verifikasi', ['code' => S::code($secret)])->assertRedirect('http://'.$host.'/masuk');
 
     expect(S::flash($this, $host))->toMatchArray(['error' => __('Akun.verifyExpired')]);
+})->with(['school', 'platform']);
+
+it('drops the pending sign-in when the sign-in page is opened again (cancel)', function (string $kind): void {
+    startTwoFactorSignIn($this, $kind, 'batal@contoh.test');
+    $host = S::HOSTS[$kind];
+
+    S::get($this, $host, '/masuk')->assertOk();
+    S::get($this, $host, '/masuk/verifikasi')->assertRedirect('http://'.$host.'/masuk');
 })->with(['school', 'platform']);
 
 it('sends a visitor without a pending sign-in back to the sign-in page', function (string $kind): void {

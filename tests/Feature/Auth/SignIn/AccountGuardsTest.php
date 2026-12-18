@@ -51,7 +51,7 @@ it('makes a temporary password be changed before anything else', function (strin
     S::get($this, $host, '/ganti-kata-sandi')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Auth/GantiKataSandi', shouldExist: false)
+            ->component('Auth/GantiKataSandi')
             ->where('urls.submit', 'http://'.$host.'/ganti-kata-sandi')
             ->etc());
 
@@ -110,7 +110,7 @@ it('makes required two-step verification be set up and shows the recovery codes 
     S::get($this, $host, '/atur-verifikasi/kode-cadangan')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Auth/KodeCadangan', shouldExist: false)
+            ->component('Auth/KodeCadangan')
             ->has('codes', 8)
             ->etc());
 
