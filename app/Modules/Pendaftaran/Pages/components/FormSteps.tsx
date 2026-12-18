@@ -5,6 +5,7 @@ import { Stepper } from '@/components/spmb/Stepper';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
+import { kirim } from '@/routes/pendaftaran';
 import { simpan } from '@/routes/pendaftaran/draf';
 import { cn } from '@/lib/utils';
 
@@ -37,12 +38,6 @@ import type {
     TurnstileProps,
     UploadedFile,
 } from './types';
-
-/**
- * The send route (`pendaftaran.kirim`, POST /daftar/kirim). Kept in one place so it can be switched to the
- * generated Wayfinder helper once the route exists on this branch.
- */
-export const SEND_URL = '/daftar/kirim';
 
 /** Wait after the last change before an autosave. */
 export const AUTOSAVE_DELAY = 1500;
@@ -269,7 +264,7 @@ export function FormSteps({ initialForm, initialDraft, classes, turnstile, local
 
             return;
         }
-        const result = await requestJson<SendBody>('POST', SEND_URL, {
+        const result = await requestJson<SendBody>('POST', kirim.url(), {
             turnstile: token,
             statements: ticked,
             ...(statements.length === 0 ? { confirm } : {}),
