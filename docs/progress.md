@@ -17,6 +17,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R9 (central panel II) done** on PR #109 (D-230…D-234): plans with every limit, one subscription per school
+  with its history, daily lifecycle with the open-wave hold, subscription gate on school hosts (`SchoolAccess`),
+  payment proofs and confirm/reject, invoice and receipt numbers and PDFs, reminders by email and WhatsApp (fake
+  driver), trial at provisioning, billing overview on the Platform Admin home.
 - **Stage R8 (Pengaturan + presets) done** on PR #105 (D-224…D-228): school settings pages (identity, look,
   languages and time zone, academic years, classes and statements, waves, number pattern, document types, form
   builder, flows, technical settings, PDF engines, feature switches), setup checklist on the dashboard, presets
@@ -66,7 +70,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | in progress |
+| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | PR open (#109) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
 | `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
@@ -125,8 +129,8 @@ One row per open branch. Do not work on a branch claimed here by another session
   the others; the fake Cloudflare client keeps no state between requests (the browser test cannot see a fully green
   checklist); the browser server uses the `sync` queue, so the log's polling is not exercised in the browser;
   `platform.identity.logo` needs an upload field and bank accounts/AI connections are edited as JSON; Sentry cannot
-  detect free-text names inside exception messages; no trial column and the preset is not stored on `schools` (R9);
-  suspended/archived schools are still served (R9); the front page shows no contact details until
+  detect free-text names inside exception messages; the trial lives on the subscription since R9 and the preset is
+  not stored on `schools`; suspended/archived schools are gated since R9; the front page shows no contact details until
   `platform.identity.*` is filled in; Sekolah, Domain and platform pages are Indonesian only (Platform Admin screens).
 - From R8 (open points, D-224…D-228): `school.branding.art_accent` has one choice (`hijau`) until more art exists; no
   Pengaturan overview page (the crumb is not a link); PDF fallback engines outside the plan are dropped without a
@@ -135,6 +139,15 @@ One row per open branch. Do not work on a branch claimed here by another session
   once registrations exist (R11); the public download of example files belongs to R11; `PresetResult->sections`
   keeps empty lists; worker worktrees can share hard-linked `vendor/` files with the main checkout, so
   `composer install` in one can break another (run it in each worktree after merging).
+- From R9 (open points, D-230…D-234): R11 must check `SchoolAccess::mayAcceptRegistrations()` before showing or
+  accepting a registration, and R12 must name the applicant status-check routes `cek-status*` so they stay open in
+  read_only (D-232); archiving a billing PDF happens after the central transaction, so a rollback around it can leave
+  a harmless orphan row in the school's PDF archive; a status-change reminder goes out when the status changes (the
+  00:15 tick), not at 07:05, and a status change on a day that already had a reminder is not announced; the
+  not-ready `fonnte` driver logs a warning per reminder; `platform.mail.*` settings are not applied to the mailer
+  yet; tests that need after-commit events set up a central-aware `DatabaseTransactionsManager` by hand (a shared
+  `TestCase` helper would be cleaner); staff billing screens are Indonesian only; the `academic_year` period runs
+  twelve months like `yearly`.
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -157,10 +170,13 @@ One row per open branch. Do not work on a branch claimed here by another session
 - **Legal (D-164)**: UU PDP documents are handled by the owner with a lawyer outside the repository.
 - Codex art: `ai/` is in `main` since R1 (copied from `react`); new briefs go there. PR #83 (art into `react`) is the
   owner's to merge or close.
-- Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R9 · `igi/vigilant-gauss-ij6dlk` — rewrite stage R9: plans pages, subscriptions with history
+  and manual actions, daily lifecycle with the open-wave hold, subscription gate, payment proofs and confirm/reject,
+  invoice/receipt numbers and PDFs, reminders and trial at provisioning, billing overview on the Platform Admin home,
+  browser spec (D-230…D-234; waves a1–a3, b1–b3, c1–c2); PR #109; next: per `docs/next-session.md` (written by R11).
 - 2026-12-18 · session R8 · `igi/zen-cerf-ens5hk` — rewrite stage R8: Pengaturan module (tables, actions, number
   pattern), settings pages for identity, look, languages/time zone, academic years, classes and statements, waves,
   registration number, document types, form builder, flows, technical settings, PDF engines and feature switches;

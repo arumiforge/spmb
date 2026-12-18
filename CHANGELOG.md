@@ -6,6 +6,27 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R9 (central panel II, D-230…D-234): central subscriptions (one per school, with a full history of
+  every change, its reason and its actor), invoices, payments, payment proofs, reminders and a central number
+  counter; `PlanLimits` now reads the school's subscription plan.
+- Platform "Paket" page to list, add, edit and retire plans, with every plan limit editable.
+- Platform "Langganan" pages with every school's subscription, its full history, and manual actions (start, extend,
+  change plan, suspend, activate, archive) that each need a reason.
+- Daily `spmb:subscriptions:tick` (one job per school) moves a lapsed subscription from grace to read-only, then
+  suspended, then archived, and holds it in grace while a registration wave is open (D-231).
+- Subscription gate on school hosts (D-232): a staff banner in grace; read-only keeps the public site and status
+  checks readable but refuses changes; suspended shows a friendly "service stopped" page; archived shows the
+  not-found page. `SchoolAccess::mayAcceptRegistrations()` and `::isReadOnly()` for code.
+- Schools see their plan, end date, open invoice and payment history at `/langganan` and send a payment proof (JPG,
+  PNG, WebP or PDF); one payment can wait for review at a time.
+- Platform Admin reviews payments at `/pembayaran` (waiting first, filters, proof preview and download), records
+  payments by hand, and confirms (extends the subscription by one plan period, marks the invoice paid, issues a
+  receipt) or rejects with a reason the school sees.
+- Invoice (tagihan) and receipt (kuitansi) PDFs in Indonesian with central numbers, archived in the school's own PDF
+  archive; the Platform Admin and the school's Super Admin can download them.
+- Schools get reminders by email (and WhatsApp when set up) before the trial or subscription ends and when its status
+  changes, at most once a day. A new school starts with a free trial (`platform.subscription.trial_days`, default 30).
+- New settings `platform.subscription.invoice_due_days` and `platform.subscription.proof_max_kb`.
 - Rewrite stage R8 (Pengaturan + presets, D-224…D-228): the Pengaturan module with tenant tables for academic
   years, classes, class statements, registration waves, document types, form versions and flows (audited models and
   actions); new settings `school.identity.tagline` and `school.identity.website`.
@@ -172,6 +193,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- Once a school has a subscription, its status buttons on the school page ask for a reason and are recorded in the
+  subscription history.
 - School name, short name, motto, logo, brand colour, public languages, time zone and enabled modules come from the
   settings store and the plan instead of R3's stand-ins (R5).
 - The central home page `/` is the Platform Admin home (guests go to `/masuk`); the Referensi platform page is behind

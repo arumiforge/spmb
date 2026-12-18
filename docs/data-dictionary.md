@@ -202,6 +202,9 @@ The plans schools are on (rewrite plan §5.2, §6.3, D-185).
 | price | numeric(14,2) | no | 0 | |
 | period | text | no | `yearly` | CHECK `plans_period_check`: monthly, yearly, academic_year (`App\Platform\Plans\PlanPeriod`) |
 | active | boolean | no | true | a plan in use is switched off, not deleted |
+| description | text | yes | | R9; shown on the Platform "Paket" page |
+| sort_order | smallint | no | 0 | R9; order on the Platform pages |
+| retired_at | timestamptz | yes | | R9; set when the plan is retired (with `active` false), cleared when restored; retired plans are never offered (D-230) |
 | created_at, updated_at | timestamptz | yes | | |
 
 ### `plan_limits` (T) — R2
@@ -313,6 +316,131 @@ session. The id is kept in the session under `spmb.support_session_id` and in `a
 
 Indexes: (school_id, ended_at), (platform_user_id, ended_at).
 
+### Billing (T) — R9 (D-230…D-234)
+
+All central, written only through `App\Central\Billing\Subscriptions\SubscriptionChanges` and the billing actions;
+every change is audited and names its school. Actor columns (`actor`, `created_by`, `submitted_by`, `decided_by`)
+hold the audit actor key (`platform:<id>`, `user:<id>`, `system`, …) with a separate name column; there is no
+foreign key to accounts.
+
+#### `subscriptions` (T)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | uuid | no | | primary key; UUID v7 |
+| school_id | uuid | no | | → schools, CASCADE; unique (one subscription per school) |
+| plan_id | uuid | yes | | → plans, RESTRICT; mirrored onto `schools.plan_id` |
+| status | text | no | | CHECK: trial, active, grace, read_only, suspended, archived (`SubscriptionStatus`); mirrored onto `schools.status` |
+| starts_on, ends_on | date | no | | current period |
+| status_since | date | no | | school's calendar day the status started; the lifecycle counts from it (D-231) |
+| held_since | date | yes | | open-wave hold started (D-231) |
+| hold_reason | text | yes | | |
+| ticked_at | timestamptz | yes | | last daily tick; saved quietly (no audit row) |
+| created_at, updated_at | timestamptz | yes | | |
+
+Index: (status, ends_on).
+
+#### `subscription_events` (C, append-only)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| subscription_id | uuid | no | | → subscriptions, CASCADE |
+| school_id | uuid | no | | → schools, CASCADE |
+| type | text | no | | CHECK: started, extended, plan_changed, status_changed, held, hold_released |
+| from_status, to_status | text | yes | | CHECK as `subscriptions.status` |
+| from_ends_on, to_ends_on | date | yes | | |
+| from_plan_id, to_plan_id | uuid | yes | | no foreign key (history survives a plan change) |
+| reason | text | yes | | required for manual actions (max 500) |
+| actor, actor_name | text | no / yes | | audit actor key and name |
+| details | jsonb | yes | | `payment_id` and `invoice_id` on a paid extension; `effective_on` and `ticked_on` on a lifecycle step |
+| created_at | timestamptz | no | | |
+
+Index: (subscription_id, created_at).
+
+#### `subscription_invoices` (T)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| number | text | no | | unique; `INV-YYYY-NNNNNN` from `billing_counters` |
+| school_id | uuid | no | | → schools, CASCADE |
+| subscription_id | uuid | no | | → subscriptions, CASCADE |
+| plan_id | uuid | yes | | → plans, SET NULL |
+| plan_name, period | text | no | | copied at issue |
+| period_starts_on, period_ends_on | date | no | | period the invoice pays for |
+| amount | numeric(14,2) | no | | IDR |
+| status | text | no | `unpaid` | CHECK: unpaid, paid, cancelled |
+| issued_on, due_on | date | no | | due after `platform.subscription.invoice_due_days` |
+| paid_at | timestamptz | yes | | |
+| pdf_archive_id | bigint | yes | | id in that school's `pdf_archive` (no FK across databases) |
+| created_by | text | no | | audit actor key |
+| created_at, updated_at | timestamptz | yes | | |
+
+Indexes: (school_id, issued_on), (status, due_on).
+
+#### `subscription_payments` (T)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| school_id | uuid | no | | → schools, CASCADE |
+| subscription_id | uuid | no | | → subscriptions, CASCADE |
+| invoice_id | bigint | yes | | → subscription_invoices, SET NULL |
+| source | text | no | | CHECK: school (proof upload), platform (recorded by hand) |
+| method | text | no | | CHECK: transfer, cash, other |
+| amount | numeric(14,2) | no | | IDR |
+| paid_on | date | no | | |
+| reference, note | text | yes | | never printed on the PDFs |
+| status | text | no | `pending` | CHECK: pending, confirmed, rejected; one pending per subscription (checked in code under a row lock) |
+| submitted_by, submitted_by_name | text | no / yes | | audit actor key and name |
+| decided_by, decided_by_name | text | yes | | audit actor key and name of the Platform Admin who decided |
+| decided_at | timestamptz | yes | | |
+| rejection_reason | text | yes | | shown to the school |
+| receipt_number | text | yes | | unique; `KWT-YYYY-NNNNNN` |
+| receipt_pdf_archive_id | bigint | yes | | id in that school's `pdf_archive` |
+| extended_from, extended_to | date | yes | | `ends_on` before and after confirming |
+| created_at, updated_at | timestamptz | yes | | |
+
+Indexes: (status, created_at), (school_id, created_at).
+
+#### `subscription_payment_proofs` (C)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| payment_id | bigint | no | | → subscription_payments, CASCADE |
+| school_id | uuid | no | | → schools, CASCADE |
+| path | text | no | | relative to the school's private `school` disk: `billing/proofs/<uuid>.<ext>` |
+| original_name, mime_type | text | no | | real MIME type; JPG, PNG, WebP or PDF |
+| size_bytes | bigint | no | | at most `platform.subscription.proof_max_kb` |
+| sha256 | char(64) | no | | checked before every download |
+| created_at | timestamptz | no | | |
+
+#### `subscription_reminders` (C)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| subscription_id | uuid | no | | → subscriptions, CASCADE |
+| school_id | uuid | no | | → schools, CASCADE |
+| sent_on | date | no | | school's calendar day |
+| reason | text | no | | CHECK: before_end, status_changed |
+| days_before | smallint | yes | | for before_end |
+| status | text | yes | | subscription status at send time |
+| channels | jsonb | no | | `mail`: sent, partial, failed, skipped:no_recipient; `whatsapp`: sent, failed, skipped:driver_none, skipped:driver_not_ready, skipped:no_number |
+| created_at | timestamptz | no | | |
+
+Unique: (subscription_id, sent_on): at most one reminder a day (D-234).
+
+#### `billing_counters` (T)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| key | text | no | | primary key, e.g. `invoice:2027`, `receipt:2027` |
+| value | bigint | no | 0 | last number issued (`upsert … returning`) |
+| updated_at | timestamptz | yes | | |
+
 ### Planned central tables
 
 Columns as named in rewrite plan §6.3; full definitions are written by the stage that builds them.
@@ -323,10 +451,6 @@ Columns as named in rewrite plan §6.3; full definitions are written by the stag
 | `provisioning_runs`, `provisioning_steps` | planned (R7) | provisioning wizard, live log, retry |
 | `migration_runs`, `migration_run_schools` | planned (R7) | tenant migrations across schools |
 | `cloudflare_checks` | planned (R7) | domain checklist results |
-| `subscriptions` | planned (R9) | school_id uuid, plan_id uuid, starts_on date, ends_on date, status text + CHECK, hold_reason text |
-| `subscription_events` | planned (R9) | lifecycle log (append-only) |
-| `subscription_invoices` | planned (R9) | invoice PDFs |
-| `subscription_payments` | planned (R9) | proof_path, amount numeric(14,2), method text + CHECK, confirmed_by … |
 
 ---
 

@@ -59,6 +59,25 @@ to remove the proxy footer by hand. Then stop.
 
 Results of the finished stages (APIs later stages use):
 
+**R9 result (PR #109, `igi/vigilant-gauss-ij6dlk`, D-230…D-234)** — for R10 onwards:
+- `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in
+  console and queue code): `state()`, `mayAcceptRegistrations()` (true for no subscription, trial, active, grace),
+  `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`, `forget()`. The public registration form (R11)
+  must check `mayAcceptRegistrations()` before showing or accepting a registration; applicant status-check routes
+  must be named `cek-status*` (R12) to stay open in read_only.
+- Gate (`SubscriptionGate` on the `web` group, school hosts only, D-232): trial/active unchanged; grace adds the staff
+  banner (shared prop `subscriptionBanner`; do not name a page prop that); read_only lets GET/HEAD through and
+  refuses other requests except `SubscriptionGate::READ_ONLY_ALLOWED` route names; suspended shows
+  `errors.school-stopped` (503) except `SUSPENDED_ALLOWED` (sign-in, `dukungan.*`, `langganan*`); archived shows the
+  not-found page. Central hosts are never gated. A school without a subscription follows `schools.status`.
+- `PlanLimits` keeps its API and reads the plan from the school's subscription, falling back to `schools.plan_id`.
+- Every subscription change goes through `SubscriptionChanges` (history + audit + `schools.status`/`plan_id` mirror);
+  `SubscriptionStatusChanged` fires after each status change. A new school gets a trial in the provisioning step
+  `plan` (`platform.subscription.trial_days`).
+- School page `/langganan` (core module `langganan`, permission `sistem.langganan`, Super Admin) and Platform pages
+  `/paket`, `/langganan`, `/pembayaran` (route names `platform.*`). Commands: `spmb:subscriptions:tick` (00:15),
+  `spmb:subscriptions:remind` (07:05).
+
 **R8 result (PR #105, `igi/zen-cerf-ens5hk`, D-224…D-228)** — for R9 onwards:
 - Module `app/Modules/Pengaturan` (core): pages under `/pengaturan/…` (`auth:web` + `can:pengaturan.sekolah`,
   `pengaturan.pendaftaran`, `sistem.pengaturan` or `sistem.modul`); route files in `Routes/` listed in the provider's
