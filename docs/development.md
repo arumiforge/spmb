@@ -73,7 +73,18 @@ demo schools:
 Browsers resolve every `*.localhost` name to 127.0.0.1, so no hosts file is needed. For command-line tools use
 `curl --resolve satu.localhost:8000:127.0.0.1 …` or `curl -H 'Host: satu.localhost' http://127.0.0.1:8000`.
 
-Another school: `php artisan spmb:school:create <slug> "<name>" --domain=<host>`.
+Demo accounts (password `demo-spmb-2027`, set only when `APP_ENV` is `local` or `testing`; elsewhere a temporary
+password is printed once and must be changed at first sign-in):
+
+| Account | Where | Sign-in name |
+| --- | --- | --- |
+| Super Admin of each demo school | the school host | `admin` (email `admin@<host>`) |
+| Platform Admin | central host (`localhost:8000`) | `platform` (email `platform@example.com`) |
+
+Another school: `php artisan spmb:school:create <slug> "<name>" --domain=<host>`. Roles and permissions come from
+code (`App\Auth\Roles\SchoolRoles`, D-208) and are written into each school at creation, by `spmb:school:migrate`
+and by `php artisan spmb:roles:sync [--school=<slug>]`. A Platform Admin: `php artisan spmb:platform:admin <email>
+"<name>" [--username=<name>]` (temporary password shown once).
 
 ## Running the app
 
