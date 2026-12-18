@@ -12,7 +12,8 @@ use Illuminate\Console\Command;
 
 /**
  * Prepares an environment: central and reference migrations, the tenant template, and optionally two demo
- * schools. Safe to run again: existing schools are migrated instead of created.
+ * schools with the `demo` preset (D-186). Safe to run again: existing schools are migrated instead of created, and
+ * the preset only adds what they are missing.
  */
 #[Signature('spmb:install {--demo : Also create the demo schools demo-satu (satu.localhost) and demo-dua (dua.localhost)}')]
 #[Description('Migrate central and reference, build the tenant template and optionally create demo schools')]
@@ -23,6 +24,8 @@ final class InstallCommand extends Command
         'demo-satu' => ['name' => 'Sekolah Demo Satu', 'host' => 'satu.localhost'],
         'demo-dua' => ['name' => 'Sekolah Demo Dua', 'host' => 'dua.localhost'],
     ];
+
+    public const string DEMO_PRESET = 'demo';
 
     public function handle(SchoolDatabaseManager $databases): int
     {
@@ -77,6 +80,9 @@ final class InstallCommand extends Command
             }
         }
 
-        return self::SUCCESS;
+        return $this->call('spmb:preset:apply', [
+            'preset' => self::DEMO_PRESET,
+            '--school' => array_keys(self::DEMO_SCHOOLS),
+        ]) === self::SUCCESS ? self::SUCCESS : self::FAILURE;
     }
 }
