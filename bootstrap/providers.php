@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Referensi\Providers\ReferensiServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
 use App\Platform\Modules\ModulesServiceProvider;
@@ -16,4 +17,5 @@ return [
     SettingsServiceProvider::class,
     ModulesServiceProvider::class,
     PdfServiceProvider::class,
+    ReferensiServiceProvider::class,
 ];
