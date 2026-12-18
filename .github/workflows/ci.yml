@@ -195,6 +195,33 @@ jobs:
         with:
           persist-credentials: false
 
+      # PHP is needed for the generated TypeScript: Wayfinder route functions and laravel-data types.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ needs.versions.outputs.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan wayfinder:generate --with-form
+
       # No version input: pnpm/action-setup reads `packageManager` from package.json.
       - uses: pnpm/action-setup@v6
 
@@ -215,12 +242,8 @@ jobs:
       - name: Vitest
         run: pnpm run test:js
 
-      # Wayfinder writes route functions from `php artisan`; the js job has no PHP, so the
-      # Vite plugin is skipped here. Route types are checked in the image build stage.
       - name: Build (client and SSR)
         run: pnpm run build
-        env:
-          SKIP_WAYFINDER: '1'
 
   audit:
     name: audit
