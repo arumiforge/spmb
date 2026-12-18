@@ -571,9 +571,14 @@ New tables use `jsonb` `{id,en,ar}` for translated text (D-187).
 | `form_definitions` | planned (R8) | versioned form definition (jsonb) |
 | `flows` | planned (R8) | flows as data (jsonb) |
 
-### C.3 Registration core — planned (R8 settings tables, R11 applicant tables)
+### C.3 Registration core — R8 settings tables built, R11 applicant tables planned
 
-#### `academic_years` (T) — planned (R8)
+The R8 settings tables (`academic_years`, `class_types`, `class_statements`, `registration_waves` and `document_types`
+in C.4) refuse a delete while another row still points at them: the delete is first tried for real inside a savepoint
+that is always rolled back (a `RESTRICT` violation means "in use"), then the row is soft-deleted. Unique codes and
+numbers hold only among rows not deleted (partial unique indexes), so a deleted code can be used again.
+
+#### `academic_years` (T) — R8
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -582,51 +587,53 @@ New tables use `jsonb` `{id,en,ar}` for translated text (D-187).
 | name | text | no | | "Tahun Ajaran 2027/2028" |
 | starts_on, ends_on | date | yes | | |
 | status | text | no | `draft` | CHECK: draft, active, archived |
-| is_current | boolean | no | false | exactly one row true (service rule) |
+| is_current | boolean | no | false | at most one row true: partial unique index `academic_years_is_current_unique` (`WHERE is_current`); setting a year current clears the others |
 
-#### `class_types` (S) — planned (R8), D-115
+No soft delete: a year that has waves cannot be deleted (archive it instead); the current year cannot be deleted.
+
+#### `class_types` (S) — R8, D-115
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| code | smallint | no | | 0–9, unique; the `{K}` number token |
+| code | smallint | no | | 0–9 (CHECK `class_types_code_check`); unique among rows not deleted (partial index `WHERE deleted_at IS NULL`); the `{K}` number token |
 | name, name_en, name_ar | text | no / yes | | "Kelas Reguler" |
 | description, description_en, description_ar | text | yes | | shown on the class choice |
 | is_active | boolean | no | true | |
 | sort_order | smallint | no | 0 | |
 
-#### `class_statements` (S) — planned (R8), D-116
+#### `class_statements` (S) — R8, D-116
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | class_type_id | bigint | yes | | → class_types, RESTRICT; NULL = every class |
-| code | varchar(40) | no | | `data_benar`, …; unique with class_type_id |
+| code | varchar(40) | no | | `data_benar`, …; lowercase letters, digits, `_`, `-`; unique with class_type_id among rows not deleted (`NULLS NOT DISTINCT`, so also unique among statements for every class) |
 | text, text_en, text_ar | text | no / yes | | the sentence the applicant ticks |
 | version | smallint | no | 1 | +1 whenever `text` changes |
 | is_required | boolean | no | true | |
 | is_active | boolean | no | true | |
 | sort_order | smallint | no | 0 | |
 
-#### `registration_waves` (S) — planned (R8), D-121
+#### `registration_waves` (S) — R8, D-121
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | academic_year_id | bigint | no | | → academic_years, RESTRICT |
-| number | smallint | no | | 1–9, the `{G}` token; unique with academic_year_id |
+| number | smallint | no | | 1–9 (CHECK `registration_waves_number_check`), the `{G}` token; unique with academic_year_id among rows not deleted |
 | name, name_en, name_ar | text | no / yes | | "Gelombang 1" |
-| opens_at, closes_at | timestamptz | no | | no overlap within a year (service rule) |
+| opens_at, closes_at | timestamptz | no | | stored UTC, entered in the school time zone; CHECK `closes_at > opens_at`; active waves of a year do not overlap (service rule, both ends included) |
 | quota | integer | yes | | NULL = no limit |
 | quota_mode | text | no | `none` | CHECK: none, close, online_limit |
-| online_quota | integer | yes | | |
+| online_quota | integer | yes | | only with `online_limit`, not above `quota` (service rule) |
 | announcement_at | timestamptz | yes | | |
 | reregistration_starts_at, reregistration_ends_at | timestamptz | yes | | |
 | test_schedule_pending | boolean | no | false | the card says the test schedule follows later |
 | description, description_en, description_ar | text | yes | | |
 | is_active | boolean | no | true | |
 
-Status (not open yet, open, closed, finished) is derived, not stored.
+Status (not open yet, open, closed, finished) is derived, not stored (`RegistrationWave::status()`): closed while the wave is switched off or full, finished after the later of `announcement_at` and `reregistration_ends_at`.
 
 #### `registration_counters` — planned (R11)
 
@@ -756,26 +763,26 @@ Index: (registration_id, created_at).
 
 ### C.4 Documents — D-118
 
-#### `document_types` (S) — planned (R8)
+#### `document_types` (S) — R8
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| code | varchar(30) | no | | unique |
+| code | varchar(30) | no | | 2–30 lowercase letters, digits, `-`; unique among rows not deleted |
 | name, name_en, name_ar | text | no / yes | | |
 | description, description_en, description_ar | text | yes | | |
 | is_required | boolean | no | true | |
 | may_follow | boolean | no | false | may be handed in later (menyusul) |
 | max_size_kb | integer | no | 2048 | |
-| extensions | text | no | `jpg,jpeg,png,pdf` | |
-| template_path, template_name | text | yes | | downloadable template |
+| extensions | text | no | `jpg,jpeg,png,pdf` | comma list from jpg, jpeg, png, webp, pdf |
+| template_path, template_name | text | yes | | downloadable template; path `templates/<file>` on the school disk |
 | template_enabled | boolean | no | false | |
 | template_label, template_label_en, template_label_ar | text | yes | | |
 | kind | text | no | `upload` | CHECK: upload, paper |
-| in_form | boolean | no | false | asked inside the registration form (letter, photo) |
+| in_form | boolean | no | false | asked inside the registration form (letter, photo); always false for `paper` |
 | due_self | text | no | `registration` | CHECK: registration, reregistration, none (self-registered) |
 | due_assisted | text | no | `registration` | same list, for "dibantu" |
-| show_on_card | boolean | no | false | the photo type prints on the card |
+| show_on_card | boolean | no | false | the photo type prints on the card; at most one row not deleted (partial unique `WHERE show_on_card AND deleted_at IS NULL`); always false for `paper` |
 | sort_order | smallint | no | 0 | |
 | is_active | boolean | no | true | |
 

@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Pengaturan\Enums;
+
+/** Status of an academic year (`academic_years.status`, D-224). */
+enum AcademicYearStatus: string
+{
+    case Draft = 'draft';
+    case Active = 'active';
+    case Archived = 'archived';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Draft => 'Disiapkan',
+            self::Active => 'Aktif',
+            self::Archived => 'Diarsipkan',
+        };
+    }
+}
