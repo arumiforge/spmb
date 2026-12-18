@@ -100,7 +100,7 @@ export default function TanyaJawab() {
                                     </div>
                                 </div>
                                 {(qna.requirementsUrl || qna.scheduleUrl) && (
-                                    <div className="flex flex-wrap gap-2">{links}</div>
+                                    <div className="flex shrink-0 flex-wrap gap-2">{links}</div>
                                 )}
                             </aside>
                         </div>
