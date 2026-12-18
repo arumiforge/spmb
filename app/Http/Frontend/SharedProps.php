@@ -8,6 +8,7 @@ use App\Auth\Accounts;
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
+use App\Central\PlatformMenu;
 use App\Http\Data\AuthData;
 use App\Http\Data\AuthUserData;
 use App\Http\Data\LanguageData;
@@ -116,14 +117,18 @@ final class SharedProps
 
     /**
      * The staff menu: the dashboard, then the menu entries of the modules that are on, without entries the user
-     * lacks the permission for, grouped by their menu group. Empty for visitors and Platform Admins (the platform
-     * menu arrives with its pages).
+     * lacks the permission for, grouped by their menu group. Platform Admins get the platform menu (PlatformMenu);
+     * visitors get none.
      *
      * @return list<MenuGroupData>
      */
     public static function menu(): array
     {
         $user = Accounts::current();
+
+        if ($user instanceof PlatformUser) {
+            return PlatformMenu::groups();
+        }
 
         if (! $user instanceof User || ! School::current() instanceof School) {
             return [];

@@ -22,6 +22,16 @@ final class RouteCoverage
         'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
         'POST akses-dukungan/{grant}/masuk @central' => 'support hand-over (guard platform): only an active grant (tests/Isolation/SupportAccessIsolationTest.php)',
         'GET referensi @central' => 'Platform Admin reference data, read-only (tests/Isolation/ReferensiPlatformIsolationTest.php)',
+        // R5 Admin platform
+        'GET admin-platform @central' => 'Platform Admin accounts list (guard platform), no school accounts (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'GET admin-platform/tambah @central' => 'add a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'POST admin-platform @central' => 'store a Platform Admin (guard platform), central connection only (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'GET admin-platform/{admin}/ubah @central' => 'edit a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'PUT admin-platform/{admin} @central' => 'update a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'POST admin-platform/{admin}/nonaktifkan @central' => 'deactivate a Platform Admin (guard platform), never self or the last active one (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'POST admin-platform/{admin}/aktifkan @central' => 'reactivate a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'POST admin-platform/{admin}/kata-sandi @central' => 'temporary password for a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        'DELETE admin-platform/{admin}/verifikasi-dua-langkah @central' => 'switch off a Platform Admin\'s two-step verification (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
