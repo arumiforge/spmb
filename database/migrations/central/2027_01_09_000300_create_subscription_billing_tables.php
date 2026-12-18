@@ -74,7 +74,8 @@ return new class extends Migration
             $table->text('status')->default(PaymentStatus::Pending->value);
             $table->text('submitted_by');
             $table->text('submitted_by_name')->nullable();
-            $table->foreignId('decided_by')->nullable()->constrained('platform_users')->nullOnDelete();
+            $table->text('decided_by')->nullable();
+            $table->text('decided_by_name')->nullable();
             $table->timestampTz('decided_at')->nullable();
             $table->text('rejection_reason')->nullable();
             $table->text('receipt_number')->nullable()->unique();

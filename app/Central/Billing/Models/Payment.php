@@ -7,7 +7,6 @@ namespace App\Central\Billing\Models;
 use App\Central\Billing\Enums\PaymentMethod;
 use App\Central\Billing\Enums\PaymentSource;
 use App\Central\Billing\Enums\PaymentStatus;
-use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Platform\Audit\Concerns\AuditsChanges;
 use App\Platform\Audit\Contracts\Auditable;
@@ -37,7 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property PaymentStatus $status
  * @property string $submitted_by
  * @property string|null $submitted_by_name
- * @property int|null $decided_by platform user
+ * @property string|null $decided_by audit actor key of the Platform Admin who decided
+ * @property string|null $decided_by_name
  * @property CarbonImmutable|null $decided_at
  * @property string|null $rejection_reason
  * @property string|null $receipt_number
@@ -52,7 +52,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Connection('central')]
 #[Table(name: 'subscription_payments')]
-#[Fillable(['school_id', 'subscription_id', 'invoice_id', 'source', 'method', 'amount', 'paid_on', 'reference', 'note', 'status', 'submitted_by', 'submitted_by_name', 'decided_by', 'decided_at', 'rejection_reason', 'receipt_number', 'receipt_pdf_archive_id', 'extended_from', 'extended_to'])]
+#[Fillable(['school_id', 'subscription_id', 'invoice_id', 'source', 'method', 'amount', 'paid_on', 'reference', 'note', 'status', 'submitted_by', 'submitted_by_name', 'decided_by', 'decided_by_name', 'decided_at', 'rejection_reason', 'receipt_number', 'receipt_pdf_archive_id', 'extended_from', 'extended_to'])]
 class Payment extends Model implements Auditable
 {
     use AuditsChanges;
@@ -79,14 +79,6 @@ class Payment extends Model implements Auditable
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
-    }
-
-    /**
-     * @return BelongsTo<PlatformUser, $this>
-     */
-    public function decider(): BelongsTo
-    {
-        return $this->belongsTo(PlatformUser::class, 'decided_by');
     }
 
     /**
@@ -124,7 +116,6 @@ class Payment extends Model implements Auditable
             'amount' => 'decimal:2',
             'paid_on' => 'immutable_date',
             'status' => PaymentStatus::class,
-            'decided_by' => 'integer',
             'decided_at' => 'immutable_datetime',
             'receipt_pdf_archive_id' => 'integer',
             'extended_from' => 'immutable_date',
