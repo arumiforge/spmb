@@ -10,6 +10,8 @@
 # Runtime: `docker run -e APP_KEY=… -p 8000:8000 spmb` serves HTTP on :8000 (Cloudflare Tunnel terminates TLS, so
 # Caddy's automatic HTTPS stays off). The role is the command: web (default), horizon, scheduler, migrate
 # (docker/entrypoint.sh, D-200). On the servers it runs read-only with tmpfs for caches and logs.
+#
+# `--target ssr` builds the Node image for server-side rendering instead (`…:ssr-<sha12>`, port 13714, `/health`).
 
 # renovate: datasource=docker depName=php versioning=docker
 ARG PHP_VERSION=8.5
@@ -80,7 +82,44 @@ COPY --from=vendor /app/resources/js ./resources/js
 RUN SKIP_WAYFINDER=1 pnpm run build
 
 # ---------------------------------------------------------------------------------------------------------------
-# app: the runtime image. Code is owned by root and read-only; only storage/ and bootstrap/cache/ are writable.
+# ssr: Node server for server-side rendering of public pages (D-142), pushed as `ghcr.io/arumiforge/spmb:ssr-<sha12>`
+# (`docker build --target ssr`). Vite bundles everything into bootstrap/ssr/ssr.js (`ssr.noExternal`), so the image
+# holds that folder and package.json (`"type": "module"`) only: no node_modules, no npm/pnpm needed at runtime.
+# Debian slim rather than Alpine for the same reason as the app image: security updates the Trivy gate sees (D-179).
+# ---------------------------------------------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-slim AS ssr
+
+SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
+
+# npm and corepack are not needed to run one bundled file; removing them drops their dependencies from the scan.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn \
+        /usr/local/bin/yarnpkg
+
+ENV NODE_ENV=production \
+    SSR_PORT=13714
+
+WORKDIR /app
+
+COPY --from=assets /app/package.json /app/package.json
+COPY --from=assets /app/bootstrap/ssr /app/bootstrap/ssr
+
+# The base image's `node` user (uid 1000); the files stay owned by root and read-only.
+USER node
+
+EXPOSE 13714
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:13714/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+CMD ["node", "bootstrap/ssr/ssr.js"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# app: the runtime image (the last stage, so a build without --target produces it). Code is owned by root and
+# read-only; only storage/ and bootstrap/cache/ are writable.
 # ---------------------------------------------------------------------------------------------------------------
 FROM base AS app
 
