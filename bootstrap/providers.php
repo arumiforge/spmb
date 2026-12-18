@@ -7,6 +7,7 @@ use App\Central\Admins\AdminsServiceProvider;
 use App\Central\Domains\DomainsServiceProvider;
 use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Server\ServerServiceProvider;
+use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
@@ -41,4 +42,5 @@ return [
     HorizonPackageServiceProvider::class,
     MonitoringServiceProvider::class,
     ServerServiceProvider::class,
+    PlatformSettingsServiceProvider::class,
 ];
