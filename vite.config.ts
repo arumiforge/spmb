@@ -36,6 +36,11 @@ export default defineConfig({
     ssr: {
         noExternal: true,
     },
+    build: {
+        // SVGs from resources/img stay files (fingerprinted in public/build, D-229) instead of data URIs: the CSS
+        // every page loads stays small, each SVG is cached on its own, and `memuat-kecil.svg#diam` needs a real file.
+        assetsInlineLimit: (filePath) => (/[\\/]resources[\\/]img[\\/]/.test(filePath) ? false : undefined),
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

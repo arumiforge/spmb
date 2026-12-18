@@ -58,10 +58,10 @@ merging. Its commits must be authored by Arumi Studios with no AI attribution (c
 ## 4. Install (Claude, own branch and pull request)
 
 - Copy the WebP files `ai/generated/install/img/<area>/*.webp` → `public/assets/img/<area>/`, the SVG files
-  `ai/generated/install/img/<area>/*.svg` → `resources/img/<area>/` (originals; `npm run build:img` writes the
-  minified public copies, D-086 — never put an SVG straight into `public/assets/img/`), and
-  `ai/generated/install/css/*.css` → `resources/css/visual/` (import them in `resources/css/app.css`),
-  then `npm run build`.
+  `ai/generated/install/img/<area>/*.svg` → `resources/img/<area>/` (Vite bundles them into `public/build`, D-229 —
+  never put an SVG into `public/assets/img/`), and `ai/generated/install/css/*.css` → `resources/css/visual/`
+  (import them in `resources/css/app.css`; rewrite each `url("/assets/img/<area>/x.svg")` to
+  `url("../../img/<area>/x.svg")`), then `pnpm run build` and check the SVGs appear in `public/build/assets/`.
 - Paintings: `illustration('<area>/<name>', $alt, $classes)` in `app/Helpers/ui_helper.php` already picks
   `-hijau` (and older `-dark`/`-dark-hijau`) when the files exist. Painted icons: `art_icon()`; empty states:
   the unique `'image'` with `'fallback'`, alt text in `App.altStates`. Put the alt text in the module's language file.

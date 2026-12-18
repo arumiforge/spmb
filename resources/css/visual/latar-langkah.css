@@ -25,16 +25,16 @@
     }
 
     .kartu-langkah-1 {
-        --kartu-langkah-gambar: url("/assets/img/langkah/latar-langkah-1.svg");
+        --kartu-langkah-gambar: url("../../img/langkah/latar-langkah-1.svg");
     }
 
     .kartu-langkah-2 {
-        --kartu-langkah-gambar: url("/assets/img/langkah/latar-langkah-2.svg");
+        --kartu-langkah-gambar: url("../../img/langkah/latar-langkah-2.svg");
         --kartu-langkah-warna: var(--color-primary-50);
     }
 
     .kartu-langkah-3 {
-        --kartu-langkah-gambar: url("/assets/img/langkah/latar-langkah-3.svg");
+        --kartu-langkah-gambar: url("../../img/langkah/latar-langkah-3.svg");
     }
 
     .dark .kartu-langkah {

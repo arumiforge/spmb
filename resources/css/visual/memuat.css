@@ -33,16 +33,16 @@
         width: 1.1em;
         height: 1.1em;
         background-color: currentColor;
-        -webkit-mask: var(--memuat-topeng, url("/assets/img/memuat/memuat-kecil.svg")) center / contain no-repeat;
-        mask: var(--memuat-topeng, url("/assets/img/memuat/memuat-kecil.svg")) center / contain no-repeat;
+        -webkit-mask: var(--memuat-topeng, url("../../img/memuat/memuat-kecil.svg")) center / contain no-repeat;
+        mask: var(--memuat-topeng, url("../../img/memuat/memuat-kecil.svg")) center / contain no-repeat;
         vertical-align: -.15em;
     }
 
     @media (prefers-reduced-motion: reduce) {
         .memuat-kecil {
             /* Select the static SVG view from the document's motion preference. */
-            -webkit-mask-image: var(--memuat-topeng-diam, url("/assets/img/memuat/memuat-kecil.svg#diam"));
-            mask-image: var(--memuat-topeng-diam, url("/assets/img/memuat/memuat-kecil.svg#diam"));
+            -webkit-mask-image: var(--memuat-topeng-diam, url("../../img/memuat/memuat-kecil.svg#diam"));
+            mask-image: var(--memuat-topeng-diam, url("../../img/memuat/memuat-kecil.svg#diam"));
         }
     }
 

@@ -3,14 +3,14 @@
 R1–R6 and S2 are merged. **R7 is done on PR #106** (waits for the owner's merge). **R8** (Pengaturan + presets) runs
 in parallel: its prompt is below. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can
 run whenever the owner can run the server commands.
-Free D-numbers: R8 D-224…D-228; the next free number is D-229.
+Free D-numbers: R8 D-224…D-228; D-229 is taken (decorative SVGs through Vite), so the next free number is D-230.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
 (R8 school keys only), `tests/Isolation/RouteCoverage.php` (one `// R8` block), `bootstrap/providers.php` (one line),
 generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents under
 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short Indonesian
-(D-200). R8, finishing after R7, writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-229, and removes
+(D-200). R8, finishing after R7, writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-230, and removes
 its own prompt.
 
 ```text

@@ -7,6 +7,13 @@
 @import 'tw-animate-css';
 @import './art.css';
 @import './kits.css';
+/* Decorative visuals (patterns, dividers, loaders, step cards, the register button). Their url()s point at the SVG
+ * originals in resources/img, so Vite fingerprints them into public/build (D-229). */
+@import './visual/pola.css';
+@import './visual/pemisah.css';
+@import './visual/memuat.css';
+@import './visual/latar-langkah.css';
+@import './visual/tombol-daftar.css';
 
 /*
  * Arabic (D-109): Noto Sans Arabic, Arabic subset only, so the files load only when Arabic text shows.

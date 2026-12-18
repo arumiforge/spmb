@@ -15,13 +15,13 @@
     }
 
     .pemisah-lengkung {
-        --pemisah-gambar: url("/assets/img/pemisah/pemisah-lengkung.svg");
+        --pemisah-gambar: url("../../img/pemisah/pemisah-lengkung.svg");
     }
 
     .pemisah-tumpal {
         --pemisah-tinggi: clamp(20px, 3vw, 40px);
         --tumpal-lebar-ubin: calc(var(--pemisah-tinggi) * 96 / 40);
-        --pemisah-gambar: url("/assets/img/pemisah/pemisah-tumpal.svg");
+        --pemisah-gambar: url("../../img/pemisah/pemisah-tumpal.svg");
         -webkit-mask-repeat: repeat-x;
         mask-repeat: repeat-x;
         -webkit-mask-size: auto 100%;
@@ -51,12 +51,12 @@
     }
 
     .pemisah-mega {
-        --pemisah-gambar: url("/assets/img/pemisah/pemisah-mega.svg");
+        --pemisah-gambar: url("../../img/pemisah/pemisah-mega.svg");
         --pemisah-tinggi: clamp(28px, 5vw, 72px);
     }
 
     .pemisah-bukit {
-        --pemisah-gambar: url("/assets/img/pemisah/pemisah-bukit.svg");
+        --pemisah-gambar: url("../../img/pemisah/pemisah-bukit.svg");
         --pemisah-tinggi: clamp(32px, 6vw, 80px);
     }
 
