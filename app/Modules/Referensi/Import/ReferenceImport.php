@@ -155,7 +155,7 @@ final readonly class ReferenceImport
         }
 
         $this->audit->central(
-            AuditEvent::Updated,
+            AuditEvent::Imported,
             self::AUDITABLE_TYPE,
             implode(',', array_keys($loaded)),
             array_map(static fn (array $result): array => ['version' => $result['previous']], $loaded),

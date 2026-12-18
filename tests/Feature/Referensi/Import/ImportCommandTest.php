@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Referensi\Import\ReferenceImport;
+use App\Platform\Audit\AuditEvent;
 use App\Platform\Audit\Contracts\AuditActorType;
 use App\Platform\Audit\Models\CentralAuditLog;
 use Illuminate\Database\Connection;
@@ -77,6 +78,7 @@ it('imports the regions and the schools from the lists', function (): void {
     $audits = importAudits();
 
     expect($audits)->toHaveCount(1)
+        ->and($audits[0]->event)->toBe(AuditEvent::Imported)
         ->and($audits[0]->auditable_id)->toBe('wilayah,sekolah-sd-mi')
         ->and($audits[0]->actor_type)->toBe(AuditActorType::Console)
         ->and($audits[0]->actor_name)->toBe('referensi:import')

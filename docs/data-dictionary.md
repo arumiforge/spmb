@@ -174,7 +174,7 @@ The central app's audit log (D-184). `AppendOnly::revoke('central_audit_logs')`.
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
 | school_id | uuid | yes | | the school a change concerns; **no foreign key** (rows outlive a school) |
-| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed (`App\Platform\Audit\AuditEvent`) |
+| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported (`App\Platform\Audit\AuditEvent`) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | key of the changed record (text: bigint, uuid or setting key) |
 | old_values | jsonb | yes | | sensitive values stored as "diubah"; income never |
@@ -362,7 +362,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
