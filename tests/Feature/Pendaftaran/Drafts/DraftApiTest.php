@@ -63,7 +63,9 @@ it('refuses a class that is not offered, a missing method and a closed registrat
 
     formSend('POST', 'http://a.test/daftar/draf', ['class_type_id' => $class, 'method' => 'mandiri'])
         ->assertUnprocessable()
-        ->assertJsonPath('message', 'Maaf, pendaftaran belum dibuka atau sudah ditutup.');
+        ->assertJsonPath('message', 'Saat ini belum ada gelombang pendaftaran yang dibuka.')
+        ->assertJsonPath('errors.class_type_id.0', 'Saat ini belum ada gelombang pendaftaran yang dibuka.')
+        ->assertJsonPath('availability.open', false);
 });
 
 it('starts as self-registered when the method question is off', function (): void {

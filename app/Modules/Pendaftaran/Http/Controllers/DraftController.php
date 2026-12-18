@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Pendaftaran\Http\Controllers;
 
 use App\Http\Frontend\Locales;
+use App\Modules\Pendaftaran\Availability\AvailabilityResult;
+use App\Modules\Pendaftaran\Availability\RegistrationAvailability;
 use App\Modules\Pendaftaran\Drafts\DraftSession;
 use App\Modules\Pendaftaran\Enums\RegistrationMethod;
 use App\Modules\Pendaftaran\Form\ApplicantForm;
@@ -16,6 +18,7 @@ use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -31,9 +34,17 @@ final class DraftController
 {
     public const string FIELD_CLASS = 'class_type_id';
 
-    /** `POST daftar/draf`: start a draft for a class (and method) in the open wave. */
-    public function store(Request $request, ClassChoice $choice, DraftSession $session, DraftPayload $payload): JsonResponse
-    {
+    /**
+     * `POST daftar/draf`: start a draft for a class (and method) in the open wave. Refused (422, with the reason
+     * and the next opening) while RegistrationAvailability says the form is closed (D-243).
+     */
+    public function store(
+        Request $request,
+        ClassChoice $choice,
+        DraftSession $session,
+        DraftPayload $payload,
+        RegistrationAvailability $availability,
+    ): JsonResponse {
         $locale = $this->locale($request->input('locale'));
         $asks = $choice->asksMethod();
         $classIds = array_map(static fn (ClassType $class): int => $class->id, $choice->classes());
@@ -50,13 +61,18 @@ final class DraftController
             return $this->invalid(trans('Pendaftaran.drafts.check', [], $locale), $validator->errors()->toArray());
         }
 
-        $year = $choice->academicYear();
-        $wave = $choice->openWave();
+        [$result, $closed] = $this->availability($availability, $locale);
+        $year = $result->academicYear;
+        $wave = $result->wave;
 
-        if (! $year instanceof AcademicYear || ! $wave instanceof RegistrationWave) {
-            $closed = trans('Pendaftaran.drafts.closed', [], $locale);
+        if (! $result->open || ! $year instanceof AcademicYear || ! $wave instanceof RegistrationWave) {
+            $message = $closed['message'] ?? trans('Pendaftaran.drafts.closed', [], $locale);
 
-            return $this->invalid($closed, ['class_type_id' => [$closed]]);
+            return new JsonResponse([
+                'message' => $message,
+                'errors' => ['class_type_id' => [$message]],
+                'availability' => $closed,
+            ], 422);
         }
 
         $classId = $request->integer('class_type_id');
@@ -153,6 +169,25 @@ final class DraftController
         }
 
         return new JsonResponse(['message' => trans('Pendaftaran.drafts.deleted', [], $locale)]);
+    }
+
+    /**
+     * RegistrationAvailability::check() and its page props, the messages in `$locale`.
+     *
+     * @return array{0: AvailabilityResult, 1: array{open: bool, reason: string|null, message: string|null, next_opening: string|null}}
+     */
+    private function availability(RegistrationAvailability $availability, string $locale): array
+    {
+        $previous = App::getLocale();
+        App::setLocale($locale);
+
+        try {
+            $result = $availability->check();
+
+            return [$result, FormulirController::availability($result)];
+        } finally {
+            App::setLocale($previous);
+        }
     }
 
     private function missing(DraftSession $session): JsonResponse
