@@ -21,7 +21,9 @@ export function SiteFooter({ site }: { site: SiteChrome }) {
     const hasContact = Boolean(address || phone || whatsapp || email);
 
     return (
-        <footer className="border-t bg-muted/40">
+        // Below the screen on load, so its layout (and the Arabic font for the language links) waits until it comes
+        // near (content-visibility); the estimated height keeps the scroll bar steady.
+        <footer className="border-t bg-muted/40 [contain-intrinsic-size:auto_32rem] [content-visibility:auto] print:[content-visibility:visible]">
             <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_auto] lg:gap-10">
                 <div>
                     <div className="mb-3 flex items-center gap-3">
@@ -57,7 +59,7 @@ export function SiteFooter({ site }: { site: SiteChrome }) {
                                 <li>
                                     <a
                                         href={phoneHref}
-                                        className="flex items-center gap-2 hover:text-foreground hover:underline"
+                                        className="flex min-h-6 items-center gap-2 hover:text-foreground hover:underline"
                                     >
                                         <Icon name="call" className="size-4" />
                                         <span dir="ltr">{phone}</span>
@@ -70,7 +72,7 @@ export function SiteFooter({ site }: { site: SiteChrome }) {
                                         href={whatsappUrl}
                                         target="_blank"
                                         rel="noopener"
-                                        className="flex items-center gap-2 hover:text-foreground hover:underline"
+                                        className="flex min-h-6 items-center gap-2 hover:text-foreground hover:underline"
                                     >
                                         <Icon name="whatsapp" className="size-4" />
                                         <span dir="ltr">{whatsapp}</span>
@@ -81,7 +83,7 @@ export function SiteFooter({ site }: { site: SiteChrome }) {
                                 <li>
                                     <a
                                         href={`mailto:${email}`}
-                                        className="flex items-center gap-2 break-all hover:text-foreground hover:underline"
+                                        className="flex min-h-6 items-center gap-2 break-all hover:text-foreground hover:underline"
                                     >
                                         <Icon name="mail-01" className="size-4" />
                                         {email}

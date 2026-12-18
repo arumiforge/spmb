@@ -1,6 +1,9 @@
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactElement } from 'react';
 
+import arabicBold from '@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-700-normal.woff2?url';
+import arabicRegular from '@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2?url';
+
 import type { PageSeo } from '@/components/public/seo-types';
 import type { PublicPageProps } from '@/components/public/types';
 
@@ -10,13 +13,36 @@ import type { PublicPageProps } from '@/components/public/types';
  * PublicLayout through Inertia's <Head>, so server-side rendering puts them in the HTML; nothing without the prop.
  */
 export function SeoHead() {
-    const seo = usePage<PublicPageProps>().props.seo;
+    const { seo, locale } = usePage<PublicPageProps>().props;
 
     if (!seo) {
         return null;
     }
 
-    return <Head title={seo.title}>{seoTags(seo)}</Head>;
+    return <Head title={seo.title}>{[...seoTags(seo), ...fontPreloads(locale)]}</Head>;
+}
+
+/**
+ * Arabic pages fetch the Arabic font (regular for text, bold for headings) with the page instead of after the CSS,
+ * so the text is laid out once with it: no shift when it arrives, and no search for a system font on phones that
+ * have none. The URLs are the same fingerprinted files the stylesheet uses.
+ */
+export function fontPreloads(locale: string | undefined): ReactElement[] {
+    if (locale !== 'ar') {
+        return [];
+    }
+
+    return [arabicRegular, arabicBold].map((href, index) => (
+        <link
+            key={`font-ar-${index}`}
+            head-key={`font-ar-${index}`}
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+            href={href}
+        />
+    ));
 }
 
 /**

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { seoTags } from './SeoHead';
+import { fontPreloads, seoTags } from './SeoHead';
 import type { PageSeo } from './seo-types';
 
 function seo(overrides: Partial<PageSeo> = {}): PageSeo {
@@ -77,5 +77,21 @@ describe('seoTags', () => {
         expect(el.querySelector('meta[name="description"]')).toBeNull();
         expect(el.querySelector('link[rel="alternate"]')).toBeNull();
         expect(el.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
+    });
+});
+
+describe('fontPreloads', () => {
+    it('preloads the regular and bold Arabic fonts on Arabic pages only', () => {
+        render(<div>{fontPreloads('ar')}</div>);
+
+        const links = [...document.querySelectorAll('link[rel="preload"][as="font"]')];
+        expect(links).toHaveLength(2);
+        expect(links.map((link) => link.getAttribute('href'))).toEqual([
+            expect.stringContaining('noto-sans-arabic-arabic-400-normal'),
+            expect.stringContaining('noto-sans-arabic-arabic-700-normal'),
+        ]);
+        expect(links[0]).toHaveAttribute('crossorigin', 'anonymous');
+        expect(fontPreloads('id')).toEqual([]);
+        expect(fontPreloads('en')).toEqual([]);
     });
 });
