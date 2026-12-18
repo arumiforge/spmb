@@ -304,6 +304,12 @@ declare namespace App {
                     zone: string;
                     links: App.Modules.Situs.Data.WaveLinksData;
                 };
+                export type PanduanPendaftaranData = {
+                    requirementsUrl: string | null;
+                    scheduleUrl: string | null;
+                    registerUrl: string | null;
+                    qnaUrl: string | null;
+                };
                 export type PersyaratanClassData = {
                     code: number;
                     name: string;
@@ -333,6 +339,43 @@ declare namespace App {
                 export type PersyaratanStatementData = {
                     text: string;
                     required: boolean;
+                };
+                export type SeoAlternateData = {
+                    hreflang: string;
+                    href: string;
+                };
+                export type SeoData = {
+                    title: string;
+                    shareTitle: string;
+                    description: string | null;
+                    canonical: string;
+                    robots: string;
+                    siteName: string;
+                    ogLocale: string;
+                    ogLocaleAlternates: string[];
+                    alternates: App.Modules.Situs.Data.SeoAlternateData[];
+                    image: string | null;
+                    imageAlt: string;
+                    imageWidth: number;
+                    imageHeight: number;
+                    jsonLd: string[];
+                };
+                export type TanyaJawabItemData = {
+                    id: number;
+                    anchor: string;
+                    question: string;
+                    answer: string;
+                };
+                export type TanyaJawabPageData = {
+                    topics: App.Modules.Situs.Data.TanyaJawabTopicData[];
+                    faqJsonLd: string | null;
+                    requirementsUrl: string | null;
+                    scheduleUrl: string | null;
+                };
+                export type TanyaJawabTopicData = {
+                    anchor: string;
+                    title: string;
+                    items: App.Modules.Situs.Data.TanyaJawabItemData[];
                 };
                 export type WaveData = {
                     id: number;
