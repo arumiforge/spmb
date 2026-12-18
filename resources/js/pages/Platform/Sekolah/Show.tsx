@@ -14,6 +14,7 @@ import { Checklist } from './components/Checklist';
 import { ProvisioningLog } from './components/ProvisioningLog';
 import { StatusActions } from './components/StatusActions';
 import { TempPassword } from './components/TempPassword';
+import { subscriptionTone } from '../Langganan/status';
 import { schoolTone } from './status';
 import { temporaryPasswordFrom } from './temporary-password';
 import type { ShowProps } from './types';
@@ -26,13 +27,17 @@ const DOMAIN_TONE = { pending: 'neutral', ok: 'success', failed: 'danger' } as c
  */
 export default function Show() {
     const page = usePage<SharedProps & ShowProps>();
-    const { school, checklist, run, abilities } = page.props;
+    const { school, checklist, run, subscription, abilities } = page.props;
     const t = useT();
     const temporaryPassword = temporaryPasswordFrom(page.flash);
     const open = run?.open ?? false;
     const domainPage = `/sekolah/${school.slug}/domain`;
 
-    const { start, stop } = usePoll(2000, { only: ['school', 'checklist', 'run', 'abilities'] }, { autoStart: false });
+    const { start, stop } = usePoll(
+        2000,
+        { only: ['school', 'checklist', 'run', 'subscription', 'abilities'] },
+        { autoStart: false },
+    );
     useEffect(() => {
         if (open) start();
         else stop();
@@ -136,7 +141,54 @@ export default function Show() {
 
             <Checklist items={checklist} />
             {run && <ProvisioningLog run={run} slug={school.slug} />}
-            <StatusActions school={school} abilities={abilities} />
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex flex-wrap items-center gap-2">
+                        {t('PlatformSekolah.subscription.title')}
+                        {subscription && (
+                            <StatusBadge
+                                group="subscription"
+                                status={subscription.status}
+                                tone={subscriptionTone[subscription.status]}
+                                label={subscription.statusLabel}
+                            />
+                        )}
+                        {subscription?.held && (
+                            <StatusBadge
+                                group="subscription"
+                                status="held"
+                                tone="info"
+                                label={t('PlatformSekolah.subscription.held')}
+                            />
+                        )}
+                    </CardTitle>
+                    <CardAction>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={subscription?.path ?? `/langganan/${school.slug}`}>
+                                <Icon name="wallet-01" aria-hidden />
+                                {t('PlatformSekolah.subscription.open')}
+                            </Link>
+                        </Button>
+                    </CardAction>
+                </CardHeader>
+                <CardContent>
+                    {subscription ? (
+                        <dl className="flex flex-col gap-3">
+                            {row(
+                                t('PlatformSekolah.subscription.endsOn'),
+                                <time dateTime={subscription.endsOn}>
+                                    {formatDate(subscription.endsOn, 'id', { dateStyle: 'medium' })}
+                                </time>,
+                            )}
+                        </dl>
+                    ) : (
+                        <p className="text-muted-foreground">{t('PlatformSekolah.subscription.none')}</p>
+                    )}
+                </CardContent>
+            </Card>
+
+            <StatusActions school={school} abilities={abilities} subscription={subscription} />
         </div>
     );
 }

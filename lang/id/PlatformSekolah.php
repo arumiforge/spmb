@@ -143,8 +143,8 @@ return [
             'noDomain' => 'Belum ada domain',
             'invited' => 'Undangan terkirim ke {0}',
             'noAdmin' => 'Belum ada Super Admin',
-            'defaultPlan' => 'Batas paket dasar; langganan diatur di tahap penagihan',
-            'plan' => 'Paket {0}; langganan diatur di tahap penagihan',
+            'defaultPlan' => 'Batas paket dasar; atur langganan di halaman Langganan',
+            'plan' => 'Paket {0}; atur langganan di halaman Langganan',
         ],
     ],
 
@@ -196,5 +196,20 @@ return [
         'archiveTitle' => 'Arsipkan {0}?',
         'archiveDescription' => 'Sekolah ditandai diarsipkan, misalnya karena berhenti berlangganan. Data tidak dihapus dan sekolah bisa diaktifkan lagi.',
         'provisioning' => 'Status bisa diubah setelah penyiapan selesai.',
+        'throughSubscription' => 'Sekolah ini punya langganan: perubahan status dicatat di riwayat langganan dan perlu alasan.',
+        'reason' => 'Alasan',
+        'reasonHint' => 'Tercatat di riwayat langganan. Paling panjang 500 huruf.',
+        'reasonRequired' => 'Tulis alasannya.',
+        'reasonTooLong' => 'Alasan paling panjang 500 huruf.',
+        'cancel' => 'Batal',
+    ],
+
+    'subscription' => [
+        'title' => 'Langganan',
+        'status' => 'Status',
+        'endsOn' => 'Berlaku sampai',
+        'held' => 'Ditahan',
+        'none' => 'Belum berlangganan.',
+        'open' => 'Buka langganan',
     ],
 ];
