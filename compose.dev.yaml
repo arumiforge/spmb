@@ -4,8 +4,8 @@
 #   docker compose --env-file stack.env --env-file .env -f compose.dev.yaml up --build
 #
 # stack.env supplies the image versions, .env the database credentials; the app container gets .env and talks to
-# the `postgres` and `valkey` services. Published on 127.0.0.1 only; FORWARD_APP_PORT, FORWARD_DB_PORT and
-# FORWARD_VALKEY_PORT change the host ports (8000, 5432, 6379) when they are taken.
+# the `postgres` and `valkey` services. Published on 127.0.0.1 only; FORWARD_APP_PORT, FORWARD_DB_PORT,
+# FORWARD_VALKEY_PORT and FORWARD_GOTENBERG_PORT change the host ports (8000, 5432, 6379, 3000) when they are taken.
 
 name: spmb-dev
 
@@ -26,12 +26,15 @@ services:
       DB_PORT: "5432"
       REDIS_HOST: valkey
       REDIS_PORT: "6379"
+      PDF_GOTENBERG_URL: http://gotenberg:3000
     ports:
       - "127.0.0.1:${FORWARD_APP_PORT:-8000}:8000"
     depends_on:
       postgres:
         condition: service_healthy
       valkey:
+        condition: service_healthy
+      gotenberg:
         condition: service_healthy
 
   postgres:
@@ -60,6 +63,18 @@ services:
       - "127.0.0.1:${FORWARD_VALKEY_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # PDF engine (Chromium), D-170. Reached only from the app; published for local tests (PDF_GOTENBERG_URL).
+  gotenberg:
+    image: gotenberg/gotenberg:${GOTENBERG_VERSION:-9.15.0}
+    command: ["gotenberg", "--api-timeout=60s", "--chromium-auto-start=true", "--libreoffice-auto-start=false"]
+    ports:
+      - "127.0.0.1:${FORWARD_GOTENBERG_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
       interval: 5s
       timeout: 5s
       retries: 20
