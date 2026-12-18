@@ -1546,3 +1546,68 @@ Decision:
 - The `deploy-scripts` job runs shellcheck on every server script and `tests/deploy/run.sh` (the CLI with fake
   `docker`/`curl`). `publish` needs both jobs and pushes `:<sha12>` and `:ssr-<sha12>` to GHCR.
 - CI holds no server credentials (D-199). The owner deploys by hand with `spmb deploy <env> <sha12>`.
+
+## D-219 — School provisioning as ordered, retryable steps (2026-12-18)
+Status: accepted (stage R7).
+Decision:
+- A new school is provisioned by `ProvisionSchool` (queue `provisioning`, one try, not tenant aware) through the
+  `Provisioner`, which walks `ProvisioningSteps::STEPS` in order: `database`, `migrate`, `roles`, `plan`, `preset`,
+  `domains`, `dns`, `super_admin`. Each step implements `ProvisioningStep` (key, Indonesian label, `run()` returning
+  an English log line), must be idempotent and throws `ProvisioningFailed` with a plain reason. Adding a step is one
+  line in `STEPS`.
+- Each attempt is a `provisioning_runs` row with one `provisioning_steps` row per step (status, message, error,
+  times). The school page shows the run as a live log and the provisioning checklist of D-203. "Ulangi" re-runs the
+  run from the start; steps already done are no-ops.
+- `schools.status` gains `provisioning`; the school becomes `active` only when every step is done. Suspend, activate
+  and archive change the status only (billing and what a suspended school still serves come in R9).
+- The Super Admin account is created through the Pengguna module with a random temporary password, stored encrypted
+  on the run, shown once to the Platform Admin who started it and then wiped. The invitation mail carries no password.
+- `spmb:school:create` uses the same `Provisioner` synchronously (`--plan`, `--admin-email`, `--admin-name`).
+- Open: a run stuck in `running` (worker killed) cannot be retried yet (no timeout); Horizon's job timeout is below
+  `retry_after`, so steps longer than about 80 s need their own queue connection.
+
+## D-220 — Domains: Cloudflare automation behind an interface and a status checklist (2026-12-18)
+Status: accepted (stage R7).
+Decision:
+- `CloudflareClient` (HTTP implementation and `FakeCloudflareClient`) is configured from `platform.cloudflare.*`
+  (token, account id, tunnel id; token from env only and never logged). The token needs Zone DNS Edit and Cloudflare
+  Tunnel Edit. `CLOUDFLARE_FAKE=true` (local and testing only) binds the fake client and a fake DNS resolver.
+- `DomainConnector::connect()` adds a tunnel ingress rule for the host (before the catch-all) and a proxied CNAME to
+  `<tunnel>.cfargotunnel.com`; both are idempotent and an existing A/AAAA record is never overwritten. The tunnel
+  service comes from `CLOUDFLARE_TUNNEL_ORIGIN` or is copied from the central host's rule. Without Cloudflare
+  settings it changes nothing and says the DNS must be set by hand. Used by the "Hubungkan" button and the
+  provisioning step `dns`.
+- `DomainChecker` checks: resolves, zone, DNS record, ingress, HTTPS (`/up` answers 2xx) and school (the host serves
+  this school). Zone, DNS and ingress are skipped when Cloudflare is not configured. A domain is `ok` when it
+  resolves, HTTPS and school pass and nothing failed. The school proof is an HMAC of the school id with the app key,
+  served at `/.well-known/spmb-sekolah` on school hosts (404 on central hosts).
+- `domains.status` (`pending`, `ok`, `failed`) and `checked_at`; every check is stored in `domain_checks` (newest 30
+  kept). `CheckDomain` runs on the `maintenance` queue; `spmb:domains:check` checks every domain daily at 03:17.
+
+## D-221 — Kondisi server page and Horizon for Platform Admins (2026-12-18)
+Status: accepted (stage R7).
+Decision:
+- "Kondisi server" (`/kondisi-server`) shows the facts of `/kesehatan` (D-215) through the same shared checks, plus
+  whether backups are configured (`BACKUP_PGBACKREST_STANZA`, `BACKUP_R2_BUCKET`: set or not, never values). It runs
+  no shell command (D-203).
+- Horizon is installed with package discovery off; `bootstrap/providers.php` registers `App\Providers\Horizon
+  ServiceProvider` and then Horizon's own provider, so its commands exist in production and its routes are only
+  where we put them. The dashboard is served on the first central host only (bound to `horizon.invalid` when there
+  is none), behind `web`, `central`, `auth:platform` and `Horizon::auth` (Platform Admin, no current school).
+- Two supervisors: `spmb-users` (high, default, messages, pdf; auto-balanced up to `HORIZON_MAX_PROCESSES`) and
+  `spmb-background` (provisioning, maintenance, low; one ordered worker). Recent and completed jobs are kept 1 hour,
+  failed jobs 7 days; Redis prefix `spmb:<env>:horizon:`.
+
+## D-222 — Sentry with scrubbing and browser error reports (2026-12-18)
+Status: accepted (stage R7).
+Decision:
+- `sentry/sentry-laravel` sends to GlitchTip (D-216) with no PII, no request bodies and no SQL bindings; trace rate
+  from env (default off); environment and release from `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE`.
+- `App\Monitoring\Scrubber` cleans every event and breadcrumb (D-198): NIK/NISN/KK and long numbers, phone numbers,
+  emails, IPs, tokens, query strings, SQL and values PostgreSQL repeats in errors, headers, cookies, form data and
+  personal keys. Only the user id is kept. Scrubbers are `Class::method` strings in `config/sentry.php` so
+  `config:cache` works. Free-text names inside exception messages cannot be detected.
+- `POST /errors` (central and school hosts, CSRF kept, 10 per minute per host and IP, 16 KB limit) takes reports from
+  `resources/js/lib/error-reporter.ts` (uncaught errors, unhandled rejections, React root errors; each once, at most
+  5 per minute, never during SSR). Only the path is kept; the school tag comes from the host. With an empty
+  `SENTRY_BROWSER_DSN` the endpoint answers 204 and drops the report.
