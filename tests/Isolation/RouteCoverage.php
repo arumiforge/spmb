@@ -75,6 +75,9 @@ final class RouteCoverage
         'GET horizon/{view?} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
         'GET kondisi-server @central' => 'platform page "Kondisi server" (guard platform), read-only, per school only name and migration state (tests/Isolation/MonitoringIsolationTest.php)',
         'POST errors @central' => 'browser error reports from central pages, scrubbed, no school (tests/Feature/Monitoring/BrowserErrorTest.php)',
+        // R7 Pengaturan platform
+        'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
