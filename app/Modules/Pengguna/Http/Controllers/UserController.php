@@ -44,6 +44,8 @@ final class UserController
             'canCreate' => $actor->can('create', User::class),
             'limitReached' => ! $this->accounts->canAddStaff(),
             'canManageSecurity' => $actor->can('sistem.keamanan'),
+            'title' => Copy::get('title'),
+            'description' => Copy::get('description'),
             'breadcrumbs' => [['label' => Copy::get('title')]],
         ]);
     }
@@ -54,6 +56,8 @@ final class UserController
         Gate::authorize('create', User::class);
 
         return Inertia::render('Pengguna/Form', [
+            'title' => Copy::get('add'),
+            'description' => Copy::get('form.createDescription'),
             'account' => null,
             'roleOptions' => UserPresenter::roleOptions($actor),
             'canSetInterview' => $actor->can(UserPolicy::EDIT),
@@ -99,6 +103,8 @@ final class UserController
         Gate::authorize('viewAny', User::class);
 
         return Inertia::render('Pengguna/Form', [
+            'title' => Copy::get('editTitle'),
+            'description' => Copy::get('form.editDescription'),
             'account' => UserPresenter::account($pengguna, $actor),
             'roleOptions' => UserPresenter::roleOptions($actor, UserPolicy::roles($pengguna)),
             'canSetInterview' => Gate::allows('setInterviewAccess', $pengguna),

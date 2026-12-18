@@ -27,6 +27,8 @@ final readonly class SecurityController
         $required = $this->twoFactorRoles->required();
 
         return Inertia::render('Pengguna/Keamanan', [
+            'title' => Copy::get('security.title'),
+            'description' => Copy::get('security.description'),
             'roles' => array_map(static fn (SchoolRole $role): array => [
                 'value' => $role->value,
                 'label' => $role->label(),
