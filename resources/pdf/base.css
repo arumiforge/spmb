@@ -2,7 +2,9 @@
  * CSS subset shared by every PDF engine (D-170, D-193): Gotenberg (Chromium), mPDF and pdfmake through
  * html-to-pdfmake. Allowed: block flow, tables, text styling, borders, padding, margins, widths in mm or %.
  * Not allowed: flex, grid, floats, positioning, CSS variables, calc(), pseudo-elements, web fonts other than the
- * embedded DejaVu Sans. Page size and margins come from PdfOptions (@page is added by PdfHtml).
+ * embedded DejaVu Sans. Page size and margins come from PdfOptions (the layout writes @page; mPDF takes the sheet
+ * size from PdfOptions and ignores the @page size). Fonts: Gotenberg gets the TTF files beside index.html for the
+ * @font-face rules below; mPDF ignores @font-face and registers the same files as "dejavusans".
  */
 @font-face { font-family: "DejaVu Sans"; font-weight: normal; font-style: normal; src: url("fonts/DejaVuSans.ttf"); }
 @font-face { font-family: "DejaVu Sans"; font-weight: bold; font-style: normal; src: url("fonts/DejaVuSans-Bold.ttf"); }
