@@ -109,5 +109,6 @@ final class RouteCoverage
         'PUT profil/kata-sandi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
     ];
 }

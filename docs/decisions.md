@@ -1546,3 +1546,71 @@ Decision:
 - The `deploy-scripts` job runs shellcheck on every server script and `tests/deploy/run.sh` (the CLI with fake
   `docker`/`curl`). `publish` needs both jobs and pushes `:<sha12>` and `:ssr-<sha12>` to GHCR.
 - CI holds no server credentials (D-199). The owner deploys by hand with `spmb deploy <env> <sha12>`.
+
+## D-224 — The Pengaturan module: settings pages, tables and permissions (2026-12-18)
+Status: accepted (stage R8). Applies plan §5, §13 row R8, D-169, D-203.
+Decision:
+- `app/Modules/Pengaturan` is a core module (cannot be switched off). Its staff pages live under `/pengaturan/…` on
+  school hosts, behind `auth:web` and one permission each: `pengaturan.sekolah` (identity, branding, languages, time
+  zone, mail sender), `pengaturan.pendaftaran` (academic years, classes and statements, waves, number strategy,
+  document types, form, flows), `sistem.pengaturan` (technical settings and PDF engines) and `sistem.modul` (module
+  switches, only within `plan.modules`).
+- Values that are one per school stay in the settings store (R2, audited, env > stored > default). Lists are tenant
+  tables owned by the module: `academic_years`, `class_types`, `class_statements`, `registration_waves`,
+  `document_types`, `form_definitions` and `flows` (shapes in `docs/data-dictionary.md`). Every model is audited
+  (`AuditsChanges`) on the `tenant` connection; deletes are refused while a row is in use (`RESTRICT`) and a row can
+  be switched off instead.
+- Uploaded branding images and document templates go to the `school` disk (`branding/…`, `templates/…`); the
+  settings keep the stored path and a school route serves the file, so no URL with another school's path can work.
+- Translations: a shared `lang/<locale>/Pengaturan.php` and one file per area (`PengaturanSekolah`,
+  `PengaturanPendaftaran`, `PengaturanSistem`, `PengaturanChecklist`), so parallel work does not collide.
+
+## D-225 — Preset sections for lists, and client presets built from `clients/` (2026-12-18)
+Status: accepted (stage R8). Extends the preset format v1 of R2 (`Preset::PENDING_SECTIONS`); applies D-169, D-205.
+Decision:
+- A preset may carry `academic_years`, `classes` (with their statements), `statements` (for every class), `waves`,
+  `document_types`, `form` and `flows` next to `settings` and `modules`. Each section has an applier that the owning
+  module registers with `PresetApplier`; applying is idempotent (matched by code), `--overwrite` replaces values,
+  and dry runs list what would change. `lists` and `templates` stay pending until the module that owns them.
+- `assets` lists files of the preset folder (logos, icon, share image, document templates) that are copied to the
+  school disk and named in settings, so a preset carries a school's look as data.
+- A client preset lives in `database/presets/<name>/` and names its source folder in `source` (`clients/<dir>`).
+  `spmb:preset:from-client <dir> <name>` builds it from `clients/<dir>/setup.json` and `branding/branding.json`; code
+  and tests never name the client. The reproduction test finds presets with a `source`, applies each to a fresh
+  school and exports the tables back to the `setup.json` shape, which must equal the source (notes ignored).
+- `umum` holds neutral defaults any school can start from (one class "Reguler", the usual documents, the standard
+  form and flow, no waves). `demo` holds invented demo data (D-205): identity, three languages, an academic year,
+  classes with statements, three waves, documents. The applicant "Contoh Lengkap" joins `demo` with the Pendaftaran
+  stage, which owns applicants.
+
+## D-226 — Registration number pattern (2026-12-18)
+Status: accepted (stage R8). Fills `registration.number.strategy` = `pattern` (plan §5).
+Decision:
+- Tokens: `{YEAR}` (four-digit start year of the academic year), `{YY}` (its last two digits), `{G}` (wave number
+  1–9), `{K}` (class code 0–9) and one counter run of `0` or `N` in braces (`{0000}`, `{NNN}`, 2–6 digits). Other text
+  is copied as it is. Exactly one counter is required; unknown tokens are refused with a plain message.
+- The counter counts per `registration.number.scope`: `academic_year` (one counter per year) or `all`. `setup.json`'s
+  older `year` maps to `academic_year`. The page shows a live preview with example values.
+- Other strategies are added as classes behind the same interface when a school needs them (never `if school`).
+
+## D-227 — Setup checklist on the school dashboard (2026-12-18)
+Status: accepted (stage R8). Applies D-203.
+Decision:
+- A checklist registry collects items from modules: key, label, the page that completes it, the permission needed to
+  see it and a check that reads the school's data (identity filled, logo set, a current academic year, at least one
+  open or upcoming wave, active document types, a published form, a second staff account). Pengaturan registers the
+  R8 items; later modules add their own.
+- The dashboard shows the checklist to users with `pengaturan.sekolah` or `pengaturan.pendaftaran` while an item is
+  open, with the count done; it hides when all are done. Items are computed per request (cheap counts), not stored.
+
+## D-228 — Form builder and flows as data (2026-12-18)
+Status: accepted (stage R8). Applies D-165 (forms and flows as data).
+Decision:
+- `form_definitions` keeps versions of the applicant form: steps, sections and fields as jsonb, each field with a
+  mode (`required`, `optional`, `staff` — only staff fill it — or `hidden`) and translated labels. The built-in field
+  catalogue lives in code; a school can reorder, relabel, set modes and add its own simple fields (text, number,
+  choice, date, yes/no). Saving a change creates a new draft version; publishing makes it the one used for new
+  applicants, and earlier applicants keep the version they used.
+- The standard form has the five steps of the previous system (student, parents, school of origin, choices, check)
+  and ships in `umum`. Flows (`flows`) hold the ordered stages an applicant passes (registration, documents, test,
+  interview, announcement, re-registration) with switches per stage; modules read them instead of fixed code.
