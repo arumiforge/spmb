@@ -1373,6 +1373,8 @@ Decision:
 - Without an active grant a Platform Admin gets nothing from any school route (isolation suite).
 
 ## D-210 — Browser tests and request id (2026-12-18)
+Status: accepted (stage R5). Refines plan §9 and D-184.
+Decision:
 - Browser tests use Playwright Test (`@playwright/test`, pinned to the version of the cloud image's Chromium, now
   1.63.0) instead of the Pest browser plugin named in plan §9: the virtual authenticator for passkeys needs a Chrome
   DevTools Protocol session (`WebAuthn.addVirtualAuthenticator`), which the Pest plugin does not expose.
@@ -1444,9 +1446,8 @@ Decision:
   (`ReferenceSchoolSearch`, reference rows only, inactive included), import steps. Counts are cached 600 s in the
   central cache under a key derived from `reference_versions`, so an import gives a new key. Module routes for central
   hosts are registered in a `booting` callback, once per central host, before the school routes; only the first
-  host's route is named so `route:cache` accepts it. Until R5's platform login, `EnsurePlatformAdmin` answers 404
-  unless a `platform` guard exists and is signed in (404, not 403, as on school hosts); R5 replaces it with its
-  platform middleware and permission.
+  host's route is named so `route:cache` accepts it. Access: Platform Admins only (`auth:platform`, D-206); a guest
+  is sent to the sign-in page. (R6 shipped a stand-in `EnsurePlatformAdmin` answering 404; R5 removed it.)
 
 ## D-213 — Guest audit actor (2026-12-18)
 Status: accepted (stage R6). Closes an open point of D-184 (audit log).

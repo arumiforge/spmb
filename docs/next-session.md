@@ -1,81 +1,61 @@
 # Next session
 
-R1, R2 (PR #100), R3 (PR #99) and R4 (PR #101) are merged; R6 is done on PR #102 (waits for the owner's merge). Start the next
-three coordinator sessions **in parallel** (D-173) once PR #100 is merged: **R5** (auth and accounts), **R6**
-(Referensi) and **S2** (staging stack). Paste one block per new session; each does its own stage and stops (D-138).
-S1 (server pre-flight, read-only; D-180…D-182) can still run whenever the owner can run the server commands; S2
-does not need S1 for its files, only for the first staging deploy.
-Free D-numbers: R5 D-206…D-210, R6 D-211…D-214, S2 D-215…D-218; the next free number after that is D-219.
+R1–R4 are merged; R6 (PR #102) and S2 (PR #103) are merged; R5 is done on PR #104 (waits for the owner's merge).
+Start the next two coordinator sessions **in parallel** (D-173) once PR #104 is merged: **R7** (central panel I) and
+**R8** (Pengaturan + presets). Paste one block per new session; each does its own stage and stops (D-138). S1
+(server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the
+server commands.
+Free D-numbers: R7 D-219…D-223, R8 D-224…D-228; the next free number after that is D-229.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
-scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Every session: coordinator under 200K
-tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat
-replies to the owner in short Indonesian (D-200). The last of R5/R6/S2 to finish writes the R7 ∥ R8 prompts here
-(plan §13) with D-numbers from D-219.
+scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code both stages touch:
+`config/spmb-settings.php` (R7 adds `platform.*` keys only, R8 school keys only, each in its own block),
+`tests/Isolation/RouteCoverage.php` (one `// R7` / `// R8` block each), `bootstrap/providers.php` (one line each),
+generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents under
+150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short Indonesian
+(D-200). The last of R7/R8 to finish writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-229.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R5 — auth and accounts (docs/rewrite-plan.md §13 row R5; D-021, D-024, D-130, D-145; R2 APIs below).
-Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
+Stage: rewrite R7 — central panel I (docs/rewrite-plan.md §13 row R7; D-166, D-167, D-203, D-216; R5 result below).
+Base: origin/main (with PR #104 merged). Own branch; push after the first commit, open the PR into main right away
 (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R6 and S2. You own D-206…D-210, migrations 2027_01_05_HHMMSS, and: app/Modules/{Pengguna,Profil},
-app/Auth, app/Central/Support, app/Central/Models/PlatformUser.php, config/fortify.php, the auth routes and pages,
-lang/<locale>/{Auth,Pengguna,Profil}.php, tests for those; you may add laravel/fortify and a passkey package
-(MIT/BSD/Apache/ISC only; THIRD_PARTY_NOTICES.md) to composer.json. Do not edit app/Modules/Referensi,
-database/reference (R6), deploy/, docker/, Dockerfile (S2).
-Scope: Fortify (email or username, 2FA with recovery codes, forced password change), passkeys, the roles of D-130
-per school as permissions in the module registry, Pengguna + Profil pages (kits and layouts from R3), platform guard
-and platform admins, support access (grant, signed hand-over, marked sessions, audit). Also the open points that
-fall to R5: PlatformUser implements ProvidesAuditActor; bind App\Pdf\Contracts\EngineSettings to SchoolSettings and
-PlanLimits (D-194 keys); replace R3's `R2:` stubs (languages, branding, timezone, features) with the settings store
-and ModuleManager; an X-Request-Id middleware for the audit resolver. Platform Admin sees no children's data
-without a support grant; never hard-code a school; no client preset content (R8).
-Done when: browser tests for sign-in, 2FA, passkey (virtual authenticator) and support hand-over; isolation cases
-for both guards and every new route; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, the R5 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+PARALLEL RUN with R8. You own D-219…D-223, migrations 2027_01_07_HHMMSS (central), and: app/Central (except
+Support, which you may only call), app/Modules/Platform*, resources/js/pages/Platform, lang/<locale>/Platform*.php,
+the central `/` (PlatformHomeController: landing page for guests, platform home for Platform Admins), Horizon and
+Sentry setup, tests for those. Do not edit app/Modules/Pengaturan, database/presets, clients/ (R8), deploy/ except
+the env template lines your new keys need.
+Scope: Sekolah (list, create through a provisioning wizard with live log, retry and the provisioning checklist of
+D-203, suspend/archive status only; billing is R9), Domain (checklist, Cloudflare automation behind an interface
+with a fake client in tests, status check), "Kondisi server" page (D-203: reads `/kesehatan` facts, no shell),
+platform settings page (`platform.*` keys of §5), landing page on the central host (three languages, SSR). From
+D-216: install Horizon (dashboard for Platform Admins only), `sentry/sentry-laravel` with D-198's scrubbing, `POST
+/errors` for the frontend. Every page behind `auth:platform`; name routes for the first central host only.
+Platform Admin sees no children's data. Never hard-code a school.
+Done when: a browser test provisions a school end to end; domain checks run against the fake Cloudflare client;
+isolation cases for every new route; composer test, test:isolation, lint, pnpm build, test:browser green; CI green.
+Then: progress, CHANGELOG, decisions, the R7 result lines in docs/next-session.md, commit as Arumi Studios (no AI
 attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
 to remove the proxy footer by hand. Then stop.
 ```
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R6 — Referensi (docs/rewrite-plan.md §13 row R6; reference DB of D-164; R2 APIs below).
-Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
+Stage: rewrite R8 — Pengaturan + presets (docs/rewrite-plan.md §13 row R8 and §5; D-203…D-205; R2/R5 results below).
+Base: origin/main (with PR #104 merged). Own branch; push after the first commit, open the PR into main right away
 (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R5 and S2. You own D-211…D-214, migrations 2027_01_06_HHMMSS (reference and tenant), and:
-app/Modules/Referensi, database/reference, lang/<locale>/Referensi.php, tests for those. Do not edit app/Auth,
-app/Modules/{Pengguna,Profil}, app/Central/Support (R5), deploy/, docker/, Dockerfile (S2). If you need a
-permission check before R5 lands, gate through the module permissions in the registry, not a role name.
-Scope: reference DB import of regions and SD/MI from the bundled lists (old lists on the `react` branch), search
-endpoints with pg_trgm, local origin schools per school (tenant), Referensi pages (platform: reference data;
-school: its local list) with R3's kits. Decide the guest actor for public lookups (`AuditActorType::Guest` or
-`system('guest')`, open point from R2) and the `pdf_archive.created_by` convention (R4 open point). Reference data
-on the `reference` connection only; a school cannot write it.
-Done when: import counts match the manifests; search tests; "school cannot write reference" and isolation cases for
-every new route; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, the R6 result lines in docs/next-session.md, commit as Arumi Studios (no AI
-attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
-to remove the proxy footer by hand. Then stop.
-```
-
-```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: S2 — staging stack (docs/rewrite-plan.md §10.1 and §13 row S2; D-166, D-172, D-198, D-199;
-docs/reference/app-on-sigrak-servers.md; skill spmb-deploy).
-Base: origin/main (with PR #100 merged). Own branch; push after the first commit, open the PR into main right away
-(ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R5 and R6. You own D-215…D-218, no migrations, and: deploy/, docker/, Dockerfile, compose files
-for staging/production, the `spmb` CLI, the `app.env` template, docs/deployment.md, docs/servers.md (shared with
-S1: keep its lines), the image and deploy jobs in .github/workflows/ci.yml. Do not edit app/ or resources/ except a
-health endpoint you agree in the PR body.
-Scope: production Dockerfile and compose (read-only containers, fixed web workers, ports from the top of 8100–8199
-and /opt/apps/PORTS, Debian image kept), the production SSR container (R3 open point), Gotenberg service (R4),
-`spmb` CLI (deploy, backup, restore, check, logs), check-app and monitoring of D-198, `app.env` template, GHCR
-read-only pull token (owner action), first staging deploy with 2–3 demo schools once S1's pre-flight is done.
-Never run commands on a server yourself: write them for the owner.
-Done when: the stack runs locally with the CI image (`spmb check` green against it); the staging deploy steps are
-written and, if the owner ran them, staging answers through the tunnel behind Access; CI green.
-Then: progress, CHANGELOG, decisions, the S2 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+PARALLEL RUN with R7. You own D-224…D-228, migrations 2027_01_08_HHMMSS (tenant), and: app/Modules/Pengaturan,
+database/presets, clients/ (read), lang/<locale>/Pengaturan.php, the school dashboard's setup checklist, tests for
+those. Do not edit app/Central, app/Modules/Platform*, resources/js/pages/Platform (R7).
+Scope: school settings pages from the catalogue (identity, branding, languages, time zone, academic years,
+classes/statements, waves, number strategy, document types, form builder, flows, module switches within the plan,
+PDF engines), each guarded by its permission from §5; setup checklist on the dashboard (D-203); presets `umum` and
+`demo` filled (demo data of D-205) and the first client's preset built from `clients/` as data only (no school
+name, domain or number in code or tests; tests use neutral presets or fixtures). Every change audited; settings
+first (§5 catalogue with default and scope).
+Done when: a school set up from each preset passes the settings tests; the client preset reproduces the client's
+`setup.json` from the `react` branch (`clients/<client>/setup.json`); isolation cases for every new route; composer test, test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, the R8 result lines in docs/next-session.md, commit as Arumi Studios (no AI
 attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
 to remove the proxy footer by hand. Then stop.
 ```
@@ -92,7 +72,7 @@ Results of the finished stages (APIs later stages use):
   (committed, CI checks drift, D-190). Routes: Wayfinder (generated, not committed) wrapped by `resources/js/lib/route.ts`.
 - Kits: `resources/js/components/{ui,spmb}` (PageLayout + "Isi halaman" rail, FoldingCard, SettingsSection, Stepper,
   Timeline, DataTable with phone cards); rules in `.claude/skills/spmb-ui`.
-- Stubs marked `R2:` (enabled languages, school branding, timezone, features) wait for R2's settings and modules.
+- R3's `R2:` stubs (languages, branding, time zone, features) were replaced in R5 by the settings store and modules.
 - Production SSR container belongs to S2's compose (dev service is in `compose.dev.yaml`).
 
 R4 result (PR #101, D-193…D-197): `App\Pdf\Contracts\PdfRenderer::render(PdfDocument, PdfContext)`; templates in
@@ -132,9 +112,40 @@ R6 result (PR #102, `igi/optimistic-darwin-avek2a`, D-211…D-214) — APIs for 
   `origin_school_reference_id` or a local id plus the typed name (data dictionary).
 - Audit: `AuditActor::guest()` / `AuditActorType::Guest` for requests without a user; `AuditActor::key()` labels an
   actor (used by `pdf_archive.created_by`); `AuditEvent::Imported` for bulk loads.
-- Platform page `/referensi` (central hosts) is gated by the stand-in `Http\Middleware\EnsurePlatformAdmin` (404
-  until a `platform` guard signs in): R5 or the next stage swaps it for the platform middleware and permission.
+- Platform page `/referensi` (central hosts) is behind `auth:platform` (R5 replaced R6's stand-in).
 - Tooling: module `Data` classes and `Enums` are in `composer types`; `composer test:slow` (group `slow`, own CI step).
+
+R5 result (PR #104, `igi/magical-mayer-dumeod`, D-206…D-210) — for R7 onwards:
+- Guards: `web` (staff, `User`, tenant) and `platform` (`Central\Models\PlatformUser`, central); `Auth\AuthContext`
+  picks guard, password broker and passkey relying party per host (Octane-safe). `Auth\Accounts::current()` gives the
+  signed-in account of the host; `Accounts::isSupport($user)` marks a support user. Fortify and passkey package
+  routes are off; the pages are ours (`app/Auth/routes.php`: `/masuk`, two-step, passkey, forgot/reset, forced
+  password change).
+- A staff page: `Route::middleware(['auth:web', 'lang:<Page>'])` plus `can:<permission>`; the `web` group already runs
+  `account.active`, `account.password` and `account.two-factor`. A platform page: `auth:platform` on each central
+  host, named for the first central host only (`route:cache` rejects a name used twice; `tests/Feature/Routing/
+  RouteNamesTest.php`).
+- Roles: `Auth\Roles\SchoolRoles` (catalogue of D-130), `SchoolRole` enum, `RoleSynchronizer` / `spmb:roles:sync`
+  (run after a module adds permissions). Check permissions only, never role names; a module's permissions grant
+  nothing while it is switched off. `security.two_factor_required_roles` (default Super Admin) via `TwoFactorRoles`.
+- Tests: `tests/Support/StaffAccounts` (staff with roles; only Super Admin gets two-step), `SignInSession`,
+  `SupportFixtures`, `AuthProbeRoutes`; browser specs in `tests/Browser/specs` with fixtures in
+  `tests/Browser/Fixtures` (`composer test:browser`, CI job `browser`). `TestCase` calls `withoutVite()`: CI runs the
+  PHP suite without a build.
+- Support access (D-209): `Central\Support\SupportAccess` (grant, plan check, roles), signed hand-over, support
+  sessions with a "Mode bantuan" banner; audit actor `AuditActor::platformUser(..., supportSessionId)`.
+- Pages: Pengguna (`/pengguna`, Keamanan and Akses dukungan), Profil (core module `app/Modules/Profil`, routes in
+  `app/Auth/routes.php` so both hosts get them), Platform Admin accounts (`app/Central/Admins`, `/admin-platform`),
+  platform home `/` (the central `GET /` 500 of S2 is gone). A platform page adds its item to
+  `App\Central\PlatformMenu`; a school page adds a `MenuItem` in its module provider.
+- Settings wiring: branding, languages, time zone and modules come from the settings store and `ModuleManager`;
+  `App\Pdf\Contracts\EngineSettings` is `SchoolEngineSettings` (`pdf.engine.<document>`, `pdf.fallback`,
+  `plan.pdf_engines`, `platform.pdf.gotenberg_url`); `AssignRequestId` sets `X-Request-Id`.
+- Open: sessions of a deactivated account or after a new temporary password end on the next request only (no
+  session sweep); `pengguna.delete` is unused (no hard delete); the Pengguna POST routes have no throttle (Admin
+  Platform's have 20/min); `AccountActions`/`TempPassword` exist in Pengguna and AdminPlatform (one shared component
+  later); AdminPlatform, Profil and ReferensiPlatform text is Indonesian only; guide pages for Pengguna, Keamanan and
+  Profil (R20).
 
 S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R8 and the server stages:
 - Stack: `deploy/compose.yaml` (+ `compose.ops.yaml`), app image `:<sha12>` and SSR image `:ssr-<sha12>`
@@ -146,8 +157,8 @@ S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R
 - `GET /kesehatan` (central, server-only) reports central, reference, valkey, valkey_cache, storage, ssr and
   gotenberg; extend it in `app/Http/Controllers/Health/KesehatanController.php` when a stage adds a required service.
 - For the R7 prompt (D-216): install Horizon (the `horizon` container runs `queue:work` until then), add the
-  `sentry/sentry-laravel` SDK with D-198's scrubbing and `POST /errors`, and fix the central `GET /` 500 (missing
-  Vite entry in `welcome.blade.php`).
+  `sentry/sentry-laravel` SDK with D-198's scrubbing and `POST /errors`. (The central `GET /` 500 is fixed by R5's
+  platform home page.)
 - Waiting on the owner: S1 pre-flight, then `docs/deployment.md` §4 (first staging deploy with demo schools and the
   reference data (`spmb reference`) behind Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL to R2 in
   stage S4.

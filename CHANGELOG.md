@@ -6,6 +6,31 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R5 (auth and accounts, D-206…D-210): sign-in with email or username on Laravel Fortify, two-step
+  verification with recovery codes, forced change of a temporary password, passkeys (`laravel/passkeys`), forgot and
+  reset password; two guards, `web` for school staff and `platform` for Platform Admins, chosen per host by
+  `AuthContext` (guard, password broker, passkey relying party; Octane-safe). Fortify and passkey package routes are
+  off: the pages are SPMB's own.
+- Staff accounts with username, deactivation and two-step columns; the school roles of D-130 per school as
+  permissions in the module registry (`spmb:roles:sync`); Pengguna pages (list, add with a temporary password, edit,
+  deactivate, reactivate, new temporary password, switch off two-step) with the rules of D-021/D-145 in policies and
+  the plan's staff limit; Keamanan page for the roles that must use two-step verification.
+- Platform Admins on their own guard (`spmb:platform:admin`, platform passkeys); Platform Admin management at
+  `/admin-platform` (add with a one-time temporary password, edit, deactivate and reactivate, never yourself or the
+  last active admin; new temporary password; switch off another admin's two-step), all audited; platform menu.
+- Support access (D-209): a school's Super Admin switches it on until a set time within the plan; Platform Admins see
+  active grants on "Akses dukungan" and enter through a one-time signed hand-over as a hidden support user; marked
+  sessions with a "Mode bantuan" banner, re-checked on every request, audited with the Platform Admin as actor; the
+  school can end them.
+- Profil page (`/profil`, both hosts): own name and password, two-step verification (new recovery codes, switch
+  off unless required), passkeys; support sessions cannot change any of these. "Akses dukungan" in the Pengaturan
+  menu and a Profil link in the account menu.
+- `X-Request-Id` on every response (`AssignRequestId`); a valid incoming id is kept and written to the audit log.
+- PDF engine choice, fallback chain and allowed engines per school from the settings store and the plan
+  (`pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines`), Gotenberg URL from the platform setting.
+- Demo Super Admin and Platform Admin in `spmb:install --demo`.
+- Browser tests with Playwright Test (D-210): sign-in, two-step, passkey with a virtual authenticator and the support
+  hand-over against dedicated browser databases; `composer test:browser`; CI job `browser` gates publishing.
 - Server stage S2 (staging stack, D-215…D-218): production compose (`deploy/compose.yaml`) with web, horizon,
   scheduler, migrate, SSR, Gotenberg, PostgreSQL and two Valkeys (queues/sessions and an evicting cache). All
   containers are read-only with dropped capabilities, memory limits and health checks, and only web is published, on
@@ -115,6 +140,12 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- School name, short name, motto, logo, brand colour, public languages, time zone and enabled modules come from the
+  settings store and the plan instead of R3's stand-ins (R5).
+- The central home page `/` is the Platform Admin home (guests go to `/masuk`); the Referensi platform page is behind
+  the platform sign-in instead of R6's stand-in check (R5).
+- The PHP test suite runs without a Vite build (`withoutVite()` in `TestCase`); routes repeated per central host are
+  named once (`route:cache`), checked by a test (R5).
 - The `spmb-ui` skill describes the React/Inertia frontend (R3).
 - Token limits: coordinator under 200K, sub-agents under 150K (was 250k for every job); chat replies to the owner in
   short Indonesian (D-200). Octane web workers default to a fixed 4 instead of one per CPU (D-199).

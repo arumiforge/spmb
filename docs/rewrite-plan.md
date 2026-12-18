@@ -39,7 +39,7 @@ runtime versions; `composer.lock` and `pnpm-lock.yaml` hold the rest; Renovate k
 | pdfmake / html-to-pdfmake | 0.3.16 / 3.0 | MIT | browser PDF engine (D-170) |
 | pdfjs-dist | 6.5 | Apache-2.0 | viewing only |
 | Pest / Larastan / Pint / Rector | 5.4 / 3.16 / 1.33 / 2.9 | MIT | |
-| ESLint / Prettier / Vitest / Playwright | 10.17 / 3.10 / 5.1 / 1.66 | MIT, Apache-2.0 | |
+| ESLint / Prettier / Vitest / Playwright Test | 10.17 / 3.10 / 5.1 / 1.63.0 (pinned to the cloud image's Chromium, D-210) | MIT, Apache-2.0 | |
 | pgBackRest | 2.60 | MIT | WAL to R2 (D-165) |
 | Trivy / Renovate | 0.77 / 45.x | Apache-2.0 / AGPL-3.0 (CI tool only) | D-173 |
 
@@ -252,6 +252,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `messages.templates` (table) | three starter templates, off | `pesan.atur` | D-158 |
 | `mail.sender_name`, `mail.reply_to` | empty = school name, school email | `pengaturan.sekolah` | D-169 |
 | `pdf.engine.{card,attendance,proof,receipt,invoice,report}` | gotenberg | Super Admin (`sistem.pengaturan`) | D-170 |
+| `pdf.fallback` (server engines only, within `plan.pdf_engines`) | [gotenberg, mpdf] | Super Admin (`sistem.pengaturan`) | D-194 |
 | `site.ticker.{enabled,text}`, `site.popup.{enabled,title,body,image,link_url}`, `site.footer_links`, `site.qna.enabled` (items: table), `site.home_sections`, `site.seo.{title,description}` | off / defaults | `situs.kelola` | D-103…D-105, D-072 |
 | `asisten.{widget_enabled,greeting,quick_choices,picture}`; `asisten.ai_enabled` (within plan) | off | `asisten.atur`; AI: `asisten.ai` | D-110 |
 | `analytics.footer_counter` | true | `analitik.view` | D-106 |
@@ -396,7 +397,7 @@ reuses it (R20) is merged, the owner deletes the `react` branch and the old sess
 
 - **Pest unit and feature** (PHP): `tests/Unit`, `tests/Feature/<Module>`, module tests in `app/Modules/*/Tests`.
 - **Isolation (tenant leak) suite** `tests/Isolation`: runs in every CI run (§9.3).
-- **Browser**: Pest 5 browser plugin (Playwright) against a demo install with two demo schools on two hosts;
+- **Browser**: Playwright Test (`tests/Browser/specs`, D-210) against a demo install with two demo schools on two hosts;
   scenarios ported from `react`'s e2e files. A 360 px phone pass per public page (`ponsel-360`).
 - **Vitest** for components, hooks and kits; **typecheck**, ESLint, Prettier.
 - **Static**: Larastan max level, Pint, Rector (dry run in CI).
@@ -432,7 +433,7 @@ support grant gets nothing from any school route.
 GitHub Actions: `postgres:18` service (command `-c fsync=off -c synchronous_commit=off -c full_page_writes=off`,
 tmpfs), `valkey/valkey:9.2` service, PHP from `stack.env` via setup-php, Node from `stack.env`. Jobs: lint (Pint,
 Larastan, Rector dry run, ESLint, Prettier, typecheck), test (Pest parallel + isolation), test-php-next (PHP 8.6,
-`continue-on-error: true`), js (Vitest, build incl. SSR), browser (Pest browser on a built app), audit (composer
+`continue-on-error: true`), js (Vitest, build incl. SSR), browser (Playwright Test on a built app, D-210), audit (composer
 audit, pnpm audit --prod), image (build the Docker image, Trivy scan high/critical fail, push to GHCR on `main`
 only), commit policy.
 
