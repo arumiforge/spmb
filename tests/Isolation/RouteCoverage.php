@@ -102,6 +102,12 @@ final class RouteCoverage
         // R9 Langganan end
         // --
         // R9 Pembayaran (b1)
+        'GET pembayaran @central' => 'every school\'s payments for the Platform Admin (guard platform), central rows only (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran @central' => 'record a payment by hand (guard platform), through PaymentDecisions (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'GET pembayaran/{payment} @central' => 'one payment with its proofs (guard platform), central rows only (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'GET pembayaran/{payment}/bukti/{proof} @central' => 'a payment proof streamed from that school\'s own private disk (guard platform) (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran/{payment}/terima @central' => 'confirm a payment (guard platform): extends through SubscriptionChanges, then issues the receipt (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran/{payment}/tolak @central' => 'reject a payment with a reason (guard platform), the end date stays (tests/Isolation/BillingPaymentIsolationTest.php)',
         // R9 Pembayaran end
         // --
         // R9 Dokumen tagihan (b2)
@@ -194,6 +200,9 @@ final class RouteCoverage
         'POST errors' => 'tests/Isolation/MonitoringIsolationTest.php',
         // R9 Langganan (D-230): the school Super Admin's subscription page on school hosts (app/Central/Billing/School).
         // R9 Langganan sekolah (b1)
+        'GET langganan' => 'tests/Isolation/BillingPaymentIsolationTest.php',
+        'POST langganan/tagihan' => 'tests/Isolation/BillingPaymentIsolationTest.php',
+        'POST langganan/pembayaran' => 'tests/Isolation/BillingPaymentIsolationTest.php',
         // R9 Langganan sekolah end
         // --
         // R9 Dokumen sekolah (b2)
