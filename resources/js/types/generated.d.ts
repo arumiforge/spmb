@@ -263,6 +263,77 @@ declare namespace App {
                 export type SchoolStatus = 'negeri' | 'swasta';
             }
         }
+        namespace Situs {
+            namespace Data {
+                export type BerandaData = {
+                    hero: App.Modules.Situs.Data.BerandaHeroData;
+                    sections: App.Modules.Situs.Data.BerandaSectionData[];
+                    academicYear: string | null;
+                    waves: App.Modules.Situs.Data.WaveData[];
+                    keyDates: App.Modules.Situs.Data.BerandaKeyDateData[];
+                    steps: Array<
+                        'registration' | 'documents' | 'test' | 'interview' | 'announcement' | 'reregistration'
+                    >;
+                    photos: App.Modules.Situs.Data.BerandaPhotoData[];
+                    links: App.Modules.Situs.Data.WaveLinksData;
+                };
+                export type BerandaHeroData = {
+                    name: string;
+                    tagline: string | null;
+                    motto: string | null;
+                    photo: App.Modules.Situs.Data.BerandaPhotoData | null;
+                    logo: string | null;
+                };
+                export type BerandaKeyDateData = {
+                    key: 'opens' | 'closes' | 'announcement' | 'reregistration';
+                    wave: string;
+                    moment: App.Modules.Situs.Data.WaveMomentData;
+                };
+                export type BerandaPhotoData = {
+                    src: string;
+                    width: number;
+                    height: number;
+                };
+                export type BerandaSectionData = {
+                    type: 'waves' | 'dates' | 'steps' | 'photos' | 'text';
+                    title: string | null;
+                    body: string | null;
+                };
+                export type JadwalData = {
+                    academicYear: string | null;
+                    waves: App.Modules.Situs.Data.WaveData[];
+                    zone: string;
+                    links: App.Modules.Situs.Data.WaveLinksData;
+                };
+                export type WaveData = {
+                    id: number;
+                    name: string;
+                    description: string | null;
+                    state: 'upcoming' | 'open' | 'closed' | 'finished';
+                    opens: App.Modules.Situs.Data.WaveMomentData;
+                    closes: App.Modules.Situs.Data.WaveMomentData;
+                    quota: number | null;
+                    stages: App.Modules.Situs.Data.WaveStageData[];
+                };
+                export type WaveLinksData = {
+                    register: string | null;
+                    requirements: string | null;
+                    schedule: string | null;
+                };
+                export type WaveMomentData = {
+                    iso: string;
+                    date: string;
+                    time: string;
+                };
+                export type WaveStageData = {
+                    key: 'registration' | 'test' | 'announcement' | 'reregistration';
+                    start: App.Modules.Situs.Data.WaveMomentData | null;
+                    end: App.Modules.Situs.Data.WaveMomentData | null;
+                    state: 'past' | 'current' | 'upcoming' | 'unscheduled';
+                    pending: boolean;
+                };
+            }
+        }
     }
 }
 declare namespace Illuminate {
