@@ -1,0 +1,37 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react-jsx",
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "exactOptionalPropertyTypes": false,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "allowImportingTsExtensions": false,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "types": ["vite/client", "node"],
+        "paths": {
+            "@/*": ["./resources/js/*"],
+            "@modules/*": ["./app/Modules/*"]
+        }
+    },
+    "include": [
+        "resources/js/**/*.ts",
+        "resources/js/**/*.tsx",
+        "app/Modules/**/Pages/**/*.ts",
+        "app/Modules/**/Pages/**/*.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "eslint.config.js"
+    ],
+    "exclude": ["node_modules", "pro", "public", "vendor"]
+}

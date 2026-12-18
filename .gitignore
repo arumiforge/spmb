@@ -36,3 +36,7 @@ Thumbs.db
 /build/
 /coverage/
 /public/frankenphp-worker.php
+/bootstrap/ssr
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder

@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@inertiajs/core@3.12.0'
+  - '@inertiajs/react@3.12.0'
