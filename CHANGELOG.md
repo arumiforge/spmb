@@ -14,6 +14,11 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Kits from the `react` branch adapted: shadcn-based `ui` components, SPMB components (PageLayout with an "Isi
   halaman" rail, FoldingCard, SettingsSection, Stepper, Timeline), DataTable shown as cards on phones, layouts, art
   and Hugeicons icons; ESLint, Prettier and Vitest; a CI job for typecheck, lint, Vitest and the build.
+- Rewrite stage R4 (PDF service, D-193…D-197): one `PdfRenderer` with three engines — Gotenberg (Chromium), mPDF
+  and a browser engine (pdfmake on the viewer's device, downloads only) — chosen per document type with a fallback
+  chain (Gotenberg → mPDF) limited by the plan's engines; DejaVu Sans on every engine, a CSS subset and A4/F4 paper;
+  `pdf_archive` per school with SHA-256 and random file paths; sample document and pdftotext tests on all three
+  engines; Gotenberg service in `compose.dev.yaml` and CI.
 - Interview round 6 (D-203…D-205): server page for Platform Admin only, setup and provisioning checklists, neutral
   default art with school-specific art in presets, UI patterns carried over, guides/scenarios/demo data reused, no
   feature dropped; detailed coordinator prompt for stage R2 in `docs/next-session.md`.

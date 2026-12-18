@@ -1148,3 +1148,70 @@ Decision:
 - D-204 audit: the `*-hijau.webp` paintings, `hero-beranda-santri*`, the kawung/khatam patterns, the tumpal and mega
   mendung dividers and `tombol-ornamen.svg` are school-flavoured. They stay in place until R8 moves them into a school
   preset; the default pages use only the neutral `art/placeholder.svg` and token-based `art.css`.
+
+## D-193 — PDF fonts and the CSS subset (2026-12-18)
+Status: accepted (stage R4). Refines D-170.
+Decision:
+- One font family on every engine: DejaVu Sans (regular, bold, oblique, bold oblique; Bitstream Vera licence,
+  `resources/pdf/fonts/`), so the three engines produce the same text and cover Latin and basic Arabic glyphs.
+  Gotenberg receives the four TTF files with the HTML (font URLs rewritten to bare names); mPDF reads only
+  `resources/pdf/fonts` with `dejavusans` as its only font (auto script and language off); the browser engine gets
+  them as base64 in its payload (the oblique files only when the document uses italics).
+- Templates use the subset in `resources/pdf/base.css`: block layout, tables, borders, padding, font size and weight,
+  text alignment, page breaks. No flex, no grid, no web fonts, no remote images. Paper sizes A4 and F4 (215 × 330 mm),
+  portrait or landscape, margins in millimetres from `PdfOptions`.
+- mPDF ignores the `size` of `@page` (it clamped F4 landscape); the driver strips it and passes the format itself.
+- New CSS in `base.css` must be mirrored in `resources/js/pdf/render.js` (the pdfmake mapping).
+
+## D-194 — PdfRenderer API, engine resolver and fallback (2026-12-18)
+Status: accepted (stage R4). Refines D-170.
+Decision:
+- `App\Pdf\Contracts\PdfRenderer::render(PdfDocument, PdfContext = Download): PdfOutput` (bound to `PdfManager`).
+  `PdfDocument` holds the document type (`card`, `attendance`, `proof`, `receipt`, `invoice`, `report`, …), a Blade
+  view under `resources/pdf`, its data, a file name and `PdfOptions`. Contexts: Download, Bulk, Email, Archive.
+- `EngineResolver::chain()` = the engine chosen for the document type, then the fallback list (default
+  gotenberg → mpdf), without duplicates, filtered by the plan's allowed engines. The browser engine only for
+  Download; Bulk, Email and Archive always use a server engine.
+- A failing driver throws `PdfEngineFailed`; the manager logs a warning and tries the next engine; when all fail it
+  throws with the list of engines tried. Failure messages never contain document data.
+- Settings stub until R2's settings store: `App\Pdf\Settings\ConfigEngineSettings` reads `config/pdf.php`
+  (`default_engine`, `engines`, `fallback`, `allowed_engines`). R5 replaces the binding of `EngineSettings` with the
+  settings `pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines` and `platform.pdf.gotenberg_url` (env wins).
+- An empty Gotenberg URL means the engine is unavailable and the chain falls back to mPDF; cloud sessions set it
+  empty on purpose (no Gotenberg there).
+
+## D-195 — Browser engine delivery (2026-12-18)
+Status: accepted (stage R4). Refines D-170.
+Decision:
+- The browser engine returns an HTML page (`resources/pdf/browser.blade.php`, Indonesian text, noindex, no inline
+  JavaScript) carrying an escaped JSON payload: file name, page options, the rendered HTML and the fonts. The Vite
+  entry `resources/js/pdf/browser.js` builds the PDF on the viewer's device with pdfmake and html-to-pdfmake
+  (`render.js`, pure and unit-testable) and downloads it, with a "Unduh lagi" button.
+- `pdf.browser.entry` (`PDF_BROWSER_ENTRY`) names the Vite entry; it stays empty, so the engine is unavailable and
+  the chain falls back, until the frontend stage adds `resources/js/pdf/browser.js` to the Vite inputs.
+- Open: serve the page with `Cache-Control: no-store` and `X-Robots-Tag: noindex` (route stage); the payload is
+  about 1.9–3.6 MB with fonts (font URLs later); the bundle is about 870 kB (lazy loading later).
+
+## D-196 — PDF archive (2026-12-18)
+Status: accepted (stage R4). Refines D-170 and §2.7.
+Decision:
+- Tenant table `pdf_archive`: document type, optional subject (type and id), engine, SHA-256 of the bytes, path,
+  size, `created_by` (string, e.g. `user:<id>`, convention settled in R6), `created_at`. Rows are immutable (an
+  update throws).
+- `PdfArchiver::archive()` renders with the Archive context (server engines only), stores the file on the school
+  disk under `pdf-arsip/<type>/<YYYY>/<MM>/<random 40>.pdf` (no NIK/NISN or names in paths) inside a transaction and
+  deletes the file if the insert fails; `verify()` recomputes the SHA-256 from storage.
+- Open: a file can be left without a row when a caller's outer transaction rolls back (cleanup job later);
+  retention of archived files is not a setting yet.
+
+## D-197 — PDF test harness (2026-12-18)
+Status: accepted (stage R4).
+Decision:
+- PDF tests check text with `pdftotext` (poppler-utils, CI and dev only) through `tests/Feature/Pdf/Support/PdfText`.
+  An engine that is not reachable skips its tests locally; in CI `PDF_TESTS_REQUIRE_ENGINES=1` turns a skip into a
+  failure.
+- CI's test job runs a Gotenberg service (`GOTENBERG_VERSION` from `stack.env`), installs poppler-utils, and sets
+  up Node and pnpm so the browser engine is tested end to end: headless Chrome runs `render.js` with pdfmake on the
+  driver's payload, writes the PDF as base64 into the page, `--dump-dom` prints it and pdftotext checks the text.
+  `compose.dev.yaml` has the same Gotenberg service.
+- A fake driver (`FakePdfDriver::bind(failing: …)`) tests the fallback chain without engines.

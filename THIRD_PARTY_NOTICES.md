@@ -29,6 +29,8 @@ else.
 | spatie/laravel-data, spatie/laravel-typescript-transformer, spatie/typescript-transformer, spatie/php-structure-discoverer, spatie/file-system-watcher | MIT |
 | phpdocumentor/reflection-common, phpdocumentor/reflection-docblock, phpdocumentor/type-resolver, phpstan/phpdoc-parser, roave/better-reflection, doctrine/deprecations, webmozart/assert | MIT |
 | jetbrains/phpstorm-stubs | Apache-2.0 |
+| mpdf/mpdf (PDF engine, D-164, D-170) | GPL-2.0-only (the one approved exception; used unmodified, server-side only; the service is never distributed) |
+| mpdf/psr-http-message-shim, mpdf/psr-log-aware-trait, myclabs/deep-copy, setasign/fpdi, paragonie/random_compat | MIT |
 
 Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
 driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
@@ -52,6 +54,8 @@ components and never published.
 | tailwindcss, @tailwindcss/vite, @tailwindcss/oxide, tw-animate-css, prettier-plugin-tailwindcss | MIT | CSS build |
 | lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
 | typescript, eslint, typescript-eslint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
+| pdfmake, html-to-pdfmake | MIT | Browser PDF engine (D-170); bundled into the PDF page script |
+| pdfjs-dist | Apache-2.0 | PDF.js viewer (view only, D-170) |
 | other transitive build helpers | MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD, BlueOak-1.0.0 | `pnpm licenses list` |
 
 ## Server images and tools (not distributed with the product)
@@ -66,8 +70,16 @@ The application image is built in CI and pulled from GHCR (D-175); it runs on se
 | Composer 2 | MIT | Dependency install stage only |
 | PostgreSQL (`postgres` image) | PostgreSQL License | Database service |
 | Valkey (`valkey/valkey` image) | BSD-3-Clause | Cache, sessions, queues |
+| Gotenberg (`gotenberg/gotenberg` image, Chromium inside) | MIT (Chromium: BSD-3-Clause and others) | PDF engine service (D-170), reached over HTTP only |
+| poppler-utils (`pdftotext`) | GPL-2.0-or-later | CI and development test tool only (D-197); not part of SPMB |
 | Trivy, Renovate | Apache-2.0, AGPL-3.0 | CI tools only (D-173); not part of SPMB |
 | Docker Engine, Compose plugin, cloudflared | Apache-2.0 | Server runtime |
+
+## Fonts
+
+| Font | Licence | Note |
+| --- | --- | --- |
+| DejaVu Sans (`resources/pdf/fonts/`) | Bitstream Vera / DejaVu free font licence (text in `resources/pdf/fonts/LICENSE-DejaVu.txt`) | Embedded in every PDF on all three engines (D-193) |
 
 ## Commercial
 
