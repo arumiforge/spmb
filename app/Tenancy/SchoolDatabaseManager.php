@@ -27,6 +27,12 @@ final class SchoolDatabaseManager
 
     public const string PROVISIONING_CONNECTION = 'school_provisioning';
 
+    /**
+     * Every database the app creates is UTF-8 with the built-in C.UTF-8 locale (D-187), whatever the cluster
+     * default is: a SQL_ASCII database rejects non-ASCII text inside jsonb (SQLSTATE 22P05).
+     */
+    public const string CREATE_OPTIONS = "ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' TEMPLATE template0";
+
     private const string COMMENT_PREFIX = 'spmb-tenant-migrations:';
 
     private const string NAME_PATTERN = '/^[a-z0-9_]{1,63}$/';
@@ -125,7 +131,7 @@ final class SchoolDatabaseManager
 
         $this->withLock(function () use ($name): void {
             if (! $this->exists($name)) {
-                $this->maintenance()->statement(sprintf('CREATE DATABASE %s', $this->quote($name)));
+                $this->maintenance()->statement(sprintf('CREATE DATABASE %s %s', $this->quote($name), self::CREATE_OPTIONS));
             }
         });
     }
@@ -173,7 +179,7 @@ final class SchoolDatabaseManager
             }
 
             $this->drop($this->template);
-            $this->maintenance()->statement(sprintf('CREATE DATABASE %s', $this->quote($this->template)));
+            $this->maintenance()->statement(sprintf('CREATE DATABASE %s %s', $this->quote($this->template), self::CREATE_OPTIONS));
 
             try {
                 $this->usingProvisioningConnection($this->template, function (): void {

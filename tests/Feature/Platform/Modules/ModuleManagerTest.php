@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Central\Models\School;
-use App\Platform\Audit\Contracts\AuditActor;
+use App\Platform\Audit\Contracts\AuditActorResolver;
 use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\Exceptions\ModuleException;
@@ -137,7 +137,7 @@ it('switches several modules at once and reports one setting change', function (
             && $event->old === $before
             && $event->new === $after
             && $event->schoolId === $a->id
-            && $event->actor->toArray() === AuditActor::system()->toArray();
+            && $event->actor->toArray() === resolve(AuditActorResolver::class)->current()->toArray();
     });
 });
 

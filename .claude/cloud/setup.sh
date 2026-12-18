@@ -105,7 +105,7 @@ install_postgres() {
   done
   if [ ! -f "/etc/postgresql/$v/main/postgresql.conf" ]; then
     rm -rf "/etc/postgresql/$v/main" "/var/lib/postgresql/$v/main"
-    pg_createcluster "$v" main --port 5432 >/dev/null
+    pg_createcluster "$v" main --port 5432 --encoding UTF8 --locale C.UTF-8 >/dev/null
   fi
   # Throwaway test container only (D-174): no fsync, no synchronous commit, no full-page writes. NEVER on a server.
   local mem_mb; mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
@@ -140,7 +140,7 @@ create_databases() {
   # dev: central, reference, tenant template; tests: shared reference, tenant template, one central per worker
   for db in spmb_central spmb_reference spmb_template spmb_test_reference spmb_test_template $(seq -f 'spmb_test_%g' 1 "$workers"); do
     if [ "$(pg "SELECT 1 FROM pg_database WHERE datname = '$db'")" != 1 ]; then
-      su postgres -c "createdb -p 5432 -O spmb $db"
+      su postgres -c "createdb -p 5432 -O spmb -T template0 -E UTF8 --locale-provider=builtin --builtin-locale=C.UTF-8 $db"
     fi
   done
   pg "ALTER DATABASE spmb_template IS_TEMPLATE true" || true
