@@ -1,0 +1,14 @@
+{
+    "_catatan": "Branding contoh untuk tes.",
+    "settings": {
+        "name": "Sekolah Contoh",
+        "shortName": "Contoh",
+        "tagline": "Sekolah untuk tes",
+        "website": "https://sekolah.example",
+        "primaryColor": "#336699"
+    },
+    "images": {
+        "favicon": "logo.png",
+        "logo": "logo.png"
+    }
+}

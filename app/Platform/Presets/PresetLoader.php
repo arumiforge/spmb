@@ -15,26 +15,40 @@ use JsonException;
 use stdClass;
 
 /**
- * Reads and checks a preset file (D-186). A preset is named by `[a-z0-9-]+` (file
+ * Reads and checks a preset file (D-186, D-225). A preset is named by `[a-z0-9-]+` (file
  * `database/presets/<name>/preset.json`) or given as a path. Format, version 1:
  *
- *     {"version": 1, "settings": {key: value}, "modules": [keys], "document_types": [], "lists": {}, "templates": {}}
+ *     {"version": 1, "source": "clients/<dir>", "settings": {key: value}, "assets": {key: "assets/<file>"},
+ *      "modules": [keys], "academic_years": [], "classes": [], "statements": [], "waves": {"<year>": []},
+ *      "document_types": [], "form": "standard" | {}, "flows": "standard" | [], "lists": {}, "templates": {}}
  *
  * `version` and `settings` are required, the rest optional; any other top-level key fails. Settings must be school
- * settings of the catalogue (no platform, plan or secret keys) with a valid value. Modules must be known to the
- * module registry; whether a school's plan allows them is checked when the preset is applied (PresetApplier).
- * Holds no state: safe as a singleton.
+ * settings of the catalogue (no platform, plan or secret keys) with a valid value. Assets must name image settings
+ * and image files of the preset folder (PresetAssets). Modules must be known to the module registry; whether a
+ * school's plan allows them is checked when the preset is applied (PresetApplier). Table-backed sections are checked
+ * here for their top-level type only; their content is checked by the registered section appliers
+ * (PresetApplier::check). Holds no state: safe as a singleton.
  */
 final readonly class PresetLoader
 {
     public const string NAME_FORMAT = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
-    private const array KEYS = ['version', 'settings', 'modules', 'document_types', 'lists', 'templates'];
+    private const array KEYS = ['version', 'source', 'settings', 'assets', 'modules', ...Preset::SECTIONS];
+
+    /** Sections that must be a JSON array (list). */
+    private const array LIST_SECTIONS = ['academic_years', 'classes', 'statements', 'document_types'];
+
+    /** Sections that must be a JSON object. */
+    private const array OBJECT_SECTIONS = ['waves', 'lists', 'templates'];
+
+    /** `source` of a client preset: the folder under `clients/` it was built from. */
+    public const string SOURCE_FORMAT = '/^clients\/[A-Za-z0-9][A-Za-z0-9_.-]*$/';
 
     public function __construct(
         private SettingsCatalogue $catalogue,
         private SettingCaster $caster,
         private ModuleRegistry $modules,
+        private PresetAssets $assets,
     ) {}
 
     public static function directory(): string
@@ -81,25 +95,22 @@ final readonly class PresetLoader
             throw InvalidPreset::key($file, 'settings', 'must be a JSON object of setting key to value.');
         }
 
-        foreach (['lists', 'templates'] as $section) {
-            if (array_key_exists($section, $top) && ! $top[$section] instanceof stdClass) {
-                throw InvalidPreset::key($file, $section, 'must be a JSON object.');
-            }
+        if (array_key_exists('source', $top) && (! is_string($top['source']) || preg_match(self::SOURCE_FORMAT, $top['source']) !== 1)) {
+            throw InvalidPreset::key($file, 'source', 'must be "clients/<folder>".');
         }
 
-        if (array_key_exists('document_types', $top) && ! is_array($top['document_types'])) {
-            throw InvalidPreset::key($file, 'document_types', 'must be a JSON array.');
-        }
+        $settings = $this->settings($file, $top['settings']);
 
         return new Preset(
             name: $this->nameOf($preset, $path),
             file: $file,
             version: Preset::VERSION,
-            settings: $this->settings($file, $top['settings']),
+            settings: $settings,
             modules: array_key_exists('modules', $top) ? $this->moduleKeys($file, $top['modules']) : null,
-            documentTypes: array_values($this->toArray($top['document_types'] ?? [])),
-            lists: $this->named($top['lists'] ?? new stdClass),
-            templates: $this->named($top['templates'] ?? new stdClass),
+            assets: $this->assetPaths($file, $top['assets'] ?? new stdClass, dirname($path), $settings),
+            sections: $this->sections($file, $data),
+            source: isset($top['source']) && is_string($top['source']) ? $top['source'] : null,
+            directory: dirname($path),
         );
     }
 
@@ -183,6 +194,82 @@ final readonly class PresetLoader
     }
 
     /**
+     * @param  array<string, mixed>  $settings
+     * @return array<string, string>
+     *
+     * @throws InvalidPreset
+     */
+    private function assetPaths(string $file, mixed $assets, string $directory, array $settings): array
+    {
+        if (! $assets instanceof stdClass) {
+            throw InvalidPreset::key($file, 'assets', 'must be a JSON object of setting key to "assets/<file>".');
+        }
+
+        $paths = [];
+
+        foreach (get_object_vars($assets) as $key => $path) {
+            $key = (string) $key;
+
+            if (array_key_exists($key, $settings)) {
+                throw InvalidPreset::key($file, 'assets.'.$key, 'is also in "settings"; name it in one place only.');
+            }
+
+            $problem = $this->assets->problem($key, $path, $directory);
+
+            if ($problem !== null || ! is_string($path)) {
+                throw InvalidPreset::key($file, 'assets.'.$key, $problem ?? 'must be a string.');
+            }
+
+            $paths[$key] = $path;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * The table-backed sections of the file as plain PHP values, after checking their top-level type.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws InvalidPreset
+     */
+    private function sections(string $file, stdClass $data): array
+    {
+        $sections = [];
+
+        foreach (Preset::SECTIONS as $key) {
+            if (! property_exists($data, $key)) {
+                continue;
+            }
+
+            $value = $data->{$key};
+
+            $problem = match (true) {
+                in_array($key, self::LIST_SECTIONS, true) => is_array($value) ? null : 'must be a JSON array.',
+                in_array($key, self::OBJECT_SECTIONS, true) => $value instanceof stdClass ? null : 'must be a JSON object.',
+                $key === 'form' => is_string($value) || $value instanceof stdClass ? null : 'must be "standard" or a form definition object.',
+                default => is_string($value) || is_array($value) ? null : 'must be "standard" or a JSON array of flows.',
+            };
+
+            if ($problem !== null) {
+                throw InvalidPreset::key($file, $key, $problem);
+            }
+
+            if ($key === 'waves' && $value instanceof stdClass) {
+                foreach (get_object_vars($value) as $year => $waves) {
+                    if (! is_array($waves)) {
+                        throw InvalidPreset::key($file, "waves.{$year}", 'must be a JSON array of waves.');
+                    }
+                }
+            }
+
+            $sections[$key] = $this->toPlain($value);
+        }
+
+        return $sections;
+    }
+
+    /**
      * @return list<string>
      *
      * @throws InvalidPreset
@@ -221,34 +308,6 @@ final readonly class PresetLoader
         }
 
         return $value;
-    }
-
-    /**
-     * @return array<array-key, mixed>
-     */
-    private function toArray(mixed $value): array
-    {
-        $plain = $this->toPlain($value);
-
-        return is_array($plain) ? $plain : [];
-    }
-
-    /**
-     * A JSON object section (already checked to be one) as name => plain value.
-     *
-     * @return array<string, mixed>
-     */
-    private function named(mixed $section): array
-    {
-        $named = [];
-
-        if ($section instanceof stdClass) {
-            foreach (get_object_vars($section) as $name => $value) {
-                $named[(string) $name] = $this->toPlain($value);
-            }
-        }
-
-        return $named;
     }
 
     private function nameOf(string $preset, string $path): string

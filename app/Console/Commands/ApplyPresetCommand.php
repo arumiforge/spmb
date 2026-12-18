@@ -9,6 +9,7 @@ use App\Platform\Presets\Exceptions\InvalidPreset;
 use App\Platform\Presets\PresetApplier;
 use App\Platform\Presets\PresetLoader;
 use App\Platform\Presets\PresetResult;
+use App\Platform\Presets\PresetSections;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -21,7 +22,7 @@ use Illuminate\Console\Command;
 #[Description('Apply a preset (starting settings and modules) to schools')]
 final class ApplyPresetCommand extends Command
 {
-    public function handle(PresetLoader $loader, PresetApplier $applier): int
+    public function handle(PresetLoader $loader, PresetApplier $applier, PresetSections $sections): int
     {
         $name = $this->argument('preset');
         /** @var list<string> $slugs */
@@ -89,7 +90,7 @@ final class ApplyPresetCommand extends Command
 
         $this->table(['School', 'Added', 'Kept', 'Overwritten', 'Modules'], $rows);
 
-        foreach ($preset->notAppliedYet() as $section => $count) {
+        foreach ($sections->pending($preset) as $section => $count) {
             $this->warn("Not applied yet (later stages): {$section} ({$count}).");
         }
 
@@ -122,6 +123,16 @@ final class ApplyPresetCommand extends Command
         foreach (['added' => $result->added, 'kept' => $result->kept, 'overwritten' => $result->overwritten] as $label => $keys) {
             foreach ($keys as $key) {
                 $this->line("  {$label}: {$key}");
+            }
+        }
+
+        foreach ($result->copiedAssets as $file) {
+            $this->line("  copied: {$file}");
+        }
+
+        foreach ($result->sections as $section => $lines) {
+            foreach ($lines as $line) {
+                $this->line("  {$section}: {$line}");
             }
         }
 

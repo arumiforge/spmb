@@ -30,14 +30,14 @@ final readonly class SettingsCatalogue
      */
     public const array EXCLUDED = [
         'school.modules' => 'Pennant feature per module (App\Platform\Modules), limited by plan.modules',
-        'school.academic_years' => 'table academic_years (R6)',
-        'school.classes' => 'table classes (R6)',
-        'school.class_statements' => 'table of class statements, part of the classes tables (R6)',
-        'school.waves' => 'table waves (R6)',
-        'registration.form' => 'table form_definitions, versioned form builder JSON (R6)',
-        'registration.flow' => 'table flows (R6)',
+        'school.academic_years' => 'table academic_years (R8)',
+        'school.classes' => 'table classes (R8)',
+        'school.class_statements' => 'table of class statements, part of the classes tables (R8)',
+        'school.waves' => 'table waves (R8)',
+        'registration.form' => 'table form_definitions, versioned form builder JSON (R8)',
+        'registration.flow' => 'table flows (R8)',
         'registration.duplicate_scope' => 'fixed rule in code (D-045): duplicates are checked per academic year',
-        'documents.types' => 'table document_types (R6)',
+        'documents.types' => 'table document_types (R8)',
         'scores.components' => 'table score components per academic year (R8)',
         'results.outcomes' => 'lookup table of outcomes (R8)',
         'interview.lists' => 'lookup tables of occupations, education levels and income bands (R9)',
@@ -219,6 +219,10 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('school.identity.motto', SettingType::Translated, $identity, label: 'Motto sekolah'),
             $this->schoolSetting('school.identity.parent_organization_name', SettingType::String, $identity, label: 'Nama lembaga induk'),
             $this->schoolSetting('school.identity.parent_organization_logo', SettingType::String, $identity, label: 'Logo lembaga induk'),
+
+            // R8: identity texts a client's branding file carries (D-225)
+            $this->schoolSetting('school.identity.tagline', SettingType::Translated, $identity, label: 'Keterangan singkat di bawah nama sekolah'),
+            $this->schoolSetting('school.identity.website', SettingType::Url, $identity, label: 'Alamat website sekolah'),
 
             $this->schoolSetting('school.branding.brand_color', SettingType::Color, $identity, self::DEFAULT_BRAND_COLOR, label: 'Warna utama'),
             $this->schoolSetting('school.branding.logo_square', SettingType::String, $identity, label: 'Logo persegi'),
