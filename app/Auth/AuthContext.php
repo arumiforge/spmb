@@ -10,6 +10,9 @@ use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Models\User;
 use Closure;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Passkeys\Passkeys;
@@ -40,6 +43,8 @@ final class AuthContext
 
     public function handle(Request $request, Closure $next): Response
     {
+        $this->refreshResolvedGuards();
+
         if (School::current() instanceof School) {
             self::useSchool($request);
         } else {
@@ -86,6 +91,37 @@ final class AuthContext
     public static function reset(): void
     {
         self::useSchool();
+    }
+
+    /**
+     * A session guard keeps the session store it was created with, but IdentifySchool gives each school its own
+     * session store. A guard resolved before this request (a queued audit, a test, a long-lived worker) would sign in
+     * into a stale store, so resolved guards are rebuilt on the request's store; a user set on them directly (tests'
+     * actingAs) is kept. Octane forgets the guards after every request as well.
+     */
+    private function refreshResolvedGuards(): void
+    {
+        $auth = Auth::getFacadeRoot();
+
+        if (! $auth instanceof AuthManager || ! $auth->hasResolvedGuards()) {
+            return;
+        }
+
+        $users = [];
+
+        foreach ([self::SCHOOL_GUARD, self::PLATFORM_GUARD] as $name) {
+            $guard = $auth->guard($name);
+
+            if ($guard instanceof SessionGuard && $guard->getUser() instanceof Authenticatable) {
+                $users[$name] = $guard->getUser();
+            }
+        }
+
+        $auth->forgetGuards();
+
+        foreach ($users as $name => $user) {
+            $auth->guard($name)->setUser($user);
+        }
     }
 
     /**
