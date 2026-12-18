@@ -37,6 +37,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   Valkeys, SSR image, Gotenberg), `spmb` server CLI and `check-app`, `app.env` template, `GET /kesehatan`, CI stack
   test (`spmb check` green against the CI images), `docs/deployment.md`, `docs/servers.md`. The first staging deploy
   waits for S1's pre-flight and the owner's runbook steps (`docs/deployment.md` §4).
+- **Stage R6 (Referensi) done** on PR #102 (D-211…D-214): reference database (regions, SD/MI) read-only for the app,
+  `referensi:import` (91,599 regions and 177,421 schools match the manifests, about 14 s), trigram search and public
+  lookups, the school's own origin schools (`origin_schools_local`, staff page), Platform Admin reference page,
+  guest audit actor, `pdf_archive.created_by` convention.
 
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
@@ -50,6 +54,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
+| `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | done, PR #102 into `main` open |
 | `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
 | `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
 | `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
@@ -90,6 +95,15 @@ One row per open branch. Do not work on a branch claimed here by another session
     bind the table owner `spmb_app`), a read-only role for the reference database, keeping `DB_ROOT_PASSWORD` out of
     the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Stage S4: pgBackRest
     WAL to R2 (D-165).
+- From R6 (open points, D-211…D-214): R5 grants `referensi.kelola` to the school roles and replaces
+  `EnsurePlatformAdmin` (stand-in, 404 until a `platform` guard) with its platform middleware and permission; a
+  ModuleRegistry hook for central-host module routes could replace the provider's `booting` callback; the lookups'
+  404/429 JSON bodies are Laravel's English ones, so forms show their own text (old text: "Terlalu banyak pencarian.
+  Tunggu sebentar lalu coba lagi."); `SekolahWilayah.tsx` calls `/wilayah/daftar` by fixed URL and the Referensi pages
+  use local prop interfaces: switch to Wayfinder and the generated types; the database role test
+  (`ReferenceReadOnlyTest`) skips where the user cannot create roles (cloud session) and runs in CI; with
+  `SESSION_DRIVER=array` validation errors do not survive a redirect after a school switch in tests, so refusals are
+  tested over JSON 422; ReferensiPlatform text is Indonesian only (Platform Admin screen).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -122,6 +136,11 @@ One row per open branch. Do not work on a branch claimed here by another session
   `spmb` CLI + `check-app` + bash tests, `app.env` template, `/kesehatan`, CI stack test with `spmb check`,
   deployment and servers docs, `spmb-deploy` skill (D-215…D-218); PR #103; next: S1 + first staging deploy by the
   owner, R7 ∥ R8.
+- 2026-12-18 · session R6 · `igi/optimistic-darwin-avek2a` — rewrite stage R6: reference schema read-only for the
+  app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
+  schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module
+  types generation, `test:slow` (D-211…D-214; waves a1–a3, a4); PR #102; next: R5 ∥ S2 finish, then R7 ∥ R8.
+
 - 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
   modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
   (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:

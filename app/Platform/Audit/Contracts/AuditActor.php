@@ -27,6 +27,15 @@ final readonly class AuditActor
         return new self(AuditActorType::PlatformUser, $id, $name, $supportSessionId);
     }
 
+    /**
+     * A person on a public page without an account (D-213). `$id` may later name what they act on (for example an
+     * applicant's registration token holder); null for an anonymous visitor.
+     */
+    public static function guest(int|string|null $id = null, ?string $name = null): self
+    {
+        return new self(AuditActorType::Guest, $id, $name);
+    }
+
     public static function system(?string $name = null): self
     {
         return new self(AuditActorType::System, null, $name);
@@ -35,6 +44,18 @@ final readonly class AuditActor
     public static function console(?string $command = null): self
     {
         return new self(AuditActorType::Console, null, $command);
+    }
+
+    /**
+     * Short stable string for columns that store "who made it" as text, such as `pdf_archive.created_by` (D-214):
+     * `<type>` or `<type>:<id>` (or `<type>:<name>` when there is no id), e.g. `user:12`, `platform_user:3`,
+     * `guest`, `system:scheduler`, `console:referensi:import`.
+     */
+    public function key(): string
+    {
+        $suffix = $this->id ?? $this->name;
+
+        return $suffix === null || $suffix === '' ? $this->type->value : $this->type->value.':'.$suffix;
     }
 
     /**

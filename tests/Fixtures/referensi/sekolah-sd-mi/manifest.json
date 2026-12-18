@@ -1,0 +1,28 @@
+{
+    "version": "2026-01-02",
+    "description": "Test schools (fictional).",
+    "schools": 9,
+    "files": [
+        {
+            "file": "jawa-tengah.json.gz",
+            "province": "jawa-tengah",
+            "schools": 7,
+            "sd": 4,
+            "mi": 3
+        },
+        {
+            "file": "dki-jakarta.json.gz",
+            "province": "dki-jakarta",
+            "schools": 1,
+            "sd": 1,
+            "mi": 0
+        },
+        {
+            "file": "di-yogyakarta.json.gz",
+            "province": "di-yogyakarta",
+            "schools": 1,
+            "sd": 0,
+            "mi": 1
+        }
+    ]
+}

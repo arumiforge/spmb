@@ -1,6 +1,6 @@
 # Next session
 
-R1, R3 (PR #99) and R4 (PR #101) are merged; R2 (PR #100) is done and waits for the owner's merge. Start the next
+R1, R2 (PR #100), R3 (PR #99) and R4 (PR #101) are merged; R6 is done on PR #102 (waits for the owner's merge). Start the next
 three coordinator sessions **in parallel** (D-173) once PR #100 is merged: **R5** (auth and accounts), **R6**
 (Referensi) and **S2** (staging stack). Paste one block per new session; each does its own stage and stops (D-138).
 S1 (server pre-flight, read-only; D-180…D-182) can still run whenever the owner can run the server commands; S2
@@ -119,6 +119,23 @@ R2 result (PR #100, D-183…D-187) — APIs for R5, R6 and R8:
 - Open points for later stages: `docs/progress.md` (Next steps, "From R2").
 
 
+R6 result (PR #102, `igi/optimistic-darwin-avek2a`, D-211…D-214) — APIs for R7 (forms), R8 and later stages:
+- Reference data (read-only, `reference` connection): `App\Modules\Referensi\Models\{Region, ReferenceSchool,
+  ReferenceVersion}`; writes throw `ReferenceIsReadOnly`; only `php artisan referensi:import [--force]
+  [--only=wilayah|sekolah-sd-mi]` writes, through `reference_owner`. Search text: `Support\SearchName::of()`.
+- Public JSON lookups for forms (school hosts, no account, send `Accept: application/json`, show your own text for
+  404/429): `GET /sekolah-asal/cari?q=` (`referensi.sekolah-asal.cari`; national + the school's local list),
+  `GET /wilayah/daftar?induk=` and `GET /wilayah/cari?q=&tingkat=`. Server side: `Search\OriginSchoolSearch`,
+  `RegionDirectory`, `RegionSearch`, `ReferenceSchoolSearch` (reference rows only).
+- A school's own origin schools: tenant `origin_schools_local` (`Models\OriginSchoolLocal`, audited), staff page
+  `/admin/referensi/sekolah` behind `can:referensi.kelola` (R5's roles grant it). Applicant rows should keep
+  `origin_school_reference_id` or a local id plus the typed name (data dictionary).
+- Audit: `AuditActor::guest()` / `AuditActorType::Guest` for requests without a user; `AuditActor::key()` labels an
+  actor (used by `pdf_archive.created_by`); `AuditEvent::Imported` for bulk loads.
+- Platform page `/referensi` (central hosts) is gated by the stand-in `Http\Middleware\EnsurePlatformAdmin` (404
+  until a `platform` guard signs in): R5 or the next stage swaps it for the platform middleware and permission.
+- Tooling: module `Data` classes and `Enums` are in `composer types`; `composer test:slow` (group `slow`, own CI step).
+
 S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R8 and the server stages:
 - Stack: `deploy/compose.yaml` (+ `compose.ops.yaml`), app image `:<sha12>` and SSR image `:ssr-<sha12>`
   (Dockerfile target `ssr`); server CLI `deploy/server/spmb` and `check-app`; template `deploy/app.env.example`;
@@ -131,6 +148,6 @@ S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R
 - For the R7 prompt (D-216): install Horizon (the `horizon` container runs `queue:work` until then), add the
   `sentry/sentry-laravel` SDK with D-198's scrubbing and `POST /errors`, and fix the central `GET /` 500 (missing
   Vite entry in `welcome.blade.php`).
-- Waiting on the owner: S1 pre-flight, then `docs/deployment.md` §4 (first staging deploy with demo schools behind
-  Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL to R2 in
+- Waiting on the owner: S1 pre-flight, then `docs/deployment.md` §4 (first staging deploy with demo schools and the
+  reference data (`spmb reference`) behind Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL to R2 in
   stage S4.

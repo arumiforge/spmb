@@ -25,6 +25,7 @@ return RectorConfig::configure()
         RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
         RectorLaravel\Rector\ArrayDimFetch\EnvVariableToEnvHelperRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
         RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
+        RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
     ])
     ->withCache(__DIR__.'/build/rector')
     ->withPhpSets()

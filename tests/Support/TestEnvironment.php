@@ -16,7 +16,8 @@ use RuntimeException;
  *
  * Contract (prefix = env TEST_DB_PREFIX, default `spmb_test`; worker n = env TEST_TOKEN, 1 when not parallel):
  * - central DB          <prefix>_<n>            migrate:fresh once per worker process
- * - reference DB        <prefix>_reference      shared by all workers, pending migrations once per process
+ * - reference DB        <prefix>_reference      shared by all workers, pending migrations and the fixed reference set
+ *                                                (ReferenceFixtures) once per process; tests never write it
  * - tenant template     <prefix>_template       rebuilt only when the tenant migration hash changed
  * - school DBs          <prefix>_<n>_s_<slug>   cloned from the template; dropped at worker start
  * - Valkey key prefix   spmb:test:<prefix>_<n>: keys under it are deleted at worker start (SCAN + UNLINK on the
@@ -106,6 +107,7 @@ final class TestEnvironment
                 '--realpath' => true,
                 '--force' => true,
             ]);
+            ReferenceFixtures::load();
 
             $databases->ensureTemplate();
         });

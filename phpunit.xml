@@ -15,6 +15,12 @@
             <directory>tests/Isolation</directory>
         </testsuite>
     </testsuites>
+    <!-- Long tests (the full reference import) run on their own: composer test:slow, and in CI. -->
+    <groups>
+        <exclude>
+            <group>slow</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>
