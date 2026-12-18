@@ -13,21 +13,16 @@ use App\Platform\Audit\Contracts\AuditActorResolver;
 use App\Platform\Audit\Models\CentralAuditLog;
 use App\Platform\Plans\Models\Plan;
 use App\Platform\Plans\PlanLimits;
-use App\Platform\Plans\PlanPeriod;
 use Carbon\CarbonImmutable;
+use Tests\Support\BillingFixtures;
 
 /**
  * SubscriptionChanges (D-230): every change keeps a history line with reason and actor, a central audit row naming
  * the school, `schools.plan_id` equal to the subscription's plan and `schools.status` following the status.
  */
-function billingPlan(string $code = 'dasar', PlanPeriod $period = PlanPeriod::Yearly): Plan
-{
-    return Plan::query()->create(['code' => $code, 'name' => 'Paket '.ucfirst($code), 'price' => '1200000', 'period' => $period, 'active' => true]);
-}
-
 it('starts a subscription once, with a history line and the plan on the school', function (): void {
     $school = school('a', makeCurrent: false);
-    $plan = billingPlan();
+    $plan = BillingFixtures::plan();
     $changes = resolve(SubscriptionChanges::class);
     $today = CarbonImmutable::parse('2027-02-01');
 
@@ -49,7 +44,7 @@ it('moves the school status with the subscription and back on an extension', fun
     $school = school('a', makeCurrent: false);
     $changes = resolve(SubscriptionChanges::class);
     $today = CarbonImmutable::parse('2027-02-01');
-    $subscription = $changes->start($school, billingPlan(), SubscriptionStatus::Active, $today->subYear(), $today->subDays(60));
+    $subscription = $changes->start($school, BillingFixtures::plan(), SubscriptionStatus::Active, $today->subYear(), $today->subDays(60));
 
     $changes->transition($subscription, SubscriptionStatus::Grace, 'Masa berlaku habis', $today->subDays(59));
     expect($school->fresh()?->status)->toBe(SchoolStatus::Active);
@@ -90,7 +85,7 @@ it('leaves a school that is still provisioning alone', function (): void {
 
 it('reads the plan limits from the subscription', function (): void {
     $school = school('a');
-    $plan = billingPlan('besar');
+    $plan = BillingFixtures::plan('besar');
     $plan->setLimit('plan.staff_accounts', 3);
     $today = CarbonImmutable::parse('2027-02-01');
 
