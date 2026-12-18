@@ -235,6 +235,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `registration.method_question` | true | `pengaturan.pendaftaran` | D-119 |
 | `registration.duplicate_scope` | academic year | — (fixed) | D-045 |
 | `registration.applicant_session_minutes` | 30 | `pengaturan.pendaftaran` | D-034 |
+| `registration.draft_retention_hours` | 24 (1–168) | `pengaturan.pendaftaran` | D-146, D-241 |
 | `registration.turnstile` | true when keys exist | Super Admin (`sistem.pengaturan`) | F-005 |
 | `documents.types` (table) | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
 | `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin (`sistem.pengaturan`) | D-036, D-043 |
@@ -340,7 +341,7 @@ PHP: `app/Modules/<Name>/` with `Providers/<Name>ServiceProvider.php` (routes, m
 scheduled jobs, guide sections), `Http/`, `Models/`, `Data/` (laravel-data DTOs → TypeScript), `Actions/`,
 `Policies/`, `Database/Migrations/{tenant,central,reference}/`, `Lang/{id,en,ar}/`, `Guide/<peran>.md`,
 `Pages/*.tsx` (Inertia pages resolved by glob), `Tests/`. Core modules cannot be switched off: Pengaturan, Pengguna,
-Profil, Panduan, Riwayat.
+Profil, Panduan, Riwayat, Pendaftaran and Berkas (D-240).
 
 | Order | Module (UI name) | Depends on | Spec |
 | --- | --- | --- | --- |

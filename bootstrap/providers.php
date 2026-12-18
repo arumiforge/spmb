@@ -9,6 +9,8 @@ use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Server\ServerServiceProvider;
 use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
+use App\Modules\Berkas\Providers\BerkasServiceProvider;
+use App\Modules\Pendaftaran\Providers\PendaftaranServiceProvider;
 use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
@@ -17,6 +19,7 @@ use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
 use App\Platform\Modules\ModulesServiceProvider;
+use App\Platform\Security\Turnstile\TurnstileServiceProvider;
 use App\Platform\Settings\SettingsServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
@@ -45,4 +48,8 @@ return [
     MonitoringServiceProvider::class,
     ServerServiceProvider::class,
     PlatformSettingsServiceProvider::class,
+    // R11 Pendaftaran and Berkas (D-240).
+    PendaftaranServiceProvider::class,
+    BerkasServiceProvider::class,
+    TurnstileServiceProvider::class,
 ];

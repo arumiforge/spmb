@@ -218,5 +218,25 @@ final class RouteCoverage
         'GET pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'POST pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'DELETE pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        // R11 Pendaftaran and Berkas (app/Modules/{Pendaftaran,Berkas}).
+        // R11 berkas (a1)
+        'POST daftar/berkas/{documentType}' => 'tests/Isolation/BerkasIsolationTest.php',
+        'DELETE daftar/berkas/{uploadDraft}' => 'tests/Isolation/BerkasIsolationTest.php',
+        'GET daftar/berkas/{uploadDraft}/lihat' => 'tests/Isolation/BerkasIsolationTest.php',
+        'GET contoh-berkas/{documentType}' => 'tests/Isolation/BerkasIsolationTest.php',
+        // R11 pendaftaran form and drafts (a2)
+        'GET daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET en/daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET ar/daftar' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'POST daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'GET daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'PUT daftar/draf/langkah/{step}' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        'DELETE daftar/draf' => 'tests/Isolation/PendaftaranFormIsolationTest.php',
+        // R11 pendaftaran submit and finish (b2)
+        'POST daftar/kirim' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET en/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        'GET ar/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
+        // end R11
     ];
 }
