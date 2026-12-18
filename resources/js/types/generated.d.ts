@@ -100,6 +100,28 @@ declare namespace App {
                     villageCode: string | null;
                     villageName: string | null;
                 };
+                namespace Platform {
+                    export type DatasetVersionData = {
+                        dataset: string;
+                        version: string;
+                        importedAt: string | null;
+                    };
+                    export type LevelCountData = {
+                        level: string;
+                        label: string;
+                        count: number;
+                    };
+                    export type ReferenceCountsData = {
+                        regions: App.Modules.Referensi.Data.Platform.LevelCountData[];
+                        schools: App.Modules.Referensi.Data.Platform.LevelCountData[];
+                        inactiveSchools: number;
+                    };
+                    export type ReferenceSearchData = {
+                        query: string;
+                        regions: unknown[];
+                        schools: unknown[];
+                    };
+                }
             }
             namespace Enums {
                 export type RegionLevel = 1 | 2 | 3 | 4;
