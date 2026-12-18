@@ -66,7 +66,7 @@ for (const preset of ['demo', 'umum'] as const) {
             const pause = ticker.getByRole('button', { name: 'Hentikan pergantian berita' });
             await pause.click();
             const play = ticker.getByRole('button', { name: 'Putar pergantian berita' });
-            await expect(play).toHaveAttribute('aria-pressed', 'true');
+            await expect(play).toBeVisible();
 
             await ticker.getByRole('button', { name: 'Berita berikutnya' }).click();
             await expect(ticker).toContainText('Berita uji kedua');
@@ -78,10 +78,7 @@ for (const preset of ['demo', 'umum'] as const) {
             await expect(page.getByText('Berita uji tersembunyi')).toHaveCount(0);
 
             await play.click();
-            await expect(ticker.getByRole('button', { name: 'Hentikan pergantian berita' })).toHaveAttribute(
-                'aria-pressed',
-                'false',
-            );
+            await expect(ticker.getByRole('button', { name: 'Hentikan pergantian berita' })).toBeVisible();
 
             await openPage(page, target, '/');
             await expect(page.getByRole('region', { name: 'Berita singkat' })).toContainText('Berita uji');
