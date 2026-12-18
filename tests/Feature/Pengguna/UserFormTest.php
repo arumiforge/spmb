@@ -34,7 +34,7 @@ it('shows the create form with the roles the person may give', function (): void
             ->component('Pengguna/Form')
             ->where('account', null)
             ->where('canSetInterview', true)
-            ->where('roleOptions', fn ($options): bool => ! collect($options)->contains('value', SchoolRole::SuperAdmin->value)));
+            ->where('roleOptions', fn ($options): bool => collect($options)->doesntContain('value', SchoolRole::SuperAdmin->value)));
 
     school('a');
     $owner = StaffAccounts::make(SchoolRole::SuperAdmin);

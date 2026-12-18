@@ -26,13 +26,13 @@ use Inertia\Response;
  * Staff accounts of the school (`/pengguna`, D-021, D-145, D-208): list, add and change. Account actions
  * (deactivate, new password, two-step verification) are in AccountController.
  */
-final class UserController
+final readonly class UserController
 {
-    public function __construct(private readonly UserAccounts $accounts) {}
+    public function __construct(private UserAccounts $accounts) {}
 
     public function index(Request $request): Response
     {
-        $actor = self::actor($request);
+        $actor = $this->actor($request);
         Gate::authorize('viewAny', User::class);
 
         return Inertia::render('Pengguna/Index', [
@@ -52,7 +52,7 @@ final class UserController
 
     public function create(Request $request): Response
     {
-        $actor = self::actor($request);
+        $actor = $this->actor($request);
         Gate::authorize('create', User::class);
 
         return Inertia::render('Pengguna/Form', [
@@ -72,7 +72,7 @@ final class UserController
 
     public function store(SaveUserRequest $request): RedirectResponse
     {
-        $actor = self::actor($request);
+        $actor = $this->actor($request);
         Gate::authorize('create', User::class);
 
         if (! $this->accounts->canAddStaff()) {
@@ -84,7 +84,7 @@ final class UserController
         $roles = $request->roles() ?? [];
 
         foreach ($roles as $role) {
-            self::check(Gate::inspect('giveRole', [User::class, $role]), 'roles');
+            $this->check(Gate::inspect('giveRole', [User::class, $role]), 'roles');
         }
 
         $interview = $actor->can(UserPolicy::EDIT) ? ($request->interview() ?? InterviewAccess::None) : InterviewAccess::None;
@@ -99,7 +99,7 @@ final class UserController
 
     public function edit(Request $request, User $pengguna): Response
     {
-        $actor = self::actor($request);
+        $actor = $this->actor($request);
         Gate::authorize('viewAny', User::class);
 
         return Inertia::render('Pengguna/Form', [
@@ -124,7 +124,7 @@ final class UserController
         $roles = $request->roles();
 
         if ($roles !== null && $roles !== UserPolicy::roles($pengguna)) {
-            self::check(Gate::inspect('setRoles', [$pengguna, $roles]), 'roles');
+            $this->check(Gate::inspect('setRoles', [$pengguna, $roles]), 'roles');
         } else {
             $roles = null;
         }
@@ -132,7 +132,7 @@ final class UserController
         $interview = $request->interview();
 
         if ($interview instanceof InterviewAccess && $interview !== InterviewAccess::of($pengguna)) {
-            self::check(Gate::inspect('setInterviewAccess', $pengguna), 'interview');
+            $this->check(Gate::inspect('setInterviewAccess', $pengguna), 'interview');
         } else {
             $interview = null;
         }
@@ -147,14 +147,14 @@ final class UserController
     /**
      * Turns a denied policy answer into an error on the form field, so the person sees why.
      */
-    private static function check(AccessResponse $response, string $field): void
+    private function check(AccessResponse $response, string $field): void
     {
         if ($response->denied()) {
             throw ValidationException::withMessages([$field => $response->message() ?? Copy::get('policy.noPermission')]);
         }
     }
 
-    private static function actor(Request $request): User
+    private function actor(Request $request): User
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);

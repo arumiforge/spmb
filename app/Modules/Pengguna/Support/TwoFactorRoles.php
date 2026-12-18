@@ -28,7 +28,7 @@ final readonly class TwoFactorRoles
         $wanted = [SchoolRole::SuperAdmin->value => true];
 
         foreach (is_array($stored) ? $stored : [] as $entry) {
-            $role = is_string($entry) ? self::parse($entry) : null;
+            $role = is_string($entry) ? $this->parse($entry) : null;
 
             if ($role instanceof SchoolRole) {
                 $wanted[$role->value] = true;
@@ -52,7 +52,7 @@ final readonly class TwoFactorRoles
         $this->settings->set(self::SETTING, $names, $actor);
     }
 
-    private static function parse(string $entry): ?SchoolRole
+    private function parse(string $entry): ?SchoolRole
     {
         $role = SchoolRole::tryFrom($entry);
 

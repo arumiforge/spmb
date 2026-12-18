@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Platform\Plans\Models\Plan;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\SessionKey;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Staff accounts for the Pengguna tests: the current school's roles written once, then users with given roles.
@@ -49,7 +50,7 @@ final class StaffAccounts
      * store: the app's store is replaced when the school is forgotten at the end of the request (PrefixCacheTask).
      * Each request needs its own `actingAs()`, and `school()` again before touching the school's database.
      *
-     * @param  TestResponse<\Symfony\Component\HttpFoundation\Response>  $response
+     * @param  TestResponse<Response>  $response
      * @return array<string, mixed>
      */
     public static function flash(TestResponse $response): array
