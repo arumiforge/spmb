@@ -36,6 +36,9 @@ final readonly class PlatformHomeController
         $request->attributes->set(EnableSsr::ATTRIBUTE, false);
         $request->attributes->set(PublicRoute::ATTRIBUTE, false);
         Translations::share($request, 'PlatformBeranda');
+        // R9 billing overview
+        Translations::share($request, 'BillingBeranda');
+        // R9 billing overview end
 
         return Inertia::render('Platform/Beranda', [
             'title' => __('PlatformBeranda.title'),
@@ -46,6 +49,9 @@ final readonly class PlatformHomeController
             'runs' => $this->dashboard->latestRuns(),
             'failedDomains' => $this->dashboard->failedDomains(),
             'links' => $this->dashboard->links(),
+            // R9 billing overview
+            'billing' => $this->dashboard->billing(),
+            // R9 billing overview end
         ]);
     }
 }
