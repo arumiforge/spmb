@@ -73,6 +73,8 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
             new MenuItem('pengaturan-tahun-ajaran', 'Tahun ajaran', route: 'pengaturan.tahun-ajaran', permission: 'pengaturan.pendaftaran', icon: 'calendar', group: 'pengaturan', order: 13),
             new MenuItem('pengaturan-kelas', 'Kelas dan pernyataan', route: 'pengaturan.kelas', permission: 'pengaturan.pendaftaran', icon: 'list-checks', group: 'pengaturan', order: 14),
             new MenuItem('pengaturan-gelombang', 'Gelombang pendaftaran', route: 'pengaturan.gelombang', permission: 'pengaturan.pendaftaran', icon: 'calendar-days', group: 'pengaturan', order: 15),
+            new MenuItem('pengaturan-formulir', 'Formulir pendaftaran', route: 'pengaturan.formulir', permission: 'pengaturan.pendaftaran', icon: 'clipboard', group: 'pengaturan', order: 18),
+            new MenuItem('pengaturan-alur', 'Alur pendaftaran', route: 'pengaturan.alur', permission: 'pengaturan.pendaftaran', icon: 'chart-line', group: 'pengaturan', order: 19),
         ];
     }
 
