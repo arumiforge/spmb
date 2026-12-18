@@ -233,6 +233,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generated types are current
+        run: |
+          composer types
+          git diff --exit-code resources/js/types/generated.d.ts
+
       - name: Typecheck
         run: pnpm run typecheck
 

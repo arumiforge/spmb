@@ -93,7 +93,7 @@ export default function ErrorPage() {
             <div className="flex max-w-md flex-col items-center gap-4 text-center">
                 <Icon name={icon} className="size-16 text-primary" />
                 <p className="text-sm font-medium text-muted-foreground tabular-nums">
-                    {t.or('App.errorCode', 'Kode {0}', [status])}
+                    {t.or('Error.code', 'Kode {0}', [status])}
                 </p>
                 <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
                 <p className="text-muted-foreground">{line(t, status, 'text')}</p>
@@ -103,25 +103,25 @@ export default function ErrorPage() {
                             <Icon name="home-01" />
                             {staff
                                 ? t.or('App.backDashboard', 'Kembali ke Dasbor')
-                                : t.or('App.backHome', 'Kembali ke Beranda')}
+                                : t.or('Error.backHome', 'Kembali ke Beranda')}
                         </a>
                     </Button>
                     {next === 'reload' ? (
                         <Button variant="outline" onClick={() => window.location.reload()}>
                             <Icon name="refresh" />
-                            {t.or('App.reload', 'Muat ulang')}
+                            {t.or('Error.reload', 'Muat ulang')}
                         </Button>
                     ) : (
                         <Button variant="outline" onClick={() => window.history.back()}>
                             <Icon name="arrow-left-01-round" flipRtl />
-                            {t.or('App.back', 'Kembali')}
+                            {t.or('Error.back', 'Kembali')}
                         </Button>
                     )}
                     {urls.guide && (
                         <Button variant="outline" asChild>
                             <a href={urls.guide}>
                                 <Icon name="book-open-01" />
-                                {t.or('App.readGuide', 'Baca Panduan')}
+                                {t.or('Error.readGuide', 'Baca Panduan')}
                             </a>
                         </Button>
                     )}

@@ -72,6 +72,9 @@
             "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
             "@php vendor/bin/rector process --dry-run --no-progress-bar"
         ],
+        "types": [
+            "@php artisan typescript:transform"
+        ],
         "fix": [
             "@php vendor/bin/rector process --no-progress-bar",
             "@php vendor/bin/pint"

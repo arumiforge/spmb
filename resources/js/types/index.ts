@@ -1,53 +1,19 @@
 /**
  * Shared props sent with every Inertia page (the Laravel HandleInertiaRequests middleware).
- * Written by hand: keep this file in step with the middleware's share().
+ * The server-side shapes come from the laravel-data classes in app/Http/Data, generated into
+ * types/generated.d.ts by `composer types`; the aliases below keep the short names pages use.
  */
-export interface AuthUser {
-    id: number;
-    name: string;
-    username: string;
-    roles: string[];
-}
+export type AuthUser = App.Http.Data.AuthUserData;
 
-export interface MenuItem {
-    label: string;
-    url: string;
-    icon?: string;
-    active: boolean;
-}
+export type MenuItem = App.Http.Data.MenuItemData;
 
-export interface MenuGroup {
-    label: string;
-    items: MenuItem[];
-}
+export type MenuGroup = App.Http.Data.MenuGroupData;
 
-export interface School {
-    name: string;
-    shortName: string;
-    tagline: string;
-    logo: string | null;
-    primaryColor: string;
-}
+export type School = App.Http.Data.SchoolData;
 
-export interface Language {
-    code: 'id' | 'en' | 'ar';
-    name: string;
-    label: string;
-    dir: 'ltr' | 'rtl';
-    /** The current page in this language. */
-    url: string;
-}
+export type Language = App.Http.Data.LanguageData;
 
-export interface Urls {
-    home: string;
-    dashboard: string;
-    profile: string;
-    password: string;
-    login: string;
-    logout: string;
-    /** The guide (`/panduan`), linked from error pages and help buttons. */
-    guide: string;
-}
+export type Urls = App.Http.Data.UrlsData;
 
 /** One breadcrumb; the last one (no url) is the current page. Admin pages pass `breadcrumbs` as a page prop. */
 export interface Breadcrumb {
@@ -73,18 +39,9 @@ export interface Translations {
     [key: string]: string | Translations;
 }
 
-export interface SharedProps {
-    auth: { user: AuthUser | null };
-    can: string[];
-    menu: MenuGroup[];
-    school: School;
-    errors: Record<string, string>;
-    locale: 'id' | 'en' | 'ar';
-    dir: 'ltr' | 'rtl';
-    languages: Language[];
-    urls: Urls;
+export interface SharedProps extends Omit<App.Http.Data.SharedPropsData, 't'> {
+    /** Typed loosely on the server (`Record<string, unknown>`); the nested shape is narrowed here. */
     t: Translations;
-    features: string[];
     [key: string]: unknown;
 }
 

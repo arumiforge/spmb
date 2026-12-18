@@ -34,12 +34,16 @@ describe('Error page', () => {
         expect(screen.getByRole('link', { name: 'Kembali ke Dasbor' })).toHaveAttribute('href', '/demo/dasbor');
     });
 
-    it('uses the Error and App language lines when the server sends them', async () => {
+    it('uses the Error language lines when the server sends them', async () => {
         await show(404, {
             locale: 'en',
             t: {
-                Error: { 404: { title: 'Page not found', text: 'Check the address.' } },
-                App: { readGuide: 'Read the guide', backHome: 'Back to home', errorCode: 'Code {0}' },
+                Error: {
+                    404: { title: 'Page not found', text: 'Check the address.' },
+                    readGuide: 'Read the guide',
+                    backHome: 'Back to home',
+                    code: 'Code {0}',
+                },
             },
         });
 
