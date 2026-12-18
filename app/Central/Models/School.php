@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Central\Models;
 
+use App\Central\Schools\Provisioning\Models\ProvisioningRun;
 use App\Enums\SchoolStatus;
+use App\Platform\Plans\Models\Plan;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Connection;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Multitenancy\Models\Tenant;
 
 /**
@@ -23,9 +27,12 @@ use Spatie\Multitenancy\Models\Tenant;
  * @property string $name
  * @property SchoolStatus $status
  * @property string $database_name
+ * @property string|null $plan_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, Domain> $domains
+ * @property-read Plan|null $plan
+ * @property-read ProvisioningRun|null $provisioningRun
  */
 #[Connection('central')]
 #[Fillable(['slug', 'name', 'status', 'database_name'])]
@@ -52,6 +59,24 @@ class School extends Tenant
     public function domains(): HasMany
     {
         return $this->hasMany(Domain::class);
+    }
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    /**
+     * The latest provisioning run (D-219).
+     *
+     * @return HasOne<ProvisioningRun, $this>
+     */
+    public function provisioningRun(): HasOne
+    {
+        return $this->hasOne(ProvisioningRun::class)->latestOfMany();
     }
 
     public function getDatabaseName(): string

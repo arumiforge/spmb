@@ -40,6 +40,16 @@ final class RouteCoverage
         'POST sekolah/{school}/domain/{domain}/hubungkan @central' => 'connect a domain through Cloudflare (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
         'POST sekolah/{school}/domain/{domain}/utama @central' => 'make a domain primary (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
         'DELETE sekolah/{school}/domain/{domain} @central' => 'remove a non-primary domain (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        // R7 Sekolah
+        'GET sekolah @central' => 'schools list (guard platform): central rows only, no counts from school databases (tests/Isolation/SekolahIsolationTest.php)',
+        'GET sekolah/baru @central' => 'provisioning wizard (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah @central' => 'start provisioning a school (guard platform), central connection plus the new school\'s own database (tests/Isolation/SekolahIsolationTest.php)',
+        'GET sekolah/{school} @central' => 'school page with checklist and provisioning log (guard platform), no children data (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/provisioning/ulangi @central' => 'retry provisioning from the failed step (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/provisioning/kata-sandi @central' => 'one-time reveal of the Super Admin\'s temporary password, only to the Platform Admin who started the run (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/tangguhkan @central' => 'suspend a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/aktifkan @central' => 'reactivate a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/arsipkan @central' => 'archive a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
