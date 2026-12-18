@@ -31,6 +31,11 @@ else.
 | jetbrains/phpstorm-stubs | Apache-2.0 |
 | mpdf/mpdf (PDF engine, D-164, D-170) | GPL-2.0-only (the one approved exception; used unmodified, server-side only; the service is never distributed) |
 | mpdf/psr-http-message-shim, mpdf/psr-log-aware-trait, myclabs/deep-copy, setasign/fpdi, paragonie/random_compat | MIT |
+| laravel/fortify, laravel/passkeys (sign-in, two-step verification, passkeys; D-206) | MIT |
+| spatie/laravel-permission (school roles and permissions, D-167) | MIT |
+| pragmarx/google2fa, paragonie/constant_time_encoding, web-auth/webauthn-lib, web-auth/cose-lib, spomky-labs/cbor-php, spomky-labs/pki-framework, spomky-labs/aes-key-wrap | MIT |
+| symfony/property-access, symfony/property-info, symfony/serializer, symfony/type-info (WebAuthn library dependencies) | MIT |
+| bacon/bacon-qr-code, dasprid/enum (QR code for two-step verification setup) | BSD-2-Clause |
 
 Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
 driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
@@ -54,6 +59,7 @@ components and never published.
 | tailwindcss, @tailwindcss/vite, @tailwindcss/oxide, tw-animate-css, prettier-plugin-tailwindcss | MIT | CSS build |
 | lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
 | typescript, eslint, typescript-eslint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
+| @playwright/test, playwright, playwright-core (fsevents optional, MIT) | Apache-2.0 | Development only: browser tests (D-210) |
 | pdfmake, html-to-pdfmake | MIT | Browser PDF engine (D-170); bundled into the PDF page script |
 | pdfjs-dist | Apache-2.0 | PDF.js viewer (view only, D-170) |
 | other transitive build helpers | MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD, BlueOak-1.0.0 | `pnpm licenses list` |

@@ -9,8 +9,9 @@ use App\Pdf\Engine;
 use Illuminate\Contracts\Config\Repository;
 
 /**
- * Stub source of the engine settings until R2's settings store lands (D-194): reads config/pdf.php. Unknown engine
- * names are ignored.
+ * Engine settings from config/pdf.php (D-194): the platform defaults used outside a school (central host, console
+ * without a school) and by App\Pdf\Settings\SchoolEngineSettings where no setting applies. Unknown engine names
+ * are ignored.
  */
 final readonly class ConfigEngineSettings implements EngineSettings
 {
@@ -31,6 +32,13 @@ final readonly class ConfigEngineSettings implements EngineSettings
     public function allowedEngines(): array
     {
         return $this->engines('pdf.allowed_engines');
+    }
+
+    public function gotenbergUrl(): string
+    {
+        $url = $this->config->get('pdf.gotenberg.url');
+
+        return is_string($url) ? trim($url) : '';
     }
 
     /**

@@ -69,6 +69,9 @@ final readonly class SettingsCatalogue
     /** PDF engines (D-170). */
     public const array PDF_ENGINES = ['gotenberg', 'mpdf', 'browser'];
 
+    /** Engines that render on the server, in the default fallback order (`pdf.fallback`, D-194). */
+    public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
+
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
 
@@ -279,6 +282,8 @@ final readonly class SettingsCatalogue
             $definitions[] = $this->schoolSetting('pdf.engine.'.$document, SettingType::Choice, self::SUPER_ADMIN, 'gotenberg', choices: self::PDF_ENGINES, label: 'Mesin PDF '.$documentLabels[$document]);
         }
 
+        $definitions[] = $this->schoolSetting('pdf.fallback', SettingType::List, self::SUPER_ADMIN, self::PDF_SERVER_ENGINES, choices: self::PDF_SERVER_ENGINES, label: 'Mesin PDF cadangan');
+
         return [
             ...$definitions,
             ...$this->site(),
@@ -291,7 +296,7 @@ final readonly class SettingsCatalogue
 
             $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'analitik.view', true, label: 'Penghitung pengunjung di kaki halaman'),
 
-            $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['Super Admin'], label: 'Peran yang wajib verifikasi dua langkah'),
+            $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['super-admin'], label: 'Peran yang wajib verifikasi dua langkah'),
             $this->schoolSetting('support.access.enabled', SettingType::Boolean, 'sistem.keamanan', false, label: 'Akses bantuan tim Arumi Studios'),
             $this->schoolSetting('support.access.until', SettingType::DateTime, 'sistem.keamanan', label: 'Akses bantuan berlaku sampai'),
         ];

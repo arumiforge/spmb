@@ -45,8 +45,9 @@ it('keeps the settings cache per school', function (): void {
     resolve(SchoolSettings::class)->get('school.identity.short_name');
     $cachedA = Cache::get(DatabaseSchoolSettings::CACHE_KEY);
 
+    // Making a school current reads its settings (time zone), so B's own empty rows are cached, never A's.
     school('b');
-    expect(Cache::get(DatabaseSchoolSettings::CACHE_KEY))->toBeNull();
+    expect(Cache::get(DatabaseSchoolSettings::CACHE_KEY))->toBe([]);
     resolve(SchoolSettings::class)->get('school.identity.short_name');
     expect(Cache::get(DatabaseSchoolSettings::CACHE_KEY))->toBe([]);
 

@@ -11,8 +11,8 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 it('shows each school its own name, language and shared props', function (): void {
     $this->withoutVite();
-    school('a', makeCurrent: false);
-    school('b', makeCurrent: false);
+    schoolSetting('a', 'school.languages', ['id', 'ar']);
+    schoolSetting('b', 'school.languages', ['id', 'en']);
 
     $visits = [
         ['a', '/', 'id', 'Sekolah A'],

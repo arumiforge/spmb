@@ -206,7 +206,9 @@ it('writes an audit row for each change and never deletes', function (): void {
     $this->post(ORIGIN_BASE.'/'.$school->id.'/aktifkan');
 
     school('a');
-    $events = AuditLog::query()->where('auditable_id', (string) $school->id)->orderBy('id')->pluck('event');
+    $events = AuditLog::query()
+        ->where('auditable_type', $school->getMorphClass())
+        ->where('auditable_id', (string) $school->id)->orderBy('id')->pluck('event');
 
     expect($events->map(fn (AuditEvent $event): string => $event->value)->all())
         ->toBe([AuditEvent::Created->value, AuditEvent::Updated->value, AuditEvent::Updated->value, AuditEvent::Updated->value])

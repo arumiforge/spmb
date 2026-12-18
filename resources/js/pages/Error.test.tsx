@@ -29,7 +29,19 @@ describe('Error page', () => {
     });
 
     it('sends signed-in staff back to the dashboard', async () => {
-        await show(403, { auth: { user: { id: 1, name: 'Ani', username: 'ani', roles: ['Panitia'] } } });
+        await show(403, {
+            auth: {
+                user: {
+                    id: 1,
+                    name: 'Ani',
+                    username: 'ani',
+                    email: 'ani@contoh.test',
+                    isSupport: false,
+                    isPlatform: false,
+                    roles: ['Panitia'],
+                },
+            },
+        });
 
         expect(screen.getByRole('link', { name: 'Kembali ke Dasbor' })).toHaveAttribute('href', '/demo/dasbor');
     });

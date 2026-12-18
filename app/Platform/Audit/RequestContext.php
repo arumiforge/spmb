@@ -9,9 +9,10 @@ use Illuminate\Support\Str;
 
 /**
  * Request id, IP address and user agent of the current request (D-184). Bound scoped, so Octane and queue workers
- * start every request and job with a fresh instance. Filled from the routed request (RouteMatched); queued jobs take
- * over the request id of the request that dispatched them. The id comes from an `X-Request-Id` header when it is a
- * plain token, else a new UUID.
+ * start every request and job with a fresh instance. Filled once per request by the first global middleware
+ * (App\Http\Middleware\AssignRequestId); queued jobs take over the request id of the request that dispatched them.
+ * The id comes from an `X-Request-Id` header when it is a plain token, else a new UUID. The IP address and user agent
+ * are read from the request when asked, after the proxy headers are trusted (TrustProxies runs later).
  */
 final class RequestContext
 {
@@ -19,9 +20,7 @@ final class RequestContext
 
     private ?string $requestId = null;
 
-    private ?string $ipAddress = null;
-
-    private ?string $userAgent = null;
+    private ?Request $request = null;
 
     private bool $http = false;
 
@@ -29,9 +28,7 @@ final class RequestContext
     {
         $this->http = true;
         $this->requestId = $this->validId($request->header(self::HEADER)) ?? (string) Str::uuid7();
-        $this->ipAddress = $request->ip();
-        $userAgent = $request->userAgent();
-        $this->userAgent = $userAgent === null || $userAgent === '' ? null : Str::limit($userAgent, 1000, '');
+        $this->request = $request;
     }
 
     public function requestId(): string
@@ -57,16 +54,18 @@ final class RequestContext
 
     public function ipAddress(): ?string
     {
-        return $this->ipAddress;
+        return $this->request?->ip();
     }
 
     public function userAgent(): ?string
     {
-        return $this->userAgent;
+        $userAgent = $this->request?->userAgent();
+
+        return $userAgent === null || $userAgent === '' ? null : Str::limit($userAgent, 1000, '');
     }
 
     /**
-     * Whether a routed HTTP request is being handled in this scope.
+     * Whether an HTTP request is being handled in this scope.
      */
     public function isHttp(): bool
     {

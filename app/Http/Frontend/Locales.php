@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Frontend;
 
+use App\Central\Models\School;
+use App\Platform\Plans\PlanLimitKey;
+use App\Platform\Plans\PlanLimits;
+use App\Platform\Settings\Contracts\SchoolSettings;
+
 /**
  * The languages of the public pages (D-109): Indonesian (default, no URL prefix), English (`/en`) and Arabic
  * (`/ar`, right to left). Staff screens stay Indonesian.
@@ -30,14 +35,32 @@ final class Locales
     }
 
     /**
-     * Whether the current school offers this language on its public pages. Indonesian is always on.
-     *
-     * R2: read the school's language setting (rewrite plan §5) once the settings repository exists; until then
-     * every known language is on.
+     * Whether the current school offers this language on its public pages: Indonesian always; another language
+     * when it is in the school setting `school.languages` and the school's plan allows it (`plan.languages`).
+     * Without a school (central host) every known language is on. Read per call from the scoped settings store and
+     * plan limits, so no school's choice outlives its request (Octane).
      */
     public static function isEnabled(string $code): bool
     {
-        return $code === self::DEFAULT || self::isKnown($code);
+        if ($code === self::DEFAULT) {
+            return true;
+        }
+
+        if (! self::isKnown($code)) {
+            return false;
+        }
+
+        $school = School::current();
+
+        if (! $school instanceof School) {
+            return true;
+        }
+
+        $languages = resolve(SchoolSettings::class)->get('school.languages');
+
+        return is_array($languages)
+            && in_array($code, $languages, true)
+            && resolve(PlanLimits::class)->allows(PlanLimitKey::Languages, $code, $school);
     }
 
     /**

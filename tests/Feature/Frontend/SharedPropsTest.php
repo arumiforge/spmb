@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Central\Models\School;
 use App\Http\Data\SharedPropsData;
+use App\Platform\Modules\ModuleManager;
+use App\Platform\Modules\ModuleRegistry;
+use App\Platform\Settings\SettingsCatalogue;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -20,8 +24,12 @@ it('shares exactly the props of SharedPropsData, so the TypeScript contract hold
     expect(array_diff($expected, array_keys($props)))->toBe([]);
 });
 
-it('shares the school, no user yet, and urls from named routes', function (): void {
-    school('a', makeCurrent: false);
+it('shares the school, no user for a visitor, and urls from named routes', function (): void {
+    school('a');
+    $features = resolve(ModuleManager::class)->enabled();
+    School::forgetCurrent();
+
+    expect($features)->toContain(...ModuleRegistry::CORE);
 
     $this->get('http://a.test/')
         ->assertOk()
@@ -31,17 +39,53 @@ it('shares the school, no user yet, and urls from named routes', function (): vo
             ->where('auth.user', null)
             ->where('can', [])
             ->where('menu', [])
-            ->where('features', [])
+            ->where('features', $features)
             ->where('school.name', 'Sekolah A')
             ->where('school.shortName', 'Sekolah A')
             ->where('school.logo', null)
-            ->where('school.primaryColor', '#2563EB')
+            ->where('school.tagline', '')
+            ->where('school.primaryColor', SettingsCatalogue::DEFAULT_BRAND_COLOR)
             ->where('urls.home', '/')
             ->where('urls.guide', '/panduan')
-            ->where('urls.login', '#')
-            ->where('urls.logout', '#')
+            ->where('urls.login', '/masuk')
+            ->where('urls.logout', '/keluar')
             ->etc());
 });
+
+it('shares the school\'s identity and branding settings', function (): void {
+    schoolSetting('a', 'school.identity.name', 'Sekolah Contoh Satu');
+    schoolSetting('a', 'school.identity.short_name', 'Contoh Satu');
+    schoolSetting('a', 'school.identity.motto', ['id' => 'Belajar dengan gembira', 'en' => 'Learning with joy']);
+    schoolSetting('a', 'school.branding.logo_square', '/aset/logo.webp');
+    schoolSetting('a', 'school.branding.brand_color', '#005C2F');
+    schoolSetting('a', 'school.languages', ['id', 'en']);
+
+    $this->get('http://a.test/')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('school.name', 'Sekolah Contoh Satu')
+            ->where('school.shortName', 'Contoh Satu')
+            ->where('school.tagline', 'Belajar dengan gembira')
+            ->where('school.logo', '/aset/logo.webp')
+            ->where('school.primaryColor', '#005c2f')
+            ->etc());
+
+    $this->get('http://a.test/en')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('school.tagline', 'Learning with joy')->etc());
+});
+
+it('passes on only http(s) and root-relative logo URLs', function (string $stored, ?string $shared): void {
+    schoolSetting('a', 'school.branding.logo_square', $stored);
+
+    $this->get('http://a.test/')->assertInertia(fn (Assert $page): Assert => $page->where('school.logo', $shared)->etc());
+})->with([
+    'root-relative' => ['/aset/logo.png', '/aset/logo.png'],
+    'https' => ['https://cdn.example.test/logo.png', 'https://cdn.example.test/logo.png'],
+    'script' => ['javascript:alert(1)', null],
+    'protocol-relative' => ['//evil.example.test/logo.png', null],
+    'bare path' => ['logo.png', null],
+]);
 
 it('shares only the translation groups of the page', function (): void {
     school('a', makeCurrent: false);

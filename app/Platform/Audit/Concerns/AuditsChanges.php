@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @phpstan-require-extends Model
  */
-trait AuditsChanges // @phpstan-ignore trait.unused (only test models use it until R3 adds the first audited school model)
+trait AuditsChanges
 {
     public static function bootAuditsChanges(): void
     {

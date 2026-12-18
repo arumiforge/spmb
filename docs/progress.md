@@ -17,7 +17,7 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 merged (PR #101); R2 done on PR #100.
+- **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 (PR #101), R2 (PR #100), R6 (PR #102) and S2 (PR #103) merged.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
   cancelled payments, equipment and reports come back as R21–R23.
@@ -42,6 +42,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   lookups, the school's own origin schools (`origin_schools_local`, staff page), Platform Admin reference page,
   guest audit actor, `pdf_archive.created_by` convention.
 
+- **Stage R5 (auth and accounts) done** on PR #104 (D-206…D-210): Fortify sign-in with email or username,
+  two-step verification, forced password change, passkeys; guards `web` (staff) and `platform` (Platform Admins)
+  per host; D-130 roles per school; Pengguna, Profil and Platform Admin pages; support access with a signed
+  hand-over; settings-store wiring of R3's stubs and the PDF engine settings; `X-Request-Id`; Playwright browser
+  tests and CI job `browser`.
+
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
 - **Interview round 6 (2026-12-18)**: reuse of the previous system settled (D-203…D-205): every old idea is rebuilt;
@@ -53,12 +59,13 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
-| `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | done, PR #102 into `main` open |
-| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
+| `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | done, PR #104 into `main` open |
+| `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | merged (PR #98) |
+| `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | merged (PR #102) |
+| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | merged (PR #100) |
 | `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
 | `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
-| `igi/dazzling-albattani-uebmia` | session S2 | Server stage S2: staging stack (Dockerfile, compose, `spmb` CLI, `app.env`, check-app, monitoring) | done, PR #103 into `main` open |
+| `igi/dazzling-albattani-uebmia` | session S2 | Server stage S2: staging stack (Dockerfile, compose, `spmb` CLI, `app.env`, check-app, monitoring) | merged (PR #103) |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -66,20 +73,18 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Owner: merge PR #100 (R2). R3 and R4 are merged.
-3. Then **R5 ∥ R6 ∥ S2** as three parallel sessions per `docs/next-session.md` (S1 whenever the owner can run the
-   server commands), and on through `docs/rewrite-plan.md` §13.
+2. Owner: merge PR #104 (R5). R1–R4, R6 and S2 are merged.
+3. Then **R7 ∥ R8** as two parallel sessions per `docs/next-session.md` (S1 and the first staging deploy whenever the
+   owner can run the server commands), and on through `docs/rewrite-plan.md` §13.
 
-- From R2 (open points, D-184…D-187): R5 makes `PlatformUser` implement `ProvidesAuditActor` and binds
-  `App\Pdf\Contracts\EngineSettings` to `SchoolSettings`/`PlanLimits`; R3 adds an `X-Request-Id` middleware (the audit
-  resolver reads it); R6 decides an `AuditActorType::Guest` (now `system('guest')`); rename `ContohIntiModule`'s key
+- From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
+  actor are done in R5/R6): rename `ContohIntiModule`'s key
   when the real `riwayat` module arrives; an `envOnly` flag on `SettingDefinition` if more env-only keys appear;
   mass/raw queries are not audited (review checklist); raw `Feature::active` skips the plan cap (use `ModuleManager`);
   presets: no default on `school:create`, no secrets, `fake` driver only for demo; data dictionary open points 4–12
   (`docs/data-dictionary.md`) go to their stages.
 - From R4 (open points, D-195/D-196): add `resources/js/pdf/browser.js` to the Vite inputs and give
-  `PDF_BROWSER_ENTRY` its default (frontend); R5 binds `App\Pdf\Contracts\EngineSettings` to the settings store
-  (`pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines`, `platform.pdf.gotenberg_url`); the browser page route
+  `PDF_BROWSER_ENTRY` its default (frontend); (the `EngineSettings` binding is done in R5); the browser page route
   sends `no-store` and `X-Robots-Tag: noindex`; `pdf_archive.created_by` convention in R6; cleanup of archive files
   left by a rolled-back outer transaction and an archive retention setting later; browser payload (fonts as URLs)
   and bundle size (lazy load). New CSS in `resources/pdf/base.css` must be mirrored in `resources/js/pdf/render.js`.
@@ -89,21 +94,24 @@ One row per open branch. Do not work on a branch claimed here by another session
     `check-app` in `check.sh`. Monitoring registrations follow §7.
   - Next app stage that may edit `app/` (proposed R7, D-216): install Horizon (the container falls back to
     `queue:work` until then), the `sentry/sentry-laravel` SDK with D-198's scrubbing, and `POST /errors`.
-  - Frontend/app: the central `GET /` returns 500 in the image (`welcome.blade.php` asks Vite for
-    `resources/css/app.css`, which is not in the manifest).
+  - The central `GET /` 500 in the image is fixed by R5's platform home page.
   - Before a school goes live: an owner role for migrations next to the runtime role (append-only `REVOKE`s do not
     bind the table owner `spmb_app`), a read-only role for the reference database, keeping `DB_ROOT_PASSWORD` out of
     the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Stage S4: pgBackRest
     WAL to R2 (D-165).
-- From R6 (open points, D-211…D-214): R5 grants `referensi.kelola` to the school roles and replaces
-  `EnsurePlatformAdmin` (stand-in, 404 until a `platform` guard) with its platform middleware and permission; a
-  ModuleRegistry hook for central-host module routes could replace the provider's `booting` callback; the lookups'
+- From R6 (open points, D-211…D-214; `referensi.kelola` in the roles and `auth:platform` on `/referensi` are done
+  in R5): a ModuleRegistry hook for central-host module routes could replace the provider's `booting` callback; the lookups'
   404/429 JSON bodies are Laravel's English ones, so forms show their own text (old text: "Terlalu banyak pencarian.
   Tunggu sebentar lalu coba lagi."); `SekolahWilayah.tsx` calls `/wilayah/daftar` by fixed URL and the Referensi pages
   use local prop interfaces: switch to Wayfinder and the generated types; the database role test
   (`ReferenceReadOnlyTest`) skips where the user cannot create roles (cloud session) and runs in CI; with
   `SESSION_DRIVER=array` validation errors do not survive a redirect after a school switch in tests, so refusals are
   tested over JSON 422; ReferensiPlatform text is Indonesian only (Platform Admin screen).
+- From R5 (open points, D-206…D-210): sessions of a deactivated account or after a new temporary password end on
+  the next request only (no session sweep); `pengguna.delete` is unused (no hard delete); the Pengguna POST routes
+  have no throttle (Admin Platform's have 20/min); `AccountActions`/`TempPassword` are duplicated in Pengguna and
+  AdminPlatform (one shared component later); AdminPlatform, Profil and ReferensiPlatform text is Indonesian only;
+  guide pages for Pengguna, Keamanan and Profil (R20); the browser tests run on PHP's built-in server, not Octane.
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -126,12 +134,15 @@ One row per open branch. Do not work on a branch claimed here by another session
 - **Legal (D-164)**: UU PDP documents are handled by the owner with a lawyer outside the repository.
 - Codex art: `ai/` is in `main` since R1 (copied from `react`); new briefs go there. PR #83 (art into `react`) is the
   owner's to merge or close.
-- Open from R3: `R2:` stubs (enabled languages, branding, timezone, features) wait for R2's settings; the production
-  SSR container is in S2's compose (D-217).
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-18 · session R5 · `igi/magical-mayer-dumeod` — rewrite stage R5: Fortify sign-in (email or username),
+  two-step with recovery codes, forced password change, passkeys, `web`/`platform` guards per host, D-130 roles per
+  school, Pengguna, Profil and Platform Admin pages, support access with signed hand-over, settings wiring of R3's
+  stubs and PDF engines, `X-Request-Id`, Playwright browser tests (D-206…D-210; waves 1–3); R7 ∥ R8 prompts;
+  PR #104; next: R7 ∥ R8.
 - 2026-12-18 · session S2 · `igi/dazzling-albattani-uebmia` — server stage S2: production compose, SSR image,
   `spmb` CLI + `check-app` + bash tests, `app.env` template, `/kesehatan`, CI stack test with `spmb check`,
   deployment and servers docs, `spmb-deploy` skill (D-215…D-218); PR #103; next: S1 + first staging deploy by the

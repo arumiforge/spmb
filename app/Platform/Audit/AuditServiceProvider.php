@@ -14,13 +14,13 @@ use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Queue;
-use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Wiring of the platform audit component (D-184): the actor resolver and request context (scoped, Octane-safe), the
- * actor carried by queued jobs, the request context of routed requests and the settings listener. Callbacks resolve
+ * actor carried by queued jobs and the settings listener. The request context is filled by the AssignRequestId
+ * middleware. Callbacks resolve
  * through app() so Octane's per-request application is used.
  */
 final class AuditServiceProvider extends ServiceProvider
@@ -35,10 +35,6 @@ final class AuditServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(SettingChanged::class, RecordSettingChange::class);
-
-        Event::listen(RouteMatched::class, static function (RouteMatched $event): void {
-            resolve(RequestContext::class)->capture($event->request);
-        });
 
         Event::listen(CommandStarting::class, static function (CommandStarting $event): void {
             resolve(ActorResolver::class)->commandStarted($event->command);

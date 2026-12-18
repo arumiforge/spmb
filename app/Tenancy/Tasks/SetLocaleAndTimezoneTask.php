@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tenancy\Tasks;
 
+use App\Platform\Settings\Contracts\SchoolSettings;
+use App\Platform\Settings\SettingsCatalogue;
 use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Tasks\SwitchTenantTask;
 
@@ -13,8 +15,11 @@ use Spatie\Multitenancy\Tasks\SwitchTenantTask;
  * middleware may then switch to English or Arabic for one request (D-109). Forgetting the school restores the
  * platform values captured when the task was built, so no school's language or zone outlives its request (Octane).
  *
- * R2: read the school's default language and time zone from the school settings (rewrite plan §5) once the
- * settings repository exists; until then every school uses Indonesian and Asia/Jakarta.
+ * The school's zone is the setting `school.timezone` (WIB, WITA or WIT). spatie runs switch tasks before the school
+ * is bound as current, and the settings store reads the current school, so makeCurrent() applies the defaults and
+ * applySchoolSettings() then applies the setting once the school is current (MadeTenantCurrentEvent, wired in
+ * App\Providers\TenancyServiceProvider). A school's default language is always Indonesian (D-109); its other
+ * languages (`school.languages`) only apply to the prefixed public pages (App\Http\Frontend\Locales).
  */
 final readonly class SetLocaleAndTimezoneTask implements SwitchTenantTask
 {
@@ -44,6 +49,18 @@ final readonly class SetLocaleAndTimezoneTask implements SwitchTenantTask
     {
         app()->setLocale(self::SCHOOL_LOCALE);
         config([self::DISPLAY_TIMEZONE_KEY => self::DEFAULT_DISPLAY_TIMEZONE]);
+    }
+
+    /**
+     * Applies the current school's display zone from its settings. Called right after a school became current.
+     */
+    public static function applySchoolSettings(SchoolSettings $settings): void
+    {
+        $timezone = $settings->get('school.timezone');
+
+        config([self::DISPLAY_TIMEZONE_KEY => is_string($timezone) && in_array($timezone, SettingsCatalogue::TIMEZONES, true)
+            ? $timezone
+            : self::DEFAULT_DISPLAY_TIMEZONE]);
     }
 
     public function forgetCurrent(): void

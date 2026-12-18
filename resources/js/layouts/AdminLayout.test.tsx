@@ -7,10 +7,12 @@ import { sharedProps } from '@/components/admin/test-props';
 import AdminLayout from './AdminLayout';
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
+const post = vi.hoisted(() => vi.fn());
 
 vi.mock('@inertiajs/react', () => ({
     usePage: () => ({ props: page.props, flash: {} }),
     Head: () => null,
+    router: { post },
 }));
 
 function setWidth(width: number) {
@@ -98,11 +100,14 @@ describe('AdminLayout', () => {
         expect(within(sheet).getByRole('link', { name: 'Pendaftar' })).toBeInTheDocument();
     });
 
-    it('has an account menu with sign-out as a normal link', async () => {
+    it('has an account menu that signs out with a POST', async () => {
         render(<AdminLayout>isi</AdminLayout>);
 
         await userEvent.click(screen.getByRole('button', { name: /Menu akun/ }));
-        expect(await screen.findByRole('menuitem', { name: 'Keluar' })).toHaveAttribute('href', '/keluar');
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Keluar' }));
+        expect(post).toHaveBeenCalledWith('/keluar');
+
+        await userEvent.click(screen.getByRole('button', { name: /Menu akun/ }));
         expect(screen.getByRole('menuitem', { name: 'Ganti kata sandi' })).toHaveAttribute(
             'href',
             '/profil/kata-sandi',

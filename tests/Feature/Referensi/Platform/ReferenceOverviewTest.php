@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Central\Models\PlatformUser;
 use App\Models\User;
 use App\Modules\Referensi\Http\Controllers\Platform\ReferenceOverviewController;
 use App\Modules\Referensi\Models\ReferenceVersion;
@@ -11,8 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * Platform Admin page of the reference database (GET /referensi on the central hosts) against the shared reference
- * fixtures (tests/Support/ReferenceFixtures.php). The `platform` guard arrives with R5: until then the tests set up
- * a temporary one, and EnsurePlatformAdmin answers 404 without it.
+ * fixtures (tests/Support/ReferenceFixtures.php). Platform Admins only (`auth:platform`, D-206).
  */
 const PLATFORM_REFERENSI = 'http://localhost/referensi';
 
@@ -22,20 +22,14 @@ beforeEach(function (): void {
 
 function actAsPlatformAdmin(): void
 {
-    config(['auth.guards.platform' => ['driver' => 'session', 'provider' => 'users']]);
-
-    test()->actingAs((new User)->forceFill(['id' => 1, 'name' => 'Admin Platform Contoh']), 'platform');
+    test()->actingAs(PlatformUser::factory()->twoFactor()->create(['name' => 'Admin Platform Contoh']), 'platform');
 }
 
-it('is hidden without the platform guard, from guests and from a staff session', function (): void {
-    config(['auth.guards.platform' => null]);
-    $this->get(PLATFORM_REFERENSI)->assertNotFound();
-
-    config(['auth.guards.platform' => ['driver' => 'session', 'provider' => 'users']]);
-    $this->get(PLATFORM_REFERENSI)->assertNotFound();
+it('sends guests and a staff session to the platform sign-in', function (): void {
+    $this->get(PLATFORM_REFERENSI)->assertRedirect('http://localhost/masuk');
 
     $this->actingAs((new User)->forceFill(['id' => 2, 'name' => 'Staf Contoh']));
-    $this->get(PLATFORM_REFERENSI)->assertNotFound();
+    $this->get(PLATFORM_REFERENSI)->assertRedirect('http://localhost/masuk');
 });
 
 it('shows the dataset versions, the counts per level and how to update', function (): void {

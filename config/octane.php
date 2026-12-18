@@ -145,8 +145,9 @@ return [
     ],
 
     'flush' => [
-        // Per-school services (settings repository, permission cache, Pennant manager, translator, Inertia shared
-        // props) are added in stage R2 (docs/rewrite-plan.md §2.3).
+        // Nothing to list: the per-school services (settings stores, plan limits, module manager, request context,
+        // audit actor) are bound `scoped`, which Octane resets after every request, and the school switch tasks
+        // reset Pennant, the translator locale and the display time zone (docs/rewrite-plan.md §2.3).
     ],
 
     /*

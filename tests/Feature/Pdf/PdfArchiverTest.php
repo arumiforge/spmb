@@ -9,6 +9,10 @@ use App\Pdf\Exceptions\PdfEngineFailed;
 use App\Pdf\Samples\SampleDocument;
 use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Audit\Contracts\AuditActorResolver;
+use App\Platform\Plans\Models\Plan;
+use App\Platform\Plans\PlanLimitKey;
+use App\Platform\Plans\PlanPeriod;
+use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Tenancy\Models\IsolationProbe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -102,7 +106,7 @@ it('detects a tampered or missing file', function (): void {
 
 it('never uses the browser engine, even when the school chose it', function (): void {
     school('a');
-    config(['pdf.engines.proof' => 'browser']);
+    resolve(SchoolSettings::class)->set('pdf.engine.proof', 'browser');
     $fakes = FakePdfDriver::bind();
 
     $archive = resolve(PdfArchiver::class)->archive(SampleDocument::make(type: 'proof'));
@@ -124,8 +128,10 @@ it('records the fallback engine that rendered the proof', function (): void {
 
 it('stores nothing when no server engine can render', function (): void {
     Log::spy();
-    school('a');
-    config(['pdf.allowed_engines' => ['gotenberg', 'browser']]);
+    $school = school('a');
+    $plan = Plan::query()->create(['code' => 'uji', 'name' => 'Paket Uji', 'price' => 0, 'period' => PlanPeriod::AcademicYear]);
+    $plan->setLimit(PlanLimitKey::PdfEngines, ['gotenberg', 'browser']);
+    $school->forceFill(['plan_id' => $plan->id])->save();
     FakePdfDriver::bind(failing: [Engine::Gotenberg]);
 
     expect(fn () => resolve(PdfArchiver::class)->archive(SampleDocument::make(type: 'proof')))

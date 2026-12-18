@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Auth\AuthServiceProvider;
+use App\Central\Admins\AdminsServiceProvider;
+use App\Central\Support\SupportServiceProvider;
+use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
+use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
@@ -17,5 +22,10 @@ return [
     SettingsServiceProvider::class,
     ModulesServiceProvider::class,
     PdfServiceProvider::class,
+    AuthServiceProvider::class,
+    PenggunaServiceProvider::class,
+    ProfilServiceProvider::class,
+    SupportServiceProvider::class,
     ReferensiServiceProvider::class,
+    AdminsServiceProvider::class,
 ];

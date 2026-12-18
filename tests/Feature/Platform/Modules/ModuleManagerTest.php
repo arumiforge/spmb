@@ -154,13 +154,13 @@ it('hides menus and guide sections of modules that are off', function (): void {
     school('a');
     $keys = static fn (array $items): array => fakeOrCoreKeys($items);
 
-    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-rahasia', 'riwayat'])
-        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-umum']);
+    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'contoh-satu', 'pengguna', 'contoh-satu-rahasia', 'keamanan', 'riwayat'])
+        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'profil', 'contoh-satu', 'pengguna', 'contoh-satu-umum', 'keamanan']);
 
     modules()->disable('contoh-satu');
 
-    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'riwayat'])
-        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua']);
+    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'pengguna', 'keamanan', 'riwayat'])
+        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'profil', 'pengguna', 'keamanan']);
 });
 
 it('filters menus by permission and guide sections by role', function (): void {
@@ -169,8 +169,8 @@ it('filters menus by permission and guide sections by role', function (): void {
 
     expect($keys(modules()->menu(userWith([]))))->toBe(['contoh-dua', 'contoh-satu', 'riwayat'])
         ->and($keys(modules()->menu(userWith(['perlengkapan.view']))))->toContain('contoh-satu-rahasia')
-        ->and($keys(modules()->guideSections('panitia')))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-umum'])
-        ->and($keys(modules()->guideSections('bendahara')))->toBe(['contoh-dua', 'contoh-satu-umum']);
+        ->and($keys(modules()->guideSections('panitia')))->toBe(['contoh-dua', 'profil', 'contoh-satu', 'contoh-satu-umum'])
+        ->and($keys(modules()->guideSections('bendahara')))->toBe(['contoh-dua', 'profil', 'contoh-satu-umum']);
 });
 
 it('answers 404 on a module route when the module is off', function (): void {
@@ -201,8 +201,9 @@ it('runs scheduled module work only for schools where the module is on', functio
 });
 
 /**
- * Keys of the menu items or guide sections of the fake modules and the core ones: real modules a stage adds are
- * left out so these cases keep testing the registry, not today's module list.
+ * Keys of the menu items or guide sections of the fake modules and the core ones (named after the module, plus the
+ * Pengguna module's `keamanan` entry): real modules a stage adds are left out so these cases keep testing the
+ * registry, not today's module list.
  *
  * @param  list<MenuItem|GuideSection>  $items
  * @return list<string>
@@ -213,6 +214,6 @@ function fakeOrCoreKeys(array $items): array
 
     return array_values(array_filter(
         $keys,
-        static fn (string $key): bool => str_starts_with($key, 'contoh-') || in_array($key, ModuleRegistry::CORE, true),
+        static fn (string $key): bool => str_starts_with($key, 'contoh-') || in_array($key, [...ModuleRegistry::CORE, 'keamanan'], true),
     ));
 }

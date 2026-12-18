@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Auth\Roles\SchoolRole;
+use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use App\Console\Commands\InstallCommand;
+use App\Models\User;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Tenancy\SchoolDatabaseManager;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\Support\TestEnvironment;
 
 it('installs into an empty central database and can run again', function (): void {
@@ -47,7 +51,16 @@ it('installs into an empty central database and can run again', function (): voi
 
             expect($demo->execute(static fn (): mixed => resolve(SchoolSettings::class)->get('school.identity.short_name')))
                 ->toBe('Sekolah Demo');
+
+            $admin = $demo->execute(static fn (): ?User => User::query()->where('username', InstallCommand::DEMO_ADMIN_USERNAME)->first());
+
+            expect($admin)->toBeInstanceOf(User::class)
+                ->and(Hash::check(InstallCommand::DEMO_PASSWORD, (string) $admin?->password))->toBeTrue()
+                ->and($demo->execute(static fn (): bool => (bool) $admin?->hasRole(SchoolRole::SuperAdmin->value)))->toBeTrue()
+                ->and($demo->execute(static fn (): int => User::query()->count()))->toBe(1);
         }
+
+        expect(PlatformUser::query()->where('username', InstallCommand::DEMO_PLATFORM_USERNAME)->count())->toBe(1);
     } finally {
         School::forgetCurrent();
         config(['database.connections.central.database' => $original]);

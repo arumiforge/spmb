@@ -7,9 +7,10 @@ namespace App\Pdf\Contracts;
 use App\Pdf\Engine;
 
 /**
- * Where the engine choice comes from: the settings `pdf.engine.<document>` (school), `pdf.fallback` (school) and
- * `plan.pdf_engines` (plan), docs/rewrite-plan.md §5. Until R2's settings store lands, ConfigEngineSettings reads
- * config/pdf.php; R2/R5 bind a settings-backed implementation.
+ * Where the engine choice comes from: the settings `pdf.engine.<document>` (school), `pdf.fallback` (school),
+ * `plan.pdf_engines` (plan) and `platform.pdf.gotenberg_url` (platform), docs/rewrite-plan.md §5, D-194. Bound to
+ * App\Pdf\Settings\SchoolEngineSettings; App\Pdf\Settings\ConfigEngineSettings (config/pdf.php) answers outside a
+ * school.
  */
 interface EngineSettings
 {
@@ -21,4 +22,7 @@ interface EngineSettings
 
     /** @return list<Engine> engines the school's plan allows */
     public function allowedEngines(): array;
+
+    /** Base URL of Gotenberg; an empty string means the engine is unavailable. */
+    public function gotenbergUrl(): string;
 }
