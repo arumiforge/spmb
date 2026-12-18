@@ -12,4 +12,8 @@ return [
         'guide' => 'Guide',
         'register' => 'Register',
     ],
+    'popup' => [
+        'title' => 'Announcement',
+        'open' => 'Read more',
+    ],
 ];
