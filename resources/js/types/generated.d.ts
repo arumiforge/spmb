@@ -74,6 +74,18 @@ declare namespace App {
                     statusLabel: string;
                     isCurrent: boolean;
                 };
+                export type ChecklistData = {
+                    items: App.Modules.Pengaturan.Data.ChecklistItemData[];
+                    done: number;
+                    total: number;
+                };
+                export type ChecklistItemData = {
+                    key: string;
+                    label: string;
+                    hint: string;
+                    done: boolean;
+                    url: string | null;
+                };
                 export type ClassStatementData = {
                     id: number;
                     classTypeId: number | null;

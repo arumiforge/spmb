@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Pengaturan\Providers;
 
+use App\Modules\Pengaturan\Checklist\PengaturanItems;
+use App\Modules\Pengaturan\Checklist\SetupChecklist;
 use App\Modules\Pengaturan\Http\Controllers\AsetMerekController;
 use App\Modules\Pengaturan\Presets\AcademicYearsSection;
 use App\Modules\Pengaturan\Presets\ClassesSection;
@@ -110,5 +112,8 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
         foreach ([AcademicYearsSection::class, ClassesSection::class, StatementsSection::class, WavesSection::class, DocumentTypesSection::class, FormSection::class, FlowsSection::class] as $section) {
             $sections->register($this->app->make($section));
         }
+
+        // Setup checklist on the school dashboard (D-227).
+        PengaturanItems::register($this->app->make(SetupChecklist::class));
     }
 }
