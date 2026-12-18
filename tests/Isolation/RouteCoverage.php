@@ -218,5 +218,7 @@ final class RouteCoverage
         'GET pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'POST pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'DELETE pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        // R11 Pendaftaran and Berkas (app/Modules/{Pendaftaran,Berkas}).
+        // end R11
     ];
 }

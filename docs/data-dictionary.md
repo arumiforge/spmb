@@ -571,7 +571,7 @@ New tables use `jsonb` `{id,en,ar}` for translated text (D-187).
 | `form_definitions` (T) | built (R8, D-228) | `id` bigserial; `version` smallint unique; `status` text (CHECK: draft, published, archived; default draft; partial unique indexes allow one `draft` row and one `published` row); `definition` jsonb (steps → sections → fields, see `App\Modules\Pengaturan\Forms\FormDefinitionValidator`); `published_at` timestamptz null; `published_by` bigint null → users, SET NULL; `created_at`, `updated_at` timestamptz. Audited; publishing archives the previous version, discarding deletes the draft row |
 | `flows` (T) | built (R8, D-228) | `id` bigserial; `key` varchar(40) unique (`applicant`); `definition` jsonb `{stages: [{key, enabled, options}]}` checked by `App\Modules\Pengaturan\Forms\StandardFlow`; `created_at`, `updated_at` timestamptz. Audited |
 
-### C.3 Registration core — R8 settings tables built, R11 applicant tables planned
+### C.3 Registration core — R8 settings tables built, R11 applicant tables built
 
 The R8 settings tables (`academic_years`, `class_types`, `class_statements`, `registration_waves` and `document_types`
 in C.4) refuse a delete while another row still points at them: the delete is first tried for real inside a savepoint
@@ -635,7 +635,7 @@ No soft delete: a year that has waves cannot be deleted (archive it instead); th
 
 Status (not open yet, open, closed, finished) is derived, not stored (`RegistrationWave::status()`): closed while the wave is switched off or full, finished after the later of `announcement_at` and `reregistration_ends_at`.
 
-#### `registration_counters` — planned (R11)
+#### `registration_counters` — built (R11)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -646,7 +646,26 @@ Status (not open yet, open, closed, finished) is derived, not stored (`Registrat
 Read and incremented with `SELECT … FOR UPDATE` inside the transaction that issues the number (D-031); not a
 PostgreSQL sequence (a sequence would lose numbers on rolled-back registrations).
 
-#### `students` (S) — planned (R11), master identity
+#### `registration_drafts` (T) — built (R11, D-241)
+
+A public form being filled. The random draft token lives only in the applicant's session; the row keeps its sha256.
+Not audited (nothing is registered yet); rows past `expires_at` are deleted with their uploads by the clean-up command.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | |
+| token_hash | varchar(64) | no | | sha256 of the draft token; unique; hidden |
+| academic_year_id | bigint | no | | → academic_years, RESTRICT |
+| wave_id | bigint | yes | | → registration_waves, SET NULL |
+| class_type_id | bigint | yes | | → class_types, SET NULL; the chosen class |
+| form_definition_id | bigint | yes | | → form_definitions, SET NULL; the form version being filled |
+| method | text | yes | | CHECK: mandiri, dibantu |
+| locale | varchar(2) | no | `id` | id, en, ar |
+| current_step | varchar(40) | yes | | key of the last step reached |
+| data | text | yes | | answers per step as **encrypted** JSON (holds NIK); hidden |
+| expires_at | timestamptz | no | | index |
+
+#### `students` (S) — built (R11, D-240), master identity
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -673,7 +692,13 @@ PostgreSQL sequence (a sequence would lose numbers on rolled-back registrations)
 | phone | text | yes | | the child's own number |
 | achievements | text | yes | | D-120 |
 
-#### `guardians` (T) — planned (R11)
+Encrypted columns use Laravel's `encrypted` cast (APP_KEY). Each `*_bidx` is `App\Support\Security\BlindIndex::for()`:
+the first 32 hex characters of HMAC-SHA256 over the digits only, keyed per school with HMAC-SHA256(school uuid,
+`BLIND_INDEX_KEY`), so the same NIK gives different indexes in different schools. The model fills `name_key`
+(`BlindIndex::normalisedName()`: ASCII, lower case, apostrophes dropped, other signs to spaces) and the blind indexes on
+every save. The audit log shows the encrypted and blind-index columns only as "diubah".
+
+#### `guardians` (T) — built (R11, D-240)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -691,7 +716,7 @@ PostgreSQL sequence (a sequence would lose numbers on rolled-back registrations)
 
 No occupation, education or income here (D-126: `interview_guardians`).
 
-#### `registrations` (S) — planned (R11)
+#### `registrations` (S) — built (R11, D-240)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -703,6 +728,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 | initial_wave_number | smallint | no | | frozen at issue |
 | class_type_id | bigint | no | | → class_types, RESTRICT; current class |
 | initial_class_code | smallint | no | | frozen at issue |
+| form_definition_id | bigint | yes | | → form_definitions, SET NULL; the published form version the answers follow (D-240) |
 | method | text | no | `mandiri` | CHECK: mandiri, dibantu (information only, D-119) |
 | channel | text | no | `public` | CHECK: public, admin (backup form) |
 | origin_school_reference_id | bigint | yes | | `schools_reference.id`; no FK (other database), the app checks it (§6.4) |
@@ -715,6 +741,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 | contact_phone_owner | text | no | | CHECK: father, mother, guardian, other (D-120) |
 | alt_phone | text | yes | | D-120 |
 | contact_email | text | yes | | |
+| custom_fields | jsonb | no | `{}` | answers to the school's own form fields, keyed by field key (D-240); never NIK, NISN, KK or income |
 | status | text | no | `registered` | CHECK: registered, verified, cancelled |
 | document_status | text | no | `incomplete` | CHECK: incomplete, pending, to_follow, complete |
 | test_status | text | no | `unscheduled` | CHECK: unscheduled, scheduled, present, absent, finished |
@@ -725,7 +752,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 | administration_status | text | no | `belum_lengkap` | CHECK: belum_lengkap, lengkap, ditutup |
 | interview_status | text | no | `belum` | CHECK: belum, dalam_proses, selesai, pengecualian_disetujui |
 | possible_duplicate | boolean | no | false | |
-| access_token_hash | varchar(64) | yes | | sha256 of the private link token (D-008) |
+| access_token_hash | varchar(64) | yes | | sha256 of the private link token (D-008, D-241); unique; hidden from arrays and audited only as "diubah"; `App\Modules\Pendaftaran\Access\ApplicantAccessToken` issues (replacing the old one) and finds |
 | notes | text | yes | | staff only |
 | created_by | bigint | yes | | → users, SET NULL; staff on the backup form |
 | registered_at | timestamptz | no | | decides the wave (server time) |
@@ -733,7 +760,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 Indexes: (academic_year_id, status), (academic_year_id, wave_id), (academic_year_id, class_type_id), (contact_phone).
 The area statuses are kept in step by the services that own each area; `registration_history` records every change.
 
-#### `registration_history` (C, append-only) — planned (R11)
+#### `registration_history` (C, append-only) — built (R11)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -746,7 +773,7 @@ The area statuses are kept in step by the services that own each area; `registra
 
 Index: (registration_id, created_at).
 
-#### `consent_records` (C, append-only) — planned (R11), D-116, never deleted
+#### `consent_records` (C, append-only) — built (R11), D-116, never deleted
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -786,7 +813,7 @@ Index: (registration_id, created_at).
 | sort_order | smallint | no | 0 | |
 | is_active | boolean | no | true | |
 
-#### `student_documents` (T) — planned (R11)
+#### `student_documents` (T) — built (R11)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -803,7 +830,7 @@ Index: (registration_id, created_at).
 | verified_at | timestamptz | yes | | |
 | note | text | yes | | reason shown to the applicant when rejected |
 
-#### `student_document_versions` (C, append-only) — planned (R11)
+#### `student_document_versions` (C, append-only) — built (R11)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -816,18 +843,21 @@ Index: (registration_id, created_at).
 | sha256 | varchar(64) | no | | |
 | uploaded_by | bigint | yes | | → users, SET NULL; NULL = applicant |
 
-#### `upload_drafts` (C) — planned (R11)
+#### `upload_drafts` (C) — built (R11, D-241, D-244)
 
-Rows are deleted by the draft clean-up command, so the table is not append-only.
+Files uploaded while the form is still a draft, one per document type. Rows go with their draft (CASCADE); the
+clean-up command deletes the files, so the table is not append-only. Moved into `student_document_versions` at
+submit.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| draft_token | varchar(64) | no | | sha256 of the form's draft token; index |
+| registration_draft_id | bigint | no | | → registration_drafts, CASCADE; unique with document_type_id |
 | document_type_id | bigint | no | | → document_types, CASCADE |
-| file_path, original_name, mime | text | no | | as above |
+| file_path, original_name, mime | text | no | | as above; path under `drafts/<draft id>/` on the private school disk |
 | size_bytes | bigint | no | | |
-| expires_at | timestamptz | no | | +24 h; the clean-up command deletes file and row |
+| sha256 | varchar(64) | no | | |
+| created_at | timestamptz | no | now() | |
 
 ### C.5 Card — planned (R12)
 
