@@ -48,6 +48,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
 | `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
 | `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
+| `igi/dazzling-albattani-uebmia` | session S2 | Server stage S2: staging stack (Dockerfile, compose, `spmb` CLI, `app.env`, check-app, monitoring) | in progress |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
