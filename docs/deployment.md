@@ -145,7 +145,7 @@ Run as root: `sudo /opt/apps/spmb/spmb <command> <env> ...`; `<env>` is `staging
 
 | Command | What it does | Refuses when |
 | --- | --- | --- |
-| `init <env>` | creates `<env>/app.env` from `src/deploy/app.env.example` (mode 600), replaces every `CHANGE_ME` with `openssl rand -hex 32`, fills an empty `APP_KEY`, sets `SPMB_ENV` and `APP_ENV`; prints `NEXT:` steps. Safe to run again: existing values stay | the template is missing (`src` is not a checkout) |
+| `init <env>` | creates `<env>/app.env` from `src/deploy/app.env.example` (mode 600), replaces every `CHANGE_ME` with `openssl rand -hex 32`, fills an empty `APP_KEY`, sets `SPMB_ENV` and `APP_ENV`; a new file also gets `SENTRY_ENVIRONMENT=<env>` (and an empty `SPMB_DEMO_SCHOOLS` on production); prints `NEXT:` steps. Safe to run again: existing values stay, keys new in the template are appended | the template is missing (`src` is not a checkout) |
 | `deploy <env> <tag>` | fetches `src`, extracts `releases/<tag>`, pulls `web` and `ssr`, on production takes a `pre-deploy` backup (not on the very first deploy), starts postgres and both Valkeys, runs `migrate`, starts everything with `up --wait`, probes `/up`, swaps `current`, records `SPMB_TAG` and `previous-tag`, prunes old releases and old SPMB image tags (never a global prune) | the tag is not 12 hex characters; `app.env` is missing, still has `CHANGE_ME` or has no `SPMB_PORT`; the commit is not in `src`; another deploy, rollback or restore is running. Failed migrations stop it with the running release unchanged; a failed start or probe brings the previous release back |
 | `rollback <env>` | deploys `previous-tag` again, **without migrations** and without a backup | no previous tag recorded |
 | `demo <env>` | creates the missing schools of `SPMB_DEMO_SCHOOLS` with `spmb:school:create <slug> <name> --domain=<host> --preset=demo`; existing slugs are skipped | env is not `staging`; list empty; invalid slug or host; nothing deployed yet |
@@ -153,7 +153,7 @@ Run as root: `sudo /opt/apps/spmb/spmb <command> <env> ...`; `<env>` is `staging
 | `restore <env> <stamp> [--yes]` | without `--yes`: prints the plan and changes nothing. With `--yes`: stops web, horizon and scheduler, restores roles, drops and restores each database, replaces the storage volume, starts everything and runs `check`. `app.env` is never restored | stamp unknown or ambiguous; run incomplete or made for the other env; no dump in it |
 | `check <env>` | read-only: `app.env` mode, release vs `SPMB_TAG`, every service running and healthy, `/up`, each `/kesehatan` check, the PORTS line, free disk (Docker root and `/opt/apps/spmb`), backup age, image. Prints `[ok]`, `[--]` (warning) and `[!!]` (problem) lines and `NEXT:` steps; exit 0 when fine | never |
 | `status <env>` | deployed and previous tag, `docker compose ps -a` | nothing deployed |
-| `logs <env> [service] [--since 10m] [-f]` | `docker compose logs --tail 200` plus the given arguments | nothing deployed |
+| `logs <env> [service] [--since 10m] [-f]` | `docker compose logs --tail 200` (or `SPMB_LOG_TAIL`) plus the given arguments; a `--tail` you give replaces the default | nothing deployed |
 | `artisan <env> <args...>` | `php artisan` in the running `web` container | nothing deployed |
 | `compose <env> <args...>` | raw `docker compose` for this environment | nothing deployed |
 | `help` | usage | |
@@ -288,10 +288,9 @@ S6. Nothing goes live before those stages.
 
 - Server `sigrak-1`, path `/opt/apps/spmb/production`, PORTS line `<port> spmb-production portalspmb.com`. The
   server may already be logged in to `ghcr.io` (guide §7 step 2).
-- `sudo /opt/apps/spmb/spmb init production` sets `SPMB_ENV` and `APP_ENV` to `production`; set by hand
-  `APP_URL=https://portalspmb.com`, `CENTRAL_DOMAINS=portalspmb.com,localhost,127.0.0.1`, real mail settings,
-  `SENTRY_ENVIRONMENT=production`, and delete the `SPMB_DEMO_SCHOOLS` line (staging only; `demo` refuses on
-  production anyway).
+- `sudo /opt/apps/spmb/spmb init production` sets `SPMB_ENV`, `APP_ENV` and `SENTRY_ENVIRONMENT` to `production`
+  and empties `SPMB_DEMO_SCHOOLS` (staging only; `demo` refuses on production anyway); set by hand
+  `APP_URL=https://portalspmb.com`, `CENTRAL_DOMAINS=portalspmb.com,localhost,127.0.0.1` and real mail settings.
 - No demo schools. Schools are created from their preset (S6).
 - Every `deploy` takes a `pre-deploy` backup first (automatic; not on the first deploy, not on `rollback`).
 - Daily backup from cron: the file `/etc/cron.d/spmb-backup` holds this line (a quiet time that does not overlap
@@ -345,8 +344,9 @@ of `src/`. When `deploy/server/` changed on `main`:
 sudo git -C /opt/apps/spmb/src pull --ff-only
 ```
 
-New keys in `deploy/app.env.example` are not added to an existing `app.env`: compare and add them by hand
-(`spmb init` only fills keys whose value is `CHANGE_ME` in the file, and an empty `APP_KEY`).
+Then run `sudo /opt/apps/spmb/spmb init <env>` again: it appends keys that a newer `deploy/app.env.example` added
+(with the template's value; new secrets are generated) and keeps every existing value. Check the added keys it
+names before the next deploy.
 
 ### Rollback
 
@@ -446,7 +446,7 @@ later (D-216).
 | Key | Meaning |
 | --- | --- |
 | `SENTRY_LARAVEL_DSN` | DSN of `spmb-server`; empty until the SDK ships (on `sigrak-1` through the ingest network, guide §10) |
-| `SENTRY_ENVIRONMENT` | `staging` in the template; set `production` on production by hand |
+| `SENTRY_ENVIRONMENT` | set to the environment by `spmb init` when it creates `app.env` |
 | `SENTRY_TRACES_SAMPLE_RATE` | `0` (no performance traces) |
 
 `SENTRY_RELEASE` is not in `app.env`: compose sets it to the deployed tag.

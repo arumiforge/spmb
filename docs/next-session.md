@@ -132,5 +132,5 @@ S2 result (PR #103, `igi/dazzling-albattani-uebmia`, D-215…D-218) — for R7/R
   `sentry/sentry-laravel` SDK with D-198's scrubbing and `POST /errors`, and fix the central `GET /` 500 (missing
   Vite entry in `welcome.blade.php`).
 - Waiting on the owner: S1 pre-flight, then `docs/deployment.md` §4 (first staging deploy with demo schools behind
-  Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL and
-  off-server backups in a later server stage.
+  Access). Open before go-live: separate migration-owner and runtime database roles (D-217); pgBackRest WAL to R2 in
+  stage S4.

@@ -1333,14 +1333,14 @@ Decision:
   Compose project `spmb-<env>`. Port: the highest free one in 8100–8199, a line in `/opt/apps/PORTS`.
 - `spmb` (bash, run with sudo by the owner) has `init`, `deploy`, `rollback`, `demo`, `backup`, `restore`, `check`,
   `status`, `logs`, `artisan`, `compose`. `init` writes `app.env` with fresh secrets (`openssl rand`; `APP_KEY`
-  `base64:`). `deploy` refuses while any `=CHANGE_ME` is left or while another `spmb` runs (flock). It pulls the
+  `base64:`); run again, it keeps every value and appends keys new in the template. `deploy` refuses while any `=CHANGE_ME` is left or while another `spmb` runs (flock). It pulls the
   web and SSR images of the tag, makes a pre-deploy backup in production (not on the first deploy), runs the `migrate` one-off (central, reference, every
   school), then `up --wait`. A failed migration leaves the running release unchanged. `rollback` starts the previous
   tag without migrations (migrations stay two-step, §10.2). It removes only SPMB's own old image tags, never a
   global prune. `demo` is staging only and idempotent. `restore` needs `--yes`.
 - Backups now: one run = `pg_dump` of every SPMB database, a tar of the `storage` volume and a copy of `app.env`,
-  with a manifest, in `<env>/backups/<stamp>-<kind>/`. Production runs it daily from cron. pgBackRest WAL to R2 and
-  off-server copies (D-165, D-199) come in a later server stage; until then a backup stays on the server.
+  with a manifest, in `<env>/backups/<stamp>-<kind>/`. Production runs it daily from cron. An optional restic copy to SPMB's own bucket runs when
+  `<env>/restic.env` exists. pgBackRest WAL to R2 (D-165, D-199) comes in stage S4.
 - `check-app` (read-only, `[ok]/[--]/[!!]` lines and `NEXT:` steps, exit 0 when fine, under 120 s) is what the
   server's `check.sh` calls; it runs `spmb check` for each environment that exists.
 - Monitoring (D-198), split: the server side is part of S2 (`deploy/compose.ops.yaml` joins only `spmb-ops-ingest`

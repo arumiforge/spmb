@@ -97,8 +97,8 @@ All commands run as `sudo /opt/apps/spmb/spmb <command> <env> …` (`<env>` = `s
 - **New env key**: add it to `deploy/app.env.example` with a comment. If compose needs it, interpolate with a default
   (`${KEY:-…}`) or a clear error (`${KEY:?set KEY in app.env}`). A generated secret is written `KEY=CHANGE_ME`
   (deploys refuse while one is left); `APP_KEY` stays empty in the example. Keys compose fixes under `environment:`
-  (DB/Valkey hosts, users, database names) never go in `app.env`. On a running server the owner adds
-  `KEY=CHANGE_ME` (or the real value) to `app.env` and runs `spmb init <env>` again. Changing `DB_PASSWORD` later
+  (DB/Valkey hosts, users, database names) never go in `app.env`. On a running server the owner pulls `src`
+  and runs `spmb init <env>` again: it appends keys new in the template and generates new secrets. Changing `DB_PASSWORD` later
   also needs `ALTER ROLE` inside the container.
 - **New service**: `<<: *hardening` (or `*app` for the app image), tmpfs for every writable path, `backend` only
   unless it needs the internet, `deploy.resources.limits.memory: ${X_MEMORY:-…}` (listed under "Optional" in the

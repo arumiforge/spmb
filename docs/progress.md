@@ -88,8 +88,8 @@ One row per open branch. Do not work on a branch claimed here by another session
     `resources/css/app.css`, which is not in the manifest).
   - Before a school goes live: an owner role for migrations next to the runtime role (append-only `REVOKE`s do not
     bind the table owner `spmb_app`), a read-only role for the reference database, keeping `DB_ROOT_PASSWORD` out of
-    the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Later server stage: pgBackRest
-    WAL and off-server backup copies (D-165).
+    the app containers, and the procedure for changing `DB_PASSWORD` (`ALTER ROLE`). Stage S4: pgBackRest
+    WAL to R2 (D-165).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule

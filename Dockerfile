@@ -9,7 +9,7 @@
 #
 # Runtime: `docker run -e APP_KEY=… -p 8000:8000 spmb` serves HTTP on :8000 (Cloudflare Tunnel terminates TLS, so
 # Caddy's automatic HTTPS stays off). The role is the command: web (default), horizon, scheduler, migrate
-# (docker/entrypoint.sh, D-200). On the servers it runs read-only with tmpfs for caches and logs.
+# (docker/entrypoint.sh, D-199). On the servers it runs read-only with tmpfs for caches and logs.
 #
 # `--target ssr` builds the Node image for server-side rendering instead (`…:ssr-<sha12>`, port 13714, `/health`).
 

@@ -307,7 +307,7 @@ jobs:
       - name: pnpm audit (production, high and critical)
         run: pnpm audit --prod --audit-level high
 
-  # The server CLI (deploy/server) with fake docker and curl: no images needed (D-215).
+  # The server CLI (deploy/server) with fake docker and curl: no images needed (D-218).
   deploy-scripts:
     name: deploy scripts
     runs-on: ubuntu-26.04
@@ -371,7 +371,7 @@ jobs:
           provenance: false
 
       # /up must answer without PostgreSQL or Valkey: the container health check must not depend on them. The
-      # container runs as on the servers (D-200): read-only, tmpfs for caches and logs, no capabilities.
+      # container runs as on the servers (D-199): read-only, tmpfs for caches and logs, no capabilities.
       - name: Smoke test (/up)
         run: |
           set -euo pipefail
@@ -420,7 +420,7 @@ jobs:
           format: table
 
       # The whole server stack from deploy/compose.yaml with exactly these images, operated by the server CLI as on
-      # staging: init, deploy (migrations), two demo schools, then `spmb check` must be green (D-215).
+      # staging: init, deploy (migrations), two demo schools, then `spmb check` must be green (D-218).
       - name: Stack test (spmb deploy, demo, check)
         env:
           SPMB_ROOT: ${{ runner.temp }}/spmb

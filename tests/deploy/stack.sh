@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stack test: the real server stack (deploy/compose.yaml) with given images, operated by the server CLI exactly as on
-# staging, in a throwaway SPMB_ROOT. Used by CI (image job) and locally after building the images (D-215):
+# staging, in a throwaway SPMB_ROOT. Used by CI (image job) and locally after building the images (D-218):
 #
 #   tests/deploy/stack.sh <app-image> <ssr-image>       e.g. tests/deploy/stack.sh spmb:ci spmb-ssr:ci
 #

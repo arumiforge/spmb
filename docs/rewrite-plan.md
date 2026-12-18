@@ -442,19 +442,23 @@ only), commit policy.
 
 | Service | Image | Limits (production start values) | Health |
 | --- | --- | --- | --- |
-| `app` | `ghcr.io/arumiforge/spmb:<sha12>` (FrankenPHP + Octane, PHP 8.5) | 2 CPU, 2 GB | `/up` + `/kesehatan` (DB, Valkey, storage) |
-| `horizon` | same image, `php artisan horizon` | 1 CPU, 1 GB | `horizon:status` |
-| `scheduler` | same image, `php artisan schedule:work` | 0.5 CPU, 512 MB | heartbeat file |
-| `ssr` | same image or `…:ssr-<sha12>` (Node 26) | 1 CPU, 768 MB | TCP |
-| `gotenberg` | `gotenberg/gotenberg:9.15` | 1 CPU, 1 GB | `/health` |
-| `postgres` | `postgres:18` + pgBackRest | 2 CPU, 4 GB (shared_buffers 1 GB) | `pg_isready` |
-| `valkey` | `valkey/valkey:9.2` (AOF on, `maxmemory` 512 MB) | 0.5 CPU, 768 MB | `valkey-cli ping` |
+| `web` | `ghcr.io/arumiforge/spmb:<sha12>` (FrankenPHP + Octane, PHP 8.5) | no CPU limit, 2 GB | `/up`; `/kesehatan` (D-215) |
+| `horizon` | same image, `php artisan horizon` (`queue:work` until Horizon is installed) | 1 CPU, 1 GB | process check |
+| `scheduler` | same image, `php artisan schedule:work` | 0.5 CPU, 512 MB | process check |
+| `migrate` | same image, one-off on deploy (central, reference, every school) | — | — |
+| `ssr` | `…:ssr-<sha12>` (Node 26, Dockerfile target `ssr`, D-217) | 768 MB | `/health` |
+| `gotenberg` | `gotenberg/gotenberg` (`GOTENBERG_VERSION`) | 1 GB | `/health` |
+| `postgres` | `postgres` (`POSTGRES_VERSION`); pgBackRest added in S4 | no CPU limit, 4 GB (shared_buffers 1 GB) | `pg_isready` |
+| `valkey` | `valkey/valkey` (AOF on, `noeviction`, queues and sessions) | no CPU limit, 768 MB | `valkey-cli ping` |
+| `valkey-cache` | `valkey/valkey` (`allkeys-lru`, no persistence) | no CPU limit | `valkey-cli ping` |
+
+As built in S2: `deploy/compose.yaml`, sizes overridable from `app.env`; operator guide `docs/deployment.md`.
 
 Runtime rules from SIGRAK's server guide (D-199, `docs/reference/app-on-sigrak-servers.md`): `app`, `postgres`
 and Valkey get no CPU limit (users first), `horizon`/`scheduler` keep theirs with `cpu_shares: 512`; fixed
 `OCTANE_WORKERS`; Valkey split into a persistent queue/session instance and an evicting cache instance; read-only
-containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198). Staging uses about half of these. Only `app` publishes `127.0.0.1:<port from /opt/apps/PORTS>`. Volumes:
-`pgdata`, `valkeydata`, `pgbackrest` (spool). Logs json-file 10 MB × 5. `restart: unless-stopped`.
+containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198). Staging uses about half of these. Only `web` publishes `127.0.0.1:<port from /opt/apps/PORTS>`. Volumes:
+`postgres-data`, `valkey-data`, `storage` (a pgBackRest spool comes with S4). Logs json-file 10 MB × 5. `restart: unless-stopped`.
 
 ### 10.2 Deploy
 
@@ -464,6 +468,9 @@ containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198)
    migrations for every school in parallel (`--parallel=4`), each recorded in `migration_runs`; a failed school is put
    in maintenance alone; start the new containers with `up --wait`; health check; on failure roll back to the
    previous image (migrations are two-step: add first, remove in a later release, so the previous image still runs).
+   As built in S2 (D-216): pull, a pre-deploy backup in production, the `migrate` one-off (schools one after the
+   other; `--parallel`, `migration_runs` and per-school maintenance come later), `up --wait`, `/up` probe, previous
+   release started again on failure. Backups are `pg_dump` runs until S4.
 3. `spmb check` (Fondasi `check-app` adapter): containers, health, backups age, pending migrations, schools in
    maintenance, certificate/DNS status of domains.
 

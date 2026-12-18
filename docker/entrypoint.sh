@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPMB container entrypoint: one image, the role is the command (D-200).
+# SPMB container entrypoint: one image, the role is the command (D-199).
 #
 #   web (default; `octane` is the same)  Laravel Octane on FrankenPHP in worker mode, HTTP only on :8000
 #   horizon                              queue workers: Laravel Horizon, or `queue:work` on every queue while
@@ -12,7 +12,7 @@
 # caches are rebuilt from the runtime environment (app.env) at every start. SPMB_OPTIMIZE=false skips that.
 #
 # Workers (web): OCTANE_WORKERS, a fixed number (default 4). Do not count the host's cores: on a shared server
-# `web` has no CPU limit ("users first", D-200), so `auto` would start one worker per host core. `auto` is still
+# `web` has no CPU limit ("users first", D-199), so `auto` would start one worker per host core. `auto` is still
 # accepted and uses the container's CPU limit when one is set. OCTANE_MAX_REQUESTS recycles a worker (default 500).
 set -eu
 
