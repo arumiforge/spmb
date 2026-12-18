@@ -6,6 +6,24 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R2 (platform core, D-183…D-187): typed settings catalogue (`config/spmb-settings.php`) with
+  `SchoolSettings` and `PlatformSettings` (environment first, then stored value, then default; secrets encrypted;
+  every change audited).
+- Append-only audit logs per school (`audit_logs`) and for the platform (`central_audit_logs`): who, what, request
+  id, IP and browser; sensitive values shown as "diubah"; income never recorded; queued jobs keep the actor and the
+  request id.
+- Modules switched on and off per school (Pennant in the school database; a switched-off module answers 404 and
+  leaves the menu and guide; core modules always on); central plans with limits (modules, applicants per year, staff
+  accounts, WhatsApp per month, storage, PDF engines, AI answers per day, domains, languages, support access) and a
+  friendly refusal when a limit is reached.
+- School presets (`database/presets/<name>/preset.json`, format v1) with neutral presets `umum` and `demo`, and
+  `spmb:preset:apply {preset} --school=… | --all [--overwrite] [--dry-run]`; `spmb:school:create --preset=<name|path>`;
+  `spmb:install --demo` applies the `demo` preset to the demo schools.
+- PostgreSQL conventions (D-187): UTF-8 databases, enums as text with CHECK constraints, append-only tables by revoked
+  privileges, translated text as a jsonb cast, a `maintenance` connection for the owner role.
+- Docs: data dictionary rewritten for PostgreSQL (central, reference, tenant; type mapping; encrypted columns and
+  blind indexes; planned tables per stage); `spmb-module` skill rewritten for Laravel 13; settings catalogue in
+  `docs/rewrite-plan.md` §5 made concrete.
 - Rewrite stage R4 (PDF service, D-193…D-197): one `PdfRenderer` with three engines — Gotenberg (Chromium), mPDF
   and a browser engine (pdfmake on the viewer's device, downloads only) — chosen per document type with a fallback
   chain (Gotenberg → mPDF) limited by the plan's engines; DejaVu Sans on every engine, a CSS subset and A4/F4 paper;

@@ -26,6 +26,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   (pdfmake) engines, resolver and fallback (config stub until R2's settings), `pdf_archive` with SHA-256, pdftotext
   harness; Gotenberg in `compose.dev.yaml` and CI.
 
+- **Stage R2 (platform core backend) done** on PR #100 (D-183…D-187): settings store (`SettingsCatalogue`,
+  `SchoolSettings`, `PlatformSettings`, env > stored > default, encrypted secrets), append-only audit logs per school
+  and central with the actor carried into jobs, modules as providers with Pennant per school and plan limits,
+  presets (`umum`, `demo`, `spmb:preset:apply`), PostgreSQL conventions (UTF-8, `EnumCheck`, `AppendOnly`,
+  translations cast, `maintenance` connection), data dictionary rewritten, `spmb-module` skill for Laravel 13.
+
 - **Interview round 5 (2026-12-18)**: SIGRAK's server guide and light rules adapted (D-198…D-200): monitoring in S2,
   Debian image kept, read-only containers, fixed web workers, 200K/150K token limits, chat in Indonesian.
 - **Interview round 6 (2026-12-18)**: reuse of the previous system settled (D-203…D-205): every old idea is rebuilt;
@@ -38,7 +44,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
-| `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | done, PR #101 into `main` open |
+| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions | done, PR #100 into `main` open |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -46,9 +52,17 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Start **R2 ∥ R3 ∥ R4** from `docs/next-session.md` (and S1 whenever the owner can run the server commands).
+2. R2 (PR #100) and R4 (merged) are done; finish **R3** (PR #99) per `docs/next-session.md` (S1 whenever the owner
+   can run the server commands).
 3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
 
+- From R2 (open points, D-184…D-187): R5 makes `PlatformUser` implement `ProvidesAuditActor` and binds
+  `App\Pdf\Contracts\EngineSettings` to `SchoolSettings`/`PlanLimits`; R3 adds an `X-Request-Id` middleware (the audit
+  resolver reads it); R6 decides an `AuditActorType::Guest` (now `system('guest')`); rename `ContohIntiModule`'s key
+  when the real `riwayat` module arrives; an `envOnly` flag on `SettingDefinition` if more env-only keys appear;
+  mass/raw queries are not audited (review checklist); raw `Feature::active` skips the plan cap (use `ModuleManager`);
+  presets: no default on `school:create`, no secrets, `fake` driver only for demo; data dictionary open points 4–12
+  (`docs/data-dictionary.md`) go to their stages.
 - From R4 (open points, D-195/D-196): add `resources/js/pdf/browser.js` to the Vite inputs and give
   `PDF_BROWSER_ENTRY` its default (frontend); R5 binds `App\Pdf\Contracts\EngineSettings` to the settings store
   (`pdf.engine.<document>`, `pdf.fallback`, `plan.pdf_engines`, `platform.pdf.gotenberg_url`); the browser page route
@@ -79,6 +93,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
+
+- 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
+  modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
+  (D-183…D-187; waves a1–a3, b1–b2); PR #100; next: R5 ∥ R6 ∥ S2 once R3 is merged.
 
 - 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
   engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
