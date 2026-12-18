@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Referensi\Providers;
 
+use App\Modules\Referensi\Console\ImportCommand;
 use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
@@ -47,6 +48,13 @@ final class ReferensiServiceProvider extends ModuleServiceProvider
         return [
             new GuideSection('referensi-sekolah-asal', 'Daftar sekolah asal', 'referensi/admin-sekolah', ['admin-sekolah'], order: 60),
         ];
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->commands([ImportCommand::class]);
+        }
     }
 
     public function routes(): void
