@@ -18,7 +18,7 @@ const texts = {
     statements: {
         title: 'Pernyataan yang disetujui',
         lead: 'Anda akan diminta menyetujui pernyataan berikut.',
-        forClass: 'Khusus kelas {class}',
+        forClass: 'Khusus {class}',
         required: 'Wajib',
         optional: 'Pilihan',
     },
@@ -130,7 +130,7 @@ describe('Situs/Persyaratan', () => {
         expect(within(paper).queryByText(/Jenis berkas/)).not.toBeInTheDocument();
 
         expect(screen.getByText('Mengikuti tata tertib')).toBeInTheDocument();
-        expect(screen.getByText('Khusus kelas Tahfidz')).toBeInTheDocument();
+        expect(screen.getByText('Khusus Tahfidz')).toBeInTheDocument();
         expect(screen.getByText('Pilihan')).toBeInTheDocument();
 
         const steps = within(screen.getByRole('region', { name: 'Langkah pendaftaran' })).getAllByRole('listitem');

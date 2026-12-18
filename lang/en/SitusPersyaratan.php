@@ -14,7 +14,7 @@ return [
     'statements' => [
         'title' => 'Statements to agree to',
         'lead' => 'When you register, you will be asked to agree to these statements.',
-        'forClass' => 'For the {class} class only',
+        'forClass' => 'Only for {class}',
         'required' => 'Required',
         'optional' => 'Optional',
     ],
@@ -69,5 +69,9 @@ return [
         'text' => 'Once everything is ready, you can start registering.',
         'schedule' => 'See the schedule',
         'qna' => 'Read the questions and answers',
+    ],
+    'size' => [
+        'kb' => '{size} KB',
+        'mb' => '{size} MB',
     ],
 ];

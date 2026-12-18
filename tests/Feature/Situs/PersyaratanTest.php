@@ -137,6 +137,6 @@ it('sends the page texts in every language', function (): void {
         $texts = require lang_path($locale.'/SitusPersyaratan.php');
         $missing = array_diff_key(Arr::dot($id), Arr::dot($texts));
 
-        expect(array_keys($missing))->toBe(['size.kb', 'size.mb']);
+        expect(array_keys($missing))->toBe([]);
     }
 });

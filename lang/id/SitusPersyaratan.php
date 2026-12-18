@@ -17,7 +17,7 @@ return [
     'statements' => [
         'title' => 'Pernyataan yang disetujui',
         'lead' => 'Saat mendaftar, Anda akan diminta menyetujui pernyataan berikut.',
-        'forClass' => 'Khusus kelas {class}',
+        'forClass' => 'Khusus {class}',
         'required' => 'Wajib',
         'optional' => 'Pilihan',
     ],
