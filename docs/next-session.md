@@ -1,40 +1,87 @@
 # Next session
 
-R1–R6 and S2 are merged. **R7 is done on PR #106** (waits for the owner's merge). **R8** (Pengaturan + presets) runs
-in parallel: its prompt is below. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can
-run whenever the owner can run the server commands.
-Free D-numbers: R8 D-224…D-228; D-229 is taken (decorative SVGs through Vite), so the next free number is D-230.
+R1–R7 are merged; **R8 is done on PR #105** (waits for the owner's merge). Next:
+**R9 ∥ R10** as two parallel coordinator sessions, prompts below. S1 (server pre-flight) and the first staging deploy
+(`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+Free D-numbers: R9 D-230…D-234, R10 D-235…D-239 (D-229 is taken: decorative SVGs through Vite); the next free
+number is D-240.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
-(R8 school keys only), `tests/Isolation/RouteCoverage.php` (one `// R8` block), `bootstrap/providers.php` (one line),
-generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents under
-150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short Indonesian
-(D-200). R8, finishing after R7, writes the R9 ∥ R10 prompts here (plan §13) with D-numbers from D-230, and removes
-its own prompt.
+(R9 `platform.*` keys, R10 `site.*`/`analytics.*` keys only), `tests/Isolation/RouteCoverage.php` (one `// R9` and one
+`// R10` block), `bootstrap/providers.php` (one line each), generated types (regenerate after merging). Every
+session: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files
+(`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200). The last of R9/R10 to finish writes
+the next prompts here (plan §13: R11, then R12 ∥ R13) with D-numbers from D-240, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R8 — Pengaturan + presets (docs/rewrite-plan.md §13 row R8 and §5; D-203…D-205; R2/R5 results below).
-Base: origin/main (with PR #104 merged). Own branch; push after the first commit, open the PR into main right away
-(ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R7. You own D-224…D-228, migrations 2027_01_08_HHMMSS (tenant), and: app/Modules/Pengaturan,
-database/presets, clients/ (read), lang/<locale>/Pengaturan.php, the school dashboard's setup checklist, tests for
-those. Do not edit app/Central, app/Modules/Platform*, resources/js/pages/Platform (R7).
-Scope: school settings pages from the catalogue (identity, branding, languages, time zone, academic years,
-classes/statements, waves, number strategy, document types, form builder, flows, module switches within the plan,
-PDF engines), each guarded by its permission from §5; setup checklist on the dashboard (D-203); presets `umum` and
-`demo` filled (demo data of D-205) and the first client's preset built from `clients/` as data only (no school
-name, domain or number in code or tests; tests use neutral presets or fixtures). Every change audited; settings
-first (§5 catalogue with default and scope).
-Done when: a school set up from each preset passes the settings tests; the client preset reproduces the client's
-`setup.json` from the `react` branch (`clients/<client>/setup.json`); isolation cases for every new route; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, the R8 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+Stage: rewrite R9 — Central panel II (docs/rewrite-plan.md §13 row R9, §3 Langganan/Pembayaran, §5 platform.* and
+plan.*; D-168; R2/R4/R7 results below).
+Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
+right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R10. You own D-230…D-234, migrations 2027_01_09_HHMMSS (central), and: app/Central/Billing,
+resources/pdf templates for invoice/receipt, lang/<locale>/Billing*.php, the platform menu and Platform Admin home
+items for billing, tests for those. Do not edit app/Modules/Situs, app/Modules/Analitik or public pages (R10).
+Scope: Paket (plans with limits), Langganan (subscription per school, trial, lifecycle scheduler active → grace →
+read-only → suspended → archived with the platform.subscription.* days, hold during an open wave (D-168), history
+with reasons), what a suspended or read-only school still serves (the R1/R7 open point), Pembayaran (proofs
+uploaded by a school's Super Admin, payments recorded and confirmed/rejected by the Platform Admin, invoice and
+receipt PDFs through R4's renderer on every engine the plan allows), reminders by email and the platform's WhatsApp
+(fake driver only; no real Fonnte call). Settings first; every change audited; no school named in code or tests.
+Done when: lifecycle tests incl. "hold during open wave"; PDFs render on all allowed engines; isolation cases for
+every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, the R9 result lines in docs/next-session.md, commit as Arumi Studios (no AI
+attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
+to remove the proxy footer by hand. Then stop.
+```
+
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: rewrite R10 — Situs public + Analitik counting (docs/rewrite-plan.md §13 row R10, §5 site.*; D-072,
+D-081…D-109, D-149; R3/R8 results below).
+Base: origin/main (with PR #105 merged). Own branch; push after the first commit, open the PR into main
+right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R9. You own D-235…D-239, migrations 2027_01_10_HHMMSS (tenant), and: app/Modules/Situs (public
+parts), app/Modules/Analitik (counting), lang/<locale>/Situs*.php and Analitik*.php, public layout pieces they need,
+tests and browser specs for those. Do not edit app/Central or app/Modules/Pengaturan (read R8's tables and settings).
+Scope: school home, persyaratan, jadwal, tanya jawab, public guide, news ticker, popup, footer, SEO (meta, sitemap,
+robots, share image from branding), all in three languages with RTL through PublicRoute (SSR), data from R8
+(identity, branding, academic year, waves, classes, document types, flows) and `site.*` settings with defaults;
+visitor counting without personal data (D-149) on the tenant connection. The admin side of Situs and Analitik is R16.
+Done when: the previous system's `situs.e2e` and `ponsel-360` scenarios ported and green on two neutral presets;
+Lighthouse mobile ≥ 95 on home; isolation cases for every new route and job; composer test, test:isolation, lint,
+pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, the R10 result lines in docs/next-session.md, commit as Arumi Studios (no AI
 attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in Indonesian
 to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R8 result (PR #105, `igi/zen-cerf-ens5hk`, D-224…D-228)** — for R9 onwards:
+- Module `app/Modules/Pengaturan` (core): pages under `/pengaturan/…` (`auth:web` + `can:pengaturan.sekolah`,
+  `pengaturan.pendaftaran`, `sistem.pengaturan` or `sistem.modul`); route files in `Routes/` listed in the provider's
+  `ROUTE_FILES`. Brand images are served at `/aset/merek/{file}` (`SchoolBranding` maps stored paths to it).
+- Tables and models (tenant, audited): `AcademicYear` (`is_current`, at most one), `ClassType` (code 0–9),
+  `ClassStatement` (class or all), `RegistrationWave` (per academic year, number 1–9), `DocumentType` (code never
+  changes, optional example file in `templates/`), `FormDefinition` (versions; the `published` one is used),
+  `Flow` (`key = applicant`). Write through the actions in `Actions/` (`Save*`, `PublishForm`, `SetCurrentAcademicYear`,
+  `SetListItemActive`, `DeleteListItem` refuses rows in use). Shapes in `docs/data-dictionary.md` and D-228.
+- Form: `Forms\FieldCatalogue` (built-in fields), `StandardForm`, `FormDefinitionValidator`, `EnsureStandardForm`;
+  R11 renders the published definition's steps → sections → fields (modes required/optional/staff/hidden).
+- Flow: `Forms\StandardFlow`; read the `applicant` flow to know which stages and options are on.
+- Number: `Support\NumberPattern` (tokens `{YEAR}`, `{YY}`, `{G}`, `{K}`, one counter; D-226) with
+  `registration.number.*` settings; R11 owns the counter. `Support\SchoolTime` gives the school's time zone.
+- Setup checklist (D-227): implement `Pengaturan\Checklist\ChecklistItem` (`key`, `label`, `hint`, `permission`,
+  `route`, `available`, `done`; cheap, stateless) and register it in your provider's `boot()` with
+  `$this->app->make(SetupChecklist::class)->register(new MyItem)`; the same key replaces a step in place.
+- Presets: register a `PresetSection` in a module provider's `boot()` through `PresetSections` (files:
+  `UsesPresetFiles`); `umum`, `demo` and the client preset in `database/presets`; `spmb:preset:from-client`;
+  helpers for tests in `tests/Support/Presets/PresetCatalogue.php`.
+- Frontend: settings kit in `app/Modules/Pengaturan/components` (SettingsSection, SettingField, TranslationFields,
+  ImageField, ColorField, SecretField, SaveBar); lang files `Pengaturan*.php`.
+- Open points: `docs/progress.md` (Next steps, "From R8").
 
 **R7 result (PR #106, `igi/epic-gates-d42tsx`, D-219…D-223)** — for R8 onwards:
 - Provisioning: `App\Central\Schools\Provisioning\Provisioner` runs `ProvisioningSteps::STEPS` (database, migrate,

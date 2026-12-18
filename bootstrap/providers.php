@@ -9,6 +9,7 @@ use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Server\ServerServiceProvider;
 use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
+use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
@@ -35,6 +36,7 @@ return [
     SupportServiceProvider::class,
     ReferensiServiceProvider::class,
     AdminsServiceProvider::class,
+    PengaturanServiceProvider::class,
     DomainsServiceProvider::class,
     SchoolsServiceProvider::class,
     // R7 Monitoring (D-221, D-222): Horizon's discovery is off (composer.json), so its domain is set first.

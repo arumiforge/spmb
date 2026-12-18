@@ -62,6 +62,132 @@ declare namespace App {
         }
     }
     namespace Modules {
+        namespace Pengaturan {
+            namespace Data {
+                export type AcademicYearData = {
+                    id: number;
+                    code: string;
+                    name: string;
+                    startsOn: string | null;
+                    endsOn: string | null;
+                    status: 'draft' | 'active' | 'archived';
+                    statusLabel: string;
+                    isCurrent: boolean;
+                };
+                export type ChecklistData = {
+                    items: App.Modules.Pengaturan.Data.ChecklistItemData[];
+                    done: number;
+                    total: number;
+                };
+                export type ChecklistItemData = {
+                    key: string;
+                    label: string;
+                    hint: string;
+                    done: boolean;
+                    url: string | null;
+                };
+                export type ClassStatementData = {
+                    id: number;
+                    classTypeId: number | null;
+                    code: string;
+                    text: string;
+                    textEn: string | null;
+                    textAr: string | null;
+                    version: number;
+                    isRequired: boolean;
+                    isActive: boolean;
+                    sortOrder: number;
+                };
+                export type ClassTypeData = {
+                    id: number;
+                    code: number;
+                    name: string;
+                    nameEn: string | null;
+                    nameAr: string | null;
+                    description: string | null;
+                    descriptionEn: string | null;
+                    descriptionAr: string | null;
+                    isActive: boolean;
+                    sortOrder: number;
+                };
+                export type DocumentTypeData = {
+                    id: number;
+                    code: string;
+                    name: string;
+                    nameEn: string | null;
+                    nameAr: string | null;
+                    description: string | null;
+                    descriptionEn: string | null;
+                    descriptionAr: string | null;
+                    isRequired: boolean;
+                    mayFollow: boolean;
+                    maxSizeKb: number;
+                    extensions: string[];
+                    templatePath: string | null;
+                    templateName: string | null;
+                    templateEnabled: boolean;
+                    templateLabel: string | null;
+                    templateLabelEn: string | null;
+                    templateLabelAr: string | null;
+                    kind: 'upload' | 'paper';
+                    kindLabel: string;
+                    inForm: boolean;
+                    dueSelf: 'registration' | 'reregistration' | 'none';
+                    dueAssisted: 'registration' | 'reregistration' | 'none';
+                    showOnCard: boolean;
+                    sortOrder: number;
+                    isActive: boolean;
+                };
+                export type RegistrationWaveData = {
+                    id: number;
+                    academicYearId: number;
+                    number: number;
+                    name: string;
+                    nameEn: string | null;
+                    nameAr: string | null;
+                    opensAt: string;
+                    closesAt: string;
+                    quota: number | null;
+                    quotaMode: 'none' | 'close' | 'online_limit';
+                    quotaModeLabel: string;
+                    onlineQuota: number | null;
+                    announcementAt: string | null;
+                    reregistrationStartsAt: string | null;
+                    reregistrationEndsAt: string | null;
+                    testSchedulePending: boolean;
+                    description: string | null;
+                    descriptionEn: string | null;
+                    descriptionAr: string | null;
+                    isActive: boolean;
+                    status: 'not_open' | 'open' | 'closed' | 'finished';
+                    statusLabel: string;
+                };
+            }
+            namespace Enums {
+                export type AcademicYearStatus = 'draft' | 'active' | 'archived';
+                export type DocumentDue = 'registration' | 'reregistration' | 'none';
+                export type DocumentKind = 'upload' | 'paper';
+                export type FieldMode = 'required' | 'optional' | 'staff' | 'hidden';
+                export type FieldType =
+                    | 'text'
+                    | 'long_text'
+                    | 'number'
+                    | 'digits'
+                    | 'phone'
+                    | 'email'
+                    | 'date'
+                    | 'year'
+                    | 'choice'
+                    | 'yes_no'
+                    | 'region'
+                    | 'school'
+                    | 'class';
+                export type FormStatus = 'draft' | 'published' | 'archived';
+                export type QuotaMode = 'none' | 'close' | 'online_limit';
+                export type SectionKind = 'fields' | 'documents' | 'statements' | 'summary';
+                export type WaveStatus = 'not_open' | 'open' | 'closed' | 'finished';
+            }
+        }
         namespace Referensi {
             namespace Data {
                 export type OptionData = {

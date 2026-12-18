@@ -9,11 +9,21 @@
             "en": "Learning with joy",
             "ar": "نتعلم بفرح"
         },
+        "school.identity.tagline": {
+            "id": "Pendaftaran murid baru, mudah dari rumah",
+            "en": "New pupil admission, easy from home",
+            "ar": "قبول الطلاب الجدد بسهولة من المنزل"
+        },
         "school.timezone": "Asia/Jakarta",
-        "school.languages": ["id", "en", "ar"],
+        "school.languages": [
+            "id",
+            "en",
+            "ar"
+        ],
         "school.branding.brand_color": "#0f766e",
         "registration.online_open": true,
         "registration.number.format": "DEMO-{YEAR}-{0000}",
+        "registration.number.scope": "academic_year",
         "registration.turnstile": false,
         "messages.driver": "fake",
         "tes.instructions": {
@@ -21,7 +31,215 @@
             "en": "Arrive 30 minutes before the test and bring your registration card."
         }
     },
-    "document_types": [],
+    "academic_years": [
+        {
+            "code": "2027/2028",
+            "name": "Tahun Ajaran 2027/2028",
+            "starts_on": "2027-07-12",
+            "ends_on": "2028-06-30",
+            "status": "active",
+            "is_current": true
+        },
+        {
+            "code": "2028/2029",
+            "name": "Tahun Ajaran 2028/2029",
+            "starts_on": "2028-07-10",
+            "ends_on": "2029-06-30",
+            "status": "draft",
+            "is_current": false
+        }
+    ],
+    "classes": [
+        {
+            "code": 1,
+            "name": "Kelas Reguler",
+            "name_en": "Regular class",
+            "name_ar": "الفصل العادي",
+            "description": "Kelas umum dengan kurikulum sekolah.",
+            "description_en": "The general class with the school curriculum.",
+            "description_ar": "الفصل العام بمنهج المدرسة.",
+            "is_active": true,
+            "sort_order": 1
+        },
+        {
+            "code": 2,
+            "name": "Kelas Tahfidz",
+            "name_en": "Qur'an memorisation class",
+            "name_ar": "فصل تحفيظ القرآن",
+            "description": "Kelas dengan program hafalan Al-Qur'an dan asrama (data contoh).",
+            "description_en": "A class with a Qur'an memorisation programme and boarding (sample data).",
+            "description_ar": "فصل ببرنامج لتحفيظ القرآن الكريم مع السكن الداخلي (بيانات تجريبية).",
+            "is_active": true,
+            "sort_order": 2,
+            "statements": [
+                {
+                    "code": "siap_mondok",
+                    "text": "Saya siap dan bersedia untuk mondok.",
+                    "text_en": "I am ready and willing to live at the boarding school.",
+                    "text_ar": "أنا مستعد وراغب في الإقامة في المعهد.",
+                    "is_required": true,
+                    "is_active": true,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "statements": [
+        {
+            "code": "data_benar",
+            "text": "Saya menyatakan bahwa data yang saya isikan benar.",
+            "text_en": "I declare that the data I have entered is true.",
+            "text_ar": "أُقِرُّ بأن البيانات التي أدخلتُها صحيحة.",
+            "is_required": true,
+            "is_active": true,
+            "sort_order": 1
+        }
+    ],
+    "waves": {
+        "2027/2028": [
+            {
+                "number": 1,
+                "name": "Gelombang 1",
+                "name_en": "Wave 1",
+                "name_ar": "الدفعة الأولى",
+                "opens_at": "2027-01-04 08:00",
+                "closes_at": "2027-02-27 23:59",
+                "quota": 120,
+                "quota_mode": "close",
+                "announcement_at": "2027-03-13 09:00",
+                "description": "Gelombang pertama (data contoh).",
+                "description_en": "The first wave (sample data).",
+                "description_ar": "الدفعة الأولى (بيانات تجريبية).",
+                "is_active": true
+            },
+            {
+                "number": 2,
+                "name": "Gelombang 2",
+                "name_en": "Wave 2",
+                "name_ar": "الدفعة الثانية",
+                "opens_at": "2027-03-01 08:00",
+                "closes_at": "2027-04-30 23:59",
+                "quota": 80,
+                "quota_mode": "close",
+                "test_schedule_pending": true,
+                "is_active": true
+            },
+            {
+                "number": 3,
+                "name": "Gelombang 3",
+                "name_en": "Wave 3",
+                "name_ar": "الدفعة الثالثة",
+                "opens_at": "2027-05-03 08:00",
+                "closes_at": "2027-06-30 23:59",
+                "quota_mode": "none",
+                "is_active": true
+            }
+        ]
+    },
+    "document_types": [
+        {
+            "code": "kk",
+            "name": "Kartu Keluarga",
+            "name_en": "Family card",
+            "name_ar": "بطاقة العائلة",
+            "description": "Kartu Keluarga asli atau fotokopinya, diserahkan ke sekolah. Semua tulisan harus terbaca jelas.",
+            "description_en": "The original family card or a photocopy, handed in at the school. All writing must be clearly readable.",
+            "description_ar": "بطاقة العائلة الأصلية أو صورة منها، تُسلَّم إلى المدرسة. يجب أن تكون الكتابة كلها واضحة.",
+            "kind": "paper",
+            "in_form": false,
+            "due_self": "reregistration",
+            "due_assisted": "registration",
+            "show_on_card": false,
+            "is_required": true,
+            "may_follow": false,
+            "max_size_kb": 2048,
+            "extensions": "jpg,jpeg,png,pdf",
+            "sort_order": 1,
+            "is_active": true
+        },
+        {
+            "code": "akta",
+            "name": "Akta Kelahiran",
+            "name_en": "Birth certificate",
+            "name_ar": "شهادة الميلاد",
+            "description": "Akta Kelahiran calon murid, asli atau fotokopinya, diserahkan ke sekolah.",
+            "description_en": "The applicant's birth certificate, the original or a photocopy, handed in at the school.",
+            "description_ar": "شهادة ميلاد المتقدم، الأصلية أو صورة منها، تُسلَّم إلى المدرسة.",
+            "kind": "paper",
+            "in_form": false,
+            "due_self": "reregistration",
+            "due_assisted": "registration",
+            "show_on_card": false,
+            "is_required": true,
+            "may_follow": false,
+            "max_size_kb": 2048,
+            "extensions": "jpg,jpeg,png,pdf",
+            "sort_order": 2,
+            "is_active": true
+        },
+        {
+            "code": "foto",
+            "name": "Pas Foto",
+            "name_en": "Passport photo",
+            "name_ar": "صورة شخصية",
+            "description": "Foto wajah terbaru, tampak depan, latar polos.",
+            "description_en": "A recent photo of the face, from the front, on a plain background.",
+            "description_ar": "صورة حديثة للوجه من الأمام بخلفية سادة.",
+            "kind": "upload",
+            "in_form": true,
+            "due_self": "registration",
+            "due_assisted": "registration",
+            "show_on_card": true,
+            "is_required": true,
+            "may_follow": false,
+            "max_size_kb": 2048,
+            "extensions": "jpg,jpeg,png",
+            "sort_order": 3,
+            "is_active": true
+        },
+        {
+            "code": "sk-aktif",
+            "name": "Surat Keterangan Aktif dari SD/MI",
+            "name_en": "Letter of enrolment from the primary school",
+            "name_ar": "إفادة القيد من المدرسة الابتدائية",
+            "description": "Surat dari kepala SD/MI yang menyatakan calon murid masih terdaftar sebagai murid di sekolah itu. Harus ada cap sekolah dan tanda tangan kepala sekolah.",
+            "description_en": "A letter from the head of the primary school stating that the applicant is still a pupil there. It must carry the school stamp and the head's signature.",
+            "description_ar": "رسالة من مدير المدرسة الابتدائية تفيد بأن المتقدم ما زال طالبًا فيها، وعليها ختم المدرسة وتوقيع المدير.",
+            "kind": "upload",
+            "in_form": true,
+            "due_self": "registration",
+            "due_assisted": "registration",
+            "show_on_card": false,
+            "is_required": true,
+            "may_follow": false,
+            "max_size_kb": 5120,
+            "extensions": "jpg,jpeg,png,pdf",
+            "sort_order": 4,
+            "is_active": true
+        },
+        {
+            "code": "rapor-skl",
+            "name": "Rapor / Surat Keterangan Lulus",
+            "name_en": "School report / certificate of graduation",
+            "name_ar": "كشف الدرجات / إفادة التخرج",
+            "description": "Rapor kelas 6 semester terakhir atau Surat Keterangan Lulus, diserahkan ke sekolah.",
+            "description_en": "The grade 6 report of the last semester or the certificate of graduation, handed in at the school.",
+            "description_ar": "كشف درجات الصف السادس للفصل الأخير أو إفادة التخرج، يُسلَّم إلى المدرسة.",
+            "kind": "paper",
+            "in_form": false,
+            "due_self": "reregistration",
+            "due_assisted": "registration",
+            "show_on_card": false,
+            "is_required": true,
+            "may_follow": true,
+            "max_size_kb": 5120,
+            "extensions": "jpg,jpeg,png,pdf",
+            "sort_order": 5,
+            "is_active": true
+        }
+    ],
+    "form": "standard",
+    "flows": "standard",
     "lists": {},
     "templates": {}
 }

@@ -6,6 +6,24 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R8 (Pengaturan + presets, D-224…D-228): the Pengaturan module with tenant tables for academic
+  years, classes, class statements, registration waves, document types, form versions and flows (audited models and
+  actions); new settings `school.identity.tagline` and `school.identity.website`.
+- School settings pages under `/pengaturan`, each behind its permission: Identitas sekolah, Tampilan (logos, icon,
+  cover photos, colours), Bahasa dan waktu, Tahun ajaran, Kelas dan pernyataan, Gelombang, Nomor pendaftaran (pattern
+  with tokens and a live preview, D-226), Jenis berkas (with example files), Sistem (technical settings with
+  write-only secrets), PDF (engines within the plan) and Fitur (module switches within the plan).
+- Form builder `/pengaturan/formulir` (field modes, labels in three languages, the school's own questions, preview,
+  draft, publish and discard; every published form is a version) and flow page `/pengaturan/alur` (stages with
+  their options; registration and announcement cannot be switched off).
+- Setup checklist on the school dashboard (D-227): items from a registry that modules add to, shown until every
+  item is done.
+- Public brand images at `/aset/merek/{file}` (PNG, JPG, WebP; SVG refused).
+- Presets carry academic years, classes, statements, waves, document types (with example files), the form and the
+  flows through a section registry, plus branding images (D-225); `umum` holds neutral defaults, `demo` invented
+  demo data (D-205). `spmb:preset:from-client` builds a client preset from `clients/<dir>` as data only; a test
+  checks that it reproduces the client's `setup.json`. Preset files may not be symlinks and example files must match
+  their extension.
 - Rewrite stage R7 (central panel I, D-219…D-223): Sekolah pages for Platform Admins (list, four-step new-school
   wizard, detail with the provisioning checklist and a live log) and a provisioning engine of ordered, retryable
   steps (database, migrations, roles, plan, preset, domains, Cloudflare DNS, Super Admin with a one-time temporary

@@ -17,9 +17,13 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R7 (central panel I) done** on PR #106 (D-219…D-223): Sekolah pages and provisioning engine, Domain page
+- **Stage R8 (Pengaturan + presets) done** on PR #105 (D-224…D-228): school settings pages (identity, look,
+  languages and time zone, academic years, classes and statements, waves, number pattern, document types, form
+  builder, flows, technical settings, PDF engines, feature switches), setup checklist on the dashboard, presets
+  `umum`/`demo` and the client preset built from `clients/` with a reproduction test. Next: R9 ∥ R10.
+- **Stage R7 (central panel I) done** and merged (PR #106, D-219…D-223): Sekolah pages and provisioning engine, Domain page
   with Cloudflare automation and checks, Kondisi server, Horizon, Sentry with scrubbing and `POST /errors`, platform
-  settings page, portal front page and Platform Admin home. R8 runs in parallel.
+  settings page, portal front page and Platform Admin home.
 - **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 (PR #101), R2 (PR #100), R6 (PR #102) and S2 (PR #103) merged.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
@@ -62,7 +66,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | PR open (PR #106) |
+| `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
+| `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | merged (PR #98) |
 | `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | merged (PR #102) |
@@ -78,9 +83,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
 2. Owner: merge PR #104 (R5). R1–R4, R6 and S2 are merged.
-3. R7 is done on PR #106 (waits for the owner's merge); R8 runs in parallel per `docs/next-session.md`. The last of
-   R7/R8 to finish writes the R9 ∥ R10 prompts (D-numbers from D-229). S1 and the first staging deploy whenever the
-   owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
+3. Owner: merge PR #105 (R8). Then R9 ∥ R10 per `docs/next-session.md` (D-230…D-239). S1 and the first staging
+   deploy whenever the owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
   actor are done in R5/R6): rename `ContohIntiModule`'s key
@@ -123,6 +127,13 @@ One row per open branch. Do not work on a branch claimed here by another session
   detect free-text names inside exception messages; no trial column and the preset is not stored on `schools` (R9);
   suspended/archived schools are still served (R9); the front page shows no contact details until
   `platform.identity.*` is filled in; Sekolah, Domain and platform pages are Indonesian only (Platform Admin screens).
+- From R8 (open points, D-224…D-228): `school.branding.art_accent` has one choice (`hijau`) until more art exists; no
+  Pengaturan overview page (the crumb is not a link); PDF fallback engines outside the plan are dropped without a
+  message; classes have no quota and waves no "Penuh" status (R11 decides); reorder writes `sort_order` directly
+  (audited); a class cannot be deleted while statements point at it; the number-pattern change warning shows only
+  once registrations exist (R11); the public download of example files belongs to R11; `PresetResult->sections`
+  keeps empty lists; worker worktrees can share hard-linked `vendor/` files with the main checkout, so
+  `composer install` in one can break another (run it in each worktree after merging).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -148,6 +159,12 @@ One row per open branch. Do not work on a branch claimed here by another session
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
+
+- 2026-12-18 · session R8 · `igi/zen-cerf-ens5hk` — rewrite stage R8: Pengaturan module (tables, actions, number
+  pattern), settings pages for identity, look, languages/time zone, academic years, classes and statements, waves,
+  registration number, document types, form builder, flows, technical settings, PDF engines and feature switches;
+  setup checklist on the dashboard; preset sections, `umum`/`demo` filled, client preset reproduces its
+  `setup.json` (D-224…D-228; waves a1–a3, b1–b3, c1–c2); R9 ∥ R10 prompts; PR #105; next: R9 ∥ R10.
 
 - 2026-12-18 · session R7 · `igi/epic-gates-d42tsx` — rewrite stage R7: Sekolah pages and retryable provisioning
   engine, Domain page with Cloudflare behind an interface and status checks, Kondisi server, Horizon, Sentry with
@@ -184,6 +201,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   R2 ∥ R3 ∥ R4.
 - 2026-12-18 · session rewrite-1 · `chore/round-05-adaptation` — Renovate token checked (rector conflict held, #89,
   #90); interview round 5: SIGRAK server guide and light rules adapted, D-198…D-200; next: R2 ∥ R3 ∥ R4.
-- 2026-12-17 · session rewrite-1 · `r1/foundation` — rewrite stage R1: old code removed, Laravel 13 skeleton,
-  tenancy core, test infrastructure and isolation suite, CI/Renovate/Docker, Laravel-only cloud setup with pnpm,
-  D-175…D-179; wave of 3 sub-agents (a1 tenancy + tests, a2 CI + Docker, a3 lint + docs); next: R2 ∥ R3 ∥ R4.
