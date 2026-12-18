@@ -104,7 +104,7 @@ export default function Show() {
                         <Button asChild variant="outline" size="sm">
                             <Link href={`/pembayaran?filter[school]=${encodeURIComponent(school.slug)}`}>
                                 <Icon name="money-01" aria-hidden />
-                                {t.or('BillingLangganan.show.payments', 'Pembayaran sekolah ini')}
+                                {t('BillingLangganan.show.payments')}
                             </Link>
                         </Button>
                     </CardAction>

@@ -16,7 +16,8 @@ use Tests\Support\StaffAccounts;
 
 /**
  * R9 billing (D-230), "Paket" and "Langganan" (`/paket`, `/langganan` @central): none of the routes is served on a
- * school's host, a school's staff session never reaches them, nothing changes when refused, and the pages show
+ * school's host (`GET /langganan` there is the school's own page, D-233, covered by BillingPaymentIsolationTest), a
+ * school's staff session never reaches them, nothing changes when refused, and the pages show
  * central rows only (no school accounts or children's data).
  */
 dataset('a1 billing platform routes', [
@@ -27,7 +28,6 @@ dataset('a1 billing platform routes', [
     'plan update' => ['put', '/paket/{plan}'],
     'plan retire' => ['post', '/paket/{plan}/pensiunkan'],
     'plan restore' => ['post', '/paket/{plan}/pakai-lagi'],
-    'subscriptions' => ['get', '/langganan'],
     'subscription' => ['get', '/langganan/b'],
     'start' => ['post', '/langganan/b/mulai'],
     'extend' => ['post', '/langganan/b/perpanjang'],

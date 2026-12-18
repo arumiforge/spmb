@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Data of the subscription banner (D-232), shared as the page prop `subscription` by SubscriptionGate for signed-in
+ * Data of the subscription banner (D-232), shared as the page prop `subscriptionBanner` by SubscriptionGate for signed-in
  * staff while the school is in grace, read_only or suspended. Texts are ready to show; a user who may open the
  * school's Langganan page (`sistem.langganan`, Super Admin) gets its link, everyone else is told whom to ask.
  */

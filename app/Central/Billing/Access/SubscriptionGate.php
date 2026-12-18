@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Pushed to the `web` group (D-232): on a school host, what the school's subscription allows. Central hosts (no
  * current school) are never touched.
  *
- * - trial, active, no subscription: nothing changes; grace: the banner for signed-in staff (`subscription` prop).
+ * - trial, active, no subscription: nothing changes; grace: the banner for signed-in staff (`subscriptionBanner` prop).
  * - read_only: safe methods pass; a POST/PUT/PATCH/DELETE is refused (staff: back with an error message, public:
  *   a plain 403 page) unless its route name is in READ_ONLY_ALLOWED.
  * - suspended: the "berhenti sementara" page (503, no school data) unless the route name is in SUSPENDED_ALLOWED;
@@ -129,7 +129,7 @@ final readonly class SubscriptionGate
     private function pass(Request $request, Closure $next): Response
     {
         if ($request->hasSession()) {
-            Inertia::share('subscription', fn (): ?array => SubscriptionBanner::data(SchoolAccess::subscription(), $this->staff()));
+            Inertia::share('subscriptionBanner', fn (): ?array => SubscriptionBanner::data(SchoolAccess::subscription(), $this->staff()));
         }
 
         return $this->next($request, $next);

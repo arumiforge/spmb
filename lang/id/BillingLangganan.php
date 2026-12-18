@@ -45,6 +45,7 @@ return [
 
     'show' => [
         'current' => 'Langganan saat ini',
+        'payments' => 'Pembayaran sekolah ini',
         'plan' => 'Paket',
         'status' => 'Status',
         'startsOn' => 'Mulai',

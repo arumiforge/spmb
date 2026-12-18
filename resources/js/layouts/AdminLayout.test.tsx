@@ -125,7 +125,7 @@ describe('AdminLayout', () => {
     it('shows the subscription banner with the link to pay for the Super Admin', () => {
         page.props = {
             ...page.props,
-            subscription: {
+            subscriptionBanner: {
                 state: 'read_only',
                 endsOn: '2027-01-31',
                 title: 'Data hanya bisa dilihat',
@@ -148,7 +148,7 @@ describe('AdminLayout', () => {
     it('shows the grace banner without a link for other staff', () => {
         page.props = {
             ...page.props,
-            subscription: {
+            subscriptionBanner: {
                 state: 'grace',
                 endsOn: '2027-01-31',
                 title: 'Masa langganan sudah habis',

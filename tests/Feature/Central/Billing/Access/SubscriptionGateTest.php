@@ -74,7 +74,7 @@ it('lets everything through while the school is paid up', function (?Subscriptio
     $this->postJson('http://a.test/_test/a3/simpan')->assertOk()->assertJson(['saved' => true]);
     $this->actingAs($user, 'web')->get('http://a.test/_test/a3/halaman')
         ->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->missing('subscription'));
+        ->assertInertia(fn (Assert $page): Assert => $page->missing('subscriptionBanner'));
 })->with('a3 paid up');
 
 it('keeps everything open in grace and shows the banner to signed-in staff', function () use ($a3Subscribe): void {
@@ -89,17 +89,17 @@ it('keeps everything open in grace and shows the banner to signed-in staff', fun
     $this->actingAs($staff, 'web')->get('http://a.test/_test/a3/halaman')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('subscription.state', 'grace')
-            ->where('subscription.endsOn', '2027-01-31')
-            ->where('subscription.title', __('BillingSekolah.banner.grace.title'))
-            ->where('subscription.actionUrl', null));
+            ->where('subscriptionBanner.state', 'grace')
+            ->where('subscriptionBanner.endsOn', '2027-01-31')
+            ->where('subscriptionBanner.title', __('BillingSekolah.banner.grace.title'))
+            ->where('subscriptionBanner.actionUrl', null));
 
     $this->actingAs($owner, 'web')->get('http://a.test/_test/a3/halaman')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('subscription.state', 'grace')
-            ->where('subscription.actionUrl', route('langganan', absolute: false))
-            ->where('subscription.actionLabel', __('BillingSekolah.banner.action')));
+            ->where('subscriptionBanner.state', 'grace')
+            ->where('subscriptionBanner.actionUrl', route('langganan', absolute: false))
+            ->where('subscriptionBanner.actionLabel', __('BillingSekolah.banner.action')));
 });
 
 it('lets a read-only school read and export but refuses changes', function () use ($a3Subscribe): void {
@@ -124,7 +124,7 @@ it('lets a read-only school read and export but refuses changes', function () us
 
     $this->actingAs($staff, 'web')->get('http://a.test/_test/a3/halaman')
         ->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('subscription.state', 'read_only'));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('subscriptionBanner.state', 'read_only'));
 });
 
 it('still lets a read-only school sign in and pay', function () use ($a3Subscribe): void {
