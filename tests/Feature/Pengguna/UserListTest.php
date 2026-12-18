@@ -47,9 +47,9 @@ it('never lists or counts a support user', function (): void {
 
 it('searches by name, username and email and filters by role and status', function (): void {
     school('a');
-    $admin = StaffAccounts::make(SchoolRole::AdminSekolah, attributes: ['name' => 'Ani', 'username' => 'ani']);
+    $admin = StaffAccounts::make(SchoolRole::AdminSekolah, attributes: ['name' => 'Ani', 'username' => 'ani', 'email' => 'ani@sekolah.test']);
     StaffAccounts::make(SchoolRole::Bendahara, attributes: ['name' => 'Dewi', 'username' => 'kas.dewi', 'email' => 'dewi@contoh.id']);
-    StaffAccounts::make(SchoolRole::Panitia, attributes: ['name' => 'Eko', 'username' => 'eko', 'deactivated_at' => now()]);
+    StaffAccounts::make(SchoolRole::Panitia, attributes: ['name' => 'Eko', 'username' => 'eko', 'email' => 'eko@sekolah.test', 'deactivated_at' => now()]);
 
     $names = function (string $query) use ($admin): array {
         /** @var list<array{name: string}> $rows */

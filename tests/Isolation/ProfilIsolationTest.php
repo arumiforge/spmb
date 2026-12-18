@@ -18,7 +18,6 @@ use Tests\TestCase;
  * replayed on purpose. PUT is sent as POST with `_method` (method spoofing), as a browser form would.
  */
 beforeEach(function (): void {
-    $this->withoutVite();
     S::boot($this);
 });
 

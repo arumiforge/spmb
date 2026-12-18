@@ -10,10 +10,6 @@ use Tests\Support\StaffAccounts;
  * Menu wiring of R5: the "Akses dukungan" entry (sistem.keamanan) in the translated "Pengaturan" group.
  */
 
-beforeEach(function (): void {
-    $this->withoutVite();
-});
-
 /**
  * @param  array<int, array{label: string, items: array<int, array{label: string, url: string}>}>  $menu
  * @return array<string, list<string>>

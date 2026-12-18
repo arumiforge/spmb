@@ -22,10 +22,6 @@ use Tests\TestCase;
  * (guard `platform`): the page, the name and the password. Two-step verification is in TwoFactorTest.php.
  */
 
-beforeEach(function (): void {
-    $this->withoutVite();
-});
-
 function profilPlatformAdmin(array $attributes = []): PlatformUser
 {
     School::forgetCurrent();

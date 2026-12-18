@@ -17,10 +17,6 @@ use Tests\Support\StaffAccounts;
  * which then returns to /profil) and turning it off, refused when it is required for the account.
  */
 
-beforeEach(function (): void {
-    $this->withoutVite();
-});
-
 /** A Panitia account with two-step verification on (not required for that role). */
 function profilTwoFactorStaff(): User
 {
