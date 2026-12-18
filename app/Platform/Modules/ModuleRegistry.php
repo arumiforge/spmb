@@ -20,8 +20,8 @@ use Laravel\Pennant\Feature;
  */
 final class ModuleRegistry
 {
-    /** Core modules: always on, cannot be switched off (rewrite plan §7). */
-    public const array CORE = ['pengaturan', 'pengguna', 'profil', 'panduan', 'riwayat'];
+    /** Core modules: always on, cannot be switched off (rewrite plan §7; `pendaftaran` and `berkas` D-240). */
+    public const array CORE = ['pengaturan', 'pengguna', 'profil', 'panduan', 'riwayat', 'pendaftaran', 'berkas'];
 
     public const string KEY_FORMAT = '/^[a-z]+(?:-[a-z]+)*$/';
 

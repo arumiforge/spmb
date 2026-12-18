@@ -17,6 +17,11 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R11 (public registration form + Berkas upload service) done** on PR #108 (D-240…D-244), run in parallel
+  with R9 and R10: applicant schema with encrypted NIK/NISN/KK and blind indexes, `/daftar` in three languages
+  (class choice, steps from the published form, drafts with autosave), uploads with private storage and the plan's
+  storage limit, race-safe numbers, quiet duplicate flag, closing rules, Turnstile, one-time finish page with a
+  private access link. Next: R12 ∥ R13.
 - **Stage R8 (Pengaturan + presets) done** on PR #105 (D-224…D-228): school settings pages (identity, look,
   languages and time zone, academic years, classes and statements, waves, number pattern, document types, form
   builder, flows, technical settings, PDF engines, feature switches), setup checklist on the dashboard, presets
@@ -67,6 +72,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | in progress |
+| `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
 | `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
@@ -135,6 +141,18 @@ One row per open branch. Do not work on a branch claimed here by another session
   once registrations exist (R11); the public download of example files belongs to R11; `PresetResult->sections`
   keeps empty lists; worker worktrees can share hard-linked `vendor/` files with the main checkout, so
   `composer install` in one can break another (run it in each worktree after merging).
+- From R11 (open points, D-240…D-244): classes have no quota, only waves (D-243; ask the school before R13);
+  `BLIND_INDEX_KEY` must be set on every server before the first applicant and never changed (`docs/deployment.md`);
+  `RegistrationGate` has the default "allowed" binding until R9's subscription class binds it; public tenant routes
+  take ids as strings because `SubstituteBindings` runs before the `school` middleware (a middleware priority entry
+  in `bootstrap/app.php` would fix it for every module); a controller must not take `DraftSession` or anything
+  holding the session in its constructor (the `school` middleware replaces the session store); the finish page
+  adds its own `noindex` while `app.blade.php` still writes `index, follow` for every public page (R10 owns the
+  head; a per-route noindex flag would be cleaner); the Pengaturan `ContohDokumenController` docblock still says the
+  public example download is not built (it is `berkas.contoh`); the plan limit counts cancelled registrations of the
+  year; an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
+  card are R12 (`AccessLink` builds the link until `pendaftaran.tautan` exists); a single browser spec runs with
+  `pnpm run test:browser --trace off <file>` (no `--`).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -161,6 +179,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R11 · `igi/affectionate-darwin-pp38xw` — rewrite stage R11: applicant schema and blind
+  indexes, form engine and drafts API, Berkas upload service, numbering with a concurrency test, duplicates,
+  closing rules, Turnstile, submit and finish page, form pages, browser specs on `umum` and `demo` (D-240…D-244;
+  waves f0, a1–a3, b1–b3); R12 ∥ R13 prompts; PR #108; next: R12 ∥ R13.
 - 2026-12-18 · session R8 · `igi/zen-cerf-ens5hk` — rewrite stage R8: Pengaturan module (tables, actions, number
   pattern), settings pages for identity, look, languages/time zone, academic years, classes and statements, waves,
   registration number, document types, form builder, flows, technical settings, PDF engines and feature switches;

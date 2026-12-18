@@ -244,6 +244,9 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('registration.number.scope', SettingType::Choice, $registration, 'academic_year', choices: ['academic_year', 'all'], label: 'Nomor pendaftaran dihitung ulang'),
             $this->schoolSetting('registration.method_question', SettingType::Boolean, $registration, true, label: 'Tanyakan cara mendaftar'),
             $this->schoolSetting('registration.applicant_session_minutes', SettingType::Integer, $registration, 30, rules: ['min:5', 'max:240'], label: 'Lama sesi pendaftar (menit)'),
+            // R11 Pendaftaran: form drafts are kept this long, then deleted with their files (D-241)
+            $this->schoolSetting('registration.draft_retention_hours', SettingType::Integer, $registration, 24, rules: ['min:1', 'max:168'], label: 'Lama draf formulir disimpan (jam)'),
+            // end R11
             $this->schoolSetting('registration.turnstile', SettingType::Boolean, self::SUPER_ADMIN, true, label: 'Pengecekan robot di formulir'),
 
             $this->schoolSetting('documents.image_max_edge', SettingType::Integer, self::SUPER_ADMIN, 1600, rules: ['min:400', 'max:6000'], label: 'Sisi terpanjang foto (piksel)'),

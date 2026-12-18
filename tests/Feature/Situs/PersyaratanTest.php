@@ -117,13 +117,16 @@ it('translates the content and falls back to Indonesian', function (): void {
         ->and($page['t']['SitusPersyaratan']['title'])->toBe('Admission requirements');
 });
 
-it('links to an example file only once the public download exists', function (): void {
+it('links to the public example download of a document type that has one', function (): void {
     emptyRequirements('a');
-    DocumentType::factory()->create(['code' => 'surat', 'template_enabled' => true, 'template_path' => 'contoh/surat.pdf', 'template_label' => 'Contoh surat']);
+    $type = DocumentType::factory()->create(['code' => 'surat', 'template_enabled' => true, 'template_path' => 'contoh/surat.pdf', 'template_label' => 'Contoh surat']);
+    DocumentType::factory()->create(['code' => 'akta', 'template_enabled' => false, 'template_path' => null]);
 
-    expect(Route::has(PersyaratanDocumentData::EXAMPLE_ROUTE))->toBeFalse()
-        ->and(persyaratanProps('http://a.test/persyaratan')['persyaratan']['documents'][0])
-        ->toMatchArray(['exampleUrl' => null, 'exampleLabel' => null]);
+    $documents = collect(persyaratanProps('http://a.test/persyaratan')['persyaratan']['documents'])->keyBy('code');
+
+    expect(Route::has(PersyaratanDocumentData::EXAMPLE_ROUTE))->toBeTrue()
+        ->and($documents['surat'])->toMatchArray(['exampleUrl' => '/contoh-berkas/'.$type->id, 'exampleLabel' => 'Contoh surat'])
+        ->and($documents['akta'])->toMatchArray(['exampleUrl' => null, 'exampleLabel' => null]);
 });
 
 it('links to the schedule and to the questions page only while the menu shows them', function (): void {

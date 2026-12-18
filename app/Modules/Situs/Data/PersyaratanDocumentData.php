@@ -62,7 +62,7 @@ final class PersyaratanDocumentData extends Data
             due: $due->value,
             extensions: $type->extensionList(),
             maxSizeKb: $type->max_size_kb,
-            exampleUrl: $hasExample ? route(self::EXAMPLE_ROUTE, ['code' => $type->code], false) : null,
+            exampleUrl: $hasExample ? route(self::EXAMPLE_ROUTE, ['documentType' => $type->id], false) : null,
             exampleLabel: $hasExample && $label !== '' ? $label : null,
         );
     }

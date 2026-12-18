@@ -76,6 +76,8 @@ export function browserEnv(): Record<string, string> {
         SESSION_DRIVER: 'redis',
         QUEUE_CONNECTION: 'sync',
         MAIL_MAILER: 'log',
+        // Blind indexes of NIK/NISN/KK (D-240): any fixed key works for the throwaway browser databases.
+        BLIND_INDEX_KEY: 'browser-blind-index-key-0123456789abcdef',
         // In-memory Cloudflare client and DNS resolver (D-220, local and testing only): provisioning and the domain
         // page connect and check domains without a real account. The fake starts with no tunnel rule for the
         // central host, so the app's tunnel service is given here.

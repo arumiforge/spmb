@@ -6,6 +6,22 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
+  database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
+  encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).
+- Public registration form `/daftar` (also `/en/daftar`, `/ar/daftar`): class and wave choice, the method question,
+  steps built from the school's published form, drafts saved per step with autosave and resume within the session
+  time, and hourly cleanup of expired drafts and their files (`registration.draft_retention_hours`).
+- Uploads on the form: type and size rules per document type, photos made smaller and stripped of metadata, files
+  private (signed previews only), storage within the school's plan, example files at `/contoh-berkas/{id}`, unused
+  draft files removed daily (`berkas:prune`).
+- Sending the form (`POST /daftar/kirim`): Turnstile check that fails closed, ordered closing rules (online switch,
+  plan gate, open wave, wave quota, plan limit, number range) with the next opening time, race-safe registration
+  numbers per year or for all years (a failed send uses no number), possible duplicates flagged quietly, consents
+  stored with text and version, every write audited; a one-time finish page with the number, next steps and a
+  private access link.
+- Browser specs for the form on the `umum` and `demo` presets (phone screen, reload, statements, Arabic) and tests
+  for preset number formats, concurrent numbering, the drafts flow and per-school clean-ups.
 - Rewrite stage R8 (Pengaturan + presets, D-224…D-228): the Pengaturan module with tenant tables for academic
   years, classes, class statements, registration waves, document types, form versions and flows (audited models and
   actions); new settings `school.identity.tagline` and `school.identity.website`.
