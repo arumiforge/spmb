@@ -171,4 +171,10 @@ Done when: a sample document renders on all three engines (text check), fallback
 Then: progress, CHANGELOG, decisions, next-session lines for R4, commit as Arumi Studios, push, ci-wait, stop.
 ```
 
+R4 result (PR #101, D-193…D-197): `App\Pdf\Contracts\PdfRenderer::render(PdfDocument, PdfContext)`; templates in
+`resources/pdf` on `base.css` (CSS subset, DejaVu Sans, A4/F4); engines Gotenberg, mPDF, browser (Download only);
+`App\Pdf\Archive\PdfArchiver::archive()/verify()`. For R5: bind `App\Pdf\Contracts\EngineSettings` to the
+settings store (keys in D-194). For the frontend: add `resources/js/pdf/browser.js` to the Vite inputs and set the
+default of `pdf.browser.entry`. Open points in `docs/progress.md` (Next steps).
+
 After the wave: R5 ∥ R6 ∥ S2 (plan §13), prompts written by the last of R2/R3/R4 to finish.

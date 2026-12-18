@@ -20,5 +20,10 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.5"
+    },
+    "dependencies": {
+        "html-to-pdfmake": "^3.0.0",
+        "pdfjs-dist": "^6.5.438",
+        "pdfmake": "^0.3.16"
     }
 }
