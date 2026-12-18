@@ -51,7 +51,7 @@ describe('Situs/Jadwal', () => {
             'reregistration',
         ]);
         expect(stages[0]).toHaveAttribute('data-state', 'current');
-        expect(within(stages[1]).getByText(situsTranslations.SitusJadwal.testPending)).toBeInTheDocument();
+        expect(within(stages[1]!).getByText(situsTranslations.SitusJadwal.testPending)).toBeInTheDocument();
     });
 
     it('shows an empty state when nothing is planned', async () => {
