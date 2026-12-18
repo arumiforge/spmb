@@ -43,6 +43,16 @@ export default tseslint.config(
         },
     },
     {
+        // Browser tests (Playwright, D-210): Node for the harness, browser globals inside page.evaluate.
+        files: ['tests/Browser/**/*.ts'],
+        extends: [js.configs.recommended, ...tseslint.configs.recommended],
+        languageOptions: { ecmaVersion: 2023, globals: { ...globals.node, ...globals.browser } },
+        rules: {
+            '@typescript-eslint/consistent-type-imports': 'error',
+            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+        },
+    },
+    {
         files: ['resources/js/components/ui/**/*.tsx'],
         rules: { 'react-refresh/only-export-components': 'off' },
     },

@@ -91,6 +91,7 @@ Another school: `php artisan spmb:school:create <slug> "<name>" --domain=<host>`
 | `composer test:affected` | Only the tests of files changed since the merge base with `origin/main` |
 | `composer test:affected -- <base> -- <pest args>` | Same against another branch or commit, with extra Pest arguments (e.g. `--filter=…`) |
 | `composer test:isolation` | Only the isolation suite (`tests/Isolation`) |
+| `pnpm run test:browser` (or `composer test:browser`) | The browser tests (`tests/Browser`), see below |
 
 `test:affected` (`scripts/test-affected.php`) looks at committed, staged, unstaged and untracked changes. A changed
 test runs itself; `app/Modules/<Module>/…` runs the tests of that module; another `app/…/<Class>.php` runs the tests
@@ -118,6 +119,42 @@ Every new route and queued job needs a case in `tests/Isolation` (rewrite plan �
 B's records in queries, files, cache and queued work. It passes only when nothing of B comes back. The route list test
 in the suite fails when a route has no case, so add the case in the same change as the route. Follow the existing
 cases and helpers in `tests/Isolation` and `tests/Support`.
+
+### Browser tests
+
+Browser tests (D-210) are Playwright Test specs in `tests/Browser/specs`, run in Chromium against the real app:
+
+```bash
+pnpm run build:client           # once, and after frontend changes (or keep `pnpm run dev` running)
+pnpm run test:browser           # all specs; extra arguments go to Playwright, e.g. -- --grep passkey
+pnpm run test:browser -- --headed --debug   # watch a spec step by step (needs a display)
+```
+
+Playwright starts `tests/Browser/server.ts`, which resets the browser databases and installs the two demo schools
+(`php artisan spmb:testing:browser-setup`, testing only), then serves the app with PHP's built-in server on
+`127.0.0.1:8123` (`BROWSER_PORT`). Every host answers there: the central host `localhost` and the schools
+`satu.localhost` and `dua.localhost` (`url('satu', '/path')`, `gotoSchool()`, `gotoCentral()` in
+`tests/Browser/support`). The server never touches your own databases: it uses `spmb_browser_central`,
+`spmb_browser_reference`, `spmb_browser_template` and `spmb_browser_s_<slug>` (an agent worktree with
+`TEST_DB_PREFIX=spmb_test_a1` uses `spmb_browser_a1_*`; `BROWSER_DB_PREFIX` overrides) and the Valkey prefix
+`spmb:browser:<prefix>:`. The databases are rebuilt at every run and stay afterwards for a look.
+
+- **Test data**: a spec creates what it needs with `fixture('<name>', { school: 'demo-satu', data: {...} })`. It runs
+  `php artisan spmb:testing:fixture`, which calls the class `Tests\Browser\Fixtures\<Name>` (implements
+  `App\Console\Commands\Testing\BrowserFixture`) inside that school and returns its result as JSON. Fixtures make
+  unique records (e.g. a random username) so specs can run in parallel without cleaning up.
+- **Passkeys**: `addVirtualAuthenticator(page)` adds a CTAP2 platform authenticator (resident keys, user
+  verification) through the Chrome DevTools Protocol, so `navigator.credentials.create/get` work without hardware.
+  `*.localhost` is a secure context, so WebAuthn works over plain http.
+- **Results**: traces, screenshots and the failure context go to `storage/browser/results`
+  (`pnpm exec playwright show-trace <file>`); the server's log is `storage/logs/browser-server.log`. Locally the trace
+  of a failed test is kept; CI records traces only when it retries a failed test and uploads them only on failure.
+  `BROWSER_TRACE=on` records every test.
+- **Cloud session**: Chromium is preinstalled (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`) and `@playwright/test` is
+  pinned to the matching version; never run `playwright install` there. Start PostgreSQL and Valkey first
+  (`spmb-services`). When Playwright is updated, the cloud image's browsers must match, or set `BROWSER_CHROMIUM` to a
+  Chromium binary.
+- **CI**: the `browser` job installs the matching Chromium headless shell, builds the client and runs the specs.
 
 ## Lint and fix
 

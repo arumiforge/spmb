@@ -71,6 +71,10 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php vendor/bin/pest --parallel tests/Isolation"
         ],
+        "test:browser": [
+            "Composer\\Config::disableProcessTimeout",
+            "pnpm run test:browser"
+        ],
         "lint": [
             "@php vendor/bin/pint --test",
             "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
