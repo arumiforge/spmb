@@ -57,7 +57,7 @@ it('lists registered modules and the core list', function (): void {
     expect(registry()->has('contoh-satu'))->toBeTrue()
         ->and(registry()->has('pengaturan'))->toBeTrue()
         ->and(registry()->has('tidak-ada'))->toBeFalse()
-        ->and(registry()->switchable())->toBe(['contoh-dua', 'contoh-satu'])
+        ->and(registry()->switchable())->toContain('contoh-dua', 'contoh-satu')->not->toContain('riwayat')
         ->and(registry()->keys())->toContain('contoh-satu', 'riwayat', 'pengguna')
         ->and(registry()->label('contoh-dua'))->toBe('Contoh Dua')
         ->and(registry()->isCore('riwayat'))->toBeTrue()

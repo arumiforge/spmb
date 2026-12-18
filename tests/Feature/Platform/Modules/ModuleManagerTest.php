@@ -118,6 +118,7 @@ it('caps modules by the school plan', function (): void {
 
 it('switches several modules at once and reports one setting change', function (): void {
     $a = school('a');
+    $before = modules()->enabled();
     Event::fake([SettingChanged::class]);
 
     modules()->sync([...ModuleRegistry::CORE, 'contoh-dua']);
@@ -126,8 +127,7 @@ it('switches several modules at once and reports one setting change', function (
         ->and(modules()->isEnabled('contoh-dua'))->toBeTrue();
 
     Event::assertDispatchedTimes(SettingChanged::class, 1);
-    Event::assertDispatched(function (SettingChanged $event) use ($a): bool {
-        $before = [...ModuleRegistry::CORE, 'contoh-dua', 'contoh-satu'];
+    Event::assertDispatched(function (SettingChanged $event) use ($a, $before): bool {
         $after = [...ModuleRegistry::CORE, 'contoh-dua'];
         sort($before);
         sort($after);
@@ -152,7 +152,7 @@ it('does not report a change when nothing changes', function (): void {
 
 it('hides menus and guide sections of modules that are off', function (): void {
     school('a');
-    $keys = static fn (array $items): array => array_map(static fn (MenuItem|GuideSection $item): string => $item->key, $items);
+    $keys = static fn (array $items): array => fakeOrCoreKeys($items);
 
     expect($keys(modules()->menu()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-rahasia', 'riwayat'])
         ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-umum']);
@@ -165,7 +165,7 @@ it('hides menus and guide sections of modules that are off', function (): void {
 
 it('filters menus by permission and guide sections by role', function (): void {
     school('a');
-    $keys = static fn (array $items): array => array_map(static fn (MenuItem|GuideSection $item): string => $item->key, $items);
+    $keys = static fn (array $items): array => fakeOrCoreKeys($items);
 
     expect($keys(modules()->menu(userWith([]))))->toBe(['contoh-dua', 'contoh-satu', 'riwayat'])
         ->and($keys(modules()->menu(userWith(['perlengkapan.view']))))->toContain('contoh-satu-rahasia')
@@ -199,3 +199,20 @@ it('runs scheduled module work only for schools where the module is on', functio
     expect($module->ranFor)->toContain('b')->not->toContain('a')
         ->and(School::current())->toBeNull();
 });
+
+/**
+ * Keys of the menu items or guide sections of the fake modules and the core ones: real modules a stage adds are
+ * left out so these cases keep testing the registry, not today's module list.
+ *
+ * @param  list<MenuItem|GuideSection>  $items
+ * @return list<string>
+ */
+function fakeOrCoreKeys(array $items): array
+{
+    $keys = array_map(static fn (MenuItem|GuideSection $item): string => $item->key, $items);
+
+    return array_values(array_filter(
+        $keys,
+        static fn (string $key): bool => str_starts_with($key, 'contoh-') || in_array($key, ModuleRegistry::CORE, true),
+    ));
+}

@@ -215,6 +215,9 @@ jobs:
       - name: Pest (parallel)
         run: composer test
 
+      - name: Pest (slow group)
+        run: composer test:slow
+
   js:
     name: js
     needs: versions

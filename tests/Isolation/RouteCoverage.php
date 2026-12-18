@@ -19,6 +19,7 @@ final class RouteCoverage
     public const array CENTRAL = [
         'GET / @central' => 'platform landing page (central hosts only, middleware `central`)',
         'GET up' => 'health check, no data',
+        'GET referensi @central' => 'Platform Admin reference data, read-only (tests/Isolation/ReferensiPlatformIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -28,5 +29,13 @@ final class RouteCoverage
         'GET en' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET ar' => 'tests/Isolation/FrontendIsolationTest.php',
         'GET demo/dasbor' => 'tests/Isolation/FrontendIsolationTest.php',
+        'GET sekolah-asal/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/daftar' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET wilayah/cari' => 'tests/Isolation/ReferensiLookupIsolationTest.php',
+        'GET admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'PUT admin/referensi/sekolah/{sekolah}' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/nonaktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
+        'POST admin/referensi/sekolah/{sekolah}/aktifkan' => 'tests/Isolation/ReferensiAdminIsolationTest.php',
     ];
 }

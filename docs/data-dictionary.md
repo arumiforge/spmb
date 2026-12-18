@@ -174,12 +174,12 @@ The central app's audit log (D-184). `AppendOnly::revoke('central_audit_logs')`.
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
 | school_id | uuid | yes | | the school a change concerns; **no foreign key** (rows outlive a school) |
-| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed (`App\Platform\Audit\AuditEvent`) |
+| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported (`App\Platform\Audit\AuditEvent`) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | key of the changed record (text: bigint, uuid or setting key) |
 | old_values | jsonb | yes | | sensitive values stored as "diubah"; income never |
 | new_values | jsonb | yes | | same rule |
-| actor_type | text | no | | CHECK `central_audit_logs_actor_type_check`: user, platform_user, system, console (`App\Platform\Audit\Contracts\AuditActorType`) |
+| actor_type | text | no | | CHECK `central_audit_logs_actor_type_check`: user, platform_user, guest (D-213), system, console (`App\Platform\Audit\Contracts\AuditActorType`) |
 | actor_id | text | yes | | |
 | actor_name | text | yes | | snapshot of the name |
 | support_session_id | text | yes | | set while a platform user works under a support grant |
@@ -259,34 +259,46 @@ Which version of each reference list is loaded.
 | imported_at | timestamptz | yes | | |
 | created_at, updated_at | timestamptz | yes | | |
 
-### `regions` — planned (R6), from `ref_wilayah`
+### `regions` (T) — R6
+
+National regions (Kemendagri codes, D-211), imported from `database/reference/wilayah` by `referensi:import`.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
-| code | varchar(13) | no | | primary key; Kemendagri code |
-| parent_code | varchar(8) | yes | | parent region's code |
-| level | smallint | no | | 1 provinsi, 2 kabupaten/kota, 3 kecamatan, 4 desa/kelurahan |
-| name | text | no | | GIN trigram index |
-| version | text | no | | dataset version |
+| code | text | no | | primary key; Kemendagri code (`33`, `33.04`, `33.04.01`, `33.04.01.2001`) |
+| parent_code | text | yes | | parent region's code; null for provinces; indexed |
+| level | smallint | no | | CHECK `regions_level_check` 1–4: provinsi, kabupaten/kota, kecamatan, desa/kelurahan |
+| name | text | no | | official name |
+| search_name | text | no | | `SearchName::of(name)`; GIN trigram index `regions_search_name_trgm` |
+| version | text | no | | dataset version from the manifest |
 
-Indexes: (parent_code, name), (level, name).
+Indexes: (parent_code), (level, parent_code).
 
-### `schools_reference` — planned (R6), from `ref_sekolah` and the national SD/MI list
+### `schools_reference` (T) — R6
+
+The national SD/MI list (D-057, D-058, D-211), imported from `database/reference/sekolah-sd-mi`.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | primary key; tenant rows store it as `origin_school_reference_id` |
-| npsn | varchar(8) | yes | | unique |
-| name | text | no | | GIN trigram index |
-| level | text | no | | SD, MI, … |
-| status | text | yes | | negeri, swasta |
-| address | text | yes | | |
-| village, district, regency, province | text | yes | | names |
-| village_code, district_code, regency_code, province_code | varchar(13) / varchar(8) / varchar(5) / varchar(2) | yes | | region codes |
-| source | text | no | `manual` | dapodik, emis, import, manual |
-| is_active | boolean | no | true | |
-| version | text | yes | | dataset version |
+| npsn | text | yes | | unique; null when unknown (`NP…` numbers are not NPSNs) |
+| name | text | no | | |
+| search_name | text | no | | `SearchName::of(name)`; GIN trigram index `schools_reference_search_name_trgm` |
+| level | text | no | | CHECK `schools_reference_level_check`: sd, mi, sdlb, paket_a, lainnya |
+| status | text | yes | | CHECK `schools_reference_status_check`: negeri, swasta |
+| province_code, regency_code, district_code, village_code | text | yes | | region codes matched from the names; regency and district indexed |
+| province_name, regency_name, district_name, village_name | text | yes | | names as in the source list |
+| source | text | no | | `bundled` for the lists in the repository |
+| version | text | no | | dataset version |
+| is_active | boolean | no | true | never changed by an import |
 | created_at, updated_at | timestamptz | yes | | |
+
+Indexes: (search_name, district_name, regency_name) for the D-058 name match.
+
+The app role has SELECT only on the reference tables (`2027_01_06_010400`); imports use the `reference_owner`
+connection. Only `referensi:import` writes them: regions upsert by `code` and are never deleted; schools match by
+NPSN, else by name, district and regency, an empty source cell keeps the stored value, a `*_code` stays null when its
+name could not be matched; `reference_versions` gets one row per list (`wilayah`, `sekolah-sd-mi`) (D-211).
 
 ---
 
@@ -352,11 +364,11 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
-| actor_type | text | no | | CHECK `audit_logs_actor_type_check`: user, platform_user, system, console |
+| actor_type | text | no | | CHECK `audit_logs_actor_type_check`: user, platform_user, guest (D-213), system, console |
 | actor_id | text | yes | | |
 | actor_name | text | yes | | |
 | support_session_id | text | yes | | marks changes made under support access |
@@ -383,14 +395,48 @@ Laravel Pennant's feature values (D-185). Module switches are features named `mo
 
 Unique: (name, scope) `features_name_scope_unique`.
 
+#### `pdf_archive` — R4, `created_by` convention R6
+
+Archived PDFs (D-196): rows are immutable (an update throws).
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| document_type | varchar(64) | no | | card, attendance, proof, receipt, invoice, report, … |
+| subject_type, subject_id | varchar(255), varchar(64) | yes | | the archived record; indexed together |
+| engine | varchar(16) | no | | gotenberg, mpdf |
+| sha256 | char(64) | no | | of the stored bytes; indexed |
+| path | varchar(255) | no | | unique; `pdf-arsip/<type>/<YYYY>/<MM>/<random 40>.pdf` on the school disk |
+| size | integer | no | | bytes |
+| created_by | varchar(64) | yes | | `AuditActor::key()`, e.g. `user:12`, `guest`, `system:scheduler` (D-214) |
+| created_at | timestamptz | no | `CURRENT_TIMESTAMP` | |
+
+Indexes: (document_type, created_at).
+
+#### `origin_schools_local` (T) — R6
+
+The school's own origin schools that are not on the national list (D-211). Audited (`search_name` excluded);
+deactivated, never deleted. An NPSN on `schools_reference` is refused by the app.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| npsn | text | yes | | unique |
+| name | text | no | | |
+| search_name | text | no | | set on save; GIN trigram index `origin_schools_local_search_name_trgm` |
+| level | text | no | | CHECK `origin_schools_local_level_check`: sd, mi, sdlb, paket_a, lainnya |
+| status | text | yes | | CHECK `origin_schools_local_status_check`: negeri, swasta |
+| province_code, regency_code, district_code, village_code | text | yes | | codes from `regions`; regency indexed |
+| province_name, regency_name, district_name, village_name | text | yes | | names copied from `regions` |
+| is_active | boolean | no | true | indexed |
+| created_at, updated_at | timestamptz | yes | | |
+
 ### C.2 Planned: other new tables
 
 New tables use `jsonb` `{id,en,ar}` for translated text (D-187).
 
 | Table | Stage | Columns known so far |
 | --- | --- | --- |
-| `pdf_archive` | planned (R4) | document type, subject, engine, sha256 varchar(64), path |
-| `origin_schools_local` | planned (R6) | the school's own origin schools that are not in `schools_reference` |
 | `form_definitions` | planned (R8) | versioned form definition (jsonb) |
 | `flows` | planned (R8) | flows as data (jsonb) |
 

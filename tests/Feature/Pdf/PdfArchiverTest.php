@@ -7,6 +7,8 @@ use App\Pdf\Archive\PdfArchiver;
 use App\Pdf\Engine;
 use App\Pdf\Exceptions\PdfEngineFailed;
 use App\Pdf\Samples\SampleDocument;
+use App\Platform\Audit\Contracts\AuditActor;
+use App\Platform\Audit\Contracts\AuditActorResolver;
 use App\Tenancy\Models\IsolationProbe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -57,7 +59,19 @@ it('takes the subject from a saved model', function (): void {
 
     expect($archive->subject_type)->toBe($probe->getMorphClass())
         ->and($archive->subject_id)->toBe((string) $probe->getKey())
-        ->and($archive->created_by)->toBeNull();
+        ->and($archive->created_by)->toBe(resolve(AuditActorResolver::class)->current()->key());
+});
+
+it('names the current audit actor when no creator is given', function (): void {
+    school('a');
+    FakePdfDriver::bind();
+
+    $archive = resolve(AuditActorResolver::class)->actingAs(
+        AuditActor::user(12, 'Bu Sari'),
+        fn (): PdfArchive => resolve(PdfArchiver::class)->archive(SampleDocument::make(type: 'card')),
+    );
+
+    expect($archive->created_by)->toBe('user:12');
 });
 
 it('keeps no personal data in the path', function (): void {

@@ -1308,3 +1308,86 @@ Decision:
   driver's payload, writes the PDF as base64 into the page, `--dump-dom` prints it and pdftotext checks the text.
   `compose.dev.yaml` has the same Gotenberg service.
 - A fake driver (`FakePdfDriver::bind(failing: …)`) tests the fallback chain without engines.
+
+## D-211 — Reference database schema, read-only for the app, local origin schools per school (2026-12-18)
+Status: accepted (stage R6). Refines D-057, D-058, D-164 and §6.1.
+Decision:
+- The `reference` database (one for the platform) holds `regions` (Kemendagri code as primary key, `parent_code`,
+  `level` 1–4, name, normalised `search_name`, dataset version), `schools_reference` (SD, MI, SDLB, Paket A, other;
+  NPSN unique when known; region codes and names; `source`, `version`, `is_active`) and `reference_versions` (one row
+  per dataset with the imported version and time).
+- The app reads it through `ReferenceModel` subclasses (`Region`, `ReferenceSchool`, `ReferenceVersion`) on the
+  `reference` connection, whose builder and model write methods throw `ReferenceIsReadOnly`. In the database the app
+  role (`database.app_role`) only has SELECT on the reference tables (the migration revokes the rest when the role
+  exists and is not the owner). Imports write through the `reference_owner` connection
+  (`REFERENCE_OWNER_DB_*`, defaulting to the reference credentials), only from the console. A school can never
+  write reference data.
+- Each school keeps its own additions in the tenant table `origin_schools_local` (same shape, no source/version),
+  audited, deactivated rather than deleted. An NPSN already on the national list or on the school's list is refused.
+- The bundled lists live in `database/reference` (`wilayah`, cahyadsn/wilayah, MIT; `sekolah-sd-mi`, 38 province
+  files) with manifests holding counts and checksums; `referensi:import` verifies them before writing and follows
+  the D-058 rules (upsert by NPSN, else name + district + regency; never delete; never touch `is_active`; never wipe
+  a value with an empty cell; `NP…` numbers are not NPSNs).
+- Import details: a mismatch with the manifest (count or checksum) refuses before anything is written; regions load
+  before schools, one transaction per list (a later failure keeps the lists already loaded); a version already in
+  `reference_versions` is skipped unless `--force` (`--only=<list>` loads one list); rows with the same NPSN in one
+  run are merged; an NPSN found later fills a school stored without one (matched by name and region); school region
+  names are kept as the source writes them (spaces collapsed) and a region code stays null when the name cannot be
+  matched. `source = 'bundled'`.
+- Region matcher (`RegionMatcher`), wider than the old one: "Kota Adm."/"Kab. Adm." and "Kep." → "Kepulauan",
+  district names starting with "Kota" are retried without it, and a one- or two-letter typo is accepted only among at
+  most 3 candidates under the known parent; a tie leaves the level empty. On the 2026-11-18 list every school gets a
+  province and regency, 1,108 have no district and 4,083 no village.
+- Each run that loads something writes one central audit event `imported` (new `AuditEvent::Imported`, CHECK
+  rebuilt on both audit tables), `auditable_type = 'reference_import'`, the list names as id, previous versions as
+  old values and versions plus counts as new values, actor console `referensi:import`.
+- Measured: the full import (91,599 regions; 177,421 schools, one duplicate NPSN merged; 3 `NP…` numbers stored
+  without NPSN) takes about 14 s and 330 MB; the test of it is in the `slow` group (`composer test:slow`, own CI
+  step), left out of `composer test`.
+
+## D-212 — Reference search with pg_trgm and public lookup endpoints (2026-12-18)
+Status: accepted (stage R6). Refines §6.3.
+Decision:
+- Search text is normalised in PHP (`SearchName::of`: ASCII, lower case, only letters and digits separated by single
+  spaces) into `search_name` columns with trigram GIN indexes (`pg_trgm`, enabled in the reference database and in
+  every school database). A query matches when `search_name` contains it or by word similarity (`q <% search_name`,
+  threshold 0.45 set with `set_config(…, true)` inside a read-only transaction, so it never outlives the query under
+  Octane); an 8-digit query also matches the NPSN exactly. Region search drops words such as desa, kel, kec, kab and
+  prov from the query.
+- Public JSON endpoints on school hosts, no account, throttled per IP (limits are class constants, no setting):
+  `GET /sekolah-asal/cari` (30/min; ranking: exact name or NPSN, the school's active local list, the school's
+  regency, its province from `school.identity.region_code`, then closeness; at most 20; `no-store`),
+  `GET /wilayah/daftar` (120/min; children of a region, `public, max-age=86400` with an ETag) and `GET /wilayah/cari`
+  (60/min; each result with its parents; `max-age=3600`). Each route has its own throttle counter. A query under three
+  characters answers an empty list; an unknown parent 404. Reads only; reads are not audited. Callers send
+  `Accept: application/json` and show their own text for 404 and 429 (Laravel's JSON bodies are in English).
+- Staff manage the school's list on `/admin/referensi/sekolah` with the module permission `referensi.kelola`
+  (route middleware `can:referensi.kelola`; R5's roles grant it). The Referensi module is switchable and on by
+  default.
+- Platform Admin page `GET /referensi` (`platform.referensi.index`) on the central hosts only, read-only: dataset
+  versions, counts per region level and school level (inactive schools counted), region and reference school search
+  (`ReferenceSchoolSearch`, reference rows only, inactive included), import steps. Counts are cached 600 s in the
+  central cache under a key derived from `reference_versions`, so an import gives a new key. Module routes for central
+  hosts are registered in a `booting` callback, once per central host, before the school routes; only the first
+  host's route is named so `route:cache` accepts it. Until R5's platform login, `EnsurePlatformAdmin` answers 404
+  unless a `platform` guard exists and is signed in (404, not 403, as on school hosts); R5 replaces it with its
+  platform middleware and permission.
+
+## D-213 — Guest audit actor (2026-12-18)
+Status: accepted (stage R6). Closes an open point of D-184 (audit log).
+Decision:
+- `AuditActorType::Guest` (`guest`) is the actor of a web request without a signed-in user (applicants have no
+  account, D-008); `AuditActor::guest()` builds it and `ActorResolver` returns it for HTTP requests without a user.
+  `system('guest')` is no longer used. Console and queued work stay `console` and `system`.
+- The `actor_type` CHECKs of the school `audit_logs` and the central `central_audit_logs` are rebuilt from the enum
+  by migrations dated 2027_01_06 (the central one is outside R6's tenant/reference range on purpose: the same
+  change, one stage).
+
+## D-214 — `created_by` convention for archived PDFs (2026-12-18)
+Status: accepted (stage R6). Closes the open point of D-196.
+Decision:
+- `pdf_archive.created_by` holds `AuditActor::key()`: the actor type, plus `:<id>` (or `:<name>` when there is no id)
+  — e.g. `user:12`, `platform_user:3`, `guest`, `system:scheduler`, `console:referensi:import`. It is a label for
+  people and support, not a foreign key; the audit log stays the source of who did what.
+- `PdfArchiver::archive()` fills it from the current audit actor when the caller passes none, cut to 64 characters;
+  an explicit value longer than the column still fails.

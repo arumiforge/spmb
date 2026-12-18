@@ -8,6 +8,7 @@ use App\Pdf\Contracts\PdfRenderer;
 use App\Pdf\Exceptions\PdfEngineFailed;
 use App\Pdf\PdfContext;
 use App\Pdf\PdfDocument;
+use App\Platform\Audit\Contracts\AuditActorResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
@@ -31,17 +32,22 @@ final readonly class PdfArchiver
 {
     public const string CONNECTION = 'tenant';
 
+    /** Length of `pdf_archive.created_by`. */
+    public const int CREATED_BY_LENGTH = 64;
+
     public function __construct(
         private PdfRenderer $renderer,
         private FilesystemFactory $filesystems,
         private ConnectionResolverInterface $databases,
         private Repository $config,
+        private AuditActorResolver $actors,
     ) {}
 
     /**
      * @param  Model|array{type: string, id: int|string}|null  $subject  what the proof is about (a model, or its
      *                                                                   morph type and key), if anything
-     * @param  string|null  $createdBy  who made it (a user key or a system label), if known
+     * @param  string|null  $createdBy  who made it, as an AuditActor::key() (`user:12`, `guest`, `console:<command>`;
+     *                                  D-214); default: the current audit actor
      *
      * @throws PdfEngineFailed when no server engine could render the document
      */
@@ -56,6 +62,7 @@ final readonly class PdfArchiver
         }
 
         [$subjectType, $subjectId] = $this->subject($subject);
+        $createdBy ??= Str::limit($this->actors->current()->key(), self::CREATED_BY_LENGTH, '');
         $disk = $this->disk();
         $path = $this->newPath($document->type);
 

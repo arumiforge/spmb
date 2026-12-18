@@ -78,7 +78,7 @@ it('names the running console command', function (): void {
         ->and(actors()->current())->toEqual(AuditActor::console());
 });
 
-it('records request id, IP address and user agent of a web request; a guest is the system', function (): void {
+it('records request id, IP address and user agent of a web request; a visitor without an account is a guest', function (): void {
     school('a');
     Route::get('/audit-test-probe', function (): string {
         resolve(AuditLogger::class)->school(AuditEvent::Created, 'thing', 1, null, null);
@@ -95,8 +95,9 @@ it('records request id, IP address and user agent of a web request; a guest is t
     expect($log->request_id)->toBe('req-123')
         ->and($log->ip_address)->toBe('127.0.0.1')
         ->and($log->user_agent)->toBe('Peramban Uji')
-        ->and($log->actor_type)->toBe(AuditActorType::System)
-        ->and($log->actor_name)->toBe('guest');
+        ->and($log->actor_type)->toBe(AuditActorType::Guest)
+        ->and($log->actor_id)->toBeNull()
+        ->and($log->actor_name)->toBeNull();
 });
 
 it('ignores a request id header that is not a plain token', function (): void {

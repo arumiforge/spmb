@@ -40,3 +40,4 @@ Thumbs.db
 /resources/js/actions
 /resources/js/routes
 /resources/js/wayfinder
+/phpunit.affected.xml
