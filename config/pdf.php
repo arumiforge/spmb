@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 /*
- * PDF service (docs/rewrite-plan.md §2.7, D-170, D-194). The engine choice per document type, the fallback chain
- * and the plan's allowed engines become settings in R2/R5 (`pdf.engine.<document>`, `pdf.fallback`,
- * `plan.pdf_engines`); until then App\Pdf\Settings\ConfigEngineSettings reads the defaults below.
+ * PDF service (docs/rewrite-plan.md §2.7, D-170, D-194). Inside a school the engine per document type, the fallback
+ * chain and the allowed engines come from the settings store and the plan (`pdf.engine.<document>`, `pdf.fallback`,
+ * `plan.pdf_engines`; App\Pdf\Settings\SchoolEngineSettings); the values below apply outside a school
+ * (App\Pdf\Settings\ConfigEngineSettings). The Gotenberg URL is `platform.pdf.gotenberg_url` first.
  */
 return [
 

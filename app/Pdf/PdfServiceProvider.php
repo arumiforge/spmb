@@ -6,7 +6,7 @@ namespace App\Pdf;
 
 use App\Pdf\Contracts\EngineSettings;
 use App\Pdf\Contracts\PdfRenderer;
-use App\Pdf\Settings\ConfigEngineSettings;
+use App\Pdf\Settings\SchoolEngineSettings;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
@@ -19,7 +19,7 @@ final class PdfServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        $this->app->bind(EngineSettings::class, ConfigEngineSettings::class);
+        $this->app->bind(EngineSettings::class, SchoolEngineSettings::class);
         $this->app->bind(PdfRenderer::class, PdfManager::class);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pdf\Drivers;
 
+use App\Pdf\Contracts\EngineSettings;
 use App\Pdf\Contracts\PdfDriver;
 use App\Pdf\Engine;
 use App\Pdf\Exceptions\PdfEngineFailed;
@@ -20,7 +21,8 @@ use Throwable;
  * Renders with Gotenberg's Chromium route (D-170, D-194). The HTML goes as `index.html` with the four DejaVu Sans
  * files beside it, so the `@font-face` rules of base.css resolve inside Gotenberg. Paper size and margins are sent
  * as form fields in inches; the `@page` rule of the layout wins (`preferCssPageSize`). Exception messages never
- * carry document data. Holds no state between calls (Octane).
+ * carry document data. The URL is read per call (`platform.pdf.gotenberg_url`, EngineSettings). Holds no state between
+ * calls (Octane).
  */
 final readonly class GotenbergDriver implements PdfDriver
 {
@@ -28,7 +30,7 @@ final readonly class GotenbergDriver implements PdfDriver
 
     private const float MILLIMETRES_PER_INCH = 25.4;
 
-    public function __construct(private Factory $http, private Repository $config) {}
+    public function __construct(private Factory $http, private Repository $config, private EngineSettings $settings) {}
 
     public function engine(): Engine
     {
@@ -37,7 +39,7 @@ final readonly class GotenbergDriver implements PdfDriver
 
     public function render(PdfDocument $document, string $html): PdfOutput
     {
-        $url = rtrim($this->config->string('pdf.gotenberg.url', ''), '/');
+        $url = rtrim($this->settings->gotenbergUrl(), '/');
 
         if ($url === '') {
             throw PdfEngineFailed::because($this->engine(), 'no Gotenberg URL configured');

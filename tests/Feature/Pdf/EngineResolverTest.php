@@ -35,6 +35,11 @@ function engineResolver(?Engine $chosen, array $fallback, array $allowed): Engin
         {
             return $this->allowed;
         }
+
+        public function gotenbergUrl(): string
+        {
+            return '';
+        }
     });
 }
 
