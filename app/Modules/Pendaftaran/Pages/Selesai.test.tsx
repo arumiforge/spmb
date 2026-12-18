@@ -20,7 +20,11 @@ const sent = {
     homeUrl: '/',
 };
 
-function show(locale: SharedProps['locale'], props: Record<string, unknown> = sent, t: SharedProps['t'] = publicTranslations) {
+function show(
+    locale: SharedProps['locale'],
+    props: Record<string, unknown> = sent,
+    t: SharedProps['t'] = publicTranslations,
+) {
     const url = locale === 'id' ? '/daftar/selesai' : `/${locale}/daftar/selesai`;
 
     return renderPage('Pendaftaran/Selesai', Selesai, { ...sharedProps({ locale, t }), ...props }, url);
