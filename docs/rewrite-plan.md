@@ -166,6 +166,9 @@ Scopes: **platform** (`platform_settings` in central, Platform Admin), **plan** 
 **school** (`settings` in the school DB, school staff with the named permission). Environment variables win over the
 panel for integrations (F-005, shown "Diatur oleh server"). Secrets are encrypted and never sent to the browser
 (last 4 characters only). Every school setting change is audited. A setting is added here in the PR that adds it.
+The code catalogue is `App\Platform\Settings\SettingsCatalogue` (D-183): only its keys can be stored; environment
+variable names are mapped in `config/spmb-settings.php`; rows that are tables or Pennant features are listed in its
+`EXCLUDED` constant (marked "table" below) and are not settings.
 Defaults below are the "Umum" preset; the "SMP NU Al Ma'ruf" preset differences are in §5.4.
 
 ### 5.1 Platform
@@ -183,20 +186,23 @@ Defaults below are the "Umum" preset; the "SMP NU Al Ma'ruf" preset differences 
 | `platform.support.handover_seconds` | 60 | signed link lifetime |
 | `platform.ai.providers` | [] | Prism connections (driver, model, key encrypted, order), failover rest 5 min (D-110) |
 | `platform.ai.enabled` | false | env `AI_ENABLED=false` wins |
-| `platform.mail.*` | env `MAIL_*` | F-005 |
-| `platform.whatsapp.*` | none | platform's own Fonnte device for subscription reminders |
-| `platform.cloudflare.token` | env only (`CLOUDFLARE_API_TOKEN`), account id, tunnel id | D-166 |
-| `platform.storage.*` | env `STORAGE_*` | F-006 |
-| `platform.turnstile.*` | env `TURNSTILE_*` | F-005 |
+| `platform.mail.{mailer,scheme,host,port,username,password,from_address,from_name}` | env `MAIL_*` (mailer smtp, port 587) | F-005; password encrypted |
+| `platform.whatsapp.{driver,fonnte_token,device}` | none | platform's own Fonnte device for subscription reminders; token encrypted |
+| `platform.cloudflare.{token,account_id,tunnel_id}` | env `CLOUDFLARE_*`; token env only | D-166 |
+| `platform.storage.{driver,endpoint,region,bucket,access_key_id,secret_access_key}` | env `STORAGE_*` (driver local) | F-006; keys encrypted |
+| `platform.turnstile.{site_key,secret_key}` | env `TURNSTILE_*` | F-005 |
 | `platform.pdf.gotenberg_url` | env `PDF_GOTENBERG_URL` | |
-| `platform.backup.*` | env (pgBackRest stanza, R2 bucket) | status shown only |
+| `platform.backup.{stanza,bucket}` | env only (`BACKUP_PGBACKREST_STANZA`, `BACKUP_R2_BUCKET`) | status shown only |
 | `platform.locale.default_timezone` | `Asia/Jakarta` | new schools |
 
 ### 5.2 Plan limits
 
+Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a missing row uses the default below;
+`App\Platform\Plans\PlanLimits` applies them (modules outside `plan.modules` read as off).
+
 | Key | Default ("Dasar" plan) | Note |
 | --- | --- | --- |
-| `plan.price`, `plan.period` | set per plan | period: monthly, yearly, per academic year |
+| `plan.price`, `plan.period` | set per plan | columns of `plans`; period: monthly, yearly, per academic year |
 | `plan.modules` | all modules | Pennant features a school may switch on |
 | `plan.applicants_per_year` | null (no limit) | counted per academic year, cancelled ones included |
 | `plan.staff_accounts` | null | active staff accounts |
@@ -216,41 +222,41 @@ Defaults below are the "Umum" preset; the "SMP NU Al Ma'ruf" preset differences 
 | `school.branding.*` (brand colour, logos square/landscape/dark, app icon, share image, favicon, hero photos ≤ 6, art accent) | neutral blue, none | `pengaturan.sekolah` | D-019, D-054, D-084 |
 | `school.timezone` | `Asia/Jakarta` (WIB; WITA `Asia/Makassar`, WIT `Asia/Jayapura`) | `pengaturan.sekolah` | D-169 |
 | `school.languages` | [id] (en, ar optional, within the plan) | `pengaturan.sekolah` | D-109 |
-| `school.modules` | per preset, within the plan | Super Admin (`sistem.modul`) | D-169 |
-| `school.academic_years` | table; one current year | `pengaturan.pendaftaran` | D-145 |
-| `school.classes`, `school.class_statements` | one class "Reguler", statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116 |
-| `school.waves` | table | `pengaturan.pendaftaran` | D-121, D-047 |
+| `school.modules` (not a setting: Pennant features, `ModuleManager`) | per preset, within the plan | Super Admin (`sistem.modul`) | D-169, D-185 |
+| `school.academic_years` (table) | table; one current year | `pengaturan.pendaftaran` | D-145 |
+| `school.classes`, `school.class_statements` (table) | one class "Reguler", statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116 |
+| `school.waves` (table) | table | `pengaturan.pendaftaran` | D-121, D-047 |
 | `registration.online_open` | true | `pengaturan.pendaftaran` | D-047 |
 | `registration.number.strategy` | `pattern` | `pengaturan.pendaftaran` | D-169 layer 4 |
 | `registration.number.format` | `PMB-{YEAR}-{0000}` | `pengaturan.pendaftaran` | D-031, D-049, D-117 |
 | `registration.number.scope` | per academic year | `pengaturan.pendaftaran` | D-144 |
-| `registration.form` (fields: mode required/optional/staff/hidden, order, steps) | standard five steps | `pengaturan.pendaftaran` | D-037, D-107, D-120, D-145 |
-| `registration.flow` (test, interview, payment, re-registration, equipment on/off) | test on, others per modules | `pengaturan.pendaftaran` | D-169 layer 2 |
+| `registration.form` (fields: mode required/optional/staff/hidden, order, steps) (table) | standard five steps | `pengaturan.pendaftaran` | D-037, D-107, D-120, D-145 |
+| `registration.flow` (test, interview, payment, re-registration, equipment on/off) (table) | test on, others per modules | `pengaturan.pendaftaran` | D-169 layer 2 |
 | `registration.method_question` | true | `pengaturan.pendaftaran` | D-119 |
 | `registration.duplicate_scope` | academic year | — (fixed) | D-045 |
 | `registration.applicant_session_minutes` | 30 | `pengaturan.pendaftaran` | D-034 |
-| `registration.turnstile` | true when keys exist | Super Admin | F-005 |
-| `documents.types` | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
-| `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin | D-036, D-043 |
+| `registration.turnstile` | true when keys exist | Super Admin (`sistem.pengaturan`) | F-005 |
+| `documents.types` (table) | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
+| `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin (`sistem.pengaturan`) | D-036, D-043 |
 | `card.available_when` | immediately | `pengaturan.pendaftaran` | D-035 |
 | `tes.eligible_statuses`, `tes.require_complete_documents`, `tes.schedule_visible`, `tes.instructions` | registered+verified, false, true, empty | `tes.atur` | D-060, D-062 |
-| `scores.components` | per academic year (table) | `nilai.atur` | D-123, D-155 |
+| `scores.components` (table) | per academic year (table) | `nilai.atur` | D-123, D-155 |
 | `scores.formula.strategy` | `weighted_average` | `nilai.atur` | D-169 layer 4 |
 | `selection.strategy` | `manual` (staff decide, scores as advice) | `pengumuman.setujui` | D-123, D-169 |
-| `results.outcomes` | diterima, cadangan, tidak_diterima ("Belum diterima"); placed outcomes need a class | `pengumuman.setujui` | D-156 |
+| `results.outcomes` (table) | diterima, cadangan, tidak_diterima ("Belum diterima"); placed outcomes need a class | `pengumuman.setujui` | D-156 |
 | `reregistration.allow_done_with_open_installments` | false | `daftar-ulang.setujui` | D-127 |
-| `interview.lists` (occupations, education levels, income bands) | Dapodik lists | `pengaturan.pendaftaran` | D-126, D-161 |
-| `payments.fees`, `payments.discounts`, `payments.fee.strategy` | none, none, `per_class` | Bendahara (`pembayaran.atur`) | D-128, D-169 |
-| `equipment.items`, `equipment.packages` | none | `perlengkapan.atur` | D-129 |
-| `messages.driver` (none / fake / fonnte), `messages.fonnte_token` (encrypted), `messages.device`, `messages.webhook_secret`, `messages.batch_size`, `pause_seconds`, `max_attempts` | none, —, —, random, 20, 3, 5 | Super Admin | D-157…D-159 |
-| `messages.templates` | three starter templates, off | `pesan.atur` | D-158 |
-| `mail.sender_name`, `mail.reply_to` | school name, school email | `pengaturan.sekolah` | D-169 |
-| `pdf.engine.<document>` (card, attendance, proof, receipt, invoice, report) | gotenberg | Super Admin | D-170 |
-| `site.*` (news ticker, popup, footer links, Q&A, home sections, SEO texts) | off / defaults | `situs.atur` | D-103…D-105, D-072 |
-| `asisten.*` (widget on, greeting, quick choices, picture, AI on within plan) | off | `asisten.atur` | D-110 |
+| `interview.lists` (occupations, education levels, income bands) (table) | Dapodik lists | `pengaturan.pendaftaran` | D-126, D-161 |
+| `payments.fees`, `payments.discounts` (tables), `payments.fee.strategy` | none, none, `per_class` | Bendahara (`pembayaran.atur`) | D-128, D-169 |
+| `equipment.items`, `equipment.packages` (table) | none | `perlengkapan.atur` | D-129 |
+| `messages.driver` (none / fake / fonnte), `messages.fonnte_token` (encrypted), `messages.device`, `messages.webhook_secret`, `messages.batch_size`, `pause_seconds`, `max_attempts` | none, —, —, random (generated when a preset is applied), 20, 3, 5 | Super Admin (`sistem.pengaturan`) | D-157…D-159 |
+| `messages.templates` (table) | three starter templates, off | `pesan.atur` | D-158 |
+| `mail.sender_name`, `mail.reply_to` | empty = school name, school email | `pengaturan.sekolah` | D-169 |
+| `pdf.engine.{card,attendance,proof,receipt,invoice,report}` | gotenberg | Super Admin (`sistem.pengaturan`) | D-170 |
+| `site.ticker.{enabled,text}`, `site.popup.{enabled,title,body,image,link_url}`, `site.footer_links`, `site.qna.enabled` (items: table), `site.home_sections`, `site.seo.{title,description}` | off / defaults | `situs.kelola` | D-103…D-105, D-072 |
+| `asisten.{widget_enabled,greeting,quick_choices,picture}`; `asisten.ai_enabled` (within plan) | off | `asisten.atur`; AI: `asisten.ai` | D-110 |
 | `analytics.footer_counter` | true | `analitik.view` | D-106 |
-| `security.two_factor_required_roles` | [Super Admin] | Super Admin | D-022 |
-| `support.access` (enabled, until) | off | Super Admin | D-167 |
+| `security.two_factor_required_roles` | [Super Admin] | `sistem.keamanan` | D-022 |
+| `support.access.{enabled,until}` | off | `sistem.keamanan` | D-167 |
 
 ### 5.4 Presets
 
