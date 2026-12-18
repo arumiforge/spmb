@@ -111,6 +111,10 @@ return [
 
     'menu' => [
         'home' => 'Beranda',
+        'schools' => 'Sekolah',
+        'server' => 'Kondisi server',
+        'queues' => 'Antrean (Horizon)',
+        'settings' => 'Pengaturan platform',
         'support' => 'Akses dukungan',
         'admins' => 'Admin platform',
         'reference' => 'Data referensi',

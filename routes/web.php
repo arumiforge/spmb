@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Auth\Http\Controllers\PlatformHomeController;
+use App\Central\Home\PlatformHomeController;
+use App\Central\Home\PlatformLandingController;
 use App\Http\Controllers\Demo\BerandaController;
 use App\Http\Controllers\Demo\DasborController;
 use App\Http\Controllers\Health\KesehatanController;
 use App\Http\Controllers\Internal\SchoolProbeController;
+use App\Http\Frontend\Locales;
 use App\Http\Frontend\PublicRoute;
 use App\Tenancy\DomainSchoolFinder;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +27,16 @@ use Illuminate\Support\Facades\Route;
 // routes of both hosts are in app/Auth/routes.php.
 foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
     Route::domain($centralHost)->middleware('central')->group(function (): void {
-        Route::get('/', PlatformHomeController::class)->middleware('lang:Akun');
+        // `/`: the Platform Admin home, or the portal's front page for everyone else (D-167); `/en` and `/ar`: the
+        // front page in English and Arabic (D-109). Server-side rendered like a school's public pages; unnamed, so
+        // the language links fall back to the paths `/`, `/en` and `/ar` (PublicRoute::urlIn()).
+        Route::get('/', PlatformHomeController::class)->middleware(['locale:'.Locales::DEFAULT, 'ssr']);
+
+        foreach (Locales::ALL as $locale) {
+            if ($locale !== Locales::DEFAULT) {
+                Route::get(PublicRoute::uri('/', $locale), PlatformLandingController::class)->middleware(['locale:'.$locale, 'ssr']);
+            }
+        }
 
         // Server health check for `spmb check` (127.0.0.1 only; 404 through Cloudflare). Without the `web` group:
         // no session, cookies or Inertia. Unnamed: one route per central host, and duplicate names break

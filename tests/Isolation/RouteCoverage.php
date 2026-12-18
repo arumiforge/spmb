@@ -17,7 +17,7 @@ final class RouteCoverage
 {
     /** @var array<string, string> route => why it is central */
     public const array CENTRAL = [
-        'GET / @central' => 'Platform Admin home, guests go to /masuk (central hosts only, middleware `central`)',
+        'GET / @central' => 'Platform Admin home with central figures only (guard platform), the portal front page for everyone else (central hosts only, middleware `central`; tests/Isolation/LandingIsolationTest.php)',
         'GET kesehatan @central' => 'server health check (central hosts only, no school data)',
         'GET up' => 'health check, no data',
         'GET akses-dukungan @central' => 'platform page "Akses dukungan" (guard platform): schools with an active grant, no children data (tests/Isolation/SupportAccessIsolationTest.php)',
@@ -33,6 +33,54 @@ final class RouteCoverage
         'POST admin-platform/{admin}/aktifkan @central' => 'reactivate a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'POST admin-platform/{admin}/kata-sandi @central' => 'temporary password for a Platform Admin (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
         'DELETE admin-platform/{admin}/verifikasi-dua-langkah @central' => 'switch off a Platform Admin\'s two-step verification (guard platform) (tests/Isolation/AdminPlatformIsolationTest.php)',
+        // R7 Domain
+        'GET sekolah/{school}/domain @central' => 'domains of a school with the checklist (guard platform), no children data (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain @central' => 'add a domain to a school (guard platform), central connection only (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/periksa @central' => 'run a domain\'s checklist (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/hubungkan @central' => 'connect a domain through Cloudflare (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'POST sekolah/{school}/domain/{domain}/utama @central' => 'make a domain primary (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        'DELETE sekolah/{school}/domain/{domain} @central' => 'remove a non-primary domain (guard platform), domain scoped to the school (tests/Isolation/DomainIsolationTest.php)',
+        // R7 Sekolah
+        'GET sekolah @central' => 'schools list (guard platform): central rows only, no counts from school databases (tests/Isolation/SekolahIsolationTest.php)',
+        'GET sekolah/baru @central' => 'provisioning wizard (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah @central' => 'start provisioning a school (guard platform), central connection plus the new school\'s own database (tests/Isolation/SekolahIsolationTest.php)',
+        'GET sekolah/{school} @central' => 'school page with checklist and provisioning log (guard platform), no children data (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/provisioning/ulangi @central' => 'retry provisioning from the failed step (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/provisioning/kata-sandi @central' => 'one-time reveal of the Super Admin\'s temporary password, only to the Platform Admin who started the run (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/tangguhkan @central' => 'suspend a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/aktifkan @central' => 'reactivate a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        'POST sekolah/{school}/arsipkan @central' => 'archive a school, status only, audited (guard platform) (tests/Isolation/SekolahIsolationTest.php)',
+        // R7 Monitoring
+        'GET horizon/api/batches @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/batches/retry/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/batches/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/completed @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/failed @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/failed/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/pending @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/jobs/retry/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/silenced @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/jobs/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/masters @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/jobs @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/jobs/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/queues @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/metrics/queues/{id} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/monitoring @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST horizon/api/monitoring @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/monitoring/{tag} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'DELETE horizon/api/monitoring/{tag} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/stats @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/api/workload @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET horizon/{view?} @central' => 'Horizon (guard platform, first central host only), jobs carry no children data (tests/Isolation/MonitoringIsolationTest.php)',
+        'GET kondisi-server @central' => 'platform page "Kondisi server" (guard platform), read-only, per school only name and migration state (tests/Isolation/MonitoringIsolationTest.php)',
+        'POST errors @central' => 'browser error reports from central pages, scrubbed, no school (tests/Feature/Monitoring/BrowserErrorTest.php)',
+        // R7 Pengaturan platform
+        'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        // R7 Landing
+        'GET en @central' => 'portal front page in English, no school data (tests/Isolation/LandingIsolationTest.php)',
+        'GET ar @central' => 'portal front page in Arabic, no school data (tests/Isolation/LandingIsolationTest.php)',
     ];
 
     /** @var array<string, string> route => isolation test file */
@@ -109,6 +157,10 @@ final class RouteCoverage
         'PUT profil/kata-sandi @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'POST profil/verifikasi/kode-cadangan @central' => 'tests/Isolation/ProfilIsolationTest.php',
         'DELETE profil/verifikasi @central' => 'tests/Isolation/ProfilIsolationTest.php',
+        // R7 Domain
+        'GET .well-known/spmb-sekolah' => 'tests/Isolation/DomainIsolationTest.php',
+        // R7 Monitoring
+        'POST errors' => 'tests/Isolation/MonitoringIsolationTest.php',
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
         'GET aset/merek/{file}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
         'GET pengaturan/sekolah' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
