@@ -452,7 +452,9 @@ only), commit policy.
 | `valkey` | `valkey/valkey` (AOF on, `noeviction`, queues and sessions) | no CPU limit, 768 MB | `valkey-cli ping` |
 | `valkey-cache` | `valkey/valkey` (`allkeys-lru`, no persistence) | no CPU limit | `valkey-cli ping` |
 
-As built in S2: `deploy/compose.yaml`, sizes overridable from `app.env`; operator guide `docs/deployment.md`.
+As built in S2: `deploy/compose.yaml`; the memory figures above are production start values. The compose defaults are
+smaller (web 768M, horizon 512M, scheduler 256M, ssr 256M, gotenberg 1G, postgres 1G, valkey 256M, valkey-cache
+128M) and are raised per environment in `app.env`; operator guide `docs/deployment.md`.
 
 Runtime rules from SIGRAK's server guide (D-199, `docs/reference/app-on-sigrak-servers.md`): `app`, `postgres`
 and Valkey get no CPU limit (users first), `horizon`/`scheduler` keep theirs with `cpu_shares: 512`; fixed
