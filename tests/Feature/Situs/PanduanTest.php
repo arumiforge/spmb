@@ -19,8 +19,8 @@ it('links the pages that exist', function (string $key): void {
             ->component('Situs/PanduanPendaftaran')
             ->where('guide.requirementsUrl', '/persyaratan')
             ->where('guide.scheduleUrl', '/jadwal')
-            // The form arrives in R11; the Q&A is off by default.
-            ->where('guide.registerUrl', null)
+            // The form is R11's `daftar` route; the Q&A is off by default.
+            ->where('guide.registerUrl', '/daftar')
             ->where('guide.qnaUrl', null)
             ->where('t.SitusPanduan.title', trans('SitusPanduan.title', [], 'id'))
             ->where('seo.title', trans('SitusSeo.pages.panduan.title', [], 'id')));

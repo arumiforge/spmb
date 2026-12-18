@@ -136,9 +136,9 @@ it('links to the requirements and the schedule only while Situs is on', function
     school('a');
     $schedule = resolve(WaveSchedule::class);
 
-    expect($schedule->links('ar')->toArray())->toBe(['register' => null, 'requirements' => '/ar/persyaratan', 'schedule' => '/ar/jadwal']);
+    expect($schedule->links('ar')->toArray())->toBe(['register' => '/ar/daftar', 'requirements' => '/ar/persyaratan', 'schedule' => '/ar/jadwal']);
 
     resolve(ModuleManager::class)->disable('situs');
 
-    expect($schedule->links('id')->toArray())->toBe(['register' => null, 'requirements' => null, 'schedule' => null]);
+    expect($schedule->links('id')->toArray())->toBe(['register' => '/daftar', 'requirements' => null, 'schedule' => null]);
 });

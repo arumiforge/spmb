@@ -46,7 +46,7 @@ it('builds the menu of the module pages with the current page marked', function 
     expect(array_column($site['nav'], 'url'))->toBe(['/', '/persyaratan', '/jadwal', '/panduan-pendaftaran'])
         ->and(array_column($site['nav'], 'label'))->toBe(['Beranda', 'Persyaratan', 'Jadwal', 'Panduan'])
         ->and(array_column($site['nav'], 'active'))->toBe([false, true, false, false])
-        ->and($site['register'])->toBeNull()
+        ->and($site['register'])->toBe(['label' => 'Daftar', 'url' => '/daftar'])
         ->and($site['popup'])->toBeNull()
         ->and($site['visitors'])->toBeNull()
         ->and(array_column($site['footerLinks'], 'href'))->toBe(['/panduan-pendaftaran']);

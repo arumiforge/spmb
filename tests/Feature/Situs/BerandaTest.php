@@ -39,7 +39,7 @@ it('renders the home page with this year\'s waves, dates, steps and the default 
             ->where('keyDates.1.key', 'announcement')
             ->where('keyDates.2.key', 'opens')
             ->where('steps.0', 'registration')
-            ->where('links.register', null)
+            ->where('links.register', '/daftar')
             ->where('links.requirements', '/persyaratan')
             ->where('links.schedule', '/jadwal')
             ->where('t.SitusJadwal.title', __('SitusJadwal.title'))
@@ -102,7 +102,7 @@ it('keeps the hero but drops the website sections and links while Situs is off',
             ->where('keyDates', [])
             ->where('steps', [])
             ->where('academicYear', null)
-            ->where('links', ['register' => null, 'requirements' => null, 'schedule' => null]));
+            ->where('links', ['register' => '/daftar', 'requirements' => null, 'schedule' => null]));
 });
 
 it('reads site.home_sections defensively', function (mixed $setting, array $expected): void {
