@@ -7,7 +7,10 @@ declare namespace App {
             export type AuthUserData = {
                 id: number;
                 name: string;
-                username: string;
+                username: string | null;
+                email: string;
+                isSupport: boolean;
+                isPlatform: boolean;
                 roles: string[];
             };
             export type LanguageData = {

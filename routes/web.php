@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Auth\Http\Controllers\PlatformHomeController;
 use App\Http\Controllers\Demo\BerandaController;
 use App\Http\Controllers\Demo\DasborController;
 use App\Http\Controllers\Internal\SchoolProbeController;
 use App\Http\Frontend\PublicRoute;
 use App\Tenancy\DomainSchoolFinder;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,10 +20,11 @@ use Illuminate\Support\Facades\Route;
  */
 
 // Central (platform) routes: bound to each central host, so a school's page with the same path (`/`) does not
-// clash with them. Registered first: a central host matches here before the school routes below.
+// clash with them. Registered first: a central host matches here before the school routes below. The sign-in
+// routes of both hosts are in app/Auth/routes.php.
 foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
-    Route::domain($centralHost)->middleware('central')->group(function (): void {
-        Route::get('/', fn (): Factory|View => view('welcome'));
+    Route::domain($centralHost)->middleware(['central', 'lang:Akun'])->group(function (): void {
+        Route::get('/', PlatformHomeController::class);
     });
 }
 

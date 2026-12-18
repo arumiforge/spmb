@@ -24,7 +24,7 @@ it('shares exactly the props of SharedPropsData, so the TypeScript contract hold
     expect(array_diff($expected, array_keys($props)))->toBe([]);
 });
 
-it('shares the school, no user yet, and urls from named routes', function (): void {
+it('shares the school, no user for a visitor, and urls from named routes', function (): void {
     school('a');
     $features = resolve(ModuleManager::class)->enabled();
     School::forgetCurrent();
@@ -47,8 +47,8 @@ it('shares the school, no user yet, and urls from named routes', function (): vo
             ->where('school.primaryColor', SettingsCatalogue::DEFAULT_BRAND_COLOR)
             ->where('urls.home', '/')
             ->where('urls.guide', '/panduan')
-            ->where('urls.login', '#')
-            ->where('urls.logout', '#')
+            ->where('urls.login', '/masuk')
+            ->where('urls.logout', '/keluar')
             ->etc());
 });
 
