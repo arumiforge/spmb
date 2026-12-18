@@ -33,6 +33,13 @@ return [
         'temp_dir' => storage_path('framework/cache/mpdf'),
     ],
 
+    // Browser engine (pdfmake, D-195): the Vite entry of the page that builds the PDF on the viewer's device.
+    // Empty = engine unavailable and the chain falls back to a server engine. Stays empty until
+    // resources/js/pdf/browser.js is a Vite input (vite.config.js belongs to the frontend stage).
+    'browser' => [
+        'entry' => env('PDF_BROWSER_ENTRY', ''),
+    ],
+
     'archive' => [
         // Archived proofs on the school disk (per school root), D-196.
         'disk' => 'school',
