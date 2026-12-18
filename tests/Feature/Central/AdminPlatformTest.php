@@ -70,8 +70,8 @@ it('shows the platform menu to a Platform Admin', function (): void {
             ->has('menu', 1)
             ->where('menu.0.items', fn ($items): bool => collect($items)->pluck('url')->map(
                 static fn (string $url): string => (string) parse_url($url, PHP_URL_PATH) ?: '/',
-            )->all() === ['/', '/sekolah', '/admin-platform', '/akses-dukungan', '/referensi'])
-            ->where('menu.0.items.2.active', true)
+            )->all() === ['/', '/sekolah', '/kondisi-server', '/horizon', '/admin-platform', '/akses-dukungan', '/referensi'])
+            ->where('menu.0.items.4.active', true)
             ->where('menu.0.items.0.active', false));
 });
 
