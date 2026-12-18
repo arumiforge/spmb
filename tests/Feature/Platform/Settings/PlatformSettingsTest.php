@@ -65,9 +65,10 @@ it('stores a value, records the actor and announces the change', function (): vo
         && $event->schoolId === null);
 });
 
-it('uses the system actor, or the bound actor resolver', function (): void {
+it('takes the actor from the audit actor resolver', function (): void {
     platformSettings()->set('platform.identity.name', 'Penyedia Layanan');
-    Event::assertDispatched(fn (SettingChanged $event): bool => $event->actor->toArray() === AuditActor::system()->toArray());
+    $current = resolve(AuditActorResolver::class)->current()->toArray();
+    Event::assertDispatched(fn (SettingChanged $event): bool => $event->actor->toArray() === $current);
 
     $actor = AuditActor::platformUser(3);
     app()->instance(AuditActorResolver::class, new readonly class($actor) implements AuditActorResolver
