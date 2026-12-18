@@ -1,0 +1,11 @@
+{
+    "version": "2026-01-01",
+    "description": "Test regions (real names, a small part of the bundled list).",
+    "file": "wilayah.json.gz",
+    "sha256": "6b2911d88e7b5b5934151a72fa66ac5332a7c20848f3a900c3e9b4de2ec3b248",
+    "regions": 22,
+    "provinces": 3,
+    "regencies": 5,
+    "districts": 6,
+    "villages": 8
+}
