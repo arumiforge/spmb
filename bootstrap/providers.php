@@ -19,6 +19,7 @@ use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
 use App\Platform\Modules\ModulesServiceProvider;
+use App\Platform\Security\Turnstile\TurnstileServiceProvider;
 use App\Platform\Settings\SettingsServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
@@ -50,4 +51,5 @@ return [
     // R11 Pendaftaran and Berkas (D-240).
     PendaftaranServiceProvider::class,
     BerkasServiceProvider::class,
+    TurnstileServiceProvider::class,
 ];
