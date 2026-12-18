@@ -50,6 +50,40 @@ describe('Platform/Sekolah/Show', () => {
         ]);
     });
 
+    it('spins the icon of the running step', async () => {
+        const step = { label: 'Langkah', startedAt: null, finishedAt: null, message: null, error: null };
+        const { container } = await renderPage(
+            'Platform/Sekolah/Show',
+            Show,
+            {
+                ...sharedProps(),
+                ...props({ status: 'provisioning' }),
+                run: {
+                    status: 'running',
+                    open: true,
+                    currentStep: 'migrate',
+                    startedBy: null,
+                    startedAt: null,
+                    finishedAt: null,
+                    canRetry: false,
+                    canRevealPassword: false,
+                    adminName: null,
+                    steps: [
+                        { ...step, key: 'database', status: 'done' },
+                        { ...step, key: 'migrate', status: 'running' },
+                        { ...step, key: 'roles', status: 'pending' },
+                    ],
+                },
+            },
+            '/sekolah/contoh',
+        );
+
+        const icon = (key: string) => container.querySelector(`li[data-step="${key}"] svg`);
+        expect(icon('migrate')).toHaveClass('animate-spin', 'text-muted-foreground');
+        expect(icon('roles')).not.toHaveClass('animate-spin');
+        expect(icon('database')).toHaveClass('text-emerald-600');
+    });
+
     it('still offers the domain page when the school has no domain yet', async () => {
         await renderPage(
             'Platform/Sekolah/Show',
