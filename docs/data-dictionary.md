@@ -223,15 +223,102 @@ Keys and their defaults (used when no row exists): `plan.modules` null, `plan.ap
 ["gotenberg", "mpdf", "browser"], `plan.ai_answers_per_day` 300, `plan.domains` 1, `plan.languages`
 ["id", "en", "ar"], `plan.support_access` true.
 
+### `platform_users` (T) — R5
+
+Platform admins (Arumi Studios staff). Own guard `platform`, only on the central host (D-208). They never sign in to a
+school except through a support session.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| name | text | no | | |
+| email | varchar(255) | no | | unique (`platform_users_email_unique`) |
+| username | varchar(32) | yes | | unique; lower case `[a-z0-9._-]{3,32}` (`App\Auth\Username`) |
+| password | varchar(255) | no | | hash |
+| remember_token | varchar(100) | yes | | |
+| two_factor_secret | text | yes | | Fortify, encrypted |
+| two_factor_recovery_codes | text | yes | | Fortify, encrypted JSON list |
+| two_factor_confirmed_at | timestamptz | yes | | |
+| password_change_required | boolean | no | false | set for accounts made with a temporary password |
+| deactivated_at | timestamptz | yes | | switched off, never deleted |
+| last_login_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
+
+Changes are written to `central_audit_logs`, the same way as `users`.
+
+### `platform_password_reset_tokens` — R5
+
+The `platform_users` password broker.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| email | varchar(255) | no | | primary key |
+| token | varchar(255) | no | | hash |
+| created_at | timestamptz | yes | | |
+
+### `platform_passkeys` (T) — R5
+
+Passkeys of platform admins (laravel/passkeys layout).
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| user_id | bigint | no | | → platform_users, CASCADE; index |
+| name | text | no | | label chosen by the admin |
+| credential_id | varchar(255) | no | | unique |
+| credential | jsonb | no | | public key credential source |
+| last_used_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
+
+### `support_grants` (T) — R5
+
+A school's Super Admin allows Arumi Studios support into the school until a time (D-130). Without an open grant a
+platform admin sees no school data.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| school_id | uuid | no | | → schools, CASCADE |
+| granted_by_user_id | bigint | no | | tenant `users.id` of the granting Super Admin (no FK: another database) |
+| granted_by_name | text | no | | name at the time of the grant |
+| role | text | no | `admin-sekolah` | role the support account gets; CHECK `support_grants_role_check` (`App\Auth\Roles\SchoolRole`) |
+| starts_at | timestamptz | no | | |
+| until | timestamptz | no | | the grant ends by itself at this time |
+| ended_at | timestamptz | yes | | ended early |
+| ended_by | text | yes | | who ended it early |
+| created_at, updated_at | timestamptz | yes | | |
+
+Index: (school_id, ended_at, until).
+
+### `support_sessions` (T) — R5
+
+One support visit under a grant: a signed hand-over from the central host to the school host, then a marked school
+session. The id is kept in the session under `spmb.support_session_id` and in `audit_logs.support_session_id`.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | uuid | no | | primary key |
+| support_grant_id | bigint | no | | → support_grants, CASCADE |
+| school_id | uuid | no | | → schools, CASCADE |
+| platform_user_id | bigint | no | | → platform_users |
+| handover_token_hash | varchar(64) | yes | | sha256 of the one-time hand-over token; unique; cleared when used |
+| handover_expires_at | timestamptz | yes | | |
+| started_at | timestamptz | yes | | when the hand-over was used |
+| last_seen_at | timestamptz | yes | | |
+| ended_at | timestamptz | yes | | |
+| end_reason | text | yes | | CHECK `support_sessions_end_reason_check` (`App\Central\Support\SupportSessionEndReason`) |
+| ip | inet | yes | | |
+| user_agent | text | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
+
+Indexes: (school_id, ended_at), (platform_user_id, ended_at).
+
 ### Planned central tables
 
 Columns as named in rewrite plan §6.3; full definitions are written by the stage that builds them.
 
 | Table | Stage | Columns known so far |
 | --- | --- | --- |
-| `platform_users` | planned (R5) | platform admins (own guard), Fortify columns |
-| `support_grants` | planned (R5) | school_id uuid → schools, granted_by_school_user_id bigint (no FK: a tenant user), until timestamptz, scope |
-| `support_sessions` | planned (R5) | signed hand-over, marked sessions; id stored in `*.support_session_id` |
 | `school_databases` | planned (R7) | school_id uuid → schools, host, port integer, database, cluster label |
 | `provisioning_runs`, `provisioning_steps` | planned (R7) | provisioning wizard, live log, retry |
 | `migration_runs`, `migration_run_schools` | planned (R7) | tenant migrations across schools |
@@ -294,11 +381,12 @@ Indexes: (parent_code, name), (level, name).
 
 Tenant migrations never name a connection; they run on each school's database through the `tenant` connection.
 
-### C.1 Built (R1, R2)
+### C.1 Built (R1, R2, R5)
 
-#### `users` (T) — R1
+#### `users` (T) — R1, account columns R5
 
-The school's staff accounts. Applicants have no account (D-008).
+The school's staff accounts. Applicants have no account (D-008). Roles and permissions come from the laravel-permission
+tables below (guard `web`, D-208).
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -309,10 +397,17 @@ The school's staff accounts. Applicants have no account (D-008).
 | password | varchar(255) | no | | hash |
 | remember_token | varchar(100) | yes | | |
 | created_at, updated_at | timestamptz | yes | | |
+| username | varchar(32) | yes | | R5; unique; lower case `[a-z0-9._-]{3,32}` (`App\Auth\Username`); sign in by email or username |
+| two_factor_secret | text | yes | | R5; Fortify, encrypted |
+| two_factor_recovery_codes | text | yes | | R5; Fortify, encrypted JSON list |
+| two_factor_confirmed_at | timestamptz | yes | | R5 |
+| password_change_required | boolean | no | false | R5; forced password change at next sign-in |
+| deactivated_at | timestamptz | yes | | R5; switched off, never deleted |
+| last_login_at | timestamptz | yes | | R5 |
+| support_platform_user_id | bigint | yes | | R5; unique; set only on the support account of a platform admin (central `platform_users.id`, no FK) |
 
-Planned (R5): username, Fortify two-factor columns (secret and recovery codes encrypted), forced password change and
-profile fields; a passkeys table; the laravel-permission tables (`roles`, `permissions`, `model_has_roles`,
-`model_has_permissions`, `role_has_permissions`).
+Changes are written to `audit_logs`: password and two-factor columns are recorded as changed without their values;
+`remember_token` and `last_login_at` are left out.
 
 #### `password_reset_tokens` — R1
 
@@ -321,6 +416,42 @@ profile fields; a passkeys table; the laravel-permission tables (`roles`, `permi
 | email | varchar(255) | no | | primary key |
 | token | varchar(255) | no | | hash |
 | created_at | timestamptz | yes | | |
+
+#### `permissions`, `roles` (T) — R5
+
+laravel-permission tables. Permission names are the keys of the module registry (`App\Platform\Permissions\PermissionRegistry`);
+roles are the D-130 catalogue (`App\Auth\Roles\SchoolRole`), both written by `spmb:roles:sync`.
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| name | varchar(100) | no | | permission key or role slug |
+| guard_name | varchar(20) | no | | `web` |
+| created_at, updated_at | timestamptz | yes | | |
+
+Unique: (name, guard_name).
+
+#### `model_has_permissions`, `model_has_roles`, `role_has_permissions` — R5
+
+| Table | Columns | Primary key |
+| --- | --- | --- |
+| `model_has_permissions` | permission_id bigint → permissions CASCADE, model_type varchar(255), model_id bigint | (permission_id, model_id, model_type); index (model_id, model_type) |
+| `model_has_roles` | role_id bigint → roles CASCADE, model_type varchar(255), model_id bigint | (role_id, model_id, model_type); index (model_id, model_type) |
+| `role_has_permissions` | permission_id bigint → permissions CASCADE, role_id bigint → roles CASCADE | (permission_id, role_id) |
+
+#### `passkeys` (T) — R5
+
+Passkeys of school staff (laravel/passkeys layout).
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | primary key |
+| user_id | bigint | no | | → users, CASCADE; index |
+| name | text | no | | label chosen by the user |
+| credential_id | varchar(255) | no | | unique |
+| credential | jsonb | no | | public key credential source |
+| last_used_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
 
 #### `isolation_probes` — R1
 
