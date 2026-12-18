@@ -220,6 +220,10 @@ final class RouteCoverage
         'DELETE pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         // R11 Pendaftaran and Berkas (app/Modules/{Pendaftaran,Berkas}).
         // R11 berkas (a1)
+        'POST daftar/berkas/{documentType}' => 'tests/Isolation/BerkasIsolationTest.php',
+        'DELETE daftar/berkas/{uploadDraft}' => 'tests/Isolation/BerkasIsolationTest.php',
+        'GET daftar/berkas/{uploadDraft}/lihat' => 'tests/Isolation/BerkasIsolationTest.php',
+        'GET contoh-berkas/{documentType}' => 'tests/Isolation/BerkasIsolationTest.php',
         // R11 pendaftaran form and drafts (a2)
         // R11 pendaftaran submit and finish (b2)
         // end R11
