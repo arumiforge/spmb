@@ -6,6 +6,20 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Server stage S2 (staging stack, D-215…D-218): production compose (`deploy/compose.yaml`) with web, horizon,
+  scheduler, migrate, SSR, Gotenberg, PostgreSQL and two Valkeys (queues/sessions and an evicting cache). All
+  containers are read-only with dropped capabilities, memory limits and health checks, and only web is published, on
+  127.0.0.1. An optional `deploy/compose.ops.yaml` joins the monitoring network (D-198).
+- SSR image (`Dockerfile` target `ssr`, published as `ghcr.io/arumiforge/spmb:ssr-<sha12>` next to the app image).
+- `spmb` server CLI (`deploy/server/spmb`: init, deploy, rollback, demo, backup, restore, check, status, logs,
+  artisan, compose), `check-app` for the server's check script, `deploy/app.env.example`, bash tests with fake
+  `docker`/`curl` (`tests/deploy/run.sh`).
+- CI: shellcheck and the CLI tests (`deploy-scripts` job). The image job builds and scans the SSR image, then starts
+  the whole stack from the CI images with `spmb deploy`, two demo schools and `spmb check` (`tests/deploy/stack.sh`).
+- `GET /kesehatan` on central hosts: a JSON health check of the databases, both Valkeys, storage, SSR and
+  Gotenberg for the server; it answers 404 through Cloudflare.
+- Docs: `docs/deployment.md` (operator guide and the first staging deploy for the owner), `docs/servers.md` (SPMB's
+  footprint per server; S1 fills the server facts), `spmb-deploy` skill rewritten for the Laravel stack.
 - Rewrite stage R2 (platform core, D-183…D-187): typed settings catalogue (`config/spmb-settings.php`) with
   `SchoolSettings` and `PlatformSettings` (environment first, then stored value, then default; secrets encrypted;
   every change audited).
