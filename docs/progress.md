@@ -17,6 +17,7 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R3 (frontend foundation) done** and merged (PR #99, D-188…D-192); R4 merged (PR #101); R2 done on PR #100.
 - The previous system (overhaul stages 0–15) stays only on the read-only `react` branch as a reference for reuse; it
   is never merged into `main` and gets no tag. The owner deletes it after R20 (`docs/rewrite-plan.md` §8). The
   cancelled payments, equipment and reports come back as R21–R23.
@@ -44,7 +45,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | PR into `main` open |
-| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions | done, PR #100 into `main` open |
+| `claude/r2-platform-core` | session R2 | Rewrite R2: settings, audit, modules, plans, presets, schema conventions; R5 ∥ R6 ∥ S2 prompts | done, PR #100 into `main` open |
+| `claude/r3-frontend-foundation` | session rewrite-r3 | Stage R3 frontend foundation | merged (PR #99) |
+| `claude/r4-pdf-service` | session R4 | Rewrite R4: PDF service (PdfRenderer, three engines, fallback, `pdf_archive`) | merged (PR #101) |
 | `react` | previous system | read-only reference for reuse (§8 of the plan) | frozen; deleted by the owner after R20 |
 | older session branches | — | already merged or superseded | may be deleted by the owner |
 
@@ -52,9 +55,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. R2 (PR #100) and R4 (merged) are done; finish **R3** (PR #99) per `docs/next-session.md` (S1 whenever the owner
-   can run the server commands).
-3. Then R5 ∥ R6 ∥ S2 and on through `docs/rewrite-plan.md` §13.
+2. Owner: merge PR #100 (R2). R3 and R4 are merged.
+3. Then **R5 ∥ R6 ∥ S2** as three parallel sessions per `docs/next-session.md` (S1 whenever the owner can run the
+   server commands), and on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187): R5 makes `PlatformUser` implement `ProvidesAuditActor` and binds
   `App\Pdf\Contracts\EngineSettings` to `SchoolSettings`/`PlanLimits`; R3 adds an `X-Request-Id` middleware (the audit
@@ -90,14 +93,19 @@ One row per open branch. Do not work on a branch claimed here by another session
 - **Legal (D-164)**: UU PDP documents are handled by the owner with a lawyer outside the repository.
 - Codex art: `ai/` is in `main` since R1 (copied from `react`); new briefs go there. PR #83 (art into `react`) is the
   owner's to merge or close.
+- Open from R3: `R2:` stubs (enabled languages, branding, timezone, features) wait for R2's settings; the production
+  SSR container is for S2's compose (D-188).
 - Open from R1 (D-178): suspended/archived schools are still served until the subscription gate (R9).
 
 ## Session log (newest first, keep the last 10)
 
 - 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
   modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
-  (D-183…D-187; waves a1–a3, b1–b2); PR #100; next: R5 ∥ R6 ∥ S2 once R3 is merged.
-
+  (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:
+  R5 ∥ R6 ∥ S2.
+- 2026-12-18 · session rewrite-r3 · `claude/r3-frontend-foundation` — stage R3: Inertia 3 + React 19 + SSR, three
+  languages with RTL, shared props as generated types, Wayfinder, kits and art from `react`, error pages, DataTable
+  phone cards, CI js job, `spmb-ui` skill rewritten; D-188…D-192; PR #99; next: R5 ∥ R6 ∥ S2 after R2/R4.
 - 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
   engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
   (D-193…D-197); PR #101; next: R5 ∥ R6 ∥ S2 once R2 and R3 are merged.

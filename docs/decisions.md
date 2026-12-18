@@ -1181,6 +1181,67 @@ Decision:
   `igi/dreamy-babbage-f2pzav`, `pw/eager-archimedes-s119yf`, `art/codex-20261125-tombol-seni`,
   `nty/vigilant-wozniak-lvnhku`, `pw/zealous-albattani-2rz2z1`) are deleted now by the owner; `react` stays until R20.
 
+## D-188 — Server-side rendering per route, with a browser fallback (2026-12-18)
+Status: accepted (stage R3). Applies D-142.
+Decision:
+- Only routes with the `ssr` middleware render on the server: the public pages, which `PublicRoute` registers. Staff
+  pages render in the browser. SSR is switched on per request (`HttpGateway::disable()` by default in
+  `bootstrap/app.php`).
+- The SSR call times out after `INERTIA_SSR_TIMEOUT` (1.5 s). On a timeout or an SSR error the page renders in the
+  browser; SSR errors never reach the visitor.
+- Development runs the bundle in an `ssr` service in `compose.dev.yaml` (port 13714). The production SSR container is
+  added with the deploy stage; the app image today carries only `public/build`.
+
+## D-189 — Public pages in three languages; translations per page (2026-12-18)
+Status: accepted (stage R3). Applies D-109.
+Decision:
+- Every public page is registered with `PublicRoute::get()` as `/x`, `/en/x` and `/ar/x`, named `x`, `en.x` and
+  `ar.x`. Slugs stay Indonesian. `locale:<code>` sets the language; a language the school has switched off answers
+  302 to the Indonesian page. Pages carry hreflang links; Arabic pages are `dir="rtl"` with Noto Sans Arabic.
+- Pages get only the translation groups they declare (`lang:Group,…` middleware) plus `App` and `Kit`. Indonesian is
+  the base and other languages overlay it; Indonesian pages never fall back to English. Kit texts in Indonesian stay in
+  `kit-text.ts`.
+- Numbers and dates use Western digits in every language (`formatNumber`/`formatDate`, `-u-nu-latn`). Layouts use
+  logical classes only (ESLint enforces it).
+- The language bar ("Lanjutkan dalam bahasa …") is client-only and never redirects.
+
+## D-190 — Shared props defined by laravel-data classes, types generated (2026-12-18)
+Status: accepted (stage R3).
+Decision:
+- Shared Inertia props are defined only by the data classes in `app/Http/Data` (`SharedPropsData` and the classes
+  inside it). `composer types` (`typescript:transform`, formatted by Prettier) writes
+  `resources/js/types/generated.d.ts`, which is committed; CI fails when the file is out of date.
+- `resources/js/types/index.ts` derives `SharedProps` from the generated type, so a server change that the frontend
+  does not follow fails the type check.
+- Shared props are closures computed per request (safe under Octane). Until R5 `auth.user` is null and `can`/`menu`
+  are empty; school branding, enabled languages and features are stubs until R2's settings land.
+
+## D-191 — Wayfinder output is generated, not committed; Inertia pinned to 3.11 (2026-12-18)
+Status: accepted (stage R3). Applies D-175.
+Decision:
+- `php artisan wayfinder:generate --with-form` writes `resources/js/{actions,routes,wayfinder}`; these folders are
+  gitignored. CI generates them in the js job; the image generates them in the PHP vendor stage and the assets stage
+  copies `resources/js` from there (the assets stage has no PHP; build with `SKIP_WAYFINDER=1`).
+- Pages import `@/routes/…` and `@/actions/…` directly. `resources/js/lib/route.ts` adds only what Wayfinder lacks
+  (`href`, `localized(target, locale)`, `unlocalized`, `isCurrent`) and never imports generated code.
+- `@inertiajs/react` and `@inertiajs/core` are pinned to `~3.11.0`: pnpm's minimum release age rejected 3.12.0 when it
+  was a day old. The Dependency Dashboard (D-202) lifts the pin once it is old enough; no `pnpm-workspace.yaml`
+  exclude list is kept.
+
+## D-192 — Kits, icons and art in the R3 foundation (2026-12-18)
+Status: accepted (stage R3). Applies D-136, D-204.
+Decision:
+- The kits live in `resources/js/components/spmb` with their styles in `resources/css/kits.css`: DataTable (cards on
+  phones), FoldingCard, SettingsSection, FoldingControls (D-100), PageLayout with the "Isi halaman" rail (D-102),
+  Stepper (D-107) and Timeline (D-108). `komponen.css` from the CI4 views is removed.
+- Icons are Hugeicons only (`pnpm icons` from `pro/hugeicons`); the Lucide and Simple Icons lists are gone from
+  `resources/icons.json`.
+- Error pages (403, 404, 419, 429, 500, 503) on school hosts are the Inertia `Error` page with "Baca Panduan" linking
+  to `urls.guide`; JSON requests, central or unknown hosts and a debug 500 keep Laravel's own answers.
+- D-204 audit: the `*-hijau.webp` paintings, `hero-beranda-santri*`, the kawung/khatam patterns, the tumpal and mega
+  mendung dividers and `tombol-ornamen.svg` are school-flavoured. They stay in place until R8 moves them into a school
+  preset; the default pages use only the neutral `art/placeholder.svg` and token-based `art.css`.
+
 ## D-193 — PDF fonts and the CSS subset (2026-12-18)
 Status: accepted (stage R4). Refines D-170.
 Decision:

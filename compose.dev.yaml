@@ -6,6 +6,8 @@
 # stack.env supplies the image versions, .env the database credentials; the app container gets .env and talks to
 # the `postgres` and `valkey` services. Published on 127.0.0.1 only; FORWARD_APP_PORT, FORWARD_DB_PORT,
 # FORWARD_VALKEY_PORT and FORWARD_GOTENBERG_PORT change the host ports (8000, 5432, 6379, 3000) when they are taken.
+# The `ssr` service renders public pages on the server (D-142) from the bundle the image's assets stage builds;
+# without it pages render in the browser.
 
 name: spmb-dev
 
@@ -26,6 +28,9 @@ services:
       DB_PORT: "5432"
       REDIS_HOST: valkey
       REDIS_PORT: "6379"
+      INERTIA_SSR_URL: http://ssr:13714
+      # The bundle lives in the `ssr` container, not in this one.
+      INERTIA_SSR_ENSURE_BUNDLE_EXISTS: "false"
       PDF_GOTENBERG_URL: http://gotenberg:3000
     ports:
       - "127.0.0.1:${FORWARD_APP_PORT:-8000}:8000"
@@ -36,6 +41,19 @@ services:
         condition: service_healthy
       gotenberg:
         condition: service_healthy
+
+  ssr:
+    # The Dockerfile's `assets` stage (node:<NODE_VERSION>-alpine, with node_modules) has run `pnpm run build`,
+    # which writes bootstrap/ssr/ssr.js. Reached by the app only, on the compose network.
+    build:
+      context: .
+      target: assets
+      args:
+        NODE_VERSION: ${NODE_VERSION:-26}
+    image: spmb-ssr:dev
+    command: ["node", "bootstrap/ssr/ssr.js"]
+    expose:
+      - "13714"
 
   postgres:
     image: postgres:${POSTGRES_VERSION:-18}

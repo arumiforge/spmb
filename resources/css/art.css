@@ -1,0 +1,62 @@
+/*
+ * Colour tokens of the isometric art (ai/style-guide.md section 5, D-135, D-141).
+ * Every art SVG fills its shapes with var(--art-…, #fallback); the Art component inlines the SVG so these
+ * variables recolour it. The brand scale is derived from --brand (the school's colour, white label D-075)
+ * with color-mix(), the same in light and dark; neutrals, leaf, gold, navy, ink and shadow swap under .dark.
+ */
+:root {
+    --art-brand-50: color-mix(in oklab, var(--brand) 8%, white);
+    --art-brand-100: color-mix(in oklab, var(--brand) 16%, white);
+    --art-brand-200: color-mix(in oklab, var(--brand) 30%, white);
+    --art-brand-300: color-mix(in oklab, var(--brand) 50%, white);
+    --art-brand-400: color-mix(in oklab, var(--brand) 75%, white);
+    --art-brand-500: var(--brand);
+    --art-brand-600: color-mix(in oklab, var(--brand) 85%, black);
+    --art-brand-700: color-mix(in oklab, var(--brand) 70%, black);
+    --art-brand-800: color-mix(in oklab, var(--brand) 55%, black);
+    --art-brand-900: color-mix(in oklab, var(--brand) 42%, black);
+
+    --art-neutral-50: #faf8f4;
+    --art-neutral-100: #f3efe7;
+    --art-neutral-200: #e7e0d2;
+    --art-neutral-300: #d6cbb6;
+    --art-neutral-400: #b9aa8e;
+    --art-neutral-500: #968770;
+    --art-neutral-600: #776a57;
+    --art-neutral-700: #5b5143;
+    --art-neutral-800: #3f3830;
+    --art-neutral-900: #29241f;
+
+    --art-leaf-300: #9cb79a;
+    --art-leaf-500: #4f8a5b;
+    --art-leaf-700: #2f5d46;
+    --art-gold: #d9b45a;
+    --art-navy: #1e2a4a;
+    --art-skin-1: #f1c9a5;
+    --art-skin-2: #d9a47a;
+    --art-skin-3: #b57a52;
+    --art-skin-4: #7e5236;
+    --art-ink: #334155;
+    --art-shadow: #1f2937;
+}
+
+.dark {
+    --art-neutral-50: #e8e2d6;
+    --art-neutral-100: #d9d1c2;
+    --art-neutral-200: #c2b8a5;
+    --art-neutral-300: #a39883;
+    --art-neutral-400: #857a67;
+    --art-neutral-500: #6b6152;
+    --art-neutral-600: #554d41;
+    --art-neutral-700: #423b32;
+    --art-neutral-800: #312c26;
+    --art-neutral-900: #221f1b;
+
+    --art-leaf-300: #86a384;
+    --art-leaf-500: #457a50;
+    --art-leaf-700: #28503c;
+    --art-gold: #e2c273;
+    --art-navy: #2a3a63;
+    --art-ink: #0f172a;
+    --art-shadow: #000000;
+}

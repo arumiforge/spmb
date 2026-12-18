@@ -24,6 +24,14 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Docs: data dictionary rewritten for PostgreSQL (central, reference, tenant; type mapping; encrypted columns and
   blind indexes; planned tables per stage); `spmb-module` skill rewritten for Laravel 13; settings catalogue in
   `docs/rewrite-plan.md` §5 made concrete.
+- Rewrite stage R3 (frontend foundation, D-188…D-192): Inertia 3 with React 19, TypeScript 6, Vite 8 and Tailwind v4;
+  server-side rendering for public pages with a browser fallback and an `ssr` service in `compose.dev.yaml`; public
+  pages in Indonesian, English and Arabic (`/x`, `/en/x`, `/ar/x`, right-to-left for Arabic, Western digits);
+  shared props from laravel-data classes with generated TypeScript types (`composer types`, checked in CI); Wayfinder
+  routes; error pages with "Baca Panduan"; demo public and admin pages on the demo school hosts.
+- Kits from the `react` branch adapted: shadcn-based `ui` components, SPMB components (PageLayout with an "Isi
+  halaman" rail, FoldingCard, SettingsSection, Stepper, Timeline), DataTable shown as cards on phones, layouts, art
+  and Hugeicons icons; ESLint, Prettier and Vitest; a CI job for typecheck, lint, Vitest and the build.
 - Rewrite stage R4 (PDF service, D-193…D-197): one `PdfRenderer` with three engines — Gotenberg (Chromium), mPDF
   and a browser engine (pdfmake on the viewer's device, downloads only) — chosen per document type with a fallback
   chain (Gotenberg → mPDF) limited by the plan's engines; DejaVu Sans on every engine, a CSS subset and A4/F4 paper;
@@ -73,6 +81,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- The `spmb-ui` skill describes the React/Inertia frontend (R3).
 - Token limits: coordinator under 200K, sub-agents under 150K (was 250k for every job); chat replies to the owner in
   short Indonesian (D-200). Octane web workers default to a fixed 4 instead of one per CPU (D-199).
 - pnpm replaces npm everywhere, pinned through `packageManager` (D-175); the image is built in CI and pulled from GHCR.
@@ -88,6 +97,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Removed
+- Lucide and Simple Icons from the icon build, `komponen.css` and the CodeIgniter-era pages of the frontend (R3).
 - The older CodeIgniter 4 code, its Docker/deploy files, MySQL path of the cloud setup and its scripts.
 - Documentation of the previous system: architecture, deployment, development, server playbook, the earlier phase
   and overhaul plans, module notes, i18n notes, interview rounds 1–3, the old changelog and session logs.

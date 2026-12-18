@@ -5,13 +5,19 @@ declare(strict_types=1);
 use Illuminate\Routing\Route;
 use Tests\Isolation\RouteCoverage;
 
+/** "<METHOD> <uri>", plus " @central" for a route bound to the central hosts. */
+function routeCoverageKey(string $method, Route $route): string
+{
+    return $method.' '.$route->uri().($route->getDomain() !== null ? ' @central' : '');
+}
+
 it('has an isolation case or a central entry for every route', function (): void {
     $missing = [];
 
     /** @var Route $route */
     foreach (resolve('router')->getRoutes()->getRoutes() as $route) {
         foreach (array_diff($route->methods(), ['HEAD']) as $method) {
-            $key = $method.' '.$route->uri();
+            $key = routeCoverageKey($method, $route);
 
             if (! array_key_exists($key, RouteCoverage::CENTRAL) && ! array_key_exists($key, RouteCoverage::CASES)) {
                 $missing[] = $key;
@@ -34,7 +40,7 @@ it('has no stale entries', function (): void {
     /** @var Route $route */
     foreach (resolve('router')->getRoutes()->getRoutes() as $route) {
         foreach (array_diff($route->methods(), ['HEAD']) as $method) {
-            $routes[] = $method.' '.$route->uri();
+            $routes[] = routeCoverageKey($method, $route);
         }
     }
 

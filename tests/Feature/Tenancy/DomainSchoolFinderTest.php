@@ -38,11 +38,12 @@ it('answers an unknown host with a neutral 404 page', function (): void {
     expect(School::current())->toBeNull();
 });
 
-it('serves central routes only on central hosts', function (): void {
+it('serves the platform page on central hosts and the school page on school hosts', function (): void {
+    $this->withoutVite();
     school('a', makeCurrent: false);
 
-    $this->get('http://localhost/')->assertOk();
-    $this->get('http://a.test/')->assertNotFound();
+    $this->get('http://localhost/')->assertOk()->assertViewIs('welcome');
+    $this->get('http://a.test/')->assertOk()->assertViewIs('app');
 });
 
 it('serves school routes only on school hosts', function (): void {
