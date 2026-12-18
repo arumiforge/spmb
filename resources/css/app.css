@@ -6,7 +6,7 @@
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 @import './art.css';
-/* Kit styles (stage R3, kits agent): `@import './kits.css';` goes on the next line. */
+@import './kits.css';
 
 /*
  * Arabic (D-109): Noto Sans Arabic, Arabic subset only, so the files load only when Arabic text shows.
@@ -119,6 +119,14 @@
     :lang(ar),
     [dir='rtl'] {
         font-family: 'Noto Sans Arabic', var(--font-sans);
+    }
+    html:lang(ar) body {
+        line-height: 1.65;
+    }
+    /* Latin text inside an Arabic page (numbers, codes, e-mail addresses) keeps left-to-right order. */
+    [dir='rtl'] .ltr-isi {
+        direction: ltr;
+        unicode-bidi: isolate;
     }
 }
 
