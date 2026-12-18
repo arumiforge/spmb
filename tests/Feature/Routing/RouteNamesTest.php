@@ -13,7 +13,7 @@ it('gives every route name to one route only', function (): void {
 
     $names = array_values(array_filter(array_map(
         static fn (Route $route): ?string => $route->getName(),
-        app('router')->getRoutes()->getRoutes(),
+        resolve('router')->getRoutes()->getRoutes(),
     )));
 
     $duplicates = array_keys(array_filter(array_count_values($names), static fn (int $count): bool => $count > 1));
