@@ -99,6 +99,15 @@ export default function Show() {
                 <CardHeader>
                     <CardTitle>{t('BillingLangganan.show.billing')}</CardTitle>
                     <CardDescription>{t('BillingLangganan.show.billingEmpty')}</CardDescription>
+                    {/* R9 b1: the school's payments. */}
+                    <CardAction>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={`/pembayaran?filter[school]=${encodeURIComponent(school.slug)}`}>
+                                <Icon name="money-01" aria-hidden />
+                                {t.or('BillingLangganan.show.payments', 'Pembayaran sekolah ini')}
+                            </Link>
+                        </Button>
+                    </CardAction>
                 </CardHeader>
             </Card>
 

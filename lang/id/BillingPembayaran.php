@@ -24,7 +24,8 @@ return [
     'filters' => [
         'status' => 'Status',
         'school' => 'Sekolah',
-        'all' => 'Semua',
+        'allStatuses' => 'Semua status',
+        'allSchools' => 'Semua sekolah',
     ],
     'empty' => 'Belum ada pembayaran.',
     'emptyFiltered' => 'Tidak ada pembayaran yang cocok dengan saringan.',
@@ -43,6 +44,7 @@ return [
         'submit' => 'Simpan',
         'cancel' => 'Batal',
         'noSchools' => 'Belum ada sekolah dengan langganan yang bisa dibayar.',
+        'schoolPending' => '{0} (masih ada pembayaran menunggu)',
     ],
     'show' => [
         'title' => 'Pembayaran :name',

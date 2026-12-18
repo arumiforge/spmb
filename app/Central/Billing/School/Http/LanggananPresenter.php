@@ -41,7 +41,7 @@ final readonly class LanggananPresenter
         $payable = $subscription instanceof Subscription && $subscription->status !== SubscriptionStatus::Archived && $subscription->plan instanceof Plan;
 
         return [
-            'subscription' => $subscription instanceof Subscription ? $this->subscription($subscription) : null,
+            'current' => $subscription instanceof Subscription ? $this->subscription($subscription) : null,
             'openInvoice' => $open instanceof Invoice ? $this->invoice($open) : null,
             'invoices' => $invoices->map($this->invoice(...))->values()->all(),
             'payments' => $payments->map($this->payment(...))->values()->all(),

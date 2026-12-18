@@ -47,8 +47,8 @@ it('shows the plan, the invoices and the payments to the Super Admin', function 
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('Langganan/Index')
-            ->where('subscription.status', 'active')
-            ->where('subscription.endsOn', '2027-03-31')
+            ->where('current.status', 'active')
+            ->where('current.endsOn', '2027-03-31')
             ->where('openInvoice.status', 'unpaid')
             ->has('invoices', 1)
             ->has('payments', 1)
@@ -63,7 +63,7 @@ it('shows the plan, the invoices and the payments to the Super Admin', function 
 it('shows a friendly empty page when the school has no subscription', function (): void {
     $this->actingAs($this->b1Owner, 'web')->get('http://a.test/langganan')
         ->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('subscription', null)->where('canPay', false)->where('canOpenInvoice', false));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('current', null)->where('canPay', false)->where('canOpenInvoice', false));
 
     $this->actingAs($this->b1Owner, 'web')->post('http://a.test/langganan/tagihan')->assertRedirect('/langganan');
     expect(Invoice::query()->count())->toBe(0);

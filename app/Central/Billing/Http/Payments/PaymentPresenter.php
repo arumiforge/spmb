@@ -127,7 +127,7 @@ final readonly class PaymentPresenter
                 'statusLabel' => $payment->invoice->status->label(),
                 'pdfUrl' => '/pembayaran/tagihan/'.$payment->invoice->id.'/pdf',
             ] : null,
-            'subscription' => [
+            'schoolSubscription' => [
                 'status' => $subscription->status->value,
                 'statusLabel' => $subscription->status->label(),
                 'plan' => $plan?->name,
