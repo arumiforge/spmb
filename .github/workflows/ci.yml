@@ -206,8 +206,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: ESLint and Prettier
+        run: pnpm run lint:js
+
+      - name: Vitest
+        run: pnpm run test:js
+
+      # Wayfinder writes route functions from `php artisan`; the js job has no PHP, so the
+      # Vite plugin is skipped here. Route types are checked in the image build stage.
+      - name: Build (client and SSR)
         run: pnpm run build
+        env:
+          SKIP_WAYFINDER: '1'
 
   audit:
     name: audit

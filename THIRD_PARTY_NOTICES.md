@@ -25,20 +25,33 @@ else.
 | league/commonmark, league/config, laminas/laminas-diactoros, nikic/php-parser, tijsverkoyen/css-to-inline-styles, vlucas/phpdotenv | BSD-3-Clause |
 | nette/schema, nette/utils | BSD-3-Clause (dual-licensed with GPL; used under BSD-3-Clause) |
 | phpoption/phpoption | Apache-2.0 |
+| inertiajs/inertia-laravel, laravel/wayfinder | MIT |
+| spatie/laravel-data, spatie/laravel-typescript-transformer, spatie/typescript-transformer, spatie/php-structure-discoverer, spatie/file-system-watcher | MIT |
+| phpdocumentor/reflection-common, phpdocumentor/reflection-docblock, phpdocumentor/type-resolver, phpstan/phpdoc-parser, roave/better-reflection, doctrine/deprecations, webmozart/assert | MIT |
+| jetbrains/phpstorm-stubs | Apache-2.0 |
 
 Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
 driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
 (`composer install --no-dev`).
 
-## Frontend (pnpm, build time only)
+## Frontend (pnpm)
 
-No frontend package ships in the running image yet: the build output (`public/build`) is produced in CI.
+The browser bundle (`public/build`) and the server-side rendering bundle (`bootstrap/ssr`, run by Node for public
+pages, D-142) are built in CI from these packages. Pro design sources in `pro/` (D-136) are adapted into our own
+components and never published.
 
 | Package | Licence | Note |
 | --- | --- | --- |
-| vite, rolldown, laravel-vite-plugin, @laravel/multiplex, concurrently | MIT | Build tools |
-| tailwindcss, @tailwindcss/vite, @tailwindcss/oxide | MIT | CSS build |
+| react, react-dom, @inertiajs/react, @inertiajs/core | MIT | Runtime (browser and SSR) |
+| radix-ui, @radix-ui/*, @floating-ui/*, class-variance-authority, clsx, tailwind-merge | MIT, Apache-2.0 (class-variance-authority) | UI primitives (shadcn kits) |
+| @tanstack/react-table, @dnd-kit/*, react-hook-form, @hookform/resolvers, zod, sonner, qr-scanner | MIT | Tables, sorting, forms, toasts, QR scanning |
+| recharts, victory-vendor, d3-* | MIT, ISC, BSD-3-Clause | Charts |
+| @fontsource/noto-sans-arabic | OFL-1.1 (font files), MIT (package) | Arabic text (D-109); font licence allows bundling |
+| tslib, type-fest | 0BSD, MIT/CC0-1.0 | Helpers |
+| vite, rolldown, laravel-vite-plugin, @laravel/vite-plugin-wayfinder, @vitejs/plugin-react, @laravel/multiplex, concurrently | MIT | Build tools |
+| tailwindcss, @tailwindcss/vite, @tailwindcss/oxide, tw-animate-css, prettier-plugin-tailwindcss | MIT | CSS build |
 | lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
+| typescript, eslint, typescript-eslint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
 | other transitive build helpers | MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD, BlueOak-1.0.0 | `pnpm licenses list` |
 
 ## Server images and tools (not distributed with the product)
@@ -49,7 +62,7 @@ The application image is built in CI and pulled from GHCR (D-175); it runs on se
 | --- | --- | --- |
 | FrankenPHP (`dunglas/frankenphp` image), Caddy | MIT, Apache-2.0 | Web server and PHP runtime of the `app` image (Octane worker mode) |
 | PHP | PHP License 3.01 | Runtime |
-| Node.js (`node:<NODE_VERSION>-alpine` image), pnpm | MIT | Asset build stage only; not in the running image |
+| Node.js (`node:<NODE_VERSION>-alpine` image), pnpm | MIT | Asset build stage; Node also runs the SSR bundle for public pages (D-142) |
 | Composer 2 | MIT | Dependency install stage only |
 | PostgreSQL (`postgres` image) | PostgreSQL License | Database service |
 | Valkey (`valkey/valkey` image) | BSD-3-Clause | Cache, sessions, queues |
