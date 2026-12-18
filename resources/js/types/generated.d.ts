@@ -263,6 +263,40 @@ declare namespace App {
                 export type SchoolStatus = 'negeri' | 'swasta';
             }
         }
+        namespace Situs {
+            namespace Data {
+                export type PersyaratanClassData = {
+                    code: number;
+                    name: string;
+                    description: string | null;
+                    statements: App.Modules.Situs.Data.PersyaratanStatementData[];
+                };
+                export type PersyaratanData = {
+                    classes: App.Modules.Situs.Data.PersyaratanClassData[];
+                    statements: App.Modules.Situs.Data.PersyaratanStatementData[];
+                    documents: App.Modules.Situs.Data.PersyaratanDocumentData[];
+                    steps: Array<
+                        'registration' | 'documents' | 'test' | 'interview' | 'announcement' | 'reregistration'
+                    >;
+                };
+                export type PersyaratanDocumentData = {
+                    code: string;
+                    name: string;
+                    description: string | null;
+                    required: boolean;
+                    kind: 'upload' | 'paper';
+                    due: 'registration' | 'reregistration';
+                    extensions: string[];
+                    maxSizeKb: number;
+                    exampleUrl: string | null;
+                    exampleLabel: string | null;
+                };
+                export type PersyaratanStatementData = {
+                    text: string;
+                    required: boolean;
+                };
+            }
+        }
     }
 }
 declare namespace Illuminate {

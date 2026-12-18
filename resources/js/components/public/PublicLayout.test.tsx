@@ -102,6 +102,50 @@ describe('PublicLayout', () => {
         expect(shouldShowPopup(3, 'always')).toBe(true);
     });
 
+    it('keeps a closed popup hidden on the next visit and shows a new version again', async () => {
+        const popup = {
+            title: 'Pengumuman',
+            html: '<p>Isi popup</p>',
+            image: null,
+            attachment: null,
+            button: null,
+            frequency: 'once' as const,
+            version: 7,
+            preview: false,
+        };
+        const first = await mount(siteChrome({ popup }));
+        await waitFor(() => expect(screen.getByText('Isi popup')).toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+        await waitFor(() => expect(screen.queryByText('Isi popup')).not.toBeInTheDocument());
+        first.unmount();
+
+        const again = await mount(siteChrome({ popup }));
+        await act(async () => {});
+        expect(screen.queryByText('Isi popup')).not.toBeInTheDocument();
+        again.unmount();
+
+        await mount(siteChrome({ popup: { ...popup, version: 8, html: '<p>Isi baru</p>' } }));
+        await waitFor(() => expect(screen.getByText('Isi baru')).toBeInTheDocument());
+        expect(document.cookie).not.toContain('popup');
+    });
+
+    it('shows the visitor counter only when the school sends one', async () => {
+        const visitors = {
+            today: '12',
+            month: '3.400',
+            total: '1.234.567',
+            labels: { today: 'Hari ini', month: 'Bulan ini', total: 'Total' },
+        };
+        const counted = await mount(siteChrome({ visitors }));
+
+        expect(screen.getByText('1.234.567')).toBeInTheDocument();
+        expect(screen.getByText('Bulan ini')).toBeInTheDocument();
+        counted.unmount();
+
+        await mount(siteChrome({ visitors: null }));
+        expect(screen.queryByText('Bulan ini')).not.toBeInTheDocument();
+    });
+
     it('builds a default chrome from the shared props when no site prop is sent', async () => {
         await mount(null, '/panduan');
 
