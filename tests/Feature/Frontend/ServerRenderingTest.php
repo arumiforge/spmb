@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 it('renders public pages on the server', function (): void {
-    school('a', makeCurrent: false);
+    schoolSetting('a', 'school.languages', ['id', 'en']);
     Http::fake(['*' => Http::response(['head' => ['<meta name="ssr" content="on">'], 'body' => '<div id="app">SSR</div>'])]);
 
     $this->get('http://a.test/en')

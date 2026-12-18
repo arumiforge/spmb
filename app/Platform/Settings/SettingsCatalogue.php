@@ -69,6 +69,9 @@ final readonly class SettingsCatalogue
     /** PDF engines (D-170). */
     public const array PDF_ENGINES = ['gotenberg', 'mpdf', 'browser'];
 
+    /** Engines that render on the server, in the default fallback order (`pdf.fallback`, D-194). */
+    public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
+
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
 
@@ -278,6 +281,8 @@ final readonly class SettingsCatalogue
         foreach (self::PDF_DOCUMENTS as $document) {
             $definitions[] = $this->schoolSetting('pdf.engine.'.$document, SettingType::Choice, self::SUPER_ADMIN, 'gotenberg', choices: self::PDF_ENGINES, label: 'Mesin PDF '.$documentLabels[$document]);
         }
+
+        $definitions[] = $this->schoolSetting('pdf.fallback', SettingType::List, self::SUPER_ADMIN, self::PDF_SERVER_ENGINES, choices: self::PDF_SERVER_ENGINES, label: 'Mesin PDF cadangan');
 
         return [
             ...$definitions,

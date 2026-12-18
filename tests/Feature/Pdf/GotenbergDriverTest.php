@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Pdf\Contracts\EngineSettings;
 use App\Pdf\Drivers\GotenbergDriver;
 use App\Pdf\Engine;
 use App\Pdf\Exceptions\PdfEngineFailed;
@@ -38,7 +39,8 @@ function multipartParts(Request $request): array
 
 describe('with a faked Gotenberg', function (): void {
     beforeEach(function (): void {
-        config(['pdf.gotenberg.url' => 'http://gotenberg.test:3000/']);
+        // The environment variable wins over config/pdf.php (`platform.pdf.gotenberg_url`, D-194).
+        config(['spmb-settings.env.PDF_GOTENBERG_URL' => 'http://gotenberg.test:3000/']);
     });
 
     it('posts the HTML, the four fonts and the page set-up to the Chromium route', function (): void {
@@ -113,7 +115,7 @@ describe('with a faked Gotenberg', function (): void {
 
     it('fails without a configured URL and sends nothing', function (): void {
         Http::fake();
-        config(['pdf.gotenberg.url' => '']);
+        config(['spmb-settings.env.PDF_GOTENBERG_URL' => null, 'pdf.gotenberg.url' => '']);
 
         expect(fn (): PdfOutput => gotenbergRender())
             ->toThrow(PdfEngineFailed::class, 'no Gotenberg URL configured');
@@ -124,7 +126,7 @@ describe('with a faked Gotenberg', function (): void {
 });
 
 it('renders the sample document on a real Gotenberg', function (): void {
-    $url = rtrim(config()->string('pdf.gotenberg.url', ''), '/');
+    $url = rtrim(resolve(EngineSettings::class)->gotenbergUrl(), '/');
     $reachable = $url !== '' && rescue(
         static fn (): bool => resolve(Factory::class)->connectTimeout(2)->timeout(5)->get($url.'/health')->successful(),
         false,

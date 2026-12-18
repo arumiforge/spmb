@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Frontend\ErrorPage;
 use App\Http\Frontend\TypeScriptServiceProvider;
+use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnableSsr;
 use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\EnsureSchool;
@@ -31,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // The app is reachable only through cloudflared on 127.0.0.1 (D-172, D-200): trust the forwarded headers, so
         // request()->ip() is the visitor's address and the scheme is https.
         $middleware->trustProxies(at: '*');
+
+        // One request id per request, for the audit log and the X-Request-Id response header (D-184).
+        $middleware->prepend(AssignRequestId::class);
 
         // Resolve the school from the host on every request (D-165); unknown hosts get a neutral 404.
         $middleware->append(IdentifySchool::class);
