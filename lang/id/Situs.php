@@ -16,4 +16,8 @@ return [
         'guide' => 'Panduan',
         'register' => 'Daftar',
     ],
+    'popup' => [
+        'title' => 'Pengumuman',
+        'open' => 'Lihat selengkapnya',
+    ],
 ];
