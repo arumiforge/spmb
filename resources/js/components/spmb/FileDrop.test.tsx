@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkFile, describeAccept, formatBytes, matchesAccept } from './file-rules';
 import { FileDrop, type FileDropProps } from './FileDrop';
@@ -9,7 +9,16 @@ import { resetPage } from './test-inertia';
 
 vi.mock('@inertiajs/react', () => import('./test-inertia'));
 
-afterEach(() => resetPage());
+// Vitest's jsdom cannot read the bytes of a test File, so object URLs for the image preview are stubbed.
+beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:pratinjau');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+    resetPage();
+    vi.restoreAllMocks();
+});
 
 const MB = 1024 * 1024;
 
@@ -85,6 +94,7 @@ describe('FileDrop', () => {
         pick(container, [makeFile('dua.png', 'image/png')]);
         expect(screen.queryByText('satu.png')).not.toBeInTheDocument();
         expect(screen.getByText('dua.png')).toBeInTheDocument();
+        expect(container.querySelector('img')).toHaveAttribute('src', 'blob:pratinjau');
 
         await user.click(screen.getByRole('button', { name: 'Hapus dua.png' }));
         expect(screen.queryByText('dua.png')).not.toBeInTheDocument();

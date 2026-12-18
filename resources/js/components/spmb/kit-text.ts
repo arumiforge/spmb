@@ -4,7 +4,8 @@ import { translate } from '@/lib/i18n';
 import type { SharedProps, Translations } from '@/types';
 
 /**
- * Default texts of the shared kits (DataTable, FileDrop, ConfirmDialog, form kit) in plain Indonesian.
+ * Default texts of the shared kits (DataTable, FileDrop, ConfirmDialog, form kit, folding cards, page layout,
+ * stepper, timeline) in plain Indonesian.
  * A page that loads a `Kit` language file (app/Language/<locale>/Kit.php) overrides them key by key, so the
  * public pages can show the kits in English and Arabic (D-109); without it the Indonesian defaults apply.
  */
@@ -46,6 +47,16 @@ export const kitDefaults = {
     'form.saving': 'Menyimpan…',
     'form.select': 'Pilih salah satu',
     'form.fixErrors': 'Ada isian yang belum sesuai. Periksa kembali kolom yang ditandai.',
+    'fold.openAll': 'Buka semua',
+    'fold.closeAll': 'Tutup semua',
+    'page.contents': 'Isi halaman',
+    'page.sectionError': 'ada isian yang perlu diperbaiki',
+    'stepper.counter': 'Langkah {current} dari {total}',
+    'stepper.done': 'sudah diisi',
+    'stepper.current': 'langkah sekarang',
+    'stepper.upcoming': 'belum diisi',
+    'stepper.error': 'ada isian yang perlu diperbaiki',
+    'timeline.step': 'Langkah {number}',
 } as const;
 
 export type KitKey = keyof typeof kitDefaults;
