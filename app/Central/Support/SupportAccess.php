@@ -44,15 +44,15 @@ final readonly class SupportAccess
      */
     public function allowedRoles(): array
     {
-        return array_values(array_filter(SchoolRole::cases(), function (SchoolRole $role): bool {
-            foreach ($this->roles->permissions($role) as $permission) {
-                if (str_starts_with($permission, 'wawancara.') || $permission === 'sistem.keamanan') {
-                    return false;
-                }
-            }
+        return array_values(array_filter(
+            SchoolRole::cases(),
+            fn (SchoolRole $role): bool => array_all($this->roles->permissions($role), $this->allowedPermission(...)),
+        ));
+    }
 
-            return true;
-        }));
+    private function allowedPermission(string $permission): bool
+    {
+        return ! str_starts_with($permission, 'wawancara.') && $permission !== 'sistem.keamanan';
     }
 
     public function isAllowedRole(SchoolRole $role): bool

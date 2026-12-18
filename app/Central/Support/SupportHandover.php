@@ -198,13 +198,12 @@ final readonly class SupportHandover
         $defaultPort = $request->getScheme() === 'https' ? 443 : 80;
         $root = $request->getScheme().'://'.$host.($port !== null && (int) $port !== $defaultPort ? ':'.$port : '');
 
-        $generator = URL::getFacadeRoot();
-        $generator->forceRootUrl($root);
+        URL::forceRootUrl($root);
 
         try {
             return URL::temporarySignedRoute(self::ROUTE, $expires, ['token' => $token]);
         } finally {
-            $generator->forceRootUrl(null);
+            URL::forceRootUrl(null);
         }
     }
 }

@@ -6,6 +6,7 @@ use App\Auth\AuthContext;
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
 use App\Central\Support\Http\EnsureSupportSession;
+use App\Central\Support\Http\SupportRedirects;
 use App\Central\Support\Models\SupportGrant;
 use App\Central\Support\Models\SupportSession;
 use App\Central\Support\SupportAccess;
@@ -84,7 +85,7 @@ it('hands a Platform Admin over into the school with an active grant, as the hid
     expect($url)->toStartWith('http://a.test/dukungan/masuk/')->toContain('signature=')
         ->and(SupportSession::query()->first()?->handover_token_hash)->toHaveLength(64);
 
-    SupportFixtures::enter($url)->assertRedirect('/dasbor');
+    SupportFixtures::enter($url)->assertRedirect(SupportRedirects::afterSignIn());
 
     $session = SupportSession::query()->firstOrFail();
     $user = school('a')->execute(static fn (): User => User::query()->where('support_platform_user_id', $platformAdmin->id)->firstOrFail());
@@ -104,7 +105,7 @@ it('hands a Platform Admin over into the school with an active grant, as the hid
 it('attributes changes of a support user to the Platform Admin and the support session', function (): void {
     $grant = SupportFixtures::grant('a');
     $platformAdmin = SupportFixtures::platformAdmin('Rina Platform');
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, $platformAdmin))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, $platformAdmin))->assertRedirect(SupportRedirects::afterSignIn());
     $session = SupportSession::query()->firstOrFail();
 
     resolve('auth')->forgetGuards();
@@ -121,7 +122,7 @@ it('attributes changes of a support user to the Platform Admin and the support s
 it('signs the support user out on the next request once the school ends the grant', function (): void {
     $grant = SupportFixtures::grant('a');
     $superAdmin = User::query()->where('name', 'Bu Kepala A')->firstOrFail();
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect(SupportRedirects::afterSignIn());
 
     school('a')->execute(static fn () => resolve(SupportAccess::class)->end($superAdmin));
     School::forgetCurrent();
@@ -134,7 +135,7 @@ it('signs the support user out on the next request once the school ends the gran
 
 it('signs the support user out once the grant reaches its end time', function (): void {
     $grant = SupportFixtures::grant('a', hours: 1);
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect(SupportRedirects::afterSignIn());
 
     $this->travel(61)->minutes();
 
@@ -146,7 +147,7 @@ it('signs the support user out once the grant reaches its end time', function ()
 
 it('signs the support user out when the school ends that session, and on sign-out ends it as signed out', function (): void {
     $grant = SupportFixtures::grant('a');
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin()))->assertRedirect(SupportRedirects::afterSignIn());
     $session = SupportSession::query()->firstOrFail();
 
     resolve('auth')->forgetGuards();
@@ -154,7 +155,7 @@ it('signs the support user out when the school ends that session, and on sign-ou
 
     expect($session->refresh()->end_reason)->toBe(SupportSessionEndReason::SignedOut);
 
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin('Budi Platform')))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin('Budi Platform')))->assertRedirect(SupportRedirects::afterSignIn());
     $second = SupportSession::query()->whereNull('ended_at')->firstOrFail();
     $second->forceFill(['ended_at' => now(), 'end_reason' => SupportSessionEndReason::EndedBySchool])->save();
 
@@ -190,23 +191,23 @@ it('does not accept a hand-over token of school A on school B', function (): voi
     SupportFixtures::enter(str_replace('a.test', 'b.test', $url))->assertForbidden();
 
     // A correctly signed URL for B with A's token: the token is bound to school A.
-    SupportFixtures::enter(signedHandoverUrl('b.test', $token))->assertRedirect('/');
+    SupportFixtures::enter(signedHandoverUrl('b.test', $token))->assertRedirect(SupportRedirects::signedOut());
     supportWhoami('b.test')->assertJsonPath('id', null);
 
     expect(SupportSession::query()->firstOrFail()->started_at)->toBeNull();
 
     // The token still works once, on A.
-    SupportFixtures::enter($url)->assertRedirect('/dasbor');
+    SupportFixtures::enter($url)->assertRedirect(SupportRedirects::afterSignIn());
 });
 
 it('refuses a used, expired or tampered hand-over token', function (): void {
     $grant = SupportFixtures::grant('a');
     $url = SupportFixtures::handoverUrl($grant, SupportFixtures::platformAdmin());
 
-    SupportFixtures::enter($url)->assertRedirect('/dasbor');
+    SupportFixtures::enter($url)->assertRedirect(SupportRedirects::afterSignIn());
     test()->flushSession();
     test()->withCookie((string) config('session.cookie'), '');
-    SupportFixtures::enter($url)->assertRedirect('/');
+    SupportFixtures::enter($url)->assertRedirect(SupportRedirects::signedOut());
     supportWhoami('a.test')->assertJsonPath('id', null);
 
     // Expired: still correctly signed, but the hand-over time is over.
@@ -215,7 +216,7 @@ it('refuses a used, expired or tampered hand-over token', function (): void {
         'support_grant_id' => $grant->id,
         'handover_expires_at' => now()->subSecond(),
     ]);
-    SupportFixtures::enter(signedHandoverUrl('a.test', $token))->assertRedirect('/');
+    SupportFixtures::enter(signedHandoverUrl('a.test', $token))->assertRedirect(SupportRedirects::signedOut());
     supportWhoami('a.test')->assertJsonPath('id', null);
 
     // Tampered: another token in a signed URL.
@@ -231,7 +232,7 @@ it('does not accept a support session of school A on school B', function (): voi
     $grant = SupportFixtures::grant('a');
     SupportFixtures::grant('b');
     $platformAdmin = SupportFixtures::platformAdmin();
-    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, $platformAdmin))->assertRedirect('/dasbor');
+    SupportFixtures::enter(SupportFixtures::handoverUrl($grant, $platformAdmin))->assertRedirect(SupportRedirects::afterSignIn());
     $sessionA = SupportSession::query()->firstOrFail();
 
     // The cookie of A on B: B's own session store knows nothing of it.

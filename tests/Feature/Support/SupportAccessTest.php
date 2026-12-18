@@ -63,16 +63,16 @@ it('starts a grant, mirrors the settings and audits it in both logs', function (
 it('refuses a grant past the platform limit, in the past, for a forbidden role or without the plan', function (): void {
     $admin = SupportFixtures::superAdmin();
 
-    expect(fn () => access()->start($admin, Date::now()->addDays(access()->maxGrantDays() + 1)))->toThrow(LogicException::class)
-        ->and(fn () => access()->start($admin, Date::now()->subMinute()))->toThrow(LogicException::class)
-        ->and(fn () => access()->start($admin, Date::now()->addDay(), SchoolRole::SuperAdmin))->toThrow(LogicException::class);
+    expect(fn (): SupportGrant => access()->start($admin, Date::now()->addDays(access()->maxGrantDays() + 1)))->toThrow(LogicException::class)
+        ->and(fn (): SupportGrant => access()->start($admin, Date::now()->subMinute()))->toThrow(LogicException::class)
+        ->and(fn (): SupportGrant => access()->start($admin, Date::now()->addDay(), SchoolRole::SuperAdmin))->toThrow(LogicException::class);
 
     $plan = Plan::query()->create(['code' => 'tanpa', 'name' => 'Tanpa', 'price' => 0, 'period' => PlanPeriod::AcademicYear]);
     $plan->setLimit(PlanLimitKey::SupportAccess, false);
     school('a')->forceFill(['plan_id' => $plan->id])->save();
     resolve(PlanLimits::class)->flush();
 
-    expect(fn () => access()->start($admin, Date::now()->addDay()))->toThrow(LogicException::class)
+    expect(fn (): SupportGrant => access()->start($admin, Date::now()->addDay()))->toThrow(LogicException::class)
         ->and(SupportGrant::query()->count())->toBe(0);
 });
 

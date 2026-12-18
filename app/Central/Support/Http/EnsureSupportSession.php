@@ -17,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -134,6 +133,6 @@ final readonly class EnsureSupportSession
 
         Inertia::flash('warning', __('Dukungan.signedOut'));
 
-        return redirect()->to(Route::has('login') ? route('login') : '/');
+        return redirect()->to(SupportRedirects::signedOut());
     }
 }

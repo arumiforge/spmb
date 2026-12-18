@@ -60,7 +60,7 @@ final readonly class PlatformSupportAccessController
         if (! $model instanceof SupportGrant) {
             Inertia::flash('error', __('Dukungan.platform.grantGone'));
 
-            return redirect()->route('platform.dukungan');
+            return to_route('platform.dukungan');
         }
 
         // An external redirect: Inertia visits follow it with a full page load (409 + X-Inertia-Location).

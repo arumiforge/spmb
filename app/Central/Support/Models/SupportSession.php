@@ -40,6 +40,9 @@ use Illuminate\Support\Carbon;
  * @property SupportSessionEndReason|null $end_reason
  * @property string|null $ip
  * @property string|null $user_agent
+ * @property-read SupportGrant $grant required foreign key
+ * @property-read School $school required foreign key
+ * @property-read PlatformUser $platformUser required foreign key
  */
 #[Connection('central')]
 #[Table(name: 'support_sessions')]
