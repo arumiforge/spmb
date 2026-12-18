@@ -154,13 +154,13 @@ it('hides menus and guide sections of modules that are off', function (): void {
     school('a');
     $keys = static fn (array $items): array => array_map(static fn (MenuItem|GuideSection $item): string => $item->key, $items);
 
-    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-rahasia', 'riwayat'])
-        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'contoh-satu', 'contoh-satu-umum']);
+    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'contoh-satu', 'pengguna', 'contoh-satu-rahasia', 'keamanan', 'riwayat'])
+        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'contoh-satu', 'pengguna', 'contoh-satu-umum', 'keamanan']);
 
     modules()->disable('contoh-satu');
 
-    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'riwayat'])
-        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua']);
+    expect($keys(modules()->menu()))->toBe(['contoh-dua', 'pengguna', 'keamanan', 'riwayat'])
+        ->and($keys(modules()->guideSections()))->toBe(['contoh-dua', 'pengguna', 'keamanan']);
 });
 
 it('filters menus by permission and guide sections by role', function (): void {
