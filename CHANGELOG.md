@@ -28,6 +28,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Schools get reminders by email (and WhatsApp when set up) before the trial or subscription ends and when its status
   changes, at most once a day. A new school starts with a free trial (`platform.subscription.trial_days`, default 30).
 - New settings `platform.subscription.invoice_due_days` and `platform.subscription.proof_max_kb`.
+- The Platform Admin home shows subscriptions and payments at a glance: subscriptions per status (each opening the
+  filtered Langganan list), subscriptions ending in the next 14 days, schools held while a registration wave is
+  open, payments waiting for review and the sum of payments confirmed this month.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).

@@ -1842,6 +1842,10 @@ Decision:
 - Routes: `platform.pembayaran.*` (including `platform.pembayaran.tagihan.pdf` and `platform.pembayaran.kuitansi.pdf`)
   on the central host; `langganan`, `langganan.dokumen.tagihan` and `langganan.dokumen.kuitansi` on school hosts.
 - The staff banner of D-232 is shared as `subscriptionBanner`, so a page prop named `subscription` cannot hide it.
+- Home billing overview (`PlatformDashboard::billing()`, R9 c1) reads only the central `subscriptions` and
+  `subscription_payments` tables with aggregate queries, never a school database. Its "today" and "this month" use
+  the platform zone (`platform.locale.default_timezone`, else `BillingClock::FALLBACK_ZONE`), at most one day from a
+  school's own day; "this month" sums confirmed payments by `decided_at`. Links appear only when their route exists.
 
 ## D-234 — Subscription reminders and the trial at provisioning (2026-12-19)
 Status: accepted (R9). Builds on D-231 and D-233.
