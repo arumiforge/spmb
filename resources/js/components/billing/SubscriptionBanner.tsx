@@ -18,7 +18,8 @@ export interface SubscriptionBannerData {
 
 /** Strip under the header telling staff the subscription has lapsed, with a link to pay for the Super Admin. */
 export function SubscriptionBanner() {
-    const { subscriptionBanner: subscription } = usePage<{ subscriptionBanner?: SubscriptionBannerData | null }>().props;
+    const { subscriptionBanner: subscription } = usePage<{ subscriptionBanner?: SubscriptionBannerData | null }>()
+        .props;
 
     if (!subscription) {
         return null;
