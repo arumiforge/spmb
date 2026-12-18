@@ -126,5 +126,17 @@ final class RouteCoverage
         'PUT pengaturan/pdf' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
         'GET pengaturan/modul' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
         'PUT pengaturan/modul/{module}' => 'tests/Isolation/PengaturanSistemIsolationTest.php',
+        'GET pengaturan/nomor-pendaftaran' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'PUT pengaturan/nomor-pendaftaran' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'GET pengaturan/nomor-pendaftaran/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'GET pengaturan/jenis-dokumen' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'POST pengaturan/jenis-dokumen' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'PUT pengaturan/jenis-dokumen/urutan' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'PUT pengaturan/jenis-dokumen/{documentType}' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'PUT pengaturan/jenis-dokumen/{documentType}/aktif' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'DELETE pengaturan/jenis-dokumen/{documentType}' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'GET pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'POST pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        'DELETE pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
     ];
 }

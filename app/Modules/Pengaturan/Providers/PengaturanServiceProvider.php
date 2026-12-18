@@ -32,7 +32,7 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
     public const string KEY = 'pengaturan';
 
     /** Route files of the areas, loaded in this order. */
-    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'sistem'];
+    private const array ROUTE_FILES = ['sekolah', 'pendaftaran', 'pendaftaran-nomor-dokumen', 'sistem'];
 
     public function key(): string
     {
@@ -68,6 +68,8 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
             new MenuItem('pengaturan-sistem', 'Sistem', route: 'pengaturan.sistem', permission: 'sistem.pengaturan', icon: 'settings', group: 'pengaturan', order: 40),
             new MenuItem('pengaturan-pdf', 'PDF', route: 'pengaturan.pdf', permission: 'sistem.pengaturan', icon: 'file-text', group: 'pengaturan', order: 41),
             new MenuItem('pengaturan-modul', 'Fitur', route: 'pengaturan.modul', permission: 'sistem.modul', icon: 'grid', group: 'pengaturan', order: 42),
+            new MenuItem('pengaturan-nomor-pendaftaran', 'Nomor pendaftaran', route: 'pengaturan.nomor-pendaftaran', permission: 'pengaturan.pendaftaran', icon: 'id-card', group: 'pengaturan', order: 16),
+            new MenuItem('pengaturan-jenis-dokumen', 'Jenis berkas', route: 'pengaturan.jenis-dokumen', permission: 'pengaturan.pendaftaran', icon: 'clipboard', group: 'pengaturan', order: 17),
         ];
     }
 
