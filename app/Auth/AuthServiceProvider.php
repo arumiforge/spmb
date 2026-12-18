@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Auth\Http\Middleware\EnsureAccountActive;
-use App\Auth\Http\Middleware\EnsurePasswordChanged;
-use App\Auth\Http\Middleware\EnsureTwoFactorEnrolled;
-use Illuminate\Auth\Middleware\Authenticate;
-use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
-use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
 use Laravel\Passkeys\Passkeys;
@@ -33,23 +27,12 @@ final class AuthServiceProvider extends ServiceProvider
         Passkeys::ignoreRoutes();
     }
 
-    public function boot(Router $router): void
+    public function boot(): void
     {
         // Two-step verification is on only once the first code is confirmed (D-207).
         config(['fortify-options.two-factor-authentication' => ['confirm' => true, 'confirmPassword' => false]]);
 
         Fortify::generateRecoveryCodesUsing(static fn (): string => self::recoveryCode());
-
-        Authenticate::redirectUsing(static fn (): string => route('masuk'));
-        RedirectIfAuthenticated::redirectUsing(static fn (): string => Accounts::home());
-
-        $router->aliasMiddleware('account.active', EnsureAccountActive::class);
-        $router->aliasMiddleware('account.password', EnsurePasswordChanged::class);
-        $router->aliasMiddleware('account.two-factor', EnsureTwoFactorEnrolled::class);
-
-        foreach ([EnsureAccountActive::class, EnsurePasswordChanged::class, EnsureTwoFactorEnrolled::class] as $middleware) {
-            $router->pushMiddlewareToGroup('web', $middleware);
-        }
 
         $this->loadRoutesFrom(__DIR__.'/routes.php');
     }

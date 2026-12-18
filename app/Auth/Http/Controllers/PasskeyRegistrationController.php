@@ -17,6 +17,7 @@ use Laravel\Passkeys\Actions\GenerateRegistrationOptions;
 use Laravel\Passkeys\Actions\StorePasskey;
 use Laravel\Passkeys\Exceptions\InvalidPasskeyException;
 use Laravel\Passkeys\Passkey;
+use Laravel\Passkeys\Passkeys;
 use Laravel\Passkeys\Support\WebAuthn;
 use Webauthn\PublicKeyCredentialCreationOptions;
 
@@ -63,10 +64,15 @@ final class PasskeyRegistrationController
         return response()->json(['id' => $passkey->getKey(), 'name' => $passkey->name, 'message' => __('Akun.passkeyAdded')]);
     }
 
-    public function destroy(Passkey $passkey, DeletePasskey $delete): RedirectResponse
+    /**
+     * The passkey is looked up in the host's own table (school or central), and only among the account's passkeys.
+     */
+    public function destroy(string $passkey, DeletePasskey $delete): RedirectResponse
     {
         $user = self::user();
-        abort_unless($passkey->user()->is($user), 404);
+        $model = Passkeys::passkeyModel();
+        $passkey = ctype_digit($passkey) ? $model::query()->whereKey((int) $passkey)->first() : null;
+        abort_unless($passkey instanceof Passkey && $passkey->user()->is($user), 404);
 
         $delete($user, $passkey);
         Inertia::flash('message', __('Akun.passkeyDeleted'));
