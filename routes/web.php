@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Demo\BerandaController;
 use App\Http\Controllers\Demo\DasborController;
+use App\Http\Controllers\Health\KesehatanController;
 use App\Http\Controllers\Internal\SchoolProbeController;
 use App\Http\Frontend\PublicRoute;
 use App\Tenancy\DomainSchoolFinder;
@@ -25,6 +26,11 @@ use Illuminate\Support\Facades\Route;
 foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
     Route::domain($centralHost)->middleware('central')->group(function (): void {
         Route::get('/', fn (): Factory|View => view('welcome'));
+
+        // Server health check for `spmb check` (127.0.0.1 only; 404 through Cloudflare). Without the `web` group:
+        // no session, cookies or Inertia. Unnamed: one route per central host, and duplicate names break
+        // `route:cache` (`php artisan optimize` in the image).
+        Route::get('/kesehatan', KesehatanController::class)->withoutMiddleware('web');
     });
 }
 

@@ -18,6 +18,7 @@ final class RouteCoverage
     /** @var array<string, string> route => why it is central */
     public const array CENTRAL = [
         'GET / @central' => 'platform landing page (central hosts only, middleware `central`)',
+        'GET kesehatan @central' => 'server health check (central hosts only, no school data)',
         'GET up' => 'health check, no data',
     ];
 
