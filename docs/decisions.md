@@ -1736,3 +1736,81 @@ Decision:
 - No svgo: Vite copies the SVGs as written. They are small (about 10 KB together) and compressed in transit; Codex
   delivers them tidy (`spmb-ai-image`). New SVG visuals go into `resources/img/<area>/` and are referenced from CSS
   or imported from TypeScript, never placed in `public/assets/img/`. WebP paintings stay in `public/assets/img/`.
+
+## D-240 — Applicant schema, modules and shared seams (2026-12-19)
+Status: accepted (stage R11). Applies D-008, D-120, D-126, D-161, D-228 and plan §6.2.
+Decision:
+- Two core modules (always on): `pendaftaran` (`app/Modules/Pendaftaran`: public form, drafts, submit, counter,
+  duplicates, closing rules) and `berkas` (`app/Modules/Berkas`: upload service and storage; the staff queue is R13).
+- Tables follow `docs/data-dictionary.md` C.3/C.4: `students`, `guardians`, `registrations`, `registration_history`,
+  `consent_records`, `registration_counters`, `student_documents`, `student_document_versions`, `upload_drafts`, plus
+  `registration_drafts` (D-241). `registrations` also keeps `form_definition_id` (the version the applicant used,
+  D-228) and `custom_fields` jsonb (values of a school's own fields). No occupation, education or income column
+  anywhere outside the R20 interview tables (D-126, D-161).
+- Blind indexes: `App\Support\Security\BlindIndex` — HMAC-SHA256 of the normalised value (digits only) with a
+  per-school key `HMAC-SHA256(school uuid, BLIND_INDEX_KEY)`, first 32 hex chars. `BLIND_INDEX_KEY` is a new
+  environment key (generated secret in `deploy/app.env.example`; tests derive a fixed one). NIK, NISN and KK number
+  of the student and NIK of each guardian are `encrypted` casts with `*_bidx` columns set by the model on save.
+- Turnstile: `App\Platform\Security\Turnstile\TurnstileVerifier` (interface) with `CloudflareTurnstileVerifier`
+  (HTTP, `platform.turnstile.secret_key`) and `FakeTurnstileVerifier` (`TURNSTILE_FAKE=true` in local and testing;
+  the token `fail` fails). A form asks for it only when `registration.turnstile` is on and both platform keys exist,
+  so other public forms (Cek Status in R12) reuse the same verifier.
+- Subscription gate: `App\Modules\Pendaftaran\Contracts\RegistrationGate` (`allows(): bool`, `reason(): ?string`)
+  bound to `OpenRegistrationGate` (always allowed). R9's subscription class binds it instead.
+
+## D-241 — Form drafts and the applicant access seam (2026-12-19)
+Status: accepted (stage R11). Refines D-146.
+Decision:
+- Starting the form creates a `registration_drafts` row with a random token (32 bytes); the token lives only in the
+  server session (D-146) and the row stores its SHA-256. Each step is saved on "Lanjut" (and autosaved) as JSON in
+  the draft; uploads belong to the draft (`upload_drafts.registration_draft_id`). A draft resumes while the session
+  lives (idle limit `registration.applicant_session_minutes`); afterwards it cannot be reached and
+  `pendaftaran:drafts:prune` (hourly) deletes rows and files older than `registration.draft_retention_hours`
+  (new setting, default 24, 1–168, `pengaturan.pendaftaran`).
+- Submit moves the draft into `students`, `guardians`, `registrations`, `consent_records`, `student_documents` and
+  versions, issues the number and records history in one transaction; a failure uses no number and keeps the draft.
+- The private access link: `App\Modules\Pendaftaran\Access\ApplicantAccessToken` — `issue(Registration): string`
+  stores only the SHA-256 in `registrations.access_token_hash` (a new issue replaces the old, audited without the
+  value) and `find(string): ?Registration`. The finish page shows the number and the link once (one-time session
+  value); R12 adds `/tautan/{token}`, Cek Status and the card on this seam. No separate token table.
+
+## D-242 — Race-safe registration numbers (2026-12-19)
+Status: accepted (stage R11). Implements D-031, D-144 and D-226.
+Decision:
+- `App\Modules\Pendaftaran\Numbering\RegistrationNumberStrategy` chosen by `registration.number.strategy`
+  (`pattern` → `PatternNumberStrategy` on `Support\NumberPattern`). The counter row of the scope (`year:<id>` or
+  `all`) is created with `INSERT … ON CONFLICT DO NOTHING` and incremented with `SELECT … FOR UPDATE` inside the
+  submit transaction, so a rolled-back registration uses no number; `registrations.registration_number` is unique as
+  a last guard. `{G}` and `{K}` are the wave number and class code at issue (frozen in `initial_wave_number`,
+  `initial_class_code`).
+- When the next counter value no longer fits the pattern's digits, online registration closes with the reason
+  "nomor habis" (D-146) until staff change the format.
+
+## D-243 — Closing rules, wave quotas and duplicates (2026-12-19)
+Status: accepted (stage R11). Implements D-045, D-047, D-146; decides R8's open point on class quotas.
+Decision:
+- The public form is open when, in order: `registration.online_open` is on; the `RegistrationGate` allows it; there
+  is a current academic year; an active wave of that year is open now in the school's time zone; the wave is not
+  full; `plan.applicants_per_year` is not reached; the number sequence is not full. The closed page names the first
+  failing reason and, when known, the next wave's opening time. The checks run again inside the submit transaction
+  with the wave row locked, so two last applicants cannot both pass a quota.
+- Wave quota (D-047): `close` counts the wave's registrations that are not cancelled or deleted; `online_limit`
+  counts only `channel = public` ones against `online_quota`; `none` never closes. A full wave shows "Penuh" on the
+  class choice and closing pages (`RegistrationWave::status(full: true)`).
+- Classes have no quota in R11: a school that needs one asks, and it becomes a setting then (open point).
+- Duplicates within the academic year by NIK, NISN (blind index) or normalised name + birth date never block and never
+  reveal the other record: the registration is flagged `possible_duplicate` and the finish page shows a neutral hint
+  to Cek Status.
+
+## D-244 — Berkas upload service (2026-12-19)
+Status: accepted (stage R11). Applies D-036, D-043, D-118, D-145 and plan §2.5.
+Decision:
+- `App\Modules\Berkas\Uploads\UploadService` stores files on the per-school `school` disk under `drafts/<draft id>/`
+  and `documents/<registration id>/` with random names. The type is sniffed (fileinfo) and must match the
+  document type's extensions; images (JPG, PNG, WebP) up to `documents.image_upload_limit_kb` are re-encoded with GD
+  (longest edge `documents.image_max_edge`, quality `documents.image_quality`, metadata dropped) and must then fit
+  `max_size_kb`; PDFs are kept as sent and checked against `max_size_kb`.
+- `plan.storage_mb` counts the bytes of document versions and drafts; above it the upload is refused with a polite
+  message. Files are never public: a preview is served by a temporary signed route (≤ 5 minutes) that also checks
+  the draft in the session. Example files (`document_types.template_*`) download publicly when
+  `template_enabled`. `berkas:prune` (daily) deletes files under `drafts/` that no row names.
