@@ -8,20 +8,47 @@ use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Tasks\SwitchTenantTask;
 
 /**
- * Applies the school's locale and time zone (D-169: stored UTC, shown in the school's zone).
+ * Applies a school's language and display time zone while it is current (D-169: dates are stored in UTC and shown
+ * in the school's zone; `app.timezone` stays UTC). A school's pages default to Indonesian; the public-page route
+ * middleware may then switch to English or Arabic for one request (D-109). Forgetting the school restores the
+ * platform values captured when the task was built, so no school's language or zone outlives its request (Octane).
  *
- * TODO(R2): read both from the school settings once the settings repository exists; until then this task does
- * nothing and the app defaults apply.
+ * R2: read the school's default language and time zone from the school settings (rewrite plan §5) once the
+ * settings repository exists; until then every school uses Indonesian and Asia/Jakarta.
  */
-final class SetLocaleAndTimezoneTask implements SwitchTenantTask
+final readonly class SetLocaleAndTimezoneTask implements SwitchTenantTask
 {
+    /** Language of a school's pages. */
+    public const string SCHOOL_LOCALE = 'id';
+
+    /** Config key of the zone dates are shown in. */
+    public const string DISPLAY_TIMEZONE_KEY = 'app.display_timezone';
+
+    /** Display zone of a school without its own setting. */
+    public const string DEFAULT_DISPLAY_TIMEZONE = 'Asia/Jakarta';
+
+    private string $platformLocale;
+
+    private string $platformDisplayTimezone;
+
+    public function __construct()
+    {
+        $locale = config('app.locale');
+        $this->platformLocale = is_string($locale) && $locale !== '' ? $locale : 'en';
+
+        $timezone = config(self::DISPLAY_TIMEZONE_KEY);
+        $this->platformDisplayTimezone = is_string($timezone) && $timezone !== '' ? $timezone : self::DEFAULT_DISPLAY_TIMEZONE;
+    }
+
     public function makeCurrent(IsTenant $tenant): void
     {
-        // TODO(R2): app()->setLocale(<school locale>) and set the display time zone from the school settings.
+        app()->setLocale(self::SCHOOL_LOCALE);
+        config([self::DISPLAY_TIMEZONE_KEY => self::DEFAULT_DISPLAY_TIMEZONE]);
     }
 
     public function forgetCurrent(): void
     {
-        // TODO(R2): restore the platform defaults.
+        app()->setLocale($this->platformLocale);
+        config([self::DISPLAY_TIMEZONE_KEY => $this->platformDisplayTimezone]);
     }
 }
