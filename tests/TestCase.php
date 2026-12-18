@@ -34,6 +34,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         TestEnvironment::prepareWorker($this->app);
+
+        // Full HTML pages render the Vite tags; CI runs the PHP suite without a build (no public/build/manifest.json).
+        $this->withoutVite();
         TestSchools::reset();
 
         DB::connection('central')->beginTransaction();

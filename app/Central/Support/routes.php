@@ -14,16 +14,21 @@ use Illuminate\Support\Facades\Route;
  */
 
 // Platform panel: the schools that switched support access on, and the hand-over into one (central hosts only).
-foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
+// Named for the first central host only, like the Referensi platform pages: `route:cache` rejects a name used twice;
+// route() then points at the first central host.
+foreach (array_values(resolve(DomainSchoolFinder::class)->centralHosts()) as $index => $centralHost) {
     Route::domain($centralHost)
         ->middleware(['web', 'central', 'auth:platform', 'lang:Dukungan'])
-        ->group(function (): void {
-            Route::get('/akses-dukungan', [PlatformSupportAccessController::class, 'index'])
-                ->name('platform.dukungan');
-            Route::post('/akses-dukungan/{grant}/masuk', [PlatformSupportAccessController::class, 'enter'])
+        ->group(function () use ($index): void {
+            $list = Route::get('/akses-dukungan', [PlatformSupportAccessController::class, 'index']);
+            $enter = Route::post('/akses-dukungan/{grant}/masuk', [PlatformSupportAccessController::class, 'enter'])
                 ->whereNumber('grant')
-                ->middleware('throttle:20,1')
-                ->name('platform.dukungan.masuk');
+                ->middleware('throttle:20,1');
+
+            if ($index === 0) {
+                $list->name('platform.dukungan');
+                $enter->name('platform.dukungan.masuk');
+            }
         });
 }
 
