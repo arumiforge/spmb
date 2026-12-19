@@ -80,6 +80,7 @@ return [
         'actions' => [
             'edit' => 'Ubah data',
             'placement' => 'Ganti kelas atau gelombang',
+            'testSchedule' => 'Jadwal tes',
             'cancel' => 'Batalkan pendaftaran',
             'restore' => 'Pulihkan pendaftaran',
             'delete' => 'Hapus pendaftaran',
