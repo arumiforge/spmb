@@ -725,6 +725,7 @@ No soft delete: a year that has waves cannot be deleted (archive it instead); th
 | description, description_en, description_ar | text | yes | | shown on the class choice |
 | is_active | boolean | no | true | |
 | sort_order | smallint | no | 0 | |
+| quota | integer | yes | | R13, D-255: places per academic year, ≥ 1 (CHECK `class_types_quota_check`); NULL = no limit; counts registrations not cancelled or deleted; a full class shows "Penuh" online, staff pass with a warning |
 
 #### `class_statements` (S) — R8, D-116
 

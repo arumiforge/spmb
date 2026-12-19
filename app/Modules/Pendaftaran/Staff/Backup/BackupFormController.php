@@ -32,7 +32,7 @@ final class BackupFormController
         $files = $request->documentFiles();
         abort_if($files !== [] && ! $this->mayUpload($request, $modules), 403);
 
-        $registration = $action->handle(
+        $sent = $action->handle(
             $request->answers(),
             $request->registrationMethod(),
             $request->statements(),
@@ -44,7 +44,12 @@ final class BackupFormController
             $user,
         );
 
+        $registration = $sent->registration;
         Inertia::flash('success', __('PendaftaranStafCadangan.flash.saved', ['number' => $registration->registration_number]));
+
+        if ($sent->classOverQuota) {
+            Inertia::flash('warning', __('PendaftaranStafDetail.warnings.classOverQuota'));
+        }
 
         return to_route('pendaftar.show', $registration->id);
     }

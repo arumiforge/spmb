@@ -17,6 +17,7 @@ use App\Modules\Pendaftaran\Models\RegistrationDraft;
 use App\Modules\Pendaftaran\Submit\SubmitInput;
 use App\Modules\Pendaftaran\Submit\SubmitRefused;
 use App\Modules\Pendaftaran\Submit\SubmitRegistration;
+use App\Modules\Pendaftaran\Submit\SubmittedRegistration;
 use App\Modules\Pengaturan\Enums\SectionKind;
 use App\Modules\Pengaturan\Models\AcademicYear;
 use App\Modules\Pengaturan\Models\DocumentType;
@@ -77,7 +78,7 @@ final readonly class AddRegistration
         ?string $userAgent = null,
         array $files = [],
         ?User $uploader = null,
-    ): Registration {
+    ): SubmittedRegistration {
         $result = $this->availability();
         $year = $result->academicYear;
         $wave = $result->wave;
@@ -87,9 +88,9 @@ final readonly class AddRegistration
         }
 
         $form = ApplicantForm::current();
+        // A full class does not stop staff (D-255): SubmitRegistration locks the class row and reports it in
+        // `classOverQuota`, and the page shows a warning.
         $class = $this->classOf($answers);
-        // Class quota (D-255 R7-2): staff pass a full class with a warning; the coordinator adds the check here
-        // (ClassQuota::isFull) once the class quota lands.
         $draft = new RegistrationDraft([
             'academic_year_id' => $year->id,
             'wave_id' => $wave->id,
@@ -104,7 +105,7 @@ final readonly class AddRegistration
         $staffId = is_int($staff->id) ? $staff->id : null;
 
         try {
-            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $staffId, $ip, $userAgent, $files, $uploader): Registration {
+            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $staffId, $ip, $userAgent, $files, $uploader): SubmittedRegistration {
                 $draft->forceFill([
                     'token_hash' => RegistrationDraft::hashToken(Str::random(64)),
                     'expires_at' => now()->addHour(),
@@ -121,7 +122,7 @@ final readonly class AddRegistration
                     $this->attach($sent->registration, $files, $uploader);
                 }
 
-                return $sent->registration;
+                return $sent;
             });
         } catch (SubmitRefused $refused) {
             throw ValidationException::withMessages($this->rekeyed($refused->errors));

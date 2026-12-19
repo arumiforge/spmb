@@ -71,7 +71,7 @@ Indonesian to remove the proxy footer by hand. Then stop.
 
 Results of the finished stages (APIs later stages use):
 
-**R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-254)** — for R14 onwards:
+**R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-255)** — for R14 onwards:
 - Staff routes (admin prefix, `auth`): `pendaftar` (Data Pendaftar, filters incl. `berkas=pending`, phone cards, quiet
   duplicate flag), `pendaftar.ekspor` (OpenSpout xlsx/csv, never D-126 fields; audit `exported`), `pendaftar.tambah`
   GET/`pendaftar.simpan` POST (backup form, D-254), `pendaftar.show` (detail with `?tab=data|berkas|riwayat`),
@@ -81,15 +81,18 @@ Results of the finished stages (APIs later stages use):
   `RegistrationSummary` for users with `pendaftar.view`.
 - Permissions: `pendaftar.view`, `.create`, `.edit`, `.delete`, `.export`, `pendaftar.verifikasi` (Berkas). Page props
   `abilities` and `actions` (do not name a page prop `can` or `urls`; shared props use those).
-- Seams: `RegistrationAvailability::forStaff()` (ignores the online switch and every quota, D-047),
-  `SubmitRegistration::submitForStaff()` (no Turnstile, no uploads, channel `admin`, first history row by the staff
-  member), `UploadService::storeStaffVersion()`, `DocumentProgressCalculator::refresh()/compute()` (sets
+- Seams: `RegistrationAvailability::forStaff()` (ignores the online switch and every wave quota, D-047),
+  `SubmitRegistration::submitForStaff()` (no Turnstile, channel `admin`, first history row by the staff member,
+  `classOverQuota` instead of refusing a full class), `ClassQuota` (`isFull`, `fullClassIds`, `lockAndCheck`; D-255),
+  `ChangeOutcome` (warnings of a class/wave move or restore, flashed as `warning`), `UploadService::storeStaffVersion()`, `DocumentProgressCalculator::refresh()/compute()` (sets
   `document_status`), `RegistrationDocumentsData::for()`, `AuditEvent::Exported`. History areas: `status`, `class`,
   `wave`, `deleted`, `data_*`, `berkas`, `document_status` (data dictionary). Settings `staff.list_page_size`,
   `staff.receipt_note`. Browser fixture `petugas-registration`.
 - Follow-ups now that R12 is merged (R14 or R16 may take them, small separate commits): link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
-  `DocumentProgressCalculator::refresh()` after an applicant upload on the status page. Owner open point: wave moves
-  (D-251) still check the wave quota although the backup form ignores it (D-047).
+  `DocumentProgressCalculator::refresh()` after an applicant upload on the status page.
+- Round 7 (D-255): staff moves and restores into a full wave or class pass with a warning; class quota
+  (`class_types.quota`); the plan limit leaves cancelled registrations out; staff see NIK/NISN/KK in full; the backup
+  form has an optional upload step (`pendaftar.verifikasi` + Berkas module) stored in the registration's transaction.
 
 **R12 result (PR #112, `igi/kind-franklin-jpplut`, D-245…D-249)** — for R13 onwards:
 - Applicant side in `app/Modules/Pendaftaran/Applicant/`: `Session\ApplicantSession` (`grant(registration)`,

@@ -2221,4 +2221,7 @@ Decision:
 - R7-6: every staff member who may open a registration sees NIK, NISN and KK in full (the masking for staff without
   `pendaftar.edit` from D-251 is removed). Income and other D-126 data still never appear.
 - R7-7: the backup form gets an optional upload step: staff may attach the files they hold; documents not uploaded
-  stay missing and can be added later on the Berkas tab.
+  stay missing and can be added later on the Berkas tab. The step shows only to staff with `pendaftar.verifikasi`
+  while the Berkas module is on (as the Berkas tab); files are stored in the registration's transaction through the
+  Berkas staff actions (history, audit, document status), and a refused file saves nothing. A staff file stored in a
+  transaction that rolls back is deleted from the school disk (`UploadService::storeStaffVersion`, `afterRollBack`).

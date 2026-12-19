@@ -51,7 +51,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Faster public pages on phones (Lighthouse mobile 95–99 on every public page, 98 on home): deferred sections,
   Arabic font preload, lighter number formatting, better contrast and larger footer contact links; Playwright specs
   for the public site and a 360 px phone on the `demo` and `umum` presets.
-- Rewrite stage R13 (staff registrations + Berkas, D-250…D-254): Data Pendaftar at `/admin/pendaftar` with
+- Rewrite stage R13 (staff registrations + Berkas, D-250…D-255): Data Pendaftar at `/admin/pendaftar` with
   this year's registrations, search by number, name or full NISN, filters (year, wave, class, status, document
   status, possible duplicate), sort, phone cards, a quiet "Mungkin ganda" badge and rows per page from the new
   setting `staff.list_page_size`.
@@ -62,6 +62,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   possible-duplicate note; staff change the data, the class or the wave, and cancel, restore or delete a
   registration, each with a reason kept in the history and the audit log; the number never changes and wave quotas
   are checked.
+- Interview round 7 (D-255): classes can have an optional quota (Pengaturan Kelas); the public form shows a full
+  class as "Penuh" and refuses it, while staff may still add or move a registration into it with a warning.
+- The Tambah pendaftar form has an optional "Unggah Berkas" step; attached files are saved with the registration.
 - Periksa Berkas at `/admin/berkas`: documents waiting for a check first, filters and search, accept, reject or ask
   for a fix with a reason, note paper documents as received, replace a file, short-lived private previews and a
   paper receipt PDF with the new setting `staff.receipt_note`.
@@ -274,6 +277,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- Staff moving or restoring a registration into a full wave now get a warning instead of a refusal (D-255).
+- Every staff member who may open a registration sees NIK, NISN and KK in full (D-255).
+- The plan's yearly applicant limit no longer counts cancelled registrations (D-255).
 - A sent registration now gives the browser access to the applicant's status page right away (R12).
 - Once a school has a subscription, its status buttons on the school page ask for a reason and are recorded in the
   subscription history.
@@ -299,6 +305,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- A staff file stored inside a transaction that rolls back is now removed from the school disk.
 - Visit counting works again next to the subscription gate: the Analitik middleware is added to the `web` group
   through the HTTP kernel, so a later kernel change no longer drops it.
 - Success messages after a Platform Admin billing action (confirm a payment, activate a subscription, …) are shown

@@ -13,6 +13,7 @@ use App\Modules\Pendaftaran\Models\RegistrationDraft;
 use App\Modules\Pendaftaran\Models\RegistrationHistory;
 use App\Modules\Pengaturan\Models\AcademicYear;
 use App\Modules\Pengaturan\Models\ClassStatement;
+use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Settings\Contracts\PlatformSettings;
@@ -176,6 +177,32 @@ it('lets staff in when the wave quota is full, because staff can always register
 
     school('a');
     expect(Registration::query()->count())->toBe(1);
+});
+
+it('saves a registration into a full class with a warning (D-255)', function (): void {
+    $class = kirimSchool();
+    school('a')->execute(static fn () => ClassType::query()->whereKey($class)->update(['quota' => 1]));
+    kirimDraft($class, kirimAnswers($class, '3301010101140099'));
+    kirim()->assertCreated();
+    $staff = tambahStaff();
+
+    $response = tambah($staff, ['answers' => tambahAnswers($class), 'statements' => ['data_benar']]);
+
+    $response->assertRedirect();
+    expect(StaffAccounts::flash($response)['warning'] ?? null)->toBe('Kelas ini sudah melewati kuota.');
+    school('a');
+    expect(Registration::query()->count())->toBe(2);
+});
+
+it('shows no quota warning while the class has room', function (): void {
+    $class = kirimSchool();
+    school('a')->execute(static fn () => ClassType::query()->whereKey($class)->update(['quota' => 5]));
+    $staff = tambahStaff();
+
+    $response = tambah($staff, ['answers' => tambahAnswers($class), 'statements' => ['data_benar']]);
+
+    $response->assertRedirect();
+    expect(StaffAccounts::flash($response))->not->toHaveKey('warning');
 });
 
 it('shows why when no wave is open or there is no current academic year', function (): void {

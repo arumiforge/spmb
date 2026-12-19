@@ -226,7 +226,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `school.languages` | [id] (en, ar optional, within the plan) | `pengaturan.sekolah` | D-109 |
 | `school.modules` (not a setting: Pennant features, `ModuleManager`) | per preset, within the plan | Super Admin (`sistem.modul`) | D-169, D-185 |
 | `school.academic_years` (table) | table; one current year | `pengaturan.pendaftaran` | D-145 |
-| `school.classes`, `school.class_statements` (table) | one class "Reguler", statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116 |
+| `school.classes`, `school.class_statements` (table; a class may have a quota per academic year) | one class "Reguler" without a quota, statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116, D-255 |
 | `school.waves` (table) | table | `pengaturan.pendaftaran` | D-121, D-047 |
 | `registration.online_open` | true | `pengaturan.pendaftaran` | D-047 |
 | `registration.number.strategy` | `pattern` | `pengaturan.pendaftaran` | D-169 layer 4 |
