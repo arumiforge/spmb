@@ -59,7 +59,7 @@ const EXPECTED_SETTING_KEYS = [
     'mail.sender_name', 'mail.reply_to',
     'pdf.engine.card', 'pdf.engine.attendance', 'pdf.engine.proof', 'pdf.engine.receipt', 'pdf.engine.invoice',
     'pdf.engine.report', 'pdf.fallback',
-    'site.ticker.enabled', 'site.ticker.text', 'site.popup.enabled', 'site.popup.title', 'site.popup.body',
+    'site.ticker.enabled', 'site.ticker.items', 'site.popup.enabled', 'site.popup.title', 'site.popup.body',
     'site.popup.image', 'site.popup.link_url', 'site.footer_links', 'site.qna.enabled', 'site.qna.items',
     'site.home_sections', 'site.seo.title', 'site.seo.description',
     'asisten.widget_enabled', 'asisten.greeting', 'asisten.quick_choices', 'asisten.picture', 'asisten.ai_enabled',

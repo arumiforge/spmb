@@ -26,7 +26,7 @@ it('leaves a school host its own home page in every language', function (string 
     $this->get('http://a.test'.$path)
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Demo/Beranda', shouldExist: false)
+            ->component('Situs/Beranda')
             ->missing('contact')
             ->etc());
 })->with(['/', '/en', '/ar']);
@@ -78,7 +78,7 @@ it('never shows the Platform Admin home on a school host', function (): void {
     $this->actingAs(PlatformUser::factory()->twoFactor()->create(), 'platform')->get('http://a.test/')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Demo/Beranda', shouldExist: false)
+            ->component('Situs/Beranda')
             ->missing('schools')
             ->missing('runs')
             ->missing('failedDomains')

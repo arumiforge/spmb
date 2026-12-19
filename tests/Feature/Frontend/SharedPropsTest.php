@@ -34,8 +34,8 @@ it('shares the school, no user for a visitor, and urls from named routes', funct
     $this->get('http://a.test/')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Demo/Beranda', shouldExist: false)
-            ->where('title', 'Sekolah A')
+            ->component('Situs/Beranda')
+            ->where('hero.name', 'Sekolah A')
             ->where('auth.user', null)
             ->where('can', [])
             ->where('menu', [])

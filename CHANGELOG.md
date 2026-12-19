@@ -6,6 +6,22 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R10 (public website + visit counting, D-235…D-239): the public header, menu, footer, news ticker
+  and popup built from school settings in the visitor's language; a requirements page (`/persyaratan`) with example
+  file links and empty states; Q&A and news tables on the school database.
+- Home page from `site.home_sections` (hero, waves with quota, key dates, steps, photos, text blocks) and a schedule
+  page (`/jadwal`) with wave dates in the school time zone, in Indonesian, English and Arabic; the demo home page is
+  gone.
+- Search and sharing: title and description per page and language, canonical and hreflang links, a generated
+  1200×630 share image cached per school, JSON-LD, `sitemap.xml` and `robots.txt` per school, `noindex` outside
+  production and off the school's main domain; pages "Tanya jawab" (when `site.qna.enabled`) and "Panduan
+  pendaftaran".
+- Visit counting per school without IP, browser details or cookies: daily views, unique visitors, pages, referrers,
+  devices and languages saved every five minutes (`analitik:flush`); the footer counter shows real numbers when
+  `analytics.footer_counter` is on.
+- Faster public pages on phones (Lighthouse mobile 95–99 on every public page, 98 on home): deferred sections,
+  Arabic font preload, lighter number formatting, better contrast and larger footer contact links; Playwright specs
+  for the public site and a 360 px phone on the `demo` and `umum` presets.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).

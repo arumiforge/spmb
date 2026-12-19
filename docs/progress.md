@@ -17,6 +17,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
+  site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
+  and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse
+  mobile 95–99 on every public page, Playwright specs on two presets. Next: R12 ∥ R13.
 - **Stage R11 (public registration form + Berkas upload service) done** on PR #108 (D-240…D-244), run in parallel
   with R9 and R10: applicant schema with encrypted NIK/NISN/KK and blind indexes, `/daftar` in three languages
   (class choice, steps from the published form, drafts with autosave), uploads with private storage and the plan's
@@ -71,7 +75,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | PR #108 open |
+| `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | PR #110 open |
+| `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
 | `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
@@ -152,6 +157,13 @@ One row per open branch. Do not work on a branch claimed here by another session
   year; an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
   card are R12 (`AccessLink` builds the link until `pendaftaran.tautan` exists); a single browser spec runs with
   `pnpm run test:browser --trace off <file>` (no `--`).
+- From R10 (open points, D-235…D-239): the icon chunk is about 260 KB (212 icons, `scripts/icons.mjs`); hydrating
+  inside `startTransition` in `app.tsx` and not sending the `App` translations (~7 KB) on public pages would help
+  further; fallback font metrics; check compression and cache headers in production; the shadcn sheet close button
+  is 16 px; hero photos have no stored size; no settings yet for quota visibility, ticker interval or popup
+  frequency, the popup preview and the analytics admin pages (all R16); `footerText` is always empty; `Publik.home.*`
+  lang keys may be unused; the demo school has no popup or ticker (covered by Vitest and specs only). The finish
+  page's own `noindex` in `Selesai.tsx` is now redundant (PageSeo gives `noindex, nofollow` to unlisted pages).
 - Dependencies (D-202): Renovate runs Mondays 03:17 WIB (Dependency Dashboard issue); a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
@@ -178,6 +190,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R10 · `igi/relaxed-albattani-7ktxi5` — rewrite stage R10: site chrome, home, requirements,
+  schedule, Q&A and guide pages, SEO (sitemap, robots, share image, hreflang), visit counting, performance and
+  accessibility pass, Playwright specs on `demo` and `umum` (D-235…D-239; waves a1–a3, b1–b3); merged R11; PR #110;
+  next: R12 ∥ R13.
 - 2026-12-19 · session R11 · `igi/affectionate-darwin-pp38xw` — rewrite stage R11: applicant schema and blind
   indexes, form engine and drafts API, Berkas upload service, numbering with a concurrency test, duplicates,
   closing rules, Turnstile, submit and finish page, form pages, browser specs on `umum` and `demo` (D-240…D-244;
@@ -187,7 +203,6 @@ One row per open branch. Do not work on a branch claimed here by another session
   registration number, document types, form builder, flows, technical settings, PDF engines and feature switches;
   setup checklist on the dashboard; preset sections, `umum`/`demo` filled, client preset reproduces its
   `setup.json` (D-224…D-228; waves a1–a3, b1–b3, c1–c2); R9 ∥ R10 prompts; PR #105; next: R9 ∥ R10.
-
 - 2026-12-18 · session R7 · `igi/epic-gates-d42tsx` — rewrite stage R7: Sekolah pages and retryable provisioning
   engine, Domain page with Cloudflare behind an interface and status checks, Kondisi server, Horizon, Sentry with
   scrubbing and `POST /errors`, platform settings page, portal front page (three languages) and Platform Admin home,
@@ -205,7 +220,6 @@ One row per open branch. Do not work on a branch claimed here by another session
   app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
   schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module
   types generation, `test:slow` (D-211…D-214; waves a1–a3, a4); PR #102; next: R5 ∥ S2 finish, then R7 ∥ R8.
-
 - 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
   modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
   (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:
@@ -216,10 +230,3 @@ One row per open branch. Do not work on a branch claimed here by another session
 - 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
   engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
   (D-193…D-197); PR #101; next: R5 ∥ R6 ∥ S2 once R2 and R3 are merged.
-- 2026-12-18 · session housekeeping-1 · `igi/serene-bohr-nj22lt` — remaining work checked; detailed R2 coordinator
-  prompt (wave 0 + two waves of sub-agents) in `docs/next-session.md`; stale rows removed; old branches
-  `nty/vigilant-wozniak-lvnhku` and `pw/zealous-albattani-2rz2z1` were fully contained in `react`; the owner
-  deleted them and the other four old session branches (D-205); interview round 6 answered (D-203…D-205); next:
-  R2 ∥ R3 ∥ R4.
-- 2026-12-18 · session rewrite-1 · `chore/round-05-adaptation` — Renovate token checked (rector conflict held, #89,
-  #90); interview round 5: SIGRAK server guide and light rules adapted, D-198…D-200; next: R2 ∥ R3 ∥ R4.

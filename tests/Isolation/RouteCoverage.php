@@ -218,6 +218,23 @@ final class RouteCoverage
         'GET pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'POST pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
         'DELETE pengaturan/jenis-dokumen/{documentType}/contoh' => 'tests/Isolation/PengaturanNomorDokumenIsolationTest.php',
+        // R10 Situs: public pages in three languages (app/Modules/Situs; home is 'GET /', 'GET en', 'GET ar' above).
+        'GET persyaratan' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET en/persyaratan' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET ar/persyaratan' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET jadwal' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET en/jadwal' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET ar/jadwal' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET tanya-jawab' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET en/tanya-jawab' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET ar/tanya-jawab' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET panduan-pendaftaran' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET en/panduan-pendaftaran' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        'GET ar/panduan-pendaftaran' => 'tests/Isolation/SitusPagesIsolationTest.php',
+        // R10 Situs: SEO routes of a school host, outside the module gate.
+        'GET sitemap.xml' => 'tests/Isolation/SitusSeoIsolationTest.php',
+        'GET robots.txt' => 'tests/Isolation/SitusSeoIsolationTest.php',
+        'GET aset/situs/gambar-bagikan.png' => 'tests/Isolation/SitusSeoIsolationTest.php',
         // R11 Pendaftaran and Berkas (app/Modules/{Pendaftaran,Berkas}).
         // R11 berkas (a1)
         'POST daftar/berkas/{documentType}' => 'tests/Isolation/BerkasIsolationTest.php',

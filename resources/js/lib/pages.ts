@@ -7,7 +7,7 @@ export type PageMap = Record<string, PageModule | (() => Promise<PageModule>)>;
 /**
  * Candidate source files of an Inertia component name, in lookup order (plan 1.2):
  *   'Error'                    → ./pages/Error.tsx
- *   'Demo/Beranda'             → ./pages/Demo/Beranda.tsx
+ *   'Demo/Dasbor'              → ./pages/Demo/Dasbor.tsx
  *   'Pendaftaran/Admin/Index'  → ./pages/Pendaftaran/Admin/Index.tsx, then
  *                                ../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx
  * Pages that belong to no module live in resources/js/pages; module pages in app/Modules/<Name>/Pages.

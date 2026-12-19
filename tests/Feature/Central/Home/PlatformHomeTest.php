@@ -177,7 +177,7 @@ it('leaves the home page of a school host as it is', function (): void {
     $this->actingAs(PlatformUser::factory()->twoFactor()->create(), 'platform')->get('http://a.test/')
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Demo/Beranda', shouldExist: false)
+            ->component('Situs/Beranda')
             ->missing('schools')
             ->missing('contact')
             ->etc());

@@ -1,7 +1,7 @@
 # Next session
 
 R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
-(R11 is done on PR #108; R9 and R10 each write their result block below when they finish). Next: **R12 ∥ R13** as
+(R11 is done on PR #108, R10 on PR #110; R9 writes its result block below when it finishes). Next: **R12 ∥ R13** as
 two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
 access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
 required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
@@ -69,6 +69,28 @@ Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R10 result (PR #110, `igi/relaxed-albattani-7ktxi5`, D-235…D-239)** — for R12 onwards:
+- Modules: `situs` (public pages, optional, D-235) and `analitik` (visit counting, optional, D-236/D-238). Tenant
+  tables `site_qna_items`, `site_news_items`, `analytics_daily`, `analytics_daily_breakdowns` (data dictionary C.11).
+- Public routes (base names; `en.<name>` and `ar.<name>` exist for the pages, via `PublicRoute::get`): home
+  `PublicRoute::HOME` (`beranda`, `/`), `situs.persyaratan` `/persyaratan`, `situs.jadwal` `/jadwal`,
+  `situs.tanya-jawab` `/tanya-jawab` (404 unless `site.qna.enabled`), `situs.panduan` `/panduan-pendaftaran`;
+  per school, one language: `situs.sitemap` `/sitemap.xml`, `situs.robots` `/robots.txt`, `situs.gambar-bagikan`
+  `/aset/situs/gambar-bagikan.png`. Situs pages 404 while the module is off; the home page then shows only the hero.
+- Links to other stages appear only while their route exists: the "Daftar" button (`Navigation::REGISTER_ROUTE` =
+  `pendaftaran.formulir`) and example files (`PersyaratanDocumentData::EXAMPLE_ROUTE` = `berkas.contoh`, by type id).
+- Layout: `PublicLayout({ children, chrome? })` (unchanged signature). Shared props on public pages only (re-shared
+  on `RouteMatched`, Octane-safe): `site` (`SiteChrome`: menu, register button, identity, contacts, social links,
+  footer links, ticker, popup, visitor counter; types in `resources/js/components/public/types.ts`) and `seo`
+  (`SeoData`, rendered by `SeoHead`). A new public page gets title/description from `lang/<locale>/SitusSeo.php`
+  `pages.<key>` (key = route name without `situs.`, dots → dashes); robots is `index, follow` only in production, on
+  the primary domain and for sitemap pages plus the form (D-239), so status and card pages are `noindex` by default.
+- Counting API: `CountVisit` middleware on the `web` group (GET, 200, full HTML or Inertia navigation; no bots,
+  signed-in users, prefetch or partial reloads) → `VisitBuffer` (Valkey, `<schoolId>:analitik:`) → `FlushVisits`
+  job via `analitik:flush` every five minutes per school (`low` queue). Read side: `App\Modules\Situs\Contracts\
+  VisitorCounts::footer()` (bound by Analitik; `NoVisitorCounts` when off), shown when `analytics.footer_counter`.
+  R16 builds the admin pages on `AnalyticsDay` / `AnalyticsBreakdown`.
 
 **R11 result (PR #108, `igi/affectionate-darwin-pp38xw`, D-240…D-244)** — for R12 onwards:
 - Routes (all behind `web` + `school`, core modules): `pendaftaran.formulir` GET `/daftar` (+`/en`, `/ar`, RTL;

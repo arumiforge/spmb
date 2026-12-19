@@ -149,6 +149,10 @@ pnpm run test:browser           # all specs; extra arguments go to Playwright, e
 pnpm run test:browser -- --headed --debug   # watch a spec step by step (needs a display)
 ```
 
+The server does not build assets: a stale `public/build` (for example in a new agent worktree) makes specs fail on
+old pages or missing head tags, so build first. To run some specs without traces, use
+`BROWSER_TRACE=off pnpm run test:browser tests/Browser/specs/situs.spec.ts`.
+
 Playwright starts `tests/Browser/server.ts`, which resets the browser databases and installs the two demo schools
 (`php artisan spmb:testing:browser-setup`, testing only), then serves the app with PHP's built-in server on
 `127.0.0.1:8123` (`BROWSER_PORT`). Every host answers there: the central host `localhost` and the schools
