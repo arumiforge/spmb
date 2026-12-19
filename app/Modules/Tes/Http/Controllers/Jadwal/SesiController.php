@@ -82,7 +82,7 @@ final class SesiController extends JadwalController
     {
         return self::attempt(
             fn (): string => self::line('sessions.added', ['name' => $this->name($save->handle($request->all()))]),
-            self::back(),
+            $this->back(),
         );
     }
 
@@ -90,7 +90,7 @@ final class SesiController extends JadwalController
     {
         return self::attempt(
             fn (): string => self::line('sessions.saved', ['name' => $this->name($save->handle($request->all(), $testSession))]),
-            self::back(),
+            $this->back(),
         );
     }
 
@@ -103,7 +103,7 @@ final class SesiController extends JadwalController
             $testSession->update(['is_active' => $active]);
 
             return self::line($active ? 'sessions.activated' : 'sessions.deactivated', ['name' => $this->name($testSession)]);
-        }, self::back());
+        }, $this->back());
     }
 
     /** Deleted only while it never had a participant (D-061, D-151); otherwise it is switched off. */
@@ -121,7 +121,7 @@ final class SesiController extends JadwalController
             $testSession->delete();
 
             return self::line('sessions.deleted', ['name' => $this->name($testSession)]);
-        }, self::back());
+        }, $this->back());
     }
 
     /**
@@ -132,9 +132,7 @@ final class SesiController extends JadwalController
      */
     private function filters(Request $request): array
     {
-        $date = static function (mixed $value): string {
-            return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : '';
-        };
+        $date = (static fn (mixed $value): string => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : '');
         $from = $request->query->has('dari')
             ? $date($request->query('dari'))
             : now(resolve(SchoolTime::class)->zone())->toDateString();
@@ -217,7 +215,7 @@ final class SesiController extends JadwalController
     }
 
     /** Back to the list with its filters when the request came from it (same host and path), else the plain list. */
-    private static function back(): string
+    private function back(): string
     {
         $list = route('tes.sesi', absolute: false);
         $previous = parse_url(url()->previous());

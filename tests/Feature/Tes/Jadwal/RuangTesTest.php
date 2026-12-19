@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
+use App\Models\User;
 use App\Modules\Tes\Models\TestRoom;
 use App\Modules\Tes\Models\TestSession;
 use App\Platform\Modules\ModuleManager;
@@ -20,7 +21,7 @@ beforeEach(function (): void {
     resolve(ModuleManager::class)->enable('tes');
 });
 
-function ruangAdmin(): App\Models\User
+function ruangAdmin(): User
 {
     return StaffAccounts::make(SchoolRole::AdminSekolah);
 }

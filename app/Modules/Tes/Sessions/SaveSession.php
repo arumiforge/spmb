@@ -210,13 +210,7 @@ final readonly class SaveSession
             'wave_id' => $session->wave_id,
         ];
 
-        foreach (self::SCHEDULE_FIELDS as $field) {
-            if ($current[$field] !== $values[$field]) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::SCHEDULE_FIELDS, fn (string $field): bool => $current[$field] !== $values[$field]);
     }
 
     /**

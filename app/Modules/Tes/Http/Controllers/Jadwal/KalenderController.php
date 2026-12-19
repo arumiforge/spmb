@@ -10,6 +10,7 @@ use App\Modules\Tes\Models\TestSession;
 use App\Modules\Tes\Support\DayLabel;
 use App\Modules\Tes\Support\Input;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,7 +103,7 @@ final class KalenderController extends JadwalController
         return self::attempt(function () use ($request): string {
             [$from, $to, $note] = $this->input($request);
             $dates = array_map(
-                static fn ($date): string => $date->toDateString(),
+                static fn (CarbonInterface $date): string => $date->toDateString(),
                 CarbonPeriod::create($from, $to)->toArray(),
             );
 

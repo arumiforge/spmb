@@ -58,7 +58,7 @@ final class RuangController extends JadwalController
             $room = TestRoom::query()->create(self::input($request) + ['is_active' => true]);
 
             return self::line('rooms.added', ['name' => $room->name]);
-        }, self::back());
+        }, $this->back());
     }
 
     public function update(Request $request, TestRoom $testRoom): RedirectResponse
@@ -67,7 +67,7 @@ final class RuangController extends JadwalController
             $testRoom->update(self::input($request, $testRoom));
 
             return self::line('rooms.saved', ['name' => $testRoom->name]);
-        }, self::back());
+        }, $this->back());
     }
 
     public function status(Request $request, TestRoom $testRoom): RedirectResponse
@@ -79,7 +79,7 @@ final class RuangController extends JadwalController
             $testRoom->update(['is_active' => $active]);
 
             return self::line($active ? 'rooms.activated' : 'rooms.deactivated', ['name' => $testRoom->name]);
-        }, self::back());
+        }, $this->back());
     }
 
     /** A room is deleted only when no session uses it (D-061, D-151); otherwise it is switched off. */
@@ -97,7 +97,7 @@ final class RuangController extends JadwalController
             $testRoom->delete();
 
             return self::line('rooms.deleted', ['name' => $testRoom->name]);
-        }, self::back());
+        }, $this->back());
     }
 
     /**
@@ -140,7 +140,7 @@ final class RuangController extends JadwalController
         ];
     }
 
-    private static function back(): string
+    private function back(): string
     {
         return route('tes.ruang', absolute: false);
     }
