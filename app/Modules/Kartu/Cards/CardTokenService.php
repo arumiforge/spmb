@@ -7,8 +7,8 @@ namespace App\Modules\Kartu\Cards;
 use App\Modules\Kartu\Models\CardToken;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Platform\Audit\AuditEvent;
-use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Audit\Contracts\AuditActor;
 use Illuminate\Support\Facades\DB;
 
 /**
