@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Central\Models\School;
 use App\Modules\Pendaftaran\Models\RegistrationDraft;
 use App\Modules\Pengaturan\Models\ClassType;
+use App\Modules\Pengaturan\Models\RegistrationWave;
 use Illuminate\Support\Facades\Date;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Applicants;
 use Tests\Support\SignInSession;
 
 require_once __DIR__.'/../Form/Support.php';
@@ -66,6 +68,23 @@ it('refuses a class that is not offered, a missing method and a closed registrat
         ->assertJsonPath('message', 'Saat ini belum ada gelombang pendaftaran yang dibuka.')
         ->assertJsonPath('errors.class_type_id.0', 'Saat ini belum ada gelombang pendaftaran yang dibuka.')
         ->assertJsonPath('availability.open', false);
+});
+
+it('refuses a class whose quota is reached (D-255)', function (): void {
+    $class = draftSchool();
+    school('a')->execute(static function () use ($class): void {
+        $type = ClassType::query()->findOrFail($class);
+        $type->update(['quota' => 1]);
+        $wave = RegistrationWave::query()->ordered()->firstOrFail();
+        Applicants::registration(['nik' => null, 'nisn' => null], [], $wave, $type);
+    });
+    School::forgetCurrent();
+
+    formSend('POST', 'http://a.test/daftar/draf', ['class_type_id' => $class, 'method' => 'mandiri'])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.class_type_id.0', 'Maaf, kelas ini sudah penuh. Silakan pilih kelas lain.');
+
+    expect(school('a')->execute(static fn () => RegistrationDraft::query()->count()))->toBe(0);
 });
 
 it('starts as self-registered when the method question is off', function (): void {

@@ -143,7 +143,7 @@ it('moves class and wave but keeps the number and the first values', function ()
         ->and($history->firstWhere('area', 'class')?->to_value)->toBe($class->name);
 });
 
-it('refuses a wave whose quota is full', function (): void {
+it('moves into a full wave with a warning instead of a refusal (D-255)', function (): void {
     $registration = Applicants::registration();
     $full = RegistrationWave::factory()->create([
         'academic_year_id' => $registration->academic_year_id,
@@ -154,15 +154,47 @@ it('refuses a wave whose quota is full', function (): void {
     Applicants::registration(student: ['nik' => '3300000000000077', 'nisn' => '0140000077', 'full_name' => 'Anak Lain'], wave: $full);
     $admin = StaffAccounts::make(SchoolRole::AdminSekolah);
 
-    $this->actingAs($admin, 'web')->putJson("http://a.test/admin/pendaftar/{$registration->id}/kelas-gelombang", [
+    $response = $this->actingAs($admin, 'web')->put("http://a.test/admin/pendaftar/{$registration->id}/kelas-gelombang", [
         'class_type_id' => $registration->class_type_id,
         'wave_id' => $full->id,
         'reason' => 'Pindah gelombang',
-    ])->assertJsonValidationErrors(['wave_id' => 'Kuota '.$full->name.' sudah penuh.']);
+    ])->assertSessionHasNoErrors();
+
+    expect(StaffAccounts::flash($response))->toMatchArray([
+        'success' => 'Kelas atau gelombang sudah diganti.',
+        'warning' => 'Gelombang ini sudah melewati kuota.',
+    ]);
 
     school('a');
-    expect(Registration::query()->findOrFail($registration->id)->wave_id)->toBe($registration->wave_id)
-        ->and(changesHistory($registration))->toBe([]);
+    expect(Registration::query()->findOrFail($registration->id)->wave_id)->toBe($full->id)
+        ->and(collect(changesHistory($registration))->pluck('area')->all())->toBe(['wave']);
+});
+
+it('moves into a full class with a warning, and warns about nothing while there is room (D-255)', function (): void {
+    $registration = Applicants::registration();
+    $class = ClassType::factory()->create(['quota' => 1]);
+    $admin = StaffAccounts::make(SchoolRole::AdminSekolah);
+    $other = Applicants::registration(student: ['nik' => '3300000000000080', 'nisn' => '0140000080', 'full_name' => 'Anak Lain'], wave: $registration->wave);
+    $url = 'http://a.test/admin/pendaftar/%d/kelas-gelombang';
+
+    $room = $this->actingAs($admin, 'web')->put(sprintf($url, $other->id), [
+        'class_type_id' => $class->id,
+        'wave_id' => $other->wave_id,
+        'reason' => 'Pindah kelas',
+    ])->assertSessionHasNoErrors();
+
+    expect(StaffAccounts::flash($room))->not->toHaveKey('warning');
+
+    $full = $this->actingAs($admin, 'web')->put(sprintf($url, $registration->id), [
+        'class_type_id' => $class->id,
+        'wave_id' => $registration->wave_id,
+        'reason' => 'Pindah kelas',
+    ])->assertSessionHasNoErrors();
+
+    expect(StaffAccounts::flash($full)['warning'] ?? null)->toBe('Kelas ini sudah melewati kuota.');
+
+    school('a');
+    expect(Registration::query()->where('class_type_id', $class->id)->count())->toBe(2);
 });
 
 it('lets staff move an admin registration past an online limit', function (): void {
@@ -213,14 +245,23 @@ it('cancels and restores with the status it had before', function (): void {
     $this->actingAs($admin, 'web')->postJson("{$url}/pulihkan", ['reason' => 'Pulihkan lagi'])->assertJsonValidationErrors(['form']);
 });
 
-it('does not restore into a full wave', function (): void {
+it('restores into a full wave and class with a warning (D-255)', function (): void {
     $wave = RegistrationWave::factory()->create(['quota' => 1, 'quota_mode' => QuotaMode::Close]);
-    $registration = Applicants::registration(registration: ['status' => RegistrationStatus::Cancelled], wave: $wave);
-    Applicants::registration(student: ['nik' => '3300000000000079', 'nisn' => '0140000079', 'full_name' => 'Anak Lain'], wave: $wave);
+    $class = ClassType::factory()->create(['quota' => 1]);
+    $registration = Applicants::registration(registration: ['status' => RegistrationStatus::Cancelled], wave: $wave, classType: $class);
+    Applicants::registration(student: ['nik' => '3300000000000079', 'nisn' => '0140000079', 'full_name' => 'Anak Lain'], wave: $wave, classType: $class);
     $admin = StaffAccounts::make(SchoolRole::AdminSekolah);
 
-    $this->actingAs($admin, 'web')->postJson("http://a.test/admin/pendaftar/{$registration->id}/pulihkan", ['reason' => 'Coba pulihkan'])
-        ->assertJsonValidationErrors(['form' => 'Kuota '.$wave->name.' sudah penuh.']);
+    $response = $this->actingAs($admin, 'web')->post("http://a.test/admin/pendaftar/{$registration->id}/pulihkan", ['reason' => 'Coba pulihkan'])
+        ->assertSessionHasNoErrors();
+
+    expect(StaffAccounts::flash($response))->toMatchArray([
+        'success' => 'Pendaftaran sudah dipulihkan.',
+        'warning' => 'Gelombang ini sudah melewati kuota. Kelas ini sudah melewati kuota.',
+    ]);
+
+    school('a');
+    expect(Registration::query()->findOrFail($registration->id)->status)->toBe(RegistrationStatus::Registered);
 });
 
 it('deletes softly with a reason and goes back to the list', function (): void {

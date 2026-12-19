@@ -9,22 +9,30 @@ use App\Modules\Pendaftaran\Enums\RegistrationChannel;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Pengaturan\Enums\QuotaMode;
 use App\Modules\Pengaturan\Models\RegistrationWave;
-use Illuminate\Validation\ValidationException;
+use LogicException;
 
 /**
  * Quotas stay per wave when staff move or bring back a registration (D-047, D-243, D-251): the wave row is locked
  * (`FOR UPDATE`, inside the caller's transaction) and counted as on the public form (RegistrationAvailability). A
- * wave that closes at its quota refuses any registration; an online limit only refuses registrations sent online.
+ * wave that closes at its quota counts any registration; an online limit only counts registrations sent online.
+ * Staff are never refused (D-255, R7-1): a full wave only means a warning that it is now over its quota.
  */
 final readonly class WaveQuota
 {
     public function __construct(private RegistrationAvailability $availability) {}
 
     /**
-     * @throws ValidationException under `$errorKey` when the wave has no room for `$registration`
+     * Whether adding `$registration` to `$wave` takes the wave over its quota; the wave row stays locked until the
+     * caller's transaction ends.
+     *
+     * @throws LogicException when no transaction is open
      */
-    public function assertRoom(RegistrationWave $wave, Registration $registration, string $errorKey): void
+    public function lockAndCheck(RegistrationWave $wave, Registration $registration): bool
     {
+        if (RegistrationWave::query()->getConnection()->transactionLevel() === 0) {
+            throw new LogicException('lockAndCheck() runs only inside a transaction.');
+        }
+
         $locked = RegistrationWave::query()->whereKey($wave->id)->lockForUpdate()->first() ?? $wave;
 
         $counts = match ($locked->quota_mode) {
@@ -33,8 +41,6 @@ final readonly class WaveQuota
             QuotaMode::OnlineLimit => $registration->channel === RegistrationChannel::Public,
         };
 
-        if ($counts && $this->availability->isFull($locked)) {
-            throw ValidationException::withMessages([$errorKey => __('PendaftaranStafDetail.errors.waveFull', ['wave' => $locked->name])]);
-        }
+        return $counts && $this->availability->isFull($locked);
     }
 }

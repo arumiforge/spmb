@@ -43,6 +43,7 @@ return [
     'drafts' => [
         'closed' => 'Maaf, pendaftaran belum dibuka atau sudah ditutup.',
         'class' => 'Pilih kelas yang ingin dituju.',
+        'classFull' => 'Maaf, kelas ini sudah penuh. Silakan pilih kelas lain.',
         'method' => 'Pilih siapa yang mengisi formulir ini.',
         'none' => 'Belum ada formulir yang sedang diisi. Silakan mulai dari awal.',
         'expired' => 'Waktu pengisian sudah habis karena terlalu lama tidak ada kegiatan. Silakan mulai lagi dari awal.',
@@ -114,6 +115,7 @@ return [
             'start' => 'Mulai mengisi',
             'starting' => 'Menyiapkan formulir…',
             'classMissing' => 'Pilih salah satu kelas dulu.',
+            'full' => 'Penuh',
             'methodMissing' => 'Pilih salah satu cara mengisi dulu.',
         ],
         'closed' => [

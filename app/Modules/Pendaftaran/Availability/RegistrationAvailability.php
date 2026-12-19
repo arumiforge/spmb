@@ -25,7 +25,8 @@ use LogicException;
  * Whether the public registration form accepts a registration now (D-243). The checks run in this order and the first
  * failing one is the reason: `registration.online_open` is on; the RegistrationGate allows; an academic year is
  * current; an active wave of that year is open now (wave times are instants, entered in the school's time zone); the
- * wave is not full (D-047); `plan.applicants_per_year` is not reached; the number sequence has a free value.
+ * wave is not full (D-047); `plan.applicants_per_year` is not reached (cancelled and deleted registrations do not
+ * count, D-255); the number sequence has a free value.
  *
  * Wave quota (D-047): `close` counts the wave's registrations that are not cancelled (deleted ones never count)
  * against `quota`; `online_limit` counts only `channel = public` ones against `online_quota`; `none` never closes.
@@ -158,7 +159,11 @@ final readonly class RegistrationAvailability
             );
         }
 
-        $count = Registration::query()->where('academic_year_id', $year->id)->count();
+        // Cancelled and deleted registrations do not count toward the plan's yearly limit (D-255), as for quotas.
+        $count = Registration::query()
+            ->where('academic_year_id', $year->id)
+            ->where('status', '!=', RegistrationStatus::Cancelled->value)
+            ->count();
 
         if (! $this->limits->allows(PlanLimitKey::ApplicantsPerYear, $count + 1)) {
             return AvailabilityResult::closed(ClosedReason::PlanLimit, year: $year, wave: $wave);

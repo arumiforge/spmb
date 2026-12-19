@@ -22,6 +22,7 @@ return [
         'document' => 'Please upload :name first.',
         'confirm' => 'Please tick the statement that your information is correct.',
         'wave' => 'The registration period has changed. Please start again from the registration page.',
+        'classFull' => 'Sorry, the :class class is full. Please choose another class.',
     ],
     'page' => [
         'heading' => 'Your registration has been sent',

@@ -10,7 +10,10 @@ use App\Modules\Pengaturan\Models\ClassType;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Creates or changes a class (D-115, D-224). The code 0–9 is unique among classes not deleted (`{K}`, D-226). */
+/**
+ * Creates or changes a class (D-115, D-224). The code 0–9 is unique among classes not deleted (`{K}`, D-226). The
+ * quota is optional (D-255): empty means no limit.
+ */
 final class SaveClassType
 {
     use ValidatesInput;
@@ -29,11 +32,12 @@ final class SaveClassType
             ...TranslatedFields::rules('description', required: false, max: 1000),
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'between:0,32767'],
+            'quota' => ['nullable', 'integer', 'min:1', 'max:1000000'],
         ];
     }
 
     /**
-     * @param  array<string, mixed>  $data  code, name(_en/_ar), description(_en/_ar), is_active, sort_order
+     * @param  array<string, mixed>  $data  code, name(_en/_ar), description(_en/_ar), is_active, sort_order, quota
      *
      * @throws ValidationException
      */
@@ -48,6 +52,7 @@ final class SaveClassType
             ...TranslatedFields::values($values, 'description'),
             'is_active' => (bool) ($values['is_active'] ?? $current->is_active ?? true),
             'sort_order' => self::int($values['sort_order'] ?? null, $current->sort_order ?? 0),
+            'quota' => array_key_exists('quota', $values) ? self::intOrNull($values['quota']) : $current?->quota,
         ]);
         $class->save();
 
@@ -62,6 +67,9 @@ final class SaveClassType
         return [
             'code.integer' => self::text('classType.code'),
             'code.between' => self::text('classType.code'),
+            'quota.integer' => self::text('classType.quota'),
+            'quota.min' => self::text('classType.quota'),
+            'quota.max' => self::text('classType.quota'),
         ];
     }
 }

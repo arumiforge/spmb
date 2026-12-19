@@ -42,6 +42,7 @@ return [
     'drafts' => [
         'closed' => 'Sorry, registration is not open yet or has already closed.',
         'class' => 'Choose the class you want to join.',
+        'classFull' => 'Sorry, this class is full. Please choose another class.',
         'method' => 'Choose who is filling in this form.',
         'none' => 'There is no form in progress. Please start from the beginning.',
         'expired' => 'Your time ran out because there was no activity for a while. Please start again from the beginning.',
@@ -113,6 +114,7 @@ return [
             'start' => 'Start filling in',
             'starting' => 'Preparing the form…',
             'classMissing' => 'Choose a class first.',
+            'full' => 'Full',
             'methodMissing' => 'Choose how you will fill in the form first.',
         ],
         'closed' => [

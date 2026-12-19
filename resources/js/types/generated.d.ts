@@ -138,6 +138,7 @@ declare namespace App {
                     descriptionAr: string | null;
                     isActive: boolean;
                     sortOrder: number;
+                    quota: number | null;
                 };
                 export type DocumentTypeData = {
                     id: number;

@@ -45,10 +45,13 @@ return [
         'notCancelled' => 'Pendaftaran ini tidak sedang dibatalkan.',
         'class' => 'Pilih kelas yang masih dibuka.',
         'wave' => 'Pilih gelombang yang masih dibuka di tahun ajaran ini.',
-        'waveFull' => 'Kuota :wave sudah penuh.',
         'reasonRequired' => 'Tulis alasan perubahannya dulu.',
         'reasonShort' => 'Alasannya terlalu pendek. Tulis paling sedikit 5 huruf.',
         'reasonLong' => 'Alasannya terlalu panjang. Paling banyak 500 huruf.',
+    ],
+    'warnings' => [
+        'waveOverQuota' => 'Gelombang ini sudah melewati kuota.',
+        'classOverQuota' => 'Kelas ini sudah melewati kuota.',
     ],
     'flash' => [
         'saved' => 'Perubahan data sudah disimpan.',

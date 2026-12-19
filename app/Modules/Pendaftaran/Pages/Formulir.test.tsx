@@ -245,6 +245,48 @@ describe('Formulir: class choice', () => {
         expect(JSON.parse(String(init.body))).toEqual({ class_type_id: 2, method: 'dibantu', locale: 'id' });
     });
 
+    it('marks a full class, keeps it from being chosen and starts with another one (D-255)', async () => {
+        fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
+            init?.method === 'POST' ? json(201, { draft: draft('student'), form }) : json(200, { data: [] }),
+        );
+        const [regular, special] = props().classChoice.classes;
+        await show({
+            classChoice: {
+                ...props().classChoice,
+                method_question: false,
+                classes: [{ ...regular!, full: true }, special!],
+            },
+        });
+
+        const full = screen.getByTestId('daftar-class-reg');
+        expect(full).toBeDisabled();
+        expect(screen.getByTestId('daftar-choose')).toHaveTextContent('Pendaftaran.page.choose.full');
+
+        await userEvent.click(full);
+        await userEvent.click(screen.getByTestId('daftar-start'));
+        expect(calls('POST')).toHaveLength(0);
+
+        await userEvent.click(screen.getByTestId('daftar-class-unggul'));
+        await userEvent.click(screen.getByTestId('daftar-start'));
+
+        await screen.findByTestId('daftar-step-student');
+        const [, init] = calls('POST')[0] as [string, RequestInit];
+        expect(JSON.parse(String(init.body))).toEqual({ class_type_id: 2, locale: 'id' });
+    });
+
+    it('cannot start when every class is full (D-255)', async () => {
+        await show({
+            classChoice: {
+                ...props().classChoice,
+                method_question: false,
+                classes: [{ ...props().classChoice.classes[0]!, full: true }],
+            },
+        });
+
+        expect(screen.getByTestId('daftar-class-reg')).toBeDisabled();
+        expect(screen.getByTestId('daftar-start')).toBeDisabled();
+    });
+
     it('shows the closed notice when the server refuses the start', async () => {
         fetchMock.mockImplementation(() =>
             json(422, {
