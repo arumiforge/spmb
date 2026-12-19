@@ -162,6 +162,7 @@ afterEach(() => {
 
 describe('Pendaftaran/Staf/Pendaftar/Detail', () => {
     it('shows the name, the summary and the data, with tabs for Berkas and Riwayat', async () => {
+        vi.spyOn(router, 'replace').mockImplementation(() => undefined);
         const user = userEvent.setup();
         await render();
 
@@ -179,6 +180,30 @@ describe('Pendaftaran/Staf/Pendaftar/Detail', () => {
         const row = await screen.findByTestId('history-3');
         expect(row).toHaveTextContent('PendaftaranStafDetail.ui.history.change');
         expect(screen.getByText('Kelas')).toBeInTheDocument();
+    });
+
+    it('labels the note of a Berkas history row as a note, not a reason', async () => {
+        vi.spyOn(router, 'replace').mockImplementation(() => undefined);
+        const user = userEvent.setup();
+        await render({
+            history: [
+                {
+                    id: 4,
+                    area: 'berkas',
+                    title: 'Berkas Akta',
+                    from: 'Belum ada',
+                    to: 'Diterima',
+                    reason: 'Fotokopi 2 lembar',
+                    by: 'Rina',
+                    at: '4 Januari 2027 10.00',
+                },
+            ],
+        });
+
+        await user.click(screen.getByRole('tab', { name: /PendaftaranStafDetail.ui.tabs.history/ }));
+        const row = await screen.findByTestId('history-4');
+        expect(row).toHaveTextContent('PendaftaranStafDetail.ui.history.note');
+        expect(row).not.toHaveTextContent('PendaftaranStafDetail.ui.history.reason');
     });
 
     it('shows the documents panel in the Berkas tab and keeps the tab in the address', async () => {

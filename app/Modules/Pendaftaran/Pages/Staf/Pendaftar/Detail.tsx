@@ -38,7 +38,7 @@ function tabFromUrl(url: string): Tab {
 }
 
 function urlWithTab(url: string, tab: Tab): string {
-    const [path, rest = ''] = url.split('?');
+    const [path = '', rest = ''] = url.split('?');
     const query = new URLSearchParams(rest.split('#')[0]);
 
     if (tab === 'data') {
@@ -227,7 +227,7 @@ function Summary({ registration }: { registration: RegistrationSummary }) {
     return (
         <Card className="py-4" data-testid="detail-summary">
             <CardContent>
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4 xl:grid-cols-7">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4 2xl:grid-cols-7">
                     {items.map((item) => (
                         <div key={item.key} className="flex min-w-0 flex-col gap-1">
                             <dt className="text-xs text-muted-foreground">{item.label}</dt>

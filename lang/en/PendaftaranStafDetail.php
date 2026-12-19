@@ -134,6 +134,7 @@ return [
             'emptyBody' => 'Every change to this registration is recorded here.',
             'change' => '{from} → {to}',
             'reason' => 'Reason: {reason}',
+            'note' => 'Note: {reason}',
             'by' => 'By {name}, {at}',
             'at' => '{at}',
             'system' => 'system',

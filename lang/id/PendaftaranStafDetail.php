@@ -134,6 +134,7 @@ return [
             'emptyBody' => 'Setiap perubahan pada pendaftaran ini akan dicatat di sini.',
             'change' => '{from} → {to}',
             'reason' => 'Alasan: {reason}',
+            'note' => 'Catatan: {reason}',
             'by' => 'Oleh {name}, {at}',
             'at' => '{at}',
             'system' => 'sistem',

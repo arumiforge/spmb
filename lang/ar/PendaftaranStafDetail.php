@@ -134,6 +134,7 @@ return [
             'emptyBody' => 'يُسجَّل هنا كل تغيير على هذا التسجيل.',
             'change' => '{from} ← {to}',
             'reason' => 'السبب: {reason}',
+            'note' => 'ملاحظة: {reason}',
             'by' => 'بواسطة {name}، {at}',
             'at' => '{at}',
             'system' => 'النظام',
