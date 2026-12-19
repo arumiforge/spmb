@@ -85,6 +85,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   limited) shows valid, cancelled or not valid. Staff with `kartu.cetak` print a card and issue a new one, which
   makes the old QR code invalid. Settings page "Kartu dan halaman status" (`/pengaturan/kartu`). Table
   `card_tokens`; audit events `card_issued`, `card_revoked`, `card_printed`.
+- Browser tests for Cek Status: sign-in, status page, corrections, card PDF and its check page, new private link
+  and sign-out, on two presets, desktop and phone, in English and Arabic.
 - Rewrite stage R8 (Pengaturan + presets, D-224…D-228): the Pengaturan module with tenant tables for academic
   years, classes, class statements, registration waves, document types, form versions and flows (audited models and
   actions); new settings `school.identity.tagline` and `school.identity.website`.
