@@ -165,21 +165,17 @@ it('lets staff in when the online quota of the wave is full', function (): void 
     expect(Registration::query()->count())->toBe(1);
 });
 
-it('shows why and saves nothing when the wave is full', function (): void {
+it('lets staff in when the wave quota is full, because staff can always register at school (D-047)', function (): void {
     $class = kirimSchool();
     school('a')->execute(static fn () => RegistrationWave::query()->update(['quota_mode' => 'close', 'quota' => 0]));
     $staff = tambahStaff();
 
     $this->actingAs($staff, 'web')->get('http://a.test/admin/pendaftar/tambah')
-        ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('availability.open', false)
-            ->where('availability.message', trans('PendaftaranAturan.closed.wave_full'))
-            ->where('steps', []));
-    tambah($staff, ['answers' => tambahAnswers($class), 'statements' => ['data_benar']])
-        ->assertJsonValidationErrors(['form' => trans('PendaftaranAturan.closed.wave_full')]);
+        ->assertInertia(fn (Assert $page): Assert => $page->where('availability.open', true));
+    tambah($staff, ['answers' => tambahAnswers($class), 'statements' => ['data_benar']])->assertRedirect();
 
     school('a');
-    expect(Registration::query()->count())->toBe(0);
+    expect(Registration::query()->count())->toBe(1);
 });
 
 it('shows why when no wave is open or there is no current academic year', function (): void {

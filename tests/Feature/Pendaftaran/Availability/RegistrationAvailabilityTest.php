@@ -315,13 +315,18 @@ it('never counts a wave in online limit mode as full for staff', function (): vo
         ->and($locked->open)->toBeTrue();
 });
 
-it('keeps every other closing rule for staff', function (): void {
+it('never counts a wave in close mode as full for staff (D-047)', function (): void {
     $wave = availabilityWave(['quota_mode' => QuotaMode::Close, 'quota' => 1]);
     availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
 
-    expect(availability()->forStaff()->check()->reason)->toBe(ClosedReason::WaveFull);
+    expect(availability()->check()->reason)->toBe(ClosedReason::WaveFull)
+        ->and(availability()->forStaff()->isFull($wave))->toBeFalse()
+        ->and(availability()->forStaff()->check()->wave?->id)->toBe($wave->id);
+});
 
-    $wave->update(['quota_mode' => QuotaMode::None]);
+it('keeps every other closing rule for staff', function (): void {
+    $wave = availabilityWave();
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
     availabilityPlanLimit(1);
 
     expect(availability()->forStaff()->check()->reason)->toBe(ClosedReason::PlanLimit);
