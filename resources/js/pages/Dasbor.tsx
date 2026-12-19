@@ -125,9 +125,7 @@ function RegistrationCards({ summary }: { summary: RegistrationSummary }) {
                 <h2 id="dasbor-pendaftar" className="text-lg font-semibold">
                     {t('Dasbor.registrationsTitle')}
                     {summary.year !== null && (
-                        <span className="ms-2 text-sm font-normal text-muted-foreground">
-                            {summary.year}
-                        </span>
+                        <span className="ms-2 text-sm font-normal text-muted-foreground">{summary.year}</span>
                     )}
                 </h2>
                 <Button variant="outline" size="sm" asChild>
