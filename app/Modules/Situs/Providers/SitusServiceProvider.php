@@ -77,17 +77,15 @@ final class SitusServiceProvider extends ModuleServiceProvider
 
     public function menu(): array
     {
-        $item = static fn (string $key, string $label, string $route, int $order): MenuItem => new MenuItem($key, $label, route: $route, permission: 'situs.kelola', order: $order);
+        $item = static fn (string $key, string $label, string $route, int $order): MenuItem => new MenuItem($key, $label, route: $route, permission: 'situs.kelola', icon: 'globe', group: 'situs', order: $order);
 
         return [
-            new MenuItem('situs-admin', 'Situs sekolah', icon: 'globe', order: 60, children: [
-                $item('situs-admin-beranda', 'Beranda', 'situs-admin.beranda', 1),
-                $item('situs-admin-halaman', 'Persyaratan dan jadwal', 'situs-admin.halaman', 2),
-                $item('situs-admin-tanya-jawab', 'Tanya jawab', 'situs-admin.tanya-jawab', 3),
-                $item('situs-admin-berita-singkat', 'Berita singkat', 'situs-admin.berita-singkat', 4),
-                $item('situs-admin-popup', 'Popup', 'situs-admin.popup', 5),
-                $item('situs-admin-footer', 'Menu dan footer', 'situs-admin.footer', 6),
-            ]),
+            $item('situs-admin-beranda', 'Beranda', 'situs-admin.beranda', 61),
+            $item('situs-admin-halaman', 'Persyaratan dan jadwal', 'situs-admin.halaman', 62),
+            $item('situs-admin-tanya-jawab', 'Tanya jawab', 'situs-admin.tanya-jawab', 63),
+            $item('situs-admin-berita-singkat', 'Berita singkat', 'situs-admin.berita-singkat', 64),
+            $item('situs-admin-popup', 'Popup', 'situs-admin.popup', 65),
+            $item('situs-admin-footer', 'Menu dan kaki halaman', 'situs-admin.footer', 66),
         ];
     }
 
