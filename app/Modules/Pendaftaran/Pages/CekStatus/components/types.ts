@@ -51,9 +51,32 @@ export interface DocumentsArea {
 }
 
 export interface PlaceholderArea {
-    key: 'schedule' | 'announcements';
+    key: 'announcements';
     title: string;
     empty: string;
+}
+
+/** The applicant's test seat (StatusSchedule, D-062); texts already in the page's language. */
+export interface ScheduleSeat {
+    /** `Y-m-d`. */
+    date: string | null;
+    /** "Senin, 6 Juli 2027". */
+    dateLabel: string | null;
+    /** "08.00–10.00". */
+    time: string | null;
+    room: string | null;
+    location: string | null;
+    status: string | null;
+    statusLabel: string | null;
+    instructions: string | null;
+}
+
+export interface ScheduleArea {
+    key: 'schedule';
+    title: string;
+    /** "Belum dijadwalkan": shown while there is no seat, or the school does not show schedules. */
+    empty: string;
+    seat: ScheduleSeat | null;
 }
 
 export interface CardArea {
@@ -65,7 +88,7 @@ export interface CardArea {
     download: string;
 }
 
-export type StatusArea = ProgressArea | DocumentsArea | PlaceholderArea | CardArea;
+export type StatusArea = ProgressArea | DocumentsArea | ScheduleArea | PlaceholderArea | CardArea;
 
 export interface SummaryRow {
     key: string;

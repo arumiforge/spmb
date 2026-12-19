@@ -9,7 +9,14 @@ import { useT } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
 import { DocumentRow, type DocumentRowTexts } from './components/DocumentRow';
-import type { CardArea, DocumentsArea, ProgressArea, StatusArea, StatusPageProps } from './components/types';
+import type {
+    CardArea,
+    DocumentsArea,
+    ProgressArea,
+    ScheduleArea,
+    StatusArea,
+    StatusPageProps,
+} from './components/types';
 
 type PageProps = SharedProps & StatusPageProps;
 
@@ -38,6 +45,11 @@ const FALLBACK = {
     uploadAgain: 'Unggah lagi',
     send: 'Kirim berkas',
     sending: 'Mengirim…',
+    day: 'Hari, tanggal',
+    time: 'Jam',
+    room: 'Ruang',
+    location: 'Tempat',
+    instructions: 'Petunjuk',
 };
 
 type Text = (key: string, fallback: string) => string;
@@ -51,9 +63,9 @@ const AREA_ICONS: Record<StatusArea['key'], IconName> = {
 };
 
 /**
- * The applicant's status page (`/cek-status/data`, D-246): progress, documents still to send, schedule and
- * announcements, the registration card and a summary of the applicant's own data (numbers masked). Phone first;
- * three languages, Arabic right to left. Reached only with an applicant session.
+ * The applicant's status page (`/cek-status/data`, D-246): progress, documents still to send, the test schedule
+ * (D-062) and announcements, the registration card and a summary of the applicant's own data (numbers masked).
+ * Phone first; three languages, Arabic right to left. Reached only with an applicant session.
  */
 export default function Data() {
     const { title, locale, registration, areas, summary, newLink, actions } = usePage<PageProps>().props;
@@ -173,6 +185,8 @@ function AreaBody({ area, locale, text }: { area: StatusArea; locale: string; te
             return <Progress area={area} text={text} />;
         case 'documents':
             return <Documents area={area} locale={locale} text={text} />;
+        case 'schedule':
+            return <Schedule area={area} text={text} />;
         case 'card':
             return <CardBody area={area} />;
         default:
@@ -223,6 +237,49 @@ function Documents({ area, locale, text }: { area: DocumentsArea; locale: string
                 <DocumentRow key={row.id} row={row} locale={locale} text={texts} />
             ))}
         </ul>
+    );
+}
+
+/** The test seat (D-062): day, time, room, place, status and the school's instructions; "Belum dijadwalkan" otherwise. */
+function Schedule({ area, text }: { area: ScheduleArea; text: Text }) {
+    const seat = area.seat;
+    if (!seat) {
+        return (
+            <p className="text-sm text-muted-foreground" data-testid="cek-status-schedule-empty">
+                {area.empty}
+            </p>
+        );
+    }
+
+    const rows = [
+        { key: 'day', label: text('areas.schedule.day', FALLBACK.day), value: seat.dateLabel ?? seat.date },
+        { key: 'time', label: text('areas.schedule.time', FALLBACK.time), value: seat.time },
+        { key: 'room', label: text('areas.schedule.room', FALLBACK.room), value: seat.room },
+        { key: 'location', label: text('areas.schedule.location', FALLBACK.location), value: seat.location },
+        { key: 'status', label: text('areas.schedule.status', FALLBACK.status), value: seat.statusLabel },
+    ].filter((row) => row.value);
+
+    return (
+        <>
+            <dl className="grid gap-3 sm:grid-cols-2" data-testid="cek-status-schedule">
+                {rows.map((row) => (
+                    <div key={row.key} className="min-w-0">
+                        <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                        <dd className="font-semibold break-words" data-testid={`cek-status-schedule-${row.key}`}>
+                            {row.value}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+            {seat.instructions && (
+                <div className="flex flex-col gap-1 rounded-md bg-muted p-3">
+                    <p className="text-sm font-semibold">{text('areas.schedule.instructions', FALLBACK.instructions)}</p>
+                    <p className="text-sm whitespace-pre-line" data-testid="cek-status-schedule-instructions">
+                        {seat.instructions}
+                    </p>
+                </div>
+            )}
+        </>
     );
 }
 
