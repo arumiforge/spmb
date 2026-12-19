@@ -10,6 +10,7 @@ use App\Modules\Pendaftaran\Staff\Export\RegistrationExportController;
 use App\Modules\Pengaturan\Models\AcademicYear;
 use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
+use App\Platform\Audit\AuditEvent;
 use App\Platform\Audit\Models\AuditLog;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
@@ -130,7 +131,8 @@ it('writes the export to the audit log with the filters and row count, without t
     $log = AuditLog::query()->where('auditable_type', RegistrationExportController::AUDITABLE_TYPE)->sole();
     $stored = json_encode($log->new_values, JSON_UNESCAPED_UNICODE);
 
-    expect($log->new_values['baris'] ?? null)->toBe(1)
+    expect($log->event)->toBe(AuditEvent::Exported)
+        ->and($log->new_values['baris'] ?? null)->toBe(1)
         ->and($log->new_values['format'] ?? null)->toBe('xlsx')
         ->and($log->new_values['filter']['status'] ?? null)->toBe('registered')
         ->and($log->new_values['filter']['pencarian'] ?? null)->toBeTrue()

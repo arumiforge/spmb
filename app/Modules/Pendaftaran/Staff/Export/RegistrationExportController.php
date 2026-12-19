@@ -37,7 +37,7 @@ final readonly class RegistrationExportController
         $school = School::current();
         abort_unless($school instanceof School, 404);
 
-        $this->audit->school(AuditEvent::Created, self::AUDITABLE_TYPE, null, null, [
+        $this->audit->school(AuditEvent::Exported, self::AUDITABLE_TYPE, null, null, [
             'format' => $format->value,
             'filter' => $filters->forAudit(),
             'baris' => RegistrationExport::count($filters),
