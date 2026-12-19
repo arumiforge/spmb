@@ -318,7 +318,12 @@ final class RouteCoverage
         'DELETE admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
         // R13 a2 end
         // R13 a3 (Berkas queue, verification, paper receipts)
-
+        'GET admin/berkas' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'GET admin/berkas/versi/{version}' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'GET admin/berkas/{registration}/tanda-terima' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/periksa' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/terima' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/ganti' => 'tests/Isolation/BerkasStaffIsolationTest.php',
         // R13 a3 end
         // R13 b (backup form and later waves)
 
