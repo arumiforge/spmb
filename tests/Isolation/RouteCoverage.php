@@ -368,6 +368,8 @@ final class RouteCoverage
         // R16 a2 (Statistik)
         // R16 a2 end
         // R16 a3 (Panduan)
+        'GET admin/panduan' => 'tests/Isolation/PanduanIsolationTest.php',
+        'GET admin/panduan/{peran}' => 'tests/Isolation/PanduanIsolationTest.php',
         // R16 a3 end
         // R16 b1 (Riwayat)
         // R16 b1 end

@@ -84,10 +84,11 @@ final class PengaturanServiceProvider extends ModuleServiceProvider
 
     public function guideSections(): array
     {
-        // Panduan (R20) writes the pages; the keys are reserved here.
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
         return [
-            new GuideSection('pengaturan-sekolah', 'Identitas dan tampilan sekolah', 'pengaturan/sekolah', ['super-admin', 'admin-sekolah'], order: 10),
-            new GuideSection('pengaturan-pendaftaran', 'Tahun ajaran, kelas, gelombang, dan berkas', 'pengaturan/pendaftaran', ['super-admin', 'admin-sekolah'], order: 11),
+            new GuideSection('pengaturan-sekolah', 'Identitas dan tampilan sekolah', 'pengaturan/sekolah', ['super-admin', 'admin-sekolah'], order: 10, permission: 'pengaturan.sekolah'),
+            new GuideSection('pengaturan-pendaftaran', 'Tahun ajaran, kelas, gelombang, dan formulir', 'pengaturan/pendaftaran', ['super-admin', 'admin-sekolah'], order: 11, permission: 'pengaturan.pendaftaran'),
+            new GuideSection('pengaturan-sistem', 'Fitur dan sistem', 'pengaturan/sistem', ['super-admin'], order: 13, permission: 'sistem.modul'),
         ];
     }
 

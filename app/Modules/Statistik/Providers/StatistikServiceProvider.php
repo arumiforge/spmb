@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Statistik\Providers;
 
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -48,5 +49,13 @@ final class StatistikServiceProvider extends ModuleServiceProvider
         foreach (glob(__DIR__.'/../Routes/*.php') ?: [] as $path) {
             require $path;
         }
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('statistik-pendaftar', 'Statistik pendaftar', 'statistik/pendaftar', order: 50, permission: 'laporan.view'),
+        ];
     }
 }
