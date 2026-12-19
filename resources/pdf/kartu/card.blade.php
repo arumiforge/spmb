@@ -39,6 +39,9 @@
                             @endif
                             <tr><td>{{ __('Kartu.pdf.classType', [], 'id') }}</td><td>{{ $classType }}</td></tr>
                             <tr><td>{{ __('Kartu.pdf.wave', [], 'id') }}</td><td>{{ $wave }}</td></tr>
+                            @if ($schedule !== null)
+                                <tr><td>{{ __('Kartu.pdf.schedule', [], 'id') }}</td><td>{{ $schedule }}</td></tr>
+                            @endif
                         </table>
                     </td>
                     <td style="width: 22%; text-align: center;">

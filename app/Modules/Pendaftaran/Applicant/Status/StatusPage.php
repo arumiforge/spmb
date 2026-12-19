@@ -7,6 +7,7 @@ namespace App\Modules\Pendaftaran\Applicant\Status;
 use App\Modules\Berkas\Enums\StudentDocumentStatus;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusCard;
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusSchedule;
 use App\Modules\Pendaftaran\Applicant\Corrections\Corrections;
 use App\Modules\Pendaftaran\Applicant\Uploads\UploadableDocuments;
 use App\Modules\Pendaftaran\Enums\GuardianRelation;
@@ -23,8 +24,8 @@ use Carbon\CarbonInterface;
 
 /**
  * The props of the applicant's status page (D-246), areas in a fixed order: progress, documents still to send,
- * schedule and announcements (when the flow has those stages; empty until R14/R15), the card (when the Kartu module
- * binds StatusCard), then a summary of the applicant's own data. Identity numbers are masked to their last four
+ * schedule (when the flow has a test stage; the seat comes from StatusSchedule when the Tes module binds it, D-062),
+ * announcements (when the flow has that stage; empty until R15), the card (when the Kartu module binds StatusCard), then a summary of the applicant's own data. Identity numbers are masked to their last four
  * digits; income, occupation and education never appear (D-126, D-161). Only the registration of the applicant
  * session is read.
  */
@@ -74,7 +75,7 @@ final readonly class StatusPage
         $areas = [$this->progress($registration), $this->documentArea($registration, $locale)];
 
         if (StandardFlow::enabled('test')) {
-            $areas[] = ['key' => 'schedule', 'title' => trans(self::LANG.'.areas.schedule.title'), 'empty' => trans(self::LANG.'.areas.schedule.empty')];
+            $areas[] = $this->schedule($registration);
         }
 
         if (StandardFlow::enabled('announcement')) {
@@ -167,6 +168,42 @@ final readonly class StatusPage
             ]) : null,
             'tooBig' => $canUpload ? trans(self::LANG.'.areas.documents.tooBig', ['size' => $size]) : null,
             'uploadUrl' => $canUpload ? route('cek-status.berkas', ['documentType' => (string) $type->id]) : null,
+        ];
+    }
+
+    /**
+     * The schedule area: the seat's details only when the applicant has one and the school shows schedules
+     * (D-062); otherwise just the "not scheduled yet" line.
+     *
+     * @return array<string, mixed>
+     */
+    private function schedule(Registration $registration): array
+    {
+        $seat = null;
+
+        if (app()->bound(StatusSchedule::class)) {
+            $schedule = resolve(StatusSchedule::class);
+            $state = $schedule instanceof StatusSchedule ? $schedule->forApplicant($registration) : null;
+
+            if ($state !== null && $state['scheduled'] && $state['visible']) {
+                $seat = [
+                    'date' => $state['date'],
+                    'dateLabel' => $state['dateLabel'],
+                    'time' => $state['time'],
+                    'room' => $state['room'],
+                    'location' => $state['location'],
+                    'status' => $state['status'],
+                    'statusLabel' => $state['statusLabel'],
+                    'instructions' => $state['instructions'],
+                ];
+            }
+        }
+
+        return [
+            'key' => 'schedule',
+            'title' => trans(self::LANG.'.areas.schedule.title'),
+            'empty' => trans(self::LANG.'.areas.schedule.empty'),
+            'seat' => $seat,
         ];
     }
 

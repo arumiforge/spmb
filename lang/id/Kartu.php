@@ -16,6 +16,7 @@ return [
         'birth' => 'Tempat, tanggal lahir',
         'classType' => 'Kelas pilihan',
         'wave' => 'Gelombang',
+        'schedule' => 'Jadwal Tes',
         'photo' => 'Tempel pas foto 3 × 4',
         'scan' => 'Pindai untuk memeriksa kartu',
         'cut' => 'gunting di sini',

@@ -97,6 +97,7 @@ function props(overrides: Partial<DetailProps> = {}): DetailProps {
             restore: '/admin/pendaftar/7/pulihkan',
             destroy: '/admin/pendaftar/7',
         },
+        links: { testSchedule: null },
         documents: null,
         ...overrides,
     };
@@ -247,6 +248,26 @@ describe('Pendaftaran/Staf/Pendaftar/Detail', () => {
         await render({ abilities: { edit: false, delete: false }, form: null, values: null, placement: null });
 
         expect(screen.queryByTestId('detail-actions')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /PendaftaranStafDetail.ui.actions/ })).not.toBeInTheDocument();
+    });
+
+    it('links to the test schedule only when the server sends the link', async () => {
+        await render();
+
+        expect(screen.queryByTestId('detail-test-schedule')).not.toBeInTheDocument();
+    });
+
+    it('shows the test schedule link, also to staff who may not change anything', async () => {
+        await render({
+            abilities: { edit: false, delete: false },
+            form: null,
+            values: null,
+            placement: null,
+            links: { testSchedule: '/admin/pendaftar/7/tes' },
+        });
+
+        const link = screen.getByRole('link', { name: 'PendaftaranStafDetail.ui.actions.testSchedule' });
+        expect(link).toHaveAttribute('href', '/admin/pendaftar/7/tes');
         expect(screen.queryByRole('button', { name: /PendaftaranStafDetail.ui.actions/ })).not.toBeInTheDocument();
     });
 

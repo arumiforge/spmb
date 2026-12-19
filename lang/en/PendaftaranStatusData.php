@@ -106,8 +106,14 @@ return [
             'tooBig' => 'The file is too big. At most :size.',
         ],
         'schedule' => [
-            'title' => 'Schedule',
-            'empty' => 'No schedule yet. It will appear here.',
+            'title' => 'Test schedule',
+            'empty' => 'Not scheduled yet. Your test schedule will appear here.',
+            'day' => 'Day, date',
+            'time' => 'Time',
+            'room' => 'Room',
+            'location' => 'Place',
+            'status' => 'Status',
+            'instructions' => 'Instructions',
         ],
         'announcements' => [
             'title' => 'Announcements',

@@ -151,5 +151,5 @@ return [
     'translationArabic' => '{0} (العربية, Arab)',
     'translationTooLong' => 'Terjemahan paling panjang {0} huruf.',
     // Headings of the staff menu groups (App\Http\Frontend\SharedProps::menu); the first group has none.
-    'menuGroups' => ['pengaturan' => 'Pengaturan'],
+    'menuGroups' => ['pengaturan' => 'Pengaturan', 'tes' => 'Tes'],
 ];
