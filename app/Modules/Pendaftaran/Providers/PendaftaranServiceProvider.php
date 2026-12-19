@@ -7,6 +7,7 @@ namespace App\Modules\Pendaftaran\Providers;
 use App\Modules\Pendaftaran\Console\PruneDraftsCommand;
 use App\Modules\Pendaftaran\Contracts\OpenRegistrationGate;
 use App\Modules\Pendaftaran\Contracts\RegistrationGate;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Override;
@@ -65,12 +66,43 @@ final class PendaftaranServiceProvider extends ModuleServiceProvider
         return true;
     }
 
+    /**
+     * Staff permissions of Data Pendaftar (R13, D-250). `pendaftar.verifikasi` belongs to Berkas.
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function permissions(): array
+    {
+        return [
+            'pendaftar.view' => 'Melihat data pendaftar',
+            'pendaftar.create' => 'Menambah pendaftar lewat formulir cadangan',
+            'pendaftar.edit' => 'Mengubah data pendaftar',
+            'pendaftar.delete' => 'Menghapus data pendaftar',
+            'pendaftar.export' => 'Mengunduh data pendaftar (Excel/PDF)',
+        ];
+    }
+
+    /** @return list<MenuItem> */
+    #[Override]
+    public function menu(): array
+    {
+        return [
+            new MenuItem('pendaftar', 'Data Pendaftar', route: 'pendaftar', permission: 'pendaftar.view', icon: 'user-multiple', order: 20),
+        ];
+    }
+
+    /**
+     * Public routes (R11) and the staff routes under `/admin` (R13, Routes/staff.php, Routes/staff-*.php).
+     */
     public function routes(): void
     {
-        $path = __DIR__.'/../Routes/public.php';
+        $files = [__DIR__.'/../Routes/public.php', ...(glob(__DIR__.'/../Routes/staff*.php') ?: [])];
 
-        if (is_file($path)) {
-            require $path;
+        foreach ($files as $path) {
+            if (is_file($path)) {
+                require $path;
+            }
         }
     }
 }

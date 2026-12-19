@@ -238,6 +238,8 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `registration.duplicate_scope` | academic year | — (fixed) | D-045 |
 | `registration.applicant_session_minutes` | 30 | `pengaturan.pendaftaran` | D-034 |
 | `registration.draft_retention_hours` | 24 (1–168) | `pengaturan.pendaftaran` | D-146, D-241 |
+| `staff.list_page_size` | 25 (10–100) | `pengaturan.pendaftaran` | D-250 |
+| `staff.receipt_note` | empty (no note) | `pengaturan.pendaftaran` | D-253 |
 | `registration.turnstile` | true when keys exist | Super Admin (`sistem.pengaturan`) | F-005 |
 | `documents.types` (table) | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
 | `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin (`sistem.pengaturan`) | D-036, D-043 |

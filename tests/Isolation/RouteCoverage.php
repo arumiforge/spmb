@@ -304,5 +304,18 @@ final class RouteCoverage
         'GET en/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         'GET ar/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         // end R11
+        // R13 staff registrations and Berkas (app/Modules/{Pendaftaran,Berkas}/Staff).
+        // R13 a1 (Data Pendaftar list, export, dashboard)
+
+        // R13 a1 end
+        // R13 a2 (registration detail, changes with reasons)
+
+        // R13 a2 end
+        // R13 a3 (Berkas queue, verification, paper receipts)
+
+        // R13 a3 end
+        // R13 b (backup form and later waves)
+
+        // end R13
     ];
 }

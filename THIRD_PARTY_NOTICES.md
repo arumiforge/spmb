@@ -38,6 +38,7 @@ else.
 | laravel/horizon, laravel/sentinel (queue dashboard and supervisors, D-216) | MIT |
 | sentry/sentry, sentry/sentry-laravel, jean85/pretty-package-versions, nyholm/psr7, symfony/options-resolver, symfony/polyfill-php83 (error reporting, D-198, D-216) | MIT |
 | bacon/bacon-qr-code, dasprid/enum (QR code for two-step verification setup) | BSD-2-Clause |
+| openspout/openspout (Excel and CSV export of Data Pendaftar, D-252) | MIT |
 
 Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
 driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed

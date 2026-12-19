@@ -251,6 +251,10 @@ final readonly class SettingsCatalogue
             // R11 Pendaftaran: form drafts are kept this long, then deleted with their files (D-241)
             $this->schoolSetting('registration.draft_retention_hours', SettingType::Integer, $registration, 24, rules: ['min:1', 'max:168'], label: 'Lama draf formulir disimpan (jam)'),
             // end R11
+            // R13 staff registrations: rows per page of Data Pendaftar and the Berkas queue; a note printed on paper receipts (D-250, D-253)
+            $this->schoolSetting('staff.list_page_size', SettingType::Integer, $registration, 25, rules: ['min:10', 'max:100'], label: 'Jumlah baris per halaman di daftar pendaftar'),
+            $this->schoolSetting('staff.receipt_note', SettingType::Text, $registration, label: 'Catatan di tanda terima berkas'),
+            // end R13
             $this->schoolSetting('registration.turnstile', SettingType::Boolean, self::SUPER_ADMIN, true, label: 'Pengecekan robot di formulir'),
 
             $this->schoolSetting('documents.image_max_edge', SettingType::Integer, self::SUPER_ADMIN, 1600, rules: ['min:400', 'max:6000'], label: 'Sisi terpanjang foto (piksel)'),
