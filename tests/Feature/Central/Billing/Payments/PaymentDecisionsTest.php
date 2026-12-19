@@ -13,6 +13,7 @@ use App\Central\Billing\Payments\PaymentConfirmed;
 use App\Central\Billing\Payments\PaymentDecisions;
 use App\Central\Billing\Payments\PaymentRefused;
 use App\Central\Billing\Payments\ProofStorage;
+use App\Central\Billing\Subscriptions\SubscriptionChanges;
 use App\Central\Models\School;
 use App\Platform\Plans\PlanPeriod;
 use Carbon\CarbonImmutable;
@@ -102,6 +103,31 @@ it('confirms a payment after the subscription lapsed: the new period starts from
         ->and($subscription->fresh()?->ends_on->toDateString())->toBe($expected)
         ->and($subscription->fresh()?->status)->toBe(SubscriptionStatus::Active)
         ->and($confirmed->receipt_number)->not->toBeNull();
+});
+
+it('confirms a payment during the trial: the subscription becomes active from today', function (): void {
+    $subscription = PaymentFixtures::subscription($this->b1School, status: SubscriptionStatus::Trial);
+    $payment = PaymentFixtures::pending($subscription);
+
+    resolve(PaymentDecisions::class)->confirm($payment, 'Bayar di masa coba');
+
+    $fresh = $subscription->fresh();
+    $change = SubscriptionEvent::query()->where('subscription_id', $subscription->id)
+        ->where('type', SubscriptionEventType::StatusChanged)->sole();
+
+    expect($fresh?->status)->toBe(SubscriptionStatus::Active)
+        ->and($fresh?->ends_on->toDateString())->toBe('2028-03-31')
+        ->and($fresh?->status_since->toDateString())->toBe(CarbonImmutable::today()->toDateString())
+        ->and($change->reason)->toBe('Bayar di masa coba');
+});
+
+it('keeps a trial a trial when a Platform Admin extends it by hand', function (): void {
+    $subscription = PaymentFixtures::subscription($this->b1School, status: SubscriptionStatus::Trial);
+
+    resolve(SubscriptionChanges::class)->extend($subscription, CarbonImmutable::parse('2027-04-30'), 'Masa coba diperpanjang', CarbonImmutable::today());
+
+    expect($subscription->fresh()?->status)->toBe(SubscriptionStatus::Trial)
+        ->and($subscription->fresh()?->ends_on->toDateString())->toBe('2027-04-30');
 });
 
 it('rejects a payment with its reason and keeps the end date', function (): void {

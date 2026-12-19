@@ -81,7 +81,9 @@ final readonly class SubscriptionChanges
 
     /**
      * Moves the last paid day to `$to`. With `$activate` (a confirmed payment, a manual extension) a subscription
-     * that is not current becomes active again from `$today` and its hold ends.
+     * that is not current becomes active again from `$today` and its hold ends. With `$endsTrial` (a confirmed
+     * payment) a trial becomes active from `$today` too: the school has paid. A manual extension keeps a trial a
+     * trial, so a Platform Admin can lengthen it (D-231).
      *
      * @param  array<string, mixed>  $details  non-secret details for the history (payment id, receipt number, …)
      */
@@ -92,8 +94,9 @@ final readonly class SubscriptionChanges
         CarbonImmutable $today,
         bool $activate = true,
         array $details = [],
+        bool $endsTrial = false,
     ): void {
-        DB::connection('central')->transaction(function () use ($subscription, $to, $reason, $today, $activate, $details): void {
+        DB::connection('central')->transaction(function () use ($subscription, $to, $reason, $today, $activate, $details, $endsTrial): void {
             $from = $subscription->ends_on;
             $subscription->ends_on = $to;
             $subscription->save();
@@ -104,7 +107,10 @@ final readonly class SubscriptionChanges
                 'details' => $details,
             ]);
 
-            if ($activate && ! $subscription->status->isCurrent() && $to->greaterThanOrEqualTo($today)) {
+            $lapsed = ! $subscription->status->isCurrent();
+            $inTrial = $endsTrial && $subscription->status === SubscriptionStatus::Trial;
+
+            if ($activate && ($lapsed || $inTrial) && $to->greaterThanOrEqualTo($today)) {
                 $this->transition($subscription, SubscriptionStatus::Active, $reason, $today);
             }
         });
@@ -112,7 +118,8 @@ final readonly class SubscriptionChanges
 
     /**
      * Extends by one period of the subscription's plan, counted from its current last day (or from yesterday when
-     * it already lapsed, so the school gets a full period from today). Returns the new last day.
+     * it already lapsed, so the school gets a full period from today), for a confirmed payment: a lapsed subscription
+     * or a trial becomes active. Returns the new last day.
      *
      * @param  array<string, mixed>  $details
      */
@@ -126,7 +133,7 @@ final readonly class SubscriptionChanges
 
         $base = $subscription->ends_on->lessThan($today) ? $today->subDay() : $subscription->ends_on;
         $to = $plan->period->advance($base);
-        $this->extend($subscription, $to, $reason, $today, true, $details);
+        $this->extend($subscription, $to, $reason, $today, activate: true, details: $details, endsTrial: true);
 
         return $to;
     }

@@ -175,11 +175,12 @@ test('a school pays its subscription and the Platform Admin confirms the payment
     await expect(confirm).toContainText('Langganan diperpanjang satu masa paket');
     await confirm.getByLabel(/^Alasan/).fill('Transfer sudah masuk rekening.');
     await confirm.getByRole('button', { name: 'Terima pembayaran' }).click();
-    // The toast is not checked yet, for the same reason as the activation below: the payment shows its new state.
     await expect(confirm).toBeHidden();
+    await expect(platform.page.getByText(/^Pembayaran diterima\. Langganan berlaku sampai/)).toBeVisible();
     await expect(platform.page.getByRole('button', { name: 'Terima pembayaran' })).toHaveCount(0);
-    // Only the end date is checked: a payment during the trial keeps the status `trial` for now (open point, R9).
+    // A payment during the trial ends the trial (D-231).
     await expect.poll(() => subscription(school).endsOn).toBe(newEnd);
+    expect(subscription(school)).toMatchObject({ status: 'active', schoolStatus: 'active' });
 
     // The school sees the new end date and downloads its receipt.
     await staff.page.reload();
@@ -263,9 +264,8 @@ test('a lapsed subscription closes the school step by step until the Platform Ad
     const activate = platform.page.getByRole('dialog');
     await activate.getByLabel(/^Alasan/).fill('Sekolah sudah membayar lewat transfer.');
     await activate.getByRole('button', { name: 'Aktifkan', exact: true }).click();
-    // The success toast is not checked yet: the action reads the school's clock inside the request, and leaving
-    // that school drops the flash (open bug, see the R9 notes). The history shows the change instead.
     await expect(activate).toBeHidden();
+    await expect(platform.page.getByText(`Langganan ${school.name} sudah aktif lagi.`)).toBeVisible();
     await expect(platform.page.getByText('Sekolah sudah membayar lewat transfer.').first()).toBeVisible();
 
     // The school works again: public page, staff pages without the banner.

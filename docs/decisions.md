@@ -1783,7 +1783,9 @@ Decision:
   required reason; R7's school status actions become subscription actions when the school has a subscription.
 - Every manual action needs a reason (at most 500 characters) and uses `BillingClock::today()`. Start needs a plan
   and the status trial or active, and is refused for a school still provisioning or one that already has a
-  subscription. Extend needs a date after the current end date and makes the subscription active again. Change plan
+  subscription. Extend needs a date after the current end date and makes a lapsed subscription active again; a
+  trial stays a trial, so the trial can be lengthened by hand. A confirmed payment (`extendByPeriod`) also ends a
+  trial: the subscription becomes active from the day of the confirmation, with the payment's reason. Change plan
   refuses the same plan or a retired one. Suspend, activate and archive follow `SubscriptionChanges::allowsManual`
   (archive only from suspended). The status buttons on the school page call `SubscriptionChanges::transition` with
   the reason when the school has a subscription and is not provisioning, and the old `SchoolChanges` otherwise.
