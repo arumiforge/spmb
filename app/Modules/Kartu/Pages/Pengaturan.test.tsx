@@ -23,7 +23,15 @@ const props: KartuPengaturanProps = {
                 { value: 'after_check', label: 'Setelah berkas diperiksa panitia' },
             ],
         },
-        { name: 'note', key: 'card.note', label: 'Catatan di kartu', type: 'string', readOnly: false, filled: false, choices: [] },
+        {
+            name: 'note',
+            key: 'card.note',
+            label: 'Catatan di kartu',
+            type: 'string',
+            readOnly: false,
+            filled: false,
+            choices: [],
+        },
         {
             name: 'corrections_enabled',
             key: 'status_page.corrections_enabled',
@@ -43,7 +51,12 @@ const props: KartuPengaturanProps = {
             choices: [],
         },
     ],
-    values: { available_when: 'immediately', note: 'Bawa kartu saat tes.', corrections_enabled: true, uploads_enabled: true },
+    values: {
+        available_when: 'immediately',
+        note: 'Bawa kartu saat tes.',
+        corrections_enabled: true,
+        uploads_enabled: true,
+    },
     action: '/pengaturan/kartu',
 };
 
