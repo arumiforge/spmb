@@ -140,12 +140,12 @@ final readonly class StatusPage
      */
     private function documentRow(Registration $registration, DocumentType $type, ?StudentDocument $document, string $locale): array
     {
-        $status = $document?->status ?? StudentDocumentStatus::Belum;
+        $status = $document->status ?? StudentDocumentStatus::Belum;
         $canUpload = $this->documents->buttonFor($registration, $type);
         $paper = $type->kind === DocumentKind::Paper;
         $fixing = in_array($status, [StudentDocumentStatus::Ditolak, StudentDocumentStatus::PerluDiperbaiki], true);
         $extensions = $type->extensionList();
-        $size = self::readableSize($type->max_size_kb);
+        $size = $this->readableSize($type->max_size_kb);
 
         return [
             'id' => (string) $type->id,
@@ -207,38 +207,43 @@ final readonly class StatusPage
         $rows = [];
 
         if ($student instanceof Student) {
-            $birth = $student->birth_date instanceof CarbonInterface
-                ? $student->birth_date->copy()->locale($locale)->translatedFormat('j F Y')
-                : null;
-            $rtRw = implode('/', array_filter([self::text($student->rt), self::text($student->rw)], static fn (?string $part): bool => $part !== null));
+            $birth = null;
 
-            $rows['full_name'] = self::text($student->full_name);
-            $rows['gender'] = $student->gender instanceof BackedEnum ? trans(self::LANG.'.gender.'.$student->gender->value) : null;
-            $rows['birth'] = implode(', ', array_filter([self::text($student->birth_place), $birth], static fn (?string $part): bool => $part !== null));
+            if ($student->birth_date instanceof CarbonInterface) {
+                $date = $student->birth_date->copy();
+                $date->locale($locale);
+                $birth = $date->translatedFormat('j F Y');
+            }
+
+            $rtRw = implode('/', array_filter([$this->text($student->rt), $this->text($student->rw)], static fn (?string $part): bool => $part !== null));
+
+            $rows['full_name'] = $this->text($student->full_name);
+            $rows['gender'] = $student->gender instanceof BackedEnum ? $this->line('gender.'.$student->gender->value) : null;
+            $rows['birth'] = implode(', ', array_filter([$this->text($student->birth_place), $birth], static fn (?string $part): bool => $part !== null));
             $rows['nik'] = self::mask($student->nik);
             $rows['nisn'] = self::mask($student->nisn);
             $rows['kk_number'] = self::mask($student->kk_number);
-            $rows['address'] = self::text($student->address);
+            $rows['address'] = $this->text($student->address);
             $rows['rt_rw'] = $rtRw;
-            $rows['village'] = self::text($student->village);
-            $rows['district'] = self::text($student->district);
-            $rows['regency'] = self::text($student->regency);
-            $rows['province'] = self::text($student->province);
-            $rows['postal_code'] = self::text($student->postal_code);
-            $rows['phone'] = self::text($student->phone);
+            $rows['village'] = $this->text($student->village);
+            $rows['district'] = $this->text($student->district);
+            $rows['regency'] = $this->text($student->regency);
+            $rows['province'] = $this->text($student->province);
+            $rows['postal_code'] = $this->text($student->postal_code);
+            $rows['phone'] = $this->text($student->phone);
         }
 
-        $rows['contact_phone'] = self::text($registration->contact_phone);
+        $rows['contact_phone'] = $this->text($registration->contact_phone);
         $rows['contact_phone_owner'] = $registration->contact_phone_owner instanceof BackedEnum
-            ? trans(self::LANG.'.phone_owner.'.$registration->contact_phone_owner->value)
+            ? $this->line('phone_owner.'.$registration->contact_phone_owner->value)
             : null;
-        $rows['alt_phone'] = self::text($registration->alt_phone);
-        $rows['contact_email'] = self::text($registration->contact_email);
-        $rows['origin_school'] = self::text($registration->origin_school_name);
+        $rows['alt_phone'] = $this->text($registration->alt_phone);
+        $rows['contact_email'] = $this->text($registration->contact_email);
+        $rows['origin_school'] = $this->text($registration->origin_school_name);
 
         foreach ($registration->guardians as $guardian) {
             if ($guardian instanceof Guardian && $guardian->relation instanceof GuardianRelation) {
-                $rows[$guardian->relation->value.'_name'] = self::text($guardian->name);
+                $rows[$guardian->relation->value.'_name'] = $this->text($guardian->name);
             }
         }
 
@@ -246,7 +251,7 @@ final readonly class StatusPage
 
         foreach ($rows as $key => $value) {
             if ($value !== null && $value !== '') {
-                $summary[] = ['key' => $key, 'label' => trans(self::LANG.'.summary.'.$key), 'value' => $value];
+                $summary[] = ['key' => $key, 'label' => $this->line('summary.'.$key), 'value' => $value];
             }
         }
 
@@ -265,13 +270,21 @@ final readonly class StatusPage
         return $length <= 4 ? str_repeat('•', $length) : str_repeat('•', $length - 4).mb_substr($value, -4);
     }
 
-    private static function text(mixed $value): ?string
+    /** A line of the status page's language group (the key itself when the line is missing). */
+    private function line(string $key): string
+    {
+        $line = trans(self::LANG.'.'.$key);
+
+        return is_string($line) ? $line : $key;
+    }
+
+    private function text(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? $value : null;
     }
 
     /** "500 KB", "2 MB", "1,5 MB". */
-    private static function readableSize(int $kilobytes): string
+    private function readableSize(int $kilobytes): string
     {
         if ($kilobytes < 1024) {
             return $kilobytes.' KB';

@@ -110,8 +110,8 @@ final readonly class Corrections
                 continue;
             }
 
-            $new = $validated[$field->key] ?? null;
-            $new = is_string($new) || $new === null ? $new : (string) $new;
+            $raw = $validated[$field->key] ?? null;
+            $new = is_scalar($raw) ? (string) $raw : null;
 
             if ($new === ($current[$field->key] ?? null)) {
                 continue;
@@ -171,17 +171,17 @@ final readonly class Corrections
         $student = $registration->student;
 
         foreach (self::STUDENT_KEYS as $key) {
-            $values[$key] = $student instanceof Student ? self::string($student->getAttribute($key)) : null;
+            $values[$key] = $student instanceof Student ? $this->string($student->getAttribute($key)) : null;
         }
 
         foreach (self::REGISTRATION_KEYS as $key) {
-            $values[$key] = self::string($registration->getAttribute($key));
+            $values[$key] = $this->string($registration->getAttribute($key));
         }
 
         return $values;
     }
 
-    private static function string(mixed $value): ?string
+    private function string(mixed $value): ?string
     {
         if ($value instanceof BackedEnum) {
             $value = $value->value;
