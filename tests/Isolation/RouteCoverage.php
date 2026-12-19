@@ -326,6 +326,9 @@ final class RouteCoverage
         'POST admin/berkas/{registration}/jenis/{documentType}/ganti' => 'tests/Isolation/BerkasStaffIsolationTest.php',
         // R13 a3 end
         // R13 b (backup form and later waves)
+        // R13 b1 (backup form)
+        'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
+        'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
 
         // end R13
     ];

@@ -48,6 +48,7 @@ return [
         'hint' => 'The file holds the applicants of the current filters.',
     ],
 
+    'add' => 'Add applicant',
     'empty' => [
         'title' => 'No applicants yet',
         'description' => 'Applicants appear here once someone registers.',

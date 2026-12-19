@@ -1,7 +1,9 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { DataTable, EmptyState } from '@/components/spmb';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
@@ -14,11 +16,26 @@ import type { IndexProps } from './list/types';
  * Data Pendaftar (pendaftar.view, D-250): every registration of the chosen academic year (the current one by
  * default), with search by registration number, name or NISN and filters by wave, class, status, documents and
  * possible duplicates. On small screens each row becomes a card (DataTable). Holders of pendaftar.export download
- * the same rows as Excel or CSV (D-252).
+ * the same rows as Excel or CSV (D-252); holders of pendaftar.create add one with the backup form (D-254).
  */
 export default function Index() {
-    const { registrations, options, canExport, exportUrl } = usePage<SharedProps & IndexProps>().props;
+    const { registrations, options, canExport, exportUrl, can } = usePage<SharedProps & IndexProps>().props;
     const t = useT();
+    const canAdd = can.includes('pendaftar.create');
+    const toolbar =
+        canAdd || canExport ? (
+            <div className="flex flex-wrap items-center gap-2">
+                {canAdd ? (
+                    <Button asChild>
+                        <Link href="/admin/pendaftar/tambah" data-testid="pendaftar-tambah">
+                            <Icon name="user-add-01" aria-hidden="true" />
+                            {t('PendaftaranStafDaftar.add')}
+                        </Link>
+                    </Button>
+                ) : null}
+                {canExport ? <ExportButtons meta={registrations.meta} exportUrl={exportUrl} /> : null}
+            </div>
+        ) : undefined;
 
     return (
         <div className="flex flex-col gap-4">
@@ -28,7 +45,7 @@ export default function Index() {
                 prop="registrations"
                 caption={t('PendaftaranStafDaftar.title')}
                 searchPlaceholder={t('PendaftaranStafDaftar.search')}
-                toolbar={canExport ? <ExportButtons meta={registrations.meta} exportUrl={exportUrl} /> : undefined}
+                toolbar={toolbar}
                 filters={[
                     {
                         key: 'tahun',
