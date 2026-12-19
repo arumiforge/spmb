@@ -206,7 +206,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 - 2026-12-19 · session R9b · `igi/brave-tesla-ojp5os` — R9 resumed: central session store kept after
   `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
-  toasts and the status again, isolation coverage checked, full suites; next: per `docs/next-session.md`.
+  toasts and the status again, isolation coverage checked; merged R10 and fixed the R9/R10 wiring clash (`CountVisit`
+  now through the HTTP kernel); full suites green; next: per `docs/next-session.md`.
 - 2026-12-19 · session R9 · `igi/vigilant-gauss-ij6dlk` — rewrite stage R9: plans pages, subscriptions with history
   and manual actions, daily lifecycle with the open-wave hold, subscription gate, payment proofs and confirm/reject,
   invoice/receipt numbers and PDFs, reminders and trial at provisioning, billing overview on the Platform Admin home,

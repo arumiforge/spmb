@@ -257,6 +257,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- Visit counting works again next to the subscription gate: the Analitik middleware is added to the `web` group
+  through the HTTP kernel, so a later kernel change no longer drops it.
 - Success messages after a Platform Admin billing action (confirm a payment, activate a subscription, …) are shown
   again: a central request that runs code for a school now gets its own session back afterwards (`PrefixCacheTask`).
 - The decorative SVGs (patterns, dividers, loaders, step cards, the register button) are bundled by Vite from

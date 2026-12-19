@@ -11,8 +11,9 @@ use App\Modules\Situs\Contracts\VisitorCounts;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Foundation\Bus\PendingDispatch;
-use Illuminate\Routing\Router;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Override;
 
 /**
@@ -22,7 +23,7 @@ use Override;
  * analytics_daily_breakdowns) in batches through a queued job. The footer counter reads those totals while
  * `analytics.footer_counter` is on. The admin pages are R16.
  *
- * Wiring: CountVisit is pushed onto the `web` middleware group (it skips every route that is not a public page),
+ * Wiring: CountVisit is appended to the `web` middleware group through the HTTP kernel (it skips every route that is not a public page),
  * FlushVisits runs every five minutes for each school where the module is on, and AnalitikVisitorCounts replaces
  * Situs' NoVisitorCounts (this provider registers after SitusServiceProvider, whose binding is a bindIf).
  */
@@ -41,9 +42,15 @@ final class AnalitikServiceProvider extends ModuleServiceProvider
         $this->app->bind(VisitorCounts::class, AnalitikVisitorCounts::class);
     }
 
-    public function boot(Router $router): void
+    public function boot(): void
     {
-        $router->pushMiddlewareToGroup('web', CountVisit::class);
+        // Through the HTTP kernel (as SupportServiceProvider and BillingServiceProvider): the kernel copies its groups
+        // to the router whenever it syncs, so a group changed only on the router would be lost.
+        $kernel = $this->app->make(HttpKernelContract::class);
+
+        if ($kernel instanceof HttpKernel) {
+            $kernel->appendMiddlewareToGroup('web', CountVisit::class);
+        }
     }
 
     public function key(): string
