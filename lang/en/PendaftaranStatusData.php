@@ -102,8 +102,8 @@ return [
             'uploadAgain' => 'Upload again',
             'send' => 'Send file',
             'sending' => 'Sending…',
-            'formats' => 'File types: {types}. At most {size}.',
-            'tooBig' => 'The file is too big. At most {size}.',
+            'formats' => 'File types: :types. At most :size.',
+            'tooBig' => 'The file is too big. At most :size.',
         ],
         'schedule' => [
             'title' => 'Schedule',

@@ -54,7 +54,7 @@ it('shows the registration of the applicant session with its areas in order', fu
             ->where('areas.2.key', 'schedule')
             ->where('areas.3.key', 'announcements')
             ->has('areas', 4)
-            ->where('urls.edit', 'http://a.test/cek-status/ubah')
+            ->where('actions.edit', 'http://a.test/cek-status/ubah')
             ->where('newLink', null)
             ->etc());
 });
@@ -119,7 +119,7 @@ it('hides upload buttons when uploads are off or the registration is cancelled',
     if ($case === 'cancelled') {
         expect($props['registration']['cancelled'])->toBeTrue()
             ->and($props['areas'][0]['cancelled'])->toBeTrue()
-            ->and($props['urls']['edit'])->toBeNull();
+            ->and($props['actions']['edit'])->toBeNull();
     }
 })->with(['off', 'cancelled']);
 
@@ -150,8 +150,8 @@ it('shows a new private link once', function (): void {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->where('newLink', 'http://a.test/tautan/contoh')
-            ->where('urls.newLink', Route::has('cek-status.tautan-baru') ? route('cek-status.tautan-baru') : null)
-            ->where('urls.signOut', Route::has('cek-status.keluar') ? route('cek-status.keluar') : null)
+            ->where('actions.newLink', Route::has('cek-status.tautan-baru') ? route('cek-status.tautan-baru') : null)
+            ->where('actions.signOut', Route::has('cek-status.keluar') ? route('cek-status.keluar') : null)
             ->etc());
     school('a');
 

@@ -104,8 +104,8 @@ return [
             'uploadAgain' => 'Unggah lagi',
             'send' => 'Kirim berkas',
             'sending' => 'Mengirim…',
-            'formats' => 'Jenis berkas: {types}. Paling besar {size}.',
-            'tooBig' => 'Ukuran berkas terlalu besar. Paling besar {size}.',
+            'formats' => 'Jenis berkas: :types. Paling besar :size.',
+            'tooBig' => 'Ukuran berkas terlalu besar. Paling besar :size.',
         ],
         'schedule' => [
             'title' => 'Jadwal',

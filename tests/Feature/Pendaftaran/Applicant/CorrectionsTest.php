@@ -96,7 +96,7 @@ it('shows only the address and contact fields with their values', function (): v
                     && $fields->firstWhere('key', 'address')['value'] === 'Jalan Mawar 1'
                     && ! array_key_exists('lookup', $fields->firstWhere('key', 'village'));
             })
-            ->where('urls.save', 'http://a.test/cek-status/ubah')
+            ->where('actions.save', 'http://a.test/cek-status/ubah')
             ->etc());
 });
 

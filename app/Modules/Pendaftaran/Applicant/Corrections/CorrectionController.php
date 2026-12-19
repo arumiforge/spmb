@@ -36,7 +36,7 @@ final class CorrectionController
             'number' => $registration->registration_number,
             'fields' => $corrections->props($registration, $locale),
             'locale' => $locale,
-            'urls' => [
+            'actions' => [
                 'save' => route('cek-status.ubah.simpan'),
                 'back' => StatusLinks::data($locale),
             ],

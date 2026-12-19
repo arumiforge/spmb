@@ -58,7 +58,7 @@ final readonly class StatusPage
             'areas' => $this->areas($registration, $locale),
             'summary' => $this->summary($registration, $locale),
             'newLink' => $newLink,
-            'urls' => [
+            'actions' => [
                 'edit' => $this->corrections->allowed($registration) ? StatusLinks::edit($locale) : null,
                 'newLink' => StatusLinks::optional('cek-status.tautan-baru'),
                 'signOut' => StatusLinks::optional('cek-status.keluar'),
