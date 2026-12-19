@@ -82,7 +82,7 @@ it('gives a started session store back when the request leaves the school it ran
     });
 
     expect(resolve('session')->driver())->toBe($store)
-        ->and(app('session.store'))->toBe($store)
+        ->and(resolve('session.store'))->toBe($store)
         ->and($store->get('status'))->toBe('saved');
 });
 

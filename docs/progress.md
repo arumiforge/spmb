@@ -20,7 +20,9 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
 - **Stage R9 (central panel II) done** on PR #109 (D-230…D-234): plans with every limit, one subscription per school
   with its history, daily lifecycle with the open-wave hold, subscription gate on school hosts (`SchoolAccess`),
   payment proofs and confirm/reject, invoice and receipt numbers and PDFs, reminders by email and WhatsApp (fake
-  driver), trial at provisioning, billing overview on the Platform Admin home.
+  driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends the trial;
+  success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the request
+  its session back).
 - **Stage R11 (public registration form + Berkas upload service) done** on PR #108 (D-240…D-244), run in parallel
   with R9 and R10: applicant schema with encrypted NIK/NISN/KK and blind indexes, `/daftar` in three languages
   (class choice, steps from the published form, drafts with autosave), uploads with private storage and the plan's
@@ -75,7 +77,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | PR open (#109), paused: resume from `docs/next-session.md` |
+| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | PR open (#109), done; resumed on `igi/brave-tesla-ojp5os` (flash fix, trial ends on payment) |
 | `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
 | `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
@@ -190,6 +192,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R9b · `igi/brave-tesla-ojp5os` — R9 resumed: central session store kept after
+  `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
+  toasts and the status again, isolation coverage checked, full suites; next: per `docs/next-session.md`.
 - 2026-12-19 · session R9 · `igi/vigilant-gauss-ij6dlk` — rewrite stage R9: plans pages, subscriptions with history
   and manual actions, daily lifecycle with the open-wave hold, subscription gate, payment proofs and confirm/reject,
   invoice/receipt numbers and PDFs, reminders and trial at provisioning, billing overview on the Platform Admin home,

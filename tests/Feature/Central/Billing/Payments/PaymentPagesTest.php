@@ -135,11 +135,11 @@ it('keeps the success message in the session the request started with', function
     $this->actingAs($this->b1Admin, 'platform')->post('http://localhost/pembayaran/'.$payment->id.'/terima', ['reason' => ''])
         ->assertRedirect('/pembayaran/'.$payment->id);
 
-    $session = app('request')->session();
+    $session = resolve('request')->session();
     $flash = $session->get(SessionKey::FLASH_DATA);
 
     expect(resolve('session')->driver())->toBe($session)
-        ->and(app('session.store'))->toBe($session)
+        ->and(resolve('session.store'))->toBe($session)
         ->and(is_array($flash) ? $flash['success'] ?? null : null)->toStartWith('Pembayaran diterima');
 });
 

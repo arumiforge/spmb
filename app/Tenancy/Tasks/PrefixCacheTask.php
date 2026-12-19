@@ -94,10 +94,10 @@ final readonly class PrefixCacheTask implements SwitchTenantTask
         /** @var SessionManager $manager */
         $manager = resolve('session');
         $driver = $manager->getDefaultDriver();
-        $request = app()->bound('request') ? app('request') : null;
+        $request = app()->bound('request') ? resolve('request') : null;
 
         /** @var array{request: object|null, stores: array<string, Session>} $started */
-        $started = app()->bound(self::STARTED_SESSIONS) ? app(self::STARTED_SESSIONS) : ['request' => null, 'stores' => []];
+        $started = app()->bound(self::STARTED_SESSIONS) ? resolve(self::STARTED_SESSIONS) : ['request' => null, 'stores' => []];
 
         if ($started['request'] !== $request) {
             $started = ['request' => $request, 'stores' => []];

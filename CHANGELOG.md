@@ -31,7 +31,10 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - The Platform Admin home shows subscriptions and payments at a glance: subscriptions per status (each opening the
   filtered Langganan list), subscriptions ending in the next 14 days, schools held while a registration wave is
   open, payments waiting for review and the sum of payments confirmed this month.
-- Browser spec for the subscription payment round trip and the lapse steps (grace, read-only, suspended, activated).
+- Browser spec for the subscription payment round trip and the lapse steps (grace, read-only, suspended, activated),
+  including the success messages.
+- A payment confirmed during the free trial ends the trial: the subscription becomes active from that day (D-231). A
+  Platform Admin who extends a trial by hand keeps it a trial.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).
@@ -238,6 +241,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- Success messages after a Platform Admin billing action (confirm a payment, activate a subscription, …) are shown
+  again: a central request that runs code for a school now gets its own session back afterwards (`PrefixCacheTask`).
 - The decorative SVGs (patterns, dividers, loaders, step cards, the register button) are bundled by Vite from
   `resources/img/` into `public/build` instead of missing `/assets/img/…` copies (D-229).
 
