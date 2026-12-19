@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tes\Providers;
 
+use App\Modules\Pendaftaran\Models\Registration;
+use App\Modules\Tes\Observers\FreeSeatOnCancel;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -24,6 +26,14 @@ final class TesServiceProvider extends ModuleServiceProvider
 
     /** Participant list, scheduling history and one applicant's seat (also Panitia and Petugas Tes). */
     public const string ATTEND = 'tes.kehadiran';
+
+    /**
+     * A cancelled or deleted registration frees its test seat (FreeSeatOnCancel; it checks the module per school).
+     */
+    public function boot(): void
+    {
+        Registration::observe(FreeSeatOnCancel::class);
+    }
 
     public function key(): string
     {
