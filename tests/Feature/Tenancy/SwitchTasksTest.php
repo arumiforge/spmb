@@ -7,6 +7,7 @@ use App\Tenancy\Exceptions\NoCurrentSchool;
 use App\Tenancy\Tasks\PrefixCacheTask;
 use App\Tenancy\Tasks\PrefixStorageTask;
 use App\Tenancy\Tasks\SwitchSchoolDatabaseTask;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -68,4 +69,31 @@ it('roots the school disk at schools/<school uuid>', function (): void {
     expect(Storage::disk('school')->path('x.txt'))
         ->toBe(storage_path('app/schools/_no_school/x.txt'))
         ->and(PrefixStorageTask::schoolRoot($a->id))->toBe(storage_path('app/schools/'.$a->id));
+});
+
+it('gives a started session store back when the request leaves the school it ran code for', function (): void {
+    School::forgetCurrent();
+    $store = resolve('session')->driver();
+    $store->start();
+    $store->flash('status', 'saved');
+
+    school('a', makeCurrent: false)->execute(static function () use ($store): void {
+        expect(resolve('session')->driver())->not->toBe($store);
+    });
+
+    expect(resolve('session')->driver())->toBe($store)
+        ->and(app('session.store'))->toBe($store)
+        ->and($store->get('status'))->toBe('saved');
+});
+
+it('builds a fresh store for the same prefix in a later request', function (): void {
+    School::forgetCurrent();
+    $store = resolve('session')->driver();
+    $store->start();
+
+    school('a', makeCurrent: false)->makeCurrent();
+    app()->instance('request', Request::create('/'));
+    School::forgetCurrent();
+
+    expect(resolve('session')->driver())->not->toBe($store);
 });

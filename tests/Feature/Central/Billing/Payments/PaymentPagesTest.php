@@ -10,6 +10,7 @@ use App\Central\Billing\Payments\PaymentDecisions;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
 use Carbon\CarbonImmutable;
+use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\Central\Billing\Payments\Support\PaymentFixtures;
 use Tests\Feature\Pdf\Support\FakePdfDriver;
@@ -124,6 +125,22 @@ it('records a payment by hand, confirmed at once when asked', function (): void 
 
     $this->actingAs($this->b1Admin, 'platform')->post('http://localhost/pembayaran', [...$data, 'school' => 'tidak-ada'])
         ->assertSessionHasErrors('school');
+});
+
+it('keeps the success message in the session the request started with', function (): void {
+    // Confirming reads the school's clock and writes its receipt with the school current; leaving the school must
+    // give the request its own session back, or the message is saved in a store nobody reads (R9 flash bug).
+    $payment = PaymentFixtures::pending(PaymentFixtures::subscription($this->b1A));
+
+    $this->actingAs($this->b1Admin, 'platform')->post('http://localhost/pembayaran/'.$payment->id.'/terima', ['reason' => ''])
+        ->assertRedirect('/pembayaran/'.$payment->id);
+
+    $session = app('request')->session();
+    $flash = $session->get(SessionKey::FLASH_DATA);
+
+    expect(resolve('session')->driver())->toBe($session)
+        ->and(app('session.store'))->toBe($session)
+        ->and(is_array($flash) ? $flash['success'] ?? null : null)->toStartWith('Pembayaran diterima');
 });
 
 it('lets only a Platform Admin in', function (string $method, string $path): void {
