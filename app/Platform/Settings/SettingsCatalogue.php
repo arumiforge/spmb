@@ -74,6 +74,12 @@ final readonly class SettingsCatalogue
     public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
 
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
+    /** How often the website popup shows to one visitor (`site.popup.frequency`, D-264): once per version, once a day, every visit. */
+    public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
+
+    /** Pages the website menu can show (`site.menu`, D-264); the home page is always there. Keys of Situs' Navigation. */
+    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'];
+
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
 
     /** Neutral brand colour of the "Umum" preset. */
@@ -345,6 +351,16 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('site.home_sections', SettingType::Json, $site, [], label: 'Bagian halaman depan'),
             $this->schoolSetting('site.seo.title', SettingType::Translated, $site, label: 'Judul untuk mesin pencari'),
             $this->schoolSetting('site.seo.description', SettingType::Translated, $site, label: 'Deskripsi untuk mesin pencari'),
+            // R16 admin pages (D-264).
+            $this->schoolSetting('site.ticker.interval_seconds', SettingType::Integer, $site, 5, rules: ['min:3', 'max:30'], label: 'Jeda antarberita singkat (detik)'),
+            $this->schoolSetting('site.popup.frequency', SettingType::Choice, $site, 'once', choices: self::POPUP_FREQUENCIES, label: 'Seberapa sering jendela pengumuman tampil'),
+            $this->schoolSetting('site.popup.button_label', SettingType::Translated, $site, label: 'Tulisan tombol jendela pengumuman'),
+            $this->schoolSetting('site.popup.starts_at', SettingType::DateTime, $site, label: 'Jendela pengumuman tampil mulai'),
+            $this->schoolSetting('site.popup.ends_at', SettingType::DateTime, $site, label: 'Jendela pengumuman tampil sampai'),
+            $this->schoolSetting('site.footer_text', SettingType::Translated, $site, label: 'Teks di kaki halaman'),
+            $this->schoolSetting('site.requirements.intro', SettingType::Translated, $site, label: 'Pengantar halaman persyaratan'),
+            $this->schoolSetting('site.schedule.intro', SettingType::Translated, $site, label: 'Pengantar halaman jadwal'),
+            $this->schoolSetting('site.menu', SettingType::List, $site, self::SITE_MENU_PAGES, choices: self::SITE_MENU_PAGES, label: 'Halaman di menu situs'),
         ];
     }
 

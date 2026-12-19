@@ -13,12 +13,15 @@ use App\Central\Support\SupportServiceProvider;
 use App\Modules\Analitik\Providers\AnalitikServiceProvider;
 use App\Modules\Berkas\Providers\BerkasServiceProvider;
 use App\Modules\Kartu\Providers\KartuServiceProvider;
+use App\Modules\Panduan\Providers\PanduanServiceProvider;
 use App\Modules\Pendaftaran\Providers\PendaftaranServiceProvider;
 use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
+use App\Modules\Riwayat\Providers\RiwayatServiceProvider;
 use App\Modules\Situs\Providers\SitusServiceProvider;
+use App\Modules\Statistik\Providers\StatistikServiceProvider;
 use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
@@ -62,4 +65,8 @@ return [
     KartuServiceProvider::class,
     TurnstileServiceProvider::class,
     BillingServiceProvider::class, // R9 billing (D-230)
+    // R16 Riwayat, Statistik and Panduan (D-261…D-263).
+    RiwayatServiceProvider::class,
+    StatistikServiceProvider::class,
+    PanduanServiceProvider::class,
 ];

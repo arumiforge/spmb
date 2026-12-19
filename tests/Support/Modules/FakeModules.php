@@ -16,7 +16,6 @@ final class FakeModules
     {
         app()->register(ContohSatuModule::class);
         app()->register(ContohDuaModule::class);
-        app()->register(ContohIntiModule::class);
 
         resolve(ModuleRegistry::class)->boot(resolve(Router::class));
     }

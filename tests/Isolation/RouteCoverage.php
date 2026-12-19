@@ -362,5 +362,17 @@ final class RouteCoverage
         'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         // end R13
+        // R16 Situs admin, Riwayat, Statistik, Analitik admin, Panduan (app/Modules/{Situs/Staff,Riwayat,Statistik,Analitik/Staff,Panduan}).
+        // R16 a1 (Situs admin)
+        // R16 a1 end
+        // R16 a2 (Statistik)
+        // R16 a2 end
+        // R16 a3 (Panduan)
+        // R16 a3 end
+        // R16 b1 (Riwayat)
+        // R16 b1 end
+        // R16 b2 (Analitik admin)
+        // R16 b2 end
+        // end R16
     ];
 }
