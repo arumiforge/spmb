@@ -362,5 +362,9 @@ final class RouteCoverage
         'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         // end R13
+        // R14 a2 (Pengaturan Tes)
+        'GET pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',
+        'PUT pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',
+        // R14 a2 end
     ];
 }
