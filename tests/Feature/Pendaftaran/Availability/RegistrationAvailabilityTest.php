@@ -241,16 +241,20 @@ it('checks the wave the applicant chose', function (): void {
         ->and(availability()->check(wave: $full)->reason)->toBe(ClosedReason::WaveFull);
 });
 
-it('closes when the plan\'s applicants per year are reached, cancelled ones included', function (): void {
+it('closes when the plan\'s applicants per year are reached, without cancelled or deleted ones (D-255)', function (): void {
     $wave = availabilityWave();
     availabilityPlanLimit(2);
     availabilityApplicant($wave);
-
-    expect(availability()->check()->open)->toBeTrue();
-
     availabilityApplicant($wave, ['status' => RegistrationStatus::Cancelled]);
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin])->delete();
 
-    expect(availability()->check()->reason)->toBe(ClosedReason::PlanLimit);
+    expect(availability()->check()->open)->toBeTrue()
+        ->and(availability()->forStaff()->check()->open)->toBeTrue();
+
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
+
+    expect(availability()->check()->reason)->toBe(ClosedReason::PlanLimit)
+        ->and(availability()->forStaff()->check()->reason)->toBe(ClosedReason::PlanLimit);
 });
 
 it('closes when the number pattern has no free value left', function (): void {
