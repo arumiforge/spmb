@@ -96,6 +96,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
+| `igi/inspiring-lamport-rfkfjj` | session R14 | Rewrite R14: Tes I scheduling (D-256…D-260), parallel with R16 | in progress |
 | `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | PR open (#113) |
 | `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | merged (PR #112) |
 | `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
