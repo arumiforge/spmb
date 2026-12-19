@@ -51,6 +51,20 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Faster public pages on phones (Lighthouse mobile 95–99 on every public page, 98 on home): deferred sections,
   Arabic font preload, lighter number formatting, better contrast and larger footer contact links; Playwright specs
   for the public site and a 360 px phone on the `demo` and `umum` presets.
+- Rewrite stage R13 (staff registrations + Berkas, D-250…D-254): Data Pendaftar at `/admin/pendaftar` with
+  this year's registrations, search by number, name or full NISN, filters (year, wave, class, status, document
+  status, possible duplicate), sort, phone cards, a quiet "Mungkin ganda" badge and rows per page from the new
+  setting `staff.list_page_size`.
+- Data Pendaftar export as XLSX or CSV (OpenSpout) from a fixed column list that never holds NIK, KK, guardians,
+  the school's own questions or interview data; every download is audited with the new `exported` event.
+- The staff dashboard shows this year's registration numbers, each linking to the filtered list.
+- Registration detail page `/admin/pendaftar/{id}` with a summary, Data / Berkas / Riwayat tabs and a quiet
+  possible-duplicate note; staff change the data, the class or the wave, and cancel, restore or delete a
+  registration, each with a reason kept in the history and the audit log; the number never changes and wave quotas
+  are checked.
+- Periksa Berkas at `/admin/berkas`: documents waiting for a check first, filters and search, accept, reject or ask
+  for a fix with a reason, note paper documents as received, replace a file, short-lived private previews and a
+  paper receipt PDF with the new setting `staff.receipt_note`.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).

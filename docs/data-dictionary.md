@@ -174,7 +174,7 @@ The central app's audit log (D-184). `AppendOnly::revoke('central_audit_logs')`.
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
 | school_id | uuid | yes | | the school a change concerns; **no foreign key** (rows outlive a school) |
-| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported (`App\Platform\Audit\AuditEvent`) |
+| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, exported (R13, D-252) (`App\Platform\Audit\AuditEvent`) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | key of the changed record (text: bigint, uuid or setting key) |
 | old_values | jsonb | yes | | sensitive values stored as "diubah"; income never |
@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, exported (R13, D-252) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
@@ -892,10 +892,16 @@ The area statuses are kept in step by the services that own each area; `registra
 | registration_id | bigint | no | | → registrations, CASCADE |
 | area | text | no | | class, wave, status, document_status, … |
 | from_value, to_value | text | yes | | codes or ids |
-| reason | text | yes | | required for class and wave changes and exceptions |
+| reason | text | yes | | required for class and wave changes and exceptions; always filled for staff changes (R13, D-251) |
 | changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system |
 
 Index: (registration_id, created_at).
+
+Areas written by staff screens (R13, D-251, D-253): `status` (from/to status codes: registered, verified,
+cancelled); `class` and `wave` (from/to the names, not ids); `deleted` (from = status before deletion, to NULL);
+`data_student`, `data_guardians`, `data_contact`, `data_origin_school`, `data_custom` (to = comma-separated labels of
+the changed fields, never their values; from NULL); `berkas` (from/to `<document code>:<status>`, reason = the
+staff note); `document_status` (from/to the computed document status).
 
 #### `consent_records` (C, append-only) — built (R11), D-116, never deleted
 
@@ -965,7 +971,7 @@ Index: (registration_id, created_at).
 | mime | text | no | | |
 | size_bytes | bigint | no | | |
 | sha256 | varchar(64) | no | | |
-| uploaded_by | bigint | yes | | → users, SET NULL; NULL = applicant |
+| uploaded_by | bigint | yes | | → users, SET NULL; NULL = applicant; a staff id when staff replace a file (R13, D-253) |
 
 #### `upload_drafts` (C) — built (R11, D-241, D-244)
 
