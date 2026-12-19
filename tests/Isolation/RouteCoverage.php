@@ -317,6 +317,16 @@ final class RouteCoverage
         'POST cek-status/tautan-baru' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
         // R12 status page (a2)
         // R12 kartu (a3)
+        'GET cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET en/cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET ar/cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET en/kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET ar/kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET pendaftar/{registration}/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'POST pendaftar/{registration}/kartu/baru' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'PUT pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
         // end R12
     ];
 }
