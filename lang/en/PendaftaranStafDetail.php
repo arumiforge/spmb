@@ -28,7 +28,9 @@ return [
             'data_contact' => 'Contact changed',
             'data_origin_school' => 'Previous school changed',
             'data_custom' => 'Extra details changed',
+            'document_status' => 'Document completeness',
         ],
+        'document' => 'Document :name',
     ],
     'duplicates' => [
         'match' => [

@@ -28,7 +28,9 @@ return [
             'data_contact' => 'تعديل بيانات التواصل',
             'data_origin_school' => 'تعديل المدرسة السابقة',
             'data_custom' => 'تعديل البيانات الإضافية',
+            'document_status' => 'اكتمال المستندات',
         ],
+        'document' => 'المستند :name',
     ],
     'duplicates' => [
         'match' => [

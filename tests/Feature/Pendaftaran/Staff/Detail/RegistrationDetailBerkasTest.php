@@ -92,13 +92,25 @@ it('sends no action links for a cancelled registration', function (): void {
                 )));
 });
 
-it('returns to the registration page after a document action', function (): void {
-    $paper = StaffBerkasFixtures::paperType(['code' => 'akta_kertas']);
+it('returns to the registration page after a document action and lists it in the history', function (): void {
+    $paper = StaffBerkasFixtures::paperType(['code' => 'akta_kertas', 'name' => 'Akta kertas']);
     $registration = StaffBerkasFixtures::registration();
     $page = "http://a.test/admin/pendaftar/{$registration->id}?tab=berkas";
+    $staff = StaffAccounts::make(SchoolRole::Panitia);
 
-    $this->actingAs(StaffAccounts::make(SchoolRole::Panitia), 'web')
+    $this->actingAs($staff, 'web')
         ->from($page)
         ->post("http://a.test/admin/berkas/{$registration->id}/jenis/{$paper->id}/terima", ['receipt_note' => 'Asli'])
         ->assertRedirect($page);
+    school('a');
+
+    $this->actingAs($staff, 'web')->get($page)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('history', fn ($history): bool => collect($history)->contains(
+                fn ($row): bool => $row['area'] === 'berkas' && $row['title'] === 'Berkas Akta kertas'
+                    && $row['from'] === 'Belum ada' && $row['to'] === 'Diterima' && $row['by'] === $staff->name,
+            ) && collect($history)->contains(fn ($row): bool => $row['area'] === 'document_status'
+                && $row['title'] === 'Kelengkapan berkas' && is_string($row['to']) && $row['to'] !== 'document_status'))
+            ->where('documents.documents', fn ($documents): bool => detailDocument(collect($documents)->all(), 'akta_kertas')['status'] === 'diterima'));
 });

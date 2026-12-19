@@ -28,7 +28,9 @@ return [
             'data_contact' => 'Kontak diubah',
             'data_origin_school' => 'Sekolah asal diubah',
             'data_custom' => 'Data tambahan diubah',
+            'document_status' => 'Kelengkapan berkas',
         ],
+        'document' => 'Berkas :name',
     ],
     'duplicates' => [
         'match' => [

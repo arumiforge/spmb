@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pendaftaran\Staff\Detail;
 
 use App\Models\User;
+use App\Modules\Berkas\Staff\BerkasCopy;
 use App\Modules\Pendaftaran\Availability\RegistrationAvailability;
 use App\Modules\Pendaftaran\Duplicates\DuplicateMatch;
 use App\Modules\Pendaftaran\Enums\RegistrationChannel;
@@ -18,6 +19,7 @@ use App\Modules\Pengaturan\Enums\FieldMode;
 use App\Modules\Pengaturan\Enums\FieldType;
 use App\Modules\Pengaturan\Enums\QuotaMode;
 use App\Modules\Pengaturan\Models\ClassType;
+use App\Modules\Pengaturan\Models\DocumentType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Pengaturan\Support\SchoolTime;
 use Carbon\CarbonImmutable;
@@ -286,11 +288,14 @@ final readonly class RegistrationPresenter
         $rows = RegistrationHistory::query()->where('registration_id', $registration->id)->orderByDesc('id')->get();
         $userIds = $rows->pluck('changed_by')->filter()->unique()->values()->all();
         $users = User::query()->whereIn('id', $userIds)->pluck('name', 'id');
+        $documentNames = $this->documentNames($rows->where('area', 'berkas')->pluck('to_value')->all());
 
         return array_values($rows->map(fn (RegistrationHistory $row): array => [
             'id' => $row->id,
             'area' => $row->area,
-            'title' => $this->areaLabel($row->area),
+            'title' => $row->area === 'berkas'
+                ? $this->line('history.document', ['name' => $documentNames[$this->documentCode($row->to_value)] ?? $this->documentCode($row->to_value)])
+                : $this->areaLabel($row->area),
             'from' => $this->historyValue($row->area, $row->from_value),
             'to' => $this->historyValue($row->area, $row->to_value),
             'reason' => $row->reason,
@@ -327,7 +332,41 @@ final readonly class RegistrationPresenter
             return RegistrationStatus::tryFrom($value)?->label() ?? $value;
         }
 
+        // Berkas rows (StaffDocumentActions) keep `<type code>:<document status>`; the title names the document.
+        if ($area === 'berkas') {
+            return BerkasCopy::get('status.'.(explode(':', $value, 2)[1] ?? $value));
+        }
+
+        if ($area === 'document_status') {
+            return BerkasCopy::get('progress.'.$value);
+        }
+
         return $value;
+    }
+
+    private function documentCode(?string $value): string
+    {
+        return explode(':', (string) $value, 2)[0];
+    }
+
+    /**
+     * Names of the document types in Berkas history rows, by code (removed types included).
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return array<string, string>
+     */
+    private function documentNames(array $values): array
+    {
+        $codes = array_values(array_unique(array_map(fn (mixed $value): string => $this->documentCode(is_string($value) ? $value : null), $values)));
+
+        if ($codes === []) {
+            return [];
+        }
+
+        /** @var array<string, string> $names */
+        $names = DocumentType::query()->withTrashed()->whereIn('code', $codes)->pluck('name', 'code')->all();
+
+        return $names;
     }
 
     /**
