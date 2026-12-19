@@ -400,6 +400,7 @@ export function FormSteps({ initialForm, initialDraft, classes, turnstile, local
                                         )}
                                         stepFields={stepFields(step)}
                                         classes={classes}
+                                        blockFullClasses
                                         error={firstError(stepErrors, field.key)}
                                         onChange={(patch) => change(step.key, patch)}
                                     />

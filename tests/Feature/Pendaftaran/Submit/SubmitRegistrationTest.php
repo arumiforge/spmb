@@ -21,6 +21,7 @@ use App\Modules\Pendaftaran\Submit\SubmitRefused;
 use App\Modules\Pendaftaran\Submit\SubmitRegistration;
 use App\Modules\Pendaftaran\Submit\SubmittedRegistration;
 use App\Modules\Pengaturan\Models\ClassStatement;
+use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Audit\Models\AuditLog;
@@ -28,6 +29,7 @@ use App\Platform\Settings\Contracts\PlatformSettings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Applicants;
 use Tests\Support\SignInSession;
 use Tests\Support\StaffAccounts;
 
@@ -220,6 +222,36 @@ it('refuses when the wave closed or is full, using no number', function (): void
     school('a');
     expect(Registration::query()->count())->toBe(0)
         ->and(RegistrationDraft::query()->count())->toBe(1);
+});
+
+it('refuses a class whose quota was reached meanwhile, but lets staff go over it with a warning (D-255)', function (): void {
+    $class = kirimSchool();
+    $draft = kirimDraft($class);
+    school('a')->execute(static function () use ($class): void {
+        $type = ClassType::query()->findOrFail($class);
+        $type->update(['quota' => 1]);
+        Applicants::registration(['nik' => null, 'nisn' => null], [], RegistrationWave::query()->ordered()->firstOrFail(), $type);
+    });
+    $name = school('a')->execute(static fn (): string => (string) ClassType::query()->findOrFail($class)->name);
+    School::forgetCurrent();
+
+    kirim()->assertUnprocessable()
+        ->assertJsonPath('errors.form.0', trans('PendaftaranKirim.errors.classFull', ['class' => $name]));
+
+    expect(school('a')->execute(static fn (): int => Registration::query()->count()))->toBe(1);
+
+    $sent = school('a')->execute(static function () use ($draft): SubmittedRegistration {
+        $staff = StaffAccounts::make(SchoolRole::Panitia);
+
+        return resolve(SubmitRegistration::class)->submitForStaff(
+            $draft->fresh() ?? $draft,
+            new SubmitInput(statements: ['data_benar'], ip: '127.0.0.1'),
+            AuditActor::user($staff->id, $staff->name),
+        );
+    });
+
+    expect($sent->classOverQuota)->toBeTrue()
+        ->and(school('a')->execute(static fn (): int => Registration::query()->count()))->toBe(2);
 });
 
 it('asks for the robot check when it is on', function (): void {

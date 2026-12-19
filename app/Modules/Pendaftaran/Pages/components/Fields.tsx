@@ -20,6 +20,8 @@ export interface FieldInputProps {
     /** The other public fields of the step (region parents and children). */
     stepFields: FormFieldProps[];
     classes: ClassOption[];
+    /** Public form: a class whose quota is reached cannot be chosen (D-255). Staff may still choose it. */
+    blockFullClasses?: boolean;
     error?: string;
     onChange: (patch: StepAnswers) => void;
 }
@@ -96,6 +98,18 @@ interface Option {
     value: string;
     label: string;
     help?: string | null;
+    /** A short tag after the label, such as "Penuh". */
+    badge?: string | null;
+    disabled?: boolean;
+}
+
+/** The "Penuh" tag of a class whose quota is reached (D-255). */
+export function FullBadge({ children }: { children: ReactNode }) {
+    return (
+        <span className="rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+            {children}
+        </span>
+    );
 }
 
 function RadioChoices({
@@ -134,16 +148,21 @@ function RadioChoices({
                         className={cn(
                             'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5',
                             !cards && 'items-center',
+                            option.disabled && 'cursor-not-allowed opacity-60',
                         )}
                     >
                         <RadioGroupItem
                             id={itemId}
                             value={option.value}
+                            disabled={option.disabled}
                             className="mt-0.5"
                             data-testid={`daftar-field-${fieldKey}-${option.value}`}
                         />
                         <span className="flex flex-col gap-0.5">
-                            <span className="font-medium">{option.label}</span>
+                            <span className="flex flex-wrap items-center gap-2">
+                                <span className="font-medium">{option.label}</span>
+                                {option.badge && <FullBadge>{option.badge}</FullBadge>}
+                            </span>
                             {option.help && <span className="text-muted-foreground">{option.help}</span>}
                         </span>
                     </label>
@@ -154,7 +173,16 @@ function RadioChoices({
 }
 
 /** One field of the form by its type (FieldType). */
-export function FieldInput({ field, answers, value, stepFields, classes, error, onChange }: FieldInputProps) {
+export function FieldInput({
+    field,
+    answers,
+    value,
+    stepFields,
+    classes,
+    blockFullClasses = false,
+    error,
+    onChange,
+}: FieldInputProps) {
     const t = useT();
     const id = `daftar-${field.key}`;
     const common = {
@@ -240,6 +268,8 @@ export function FieldInput({ field, answers, value, stepFields, classes, error, 
                             value: String(option.id),
                             label: option.name,
                             help: option.description,
+                            badge: option.full ? t('Pendaftaran.page.choose.full') : null,
+                            disabled: blockFullClasses && option.full === true,
                         }))}
                         value={text(value)}
                         error={error}

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { mulai } from '@/routes/pendaftaran/draf';
 
 import { requestJson, type InvalidBody } from './api';
+import { FullBadge } from './Fields';
 import { localDateTime } from './format';
 import type { Availability, ClassChoiceProps, DraftState, FormProps, Wave } from './types';
 
@@ -31,7 +32,10 @@ function waveTone(wave: Wave): string {
 /** First screen: the class, the method question, the open wave and the steps ahead; or why it is closed (D-240). */
 export function ClassChoiceScreen({ choice, availability, locale, onStarted }: ClassChoiceScreenProps) {
     const t = useT();
-    const [classId, setClassId] = useState<string>(choice.classes.length === 1 ? String(choice.classes[0]?.id) : '');
+    const choosable = choice.classes.filter((option) => !option.full);
+    const [classId, setClassId] = useState<string>(
+        choice.classes.length === 1 && choosable.length === 1 ? String(choosable[0]?.id) : '',
+    );
     const [method, setMethod] = useState<string>(choice.method_question ? '' : 'mandiri');
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [closed, setClosed] = useState<Availability | null>(availability.open ? null : availability);
@@ -131,16 +135,23 @@ export function ClassChoiceScreen({ choice, availability, locale, onStarted }: C
                             <label
                                 key={option.id}
                                 htmlFor={`daftar-class-${option.id}`}
-                                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-4 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                                className={cn(
+                                    'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-4 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5',
+                                    option.full && 'cursor-not-allowed opacity-60',
+                                )}
                             >
                                 <RadioGroupItem
                                     id={`daftar-class-${option.id}`}
                                     value={String(option.id)}
+                                    disabled={option.full === true}
                                     className="mt-1"
                                     data-testid={`daftar-class-${option.code}`}
                                 />
                                 <span className="flex flex-col gap-1">
-                                    <span className="font-medium">{option.name}</span>
+                                    <span className="flex flex-wrap items-center gap-2">
+                                        <span className="font-medium">{option.name}</span>
+                                        {option.full && <FullBadge>{t('Pendaftaran.page.choose.full')}</FullBadge>}
+                                    </span>
                                     {option.description && (
                                         <span className="text-sm text-muted-foreground">{option.description}</span>
                                     )}
@@ -220,7 +231,7 @@ export function ClassChoiceScreen({ choice, availability, locale, onStarted }: C
                 type="button"
                 size="lg"
                 className="h-12 w-full sm:w-auto"
-                disabled={busy || choice.classes.length === 0}
+                disabled={busy || choosable.length === 0}
                 onClick={() => void start()}
                 data-testid="daftar-start"
             >

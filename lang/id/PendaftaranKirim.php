@@ -23,6 +23,7 @@ return [
         'document' => 'Unggah :name dulu.',
         'confirm' => 'Centang pernyataan bahwa data yang Anda isi sudah benar.',
         'wave' => 'Gelombang pendaftaran sudah berganti. Silakan mulai lagi dari halaman pendaftaran.',
+        'classFull' => 'Maaf, kelas :class sudah penuh. Silakan pilih kelas lain.',
     ],
     'page' => [
         'heading' => 'Pendaftaran berhasil dikirim',

@@ -26,6 +26,7 @@ use App\Modules\Pendaftaran\Models\RegistrationHistory;
 use App\Modules\Pendaftaran\Models\Student;
 use App\Modules\Pendaftaran\Numbering\RegistrationNumbersExhausted;
 use App\Modules\Pendaftaran\Numbering\RegistrationNumberStrategy;
+use App\Modules\Pendaftaran\Quota\ClassQuota;
 use App\Modules\Pengaturan\Enums\DocumentKind;
 use App\Modules\Pengaturan\Enums\SectionKind;
 use App\Modules\Pengaturan\Models\AcademicYear;
@@ -47,14 +48,16 @@ use Illuminate\Support\Facades\DB;
  * required uploads, the statements), then one tenant transaction that locks the wave, creates the student, the
  * parents/guardian and the registration with its number, flags a possible duplicate (never blocks, never reveals,
  * D-045), stores the consent records and the first history entry, moves the uploads and deletes the draft. When any
- * of it fails the transaction rolls back, so no registration number is used (D-242).
+ * of it fails the transaction rolls back, so no registration number is used (D-242). The chosen class is locked and
+ * refused when its quota is reached (ClassQuota, D-255).
  *
  * The caller forgets the draft in the session after this returns. Audited as a guest (the applicant has no account,
  * D-008). Stateless: built per request (its DraftSession dependency belongs to the request).
  *
  * submitForStaff() sends a draft staff filled in the backup form (R13, D-254): no robot check, required uploads may
  * follow (staff add them in the Berkas queue), the staff rules of RegistrationAvailability::forStaff(), channel
- * `admin`, audited as the staff member, who is also named on the first history row. Everything else is the same.
+ * `admin`, audited as the staff member, who is also named on the first history row. A full class is not refused for
+ * staff: the result says so (`classOverQuota`) for a warning (D-255). Everything else is the same.
  */
 final readonly class SubmitRegistration
 {
@@ -80,6 +83,7 @@ final readonly class SubmitRegistration
         private TurnstileRequirement $turnstile,
         private TurnstileVerifier $verifier,
         private AuditActorResolver $actors,
+        private ClassQuota $classQuota,
     ) {}
 
     /**
@@ -288,6 +292,12 @@ final readonly class SubmitRegistration
             throw SubmitRefused::with(SubmitRefused::FORM, trans('PendaftaranAturan.closed.no_open_wave'));
         }
 
+        $classFull = $this->classQuota->lockAndCheck($class, $year);
+
+        if ($classFull && ! $staff instanceof AuditActor) {
+            $this->refuseFullClass($form, $draft, $class);
+        }
+
         $duplicate = $this->duplicates->find([
             'nik' => $this->text($answers['nik'] ?? null),
             'nisn' => $this->text($answers['nisn'] ?? null),
@@ -339,7 +349,26 @@ final readonly class SubmitRegistration
         $token = $this->tokens->issue($registration);
         $locked->delete();
 
-        return new SubmittedRegistration($registration, $token, $duplicate->isPossibleDuplicate());
+        return new SubmittedRegistration($registration, $token, $duplicate->isPossibleDuplicate(), $classFull);
+    }
+
+    /**
+     * The chosen class reached its quota (D-255): refused on the class field when the form asks it in a step, and
+     * with the general message.
+     */
+    private function refuseFullClass(ApplicantForm $form, RegistrationDraft $draft, ClassType $class): never
+    {
+        $message = trans('PendaftaranKirim.errors.classFull', [
+            'class' => ApplicantForm::translated($draft->locale, $class->name, $class->name_en, $class->name_ar),
+        ]);
+        $step = $this->stepOf($form, 'class_type_id');
+        $errors = [SubmitRefused::FORM => [$message]];
+
+        if ($step !== null) {
+            $errors['answers.'.$step.'.class_type_id'] = [$message];
+        }
+
+        throw new SubmitRefused($message, $errors);
     }
 
     private function assertOpen(AvailabilityResult $availability, RegistrationWave $wave): void

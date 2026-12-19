@@ -18,6 +18,8 @@ export interface ClassOption {
     code: string;
     name: string;
     description: string | null;
+    /** The class's quota is reached this year (D-255): "Penuh", not chosen on the public form. */
+    full?: boolean;
 }
 
 export interface MethodOption {
