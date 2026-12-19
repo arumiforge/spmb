@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { StatusBadge } from '@/components/spmb';
@@ -10,6 +10,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { useT } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
+import { DocumentsPanel } from '@modules/Berkas/Pages/Staf/components/DocumentsPanel';
+
 import { DataView } from './detail/DataView';
 import { DocumentsEmpty } from './detail/DocumentsEmpty';
 import { DuplicateNote } from './detail/DuplicateNote';
@@ -19,6 +21,37 @@ import { PlacementDialog } from './detail/PlacementDialog';
 import { ReasonDialog } from './detail/ReasonDialog';
 import type { DetailProps, RegistrationSummary } from './detail/types';
 
+const TABS = { data: 'data', documents: 'berkas', history: 'riwayat' } as const;
+
+type Tab = keyof typeof TABS;
+
+function isTab(value: string): value is Tab {
+    return Object.hasOwn(TABS, value);
+}
+
+/** The open tab from `?tab=` (Indonesian words in the address: data, berkas, riwayat). */
+function tabFromUrl(url: string): Tab {
+    const query = new URLSearchParams(url.split('?')[1]?.split('#')[0] ?? '');
+    const found = (Object.keys(TABS) as Tab[]).find((key) => TABS[key] === query.get('tab'));
+
+    return found ?? 'data';
+}
+
+function urlWithTab(url: string, tab: Tab): string {
+    const [path, rest = ''] = url.split('?');
+    const query = new URLSearchParams(rest.split('#')[0]);
+
+    if (tab === 'data') {
+        query.delete('tab');
+    } else {
+        query.set('tab', TABS[tab]);
+    }
+
+    const search = query.toString();
+
+    return search === '' ? path : `${path}?${search}`;
+}
+
 /**
  * Staff view of one registration (D-251): a summary, then "Data" (read-only, labelled by the form), "Berkas" and
  * "Riwayat". Staff who may edit change the data, the class or the wave, cancel, restore or delete, always with a
@@ -26,10 +59,18 @@ import type { DetailProps, RegistrationSummary } from './detail/types';
  */
 export default function Detail() {
     const props = usePage<SharedProps & DetailProps>().props;
-    const { registration, sections, form, values, placement, history, duplicates, abilities, actions } = props;
+    const { registration, sections, form, values, placement, history, duplicates, abilities, actions, documents } =
+        props;
     const t = useT();
+    const page = usePage();
     const [editing, setEditing] = useState(false);
-    const [tab, setTab] = useState('data');
+    const [tab, setTabState] = useState<Tab>(() => tabFromUrl(page.url));
+    const setTab = (next: string) => {
+        const value = isTab(next) ? next : 'data';
+        setTabState(value);
+        // Keeps the tab in the address, so a Berkas action (POST, then back) and a reload return to the same tab.
+        router.replace({ url: urlWithTab(page.url, value), preserveState: true, preserveScroll: true });
+    };
     const name = props.title;
     const editable = abilities.edit && !registration.cancelled;
 
@@ -148,8 +189,7 @@ export default function Detail() {
                     )}
                 </TabsContent>
                 <TabsContent value="documents">
-                    {/* The Berkas panel renders `props.documents` here once the Berkas module sends it. */}
-                    <DocumentsEmpty />
+                    {documents ? <DocumentsPanel {...documents} /> : <DocumentsEmpty />}
                 </TabsContent>
                 <TabsContent value="history">
                     <HistoryList rows={history} />

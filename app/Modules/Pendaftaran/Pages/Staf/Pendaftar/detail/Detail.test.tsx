@@ -97,11 +97,43 @@ function props(overrides: Partial<DetailProps> = {}): DetailProps {
             restore: '/admin/pendaftar/7/pulihkan',
             destroy: '/admin/pendaftar/7',
         },
+        documents: null,
         ...overrides,
     };
 }
 
-function render(overrides: Partial<DetailProps> = {}) {
+function documents(): NonNullable<DetailProps['documents']> {
+    return {
+        registrationId: 7,
+        cancelled: false,
+        documents: [
+            {
+                typeId: 2,
+                code: 'akta',
+                name: 'Akta kelahiran',
+                kind: 'paper',
+                required: true,
+                mayFollow: false,
+                due: 'registration',
+                status: 'belum',
+                acceptedEarlier: false,
+                file: null,
+                verifiedAt: null,
+                verifiedBy: null,
+                note: null,
+                receivedAt: null,
+                receivedBy: null,
+                receiptNote: null,
+                accept: { extensions: [], maxSizeKb: 2048 },
+                urls: { verify: null, receive: '/admin/berkas/7/jenis/2/terima', replace: null },
+            },
+        ],
+        permissions: { verify: true, view: true },
+        receiptUrl: null,
+    };
+}
+
+function render(overrides: Partial<DetailProps> = {}, url = '/admin/pendaftar/7') {
     return renderPage(
         'Pendaftaran/Staf/Pendaftar/Detail',
         Detail,
@@ -110,7 +142,7 @@ function render(overrides: Partial<DetailProps> = {}) {
             breadcrumbs: [{ label: 'Data Pendaftar', url: '/admin/pendaftar' }, { label: 'Budi Santoso' }],
             ...props(overrides),
         },
-        '/admin/pendaftar/7',
+        url,
     );
 }
 
@@ -147,6 +179,30 @@ describe('Pendaftaran/Staf/Pendaftar/Detail', () => {
         const row = await screen.findByTestId('history-3');
         expect(row).toHaveTextContent('PendaftaranStafDetail.ui.history.change');
         expect(screen.getByText('Kelas')).toBeInTheDocument();
+    });
+
+    it('shows the documents panel in the Berkas tab and keeps the tab in the address', async () => {
+        const replace = vi.spyOn(router, 'replace').mockImplementation(() => undefined);
+        const user = userEvent.setup();
+        const { container } = await render({ documents: documents() });
+
+        await user.click(screen.getByRole('tab', { name: 'PendaftaranStafDetail.ui.tabs.documents' }));
+        await waitFor(() => expect(container.querySelector('li[data-document="akta"]')).not.toBeNull());
+        expect(screen.queryByText('PendaftaranStafDetail.ui.documents.emptyTitle')).not.toBeInTheDocument();
+        expect(replace).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/admin/pendaftar/7?tab=berkas' }));
+
+        await user.click(screen.getByRole('tab', { name: 'PendaftaranStafDetail.ui.tabs.data' }));
+        expect(replace).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/admin/pendaftar/7' }));
+    });
+
+    it('opens the tab named in the address', async () => {
+        const { container } = await render({ documents: documents() }, '/admin/pendaftar/7?tab=berkas');
+
+        expect(screen.getByRole('tab', { name: 'PendaftaranStafDetail.ui.tabs.documents' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        expect(container.querySelector('li[data-document="akta"]')).not.toBeNull();
     });
 
     it('shows a quiet note with links when the registration may be a duplicate', async () => {
