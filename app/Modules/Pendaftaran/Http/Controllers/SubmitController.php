@@ -37,8 +37,7 @@ final class SubmitController
         Session $session,
         SubmitRegistration $submit,
         ApplicantSession $access,
-    ): JsonResponse|RedirectResponse
-    {
+    ): JsonResponse|RedirectResponse {
         $draft = $drafts->current();
         $locale = $draft instanceof RegistrationDraft && Locales::isKnown($draft->locale) ? $draft->locale : $this->locale($request);
         $previous = App::getLocale();

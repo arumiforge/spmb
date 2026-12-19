@@ -81,10 +81,14 @@ describe('Pendaftaran/CekStatus/Masuk', () => {
     });
 
     it('reads right to left in Arabic with the translations sent by the server', async () => {
-        await show('ar', {}, {
-            ...publicTranslations,
-            PendaftaranStatus: { page: { heading: 'التحقق من حالة التسجيل', submit: 'تحقق' } },
-        });
+        await show(
+            'ar',
+            {},
+            {
+                ...publicTranslations,
+                PendaftaranStatus: { page: { heading: 'التحقق من حالة التسجيل', submit: 'تحقق' } },
+            },
+        );
 
         expect(document.documentElement).toHaveAttribute('dir', 'rtl');
         expect(document.documentElement).toHaveAttribute('lang', 'ar');

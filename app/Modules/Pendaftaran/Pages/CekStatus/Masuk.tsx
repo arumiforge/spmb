@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Icon, type IconName } from '@/icons/Icon';
 import PublicLayout from '@/layouts/PublicLayout';
 import { useT } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
 import { TurnstileWidget } from '../components/TurnstileWidget';
@@ -60,7 +59,7 @@ export default function Masuk() {
     const form = useForm({ number: old.number, birth_date: '', locale, turnstile: '' });
     const [missing, setMissing] = useState<Partial<Record<Field, string>>>({});
     const [resetKey, setResetKey] = useState(0);
-    const formError = form.errors.form ?? errors.form;
+    const formError = (form.errors as Partial<Record<string, string>>).form ?? errors.form;
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -183,12 +182,7 @@ export default function Masuk() {
                                 onToken={(token) => form.setData('turnstile', token)}
                             />
 
-                            <Button
-                                type="submit"
-                                size="lg"
-                                disabled={form.processing}
-                                data-testid="cek-status-submit"
-                            >
+                            <Button type="submit" size="lg" disabled={form.processing} data-testid="cek-status-submit">
                                 <Icon name="search" />
                                 {form.processing ? text('checking') : text('submit')}
                             </Button>
@@ -224,7 +218,7 @@ function Note({ icon, testId, children }: { icon: IconName; testId: string; chil
     return (
         <div
             role="status"
-            className={cn('flex items-start gap-3 rounded-lg border bg-muted/40 p-4 text-sm')}
+            className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4 text-sm"
             data-testid={testId}
         >
             <Icon name={icon} className="mt-0.5 size-5 shrink-0 text-primary" />

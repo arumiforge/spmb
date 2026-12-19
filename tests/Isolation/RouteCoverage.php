@@ -306,6 +306,15 @@ final class RouteCoverage
         // end R11
         // R12 Kartu and applicant access (app/Modules/Kartu, app/Modules/Pendaftaran/Applicant).
         // R12 applicant access (a1)
+        'GET cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET en/cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET ar/cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/masuk' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET en/tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET ar/tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/keluar' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/tautan-baru' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
         // R12 status page (a2)
         // R12 kartu (a3)
         // end R12
