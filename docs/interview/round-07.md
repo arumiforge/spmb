@@ -15,6 +15,16 @@ points stay with the stages. Asked in Indonesian (D-200); recorded here in Engli
 | R7-6 | Staff who may not edit registrations see NIK, NISN and KK masked to the last four digits | a) keep masking · b) show in full to every staff member who can open the registration | R13, privacy |
 | R7-7 | The backup form has no upload step; staff upload documents afterwards on the Berkas tab of the registration | a) keep (one place for files) · b) add an optional upload step to the backup form | R13 |
 
-## Answers
+## Answers (owner, 2026-12-19)
 
-Waiting for the owner.
+The owner answered 1a, 2b, 3a, 4a, 5b, 6b, 7b; all recorded as D-255 and built in R13.
+
+| # | Answer | Decision |
+| --- | --- | --- |
+| R7-1 | A staff move may fill a wave past its quota, with a warning | D-255 |
+| R7-2 | An optional quota per class ("Penuh", closes the class online) | D-255 |
+| R7-3 | The plan limit keeps counting staff registrations | D-255 |
+| R7-4 | Cancelled registrations do not count toward the plan limit | D-255 |
+| R7-5 | Corrections and uploads stay open in read-only | D-255 |
+| R7-6 | NIK, NISN and KK shown in full to every staff member who can open the registration | D-255 |
+| R7-7 | An optional upload step in the backup form | D-255 |

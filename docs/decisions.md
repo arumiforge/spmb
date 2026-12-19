@@ -2130,7 +2130,8 @@ Decision:
   only, no names.
 
 ## D-251 — Staff changes with reasons, frozen numbers and wave quotas (2026-12-19)
-Status: accepted (stage R13). Applies D-126, D-161, D-243; decides how staff correct a registration.
+Status: accepted (stage R13), changed by D-255 (masking removed, full waves pass with a warning). Applies D-126,
+D-161, D-243; decides how staff correct a registration.
 Decision:
 - The registration detail page (`/admin/pendaftar/{id}`, `pendaftar.view`) has Data, Berkas and Riwayat tabs and a
   quiet possible-duplicate note with links. Staff without `pendaftar.edit` see NIK, NISN, KK and the parents' NIK
@@ -2200,4 +2201,24 @@ Decision:
   (`plan.applicants_per_year`) and the number sequence still apply; when one fails the page names the reason and the
   next opening.
 - Moving a registration into another wave (D-251) still checks that wave's quota: the owner may say otherwise.
-- Classes have no quota (D-243 open point): no interview answer asked for one, so quotas stay per wave.
+  (Changed by D-255: a move may pass with a warning.)
+- Classes have no quota (D-243 open point): no interview answer asked for one, so quotas stay per wave. (Changed by
+  D-255: an optional quota per class.)
+
+## D-255 — Owner answers on quotas, plan limit, read-only and staff views (2026-12-19)
+Status: accepted (owner, interview round 7, `docs/interview/round-07.md`). Changes D-251, D-254; decides D-243.
+Decision:
+- R7-1: staff may move or bring back a registration into a wave that is full; the change goes through and the page
+  warns that the wave is now over its quota (D-047: staff can always register at school).
+- R7-2: each class may have an optional quota (`class_types.quota`, empty = no limit) for the current academic year,
+  counting registrations that are not cancelled or deleted. A full class shows "Penuh" on the public form, cannot be
+  chosen online and refuses a sent registration (row lock, like the wave quota). Staff (backup form, class moves,
+  restore) pass it with the same warning as for waves.
+- R7-3: the plan's yearly applicant limit (`plan.applicants_per_year`) keeps blocking every registration, staff ones
+  included.
+- R7-4: cancelled (and deleted) registrations do not count toward the plan's yearly limit, as for wave quotas.
+- R7-5: in read_only (D-232) applicants keep correcting data and uploading files on Cek Status (R12 behaviour stays).
+- R7-6: every staff member who may open a registration sees NIK, NISN and KK in full (the masking for staff without
+  `pendaftar.edit` from D-251 is removed). Income and other D-126 data still never appear.
+- R7-7: the backup form gets an optional upload step: staff may attach the files they hold; documents not uploaded
+  stay missing and can be added later on the Berkas tab.

@@ -5,7 +5,7 @@ are done: R12 merged (PR #112, `igi/kind-franklin-jpplut`), R13 on PR #113 (`igi
 holds `main` with #112). Next: **R14 ∥ R16** as two
 parallel coordinator sessions, prompts below, once #113 is merged into `main`. S1 (server pre-flight) and
 the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-Free D-numbers: R14 D-255…D-259, R16 D-260…D-264; the next free number is D-265.
+Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; the next free number is D-266.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
@@ -15,7 +15,7 @@ the permission registry (both may add entries, each in its own block; R14 merges
 lines), generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents
 under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short
 Indonesian (D-200). The last of R14/R16 to finish writes the next prompts here (plan §13: R15 onwards, R15 may run
-parallel with R16 if R16 is still open) with D-numbers from D-265, and removes both prompts.
+parallel with R16 if R16 is still open) with D-numbers from D-266, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -23,7 +23,7 @@ Stage: rewrite R14 — Tes I: scheduling (docs/rewrite-plan.md §13 row R14; D-0
 R13 results below; the scheduling part of the previous `tes.e2e` on the `react` branch).
 Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R16. You own D-255…D-259, tenant migrations 2027_01_14_HHMMSS (each sub-agent its own hour), and:
+PARALLEL RUN with R16. You own D-256…D-260, tenant migrations 2027_01_14_HHMMSS (each sub-agent its own hour), and:
 app/Modules/Tes/** (new optional module `tes`, scheduling only; leave attendance and scores to R15), its routes
 under the admin prefix, permission registry entries for these screens, lang/<locale>/Tes*.php, tests and
 tests/Browser/specs/tes*.spec.ts. Read, do not rewrite, R11/R13 code (registrations, staff detail page); a needed
@@ -49,7 +49,7 @@ R16; D-009/D-053/D-106, D-097, D-103/D-104, D-111, D-149, D-152, D-163, D-205, D
 below; the previous `situs-admin`, `referensi-riwayat` and `statistik-panduan` e2e on the `react` branch).
 Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R14. You own D-260…D-264, tenant migrations 2027_01_16_HHMMSS (each sub-agent its own hour), and:
+PARALLEL RUN with R14. You own D-261…D-265, tenant migrations 2027_01_16_HHMMSS (each sub-agent its own hour), and:
 app/Modules/Situs/Staff/** (admin side of the public site), app/Modules/{Riwayat,Statistik,Panduan}/**,
 app/Modules/Analitik/Staff/**, their routes under the admin prefix, permission registry entries for these screens,
 lang/<locale>/{SitusAdmin,Riwayat,Statistik,AnalitikAdmin,Panduan}*.php, tests and
