@@ -244,6 +244,9 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `documents.types` (table) | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
 | `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin (`sistem.pengaturan`) | D-036, D-043 |
 | `card.available_when` | immediately | `pengaturan.pendaftaran` | D-035 |
+| `card.note` (one line printed under the card's details) | empty | `pengaturan.pendaftaran` | D-035, D-248 |
+| `status_page.corrections_enabled` (applicants correct contact and address on Cek Status) | true | `pengaturan.pendaftaran` | D-148, D-246 |
+| `status_page.uploads_enabled` (applicants upload missing documents on Cek Status) | true | `pengaturan.pendaftaran` | D-148, D-246 |
 | `tes.eligible_statuses`, `tes.require_complete_documents`, `tes.schedule_visible`, `tes.instructions` | registered+verified, false, true, empty | `tes.atur` | D-060, D-062 |
 | `scores.components` (table) | per academic year (table) | `nilai.atur` | D-123, D-155 |
 | `scores.formula.strategy` | `weighted_average` | `nilai.atur` | D-169 layer 4 |

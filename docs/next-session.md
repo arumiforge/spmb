@@ -1,9 +1,9 @@
 # Next session
 
 R1–R11 are merged or waiting for the owner's merge; **R12 and R13 ran as two parallel coordinator sessions** and both
-are done: R12 on PR #112 (`igi/kind-franklin-jpplut`), R13 on PR #113 (`igi/friendly-brahmagupta-6b535o`). Merge
-**#112 first, then #113** (shared docs: keep both sides; take #113's version of this file). Next: **R14 ∥ R16** as two
-parallel coordinator sessions, prompts below, once #112 and #113 are merged into `main`. S1 (server pre-flight) and
+are done: R12 merged (PR #112, `igi/kind-franklin-jpplut`), R13 on PR #113 (`igi/friendly-brahmagupta-6b535o`, already
+holds `main` with #112). Next: **R14 ∥ R16** as two
+parallel coordinator sessions, prompts below, once #113 is merged into `main`. S1 (server pre-flight) and
 the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
 Free D-numbers: R14 D-255…D-259, R16 D-260…D-264; the next free number is D-265.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
@@ -21,7 +21,7 @@ parallel with R16 if R16 is still open) with D-numbers from D-265, and removes b
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
 Stage: rewrite R14 — Tes I: scheduling (docs/rewrite-plan.md §13 row R14; D-059…D-064, D-121, D-151, D-155; R11 and
 R13 results below; the scheduling part of the previous `tes.e2e` on the `react` branch).
-Base: origin/main (with PRs #112 and #113 merged). Own branch; push after the first commit, open the PR into main
+Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
 PARALLEL RUN with R16. You own D-255…D-259, tenant migrations 2027_01_14_HHMMSS (each sub-agent its own hour), and:
 app/Modules/Tes/** (new optional module `tes`, scheduling only; leave attendance and scores to R15), its routes
@@ -47,7 +47,7 @@ Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You a
 Stage: rewrite R16 — Situs admin, Riwayat, Statistik, Analitik admin, Panduan per role (docs/rewrite-plan.md §13 row
 R16; D-009/D-053/D-106, D-097, D-103/D-104, D-111, D-149, D-152, D-163, D-205, D-235…D-239; R10 and R13 results
 below; the previous `situs-admin`, `referensi-riwayat` and `statistik-panduan` e2e on the `react` branch).
-Base: origin/main (with PRs #112 and #113 merged). Own branch; push after the first commit, open the PR into main
+Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
 right away (ready for review), update it after each wave, never merge it.
 PARALLEL RUN with R14. You own D-260…D-264, tenant migrations 2027_01_16_HHMMSS (each sub-agent its own hour), and:
 app/Modules/Situs/Staff/** (admin side of the public site), app/Modules/{Riwayat,Statistik,Panduan}/**,
@@ -87,7 +87,7 @@ Results of the finished stages (APIs later stages use):
   `document_status`), `RegistrationDocumentsData::for()`, `AuditEvent::Exported`. History areas: `status`, `class`,
   `wave`, `deleted`, `data_*`, `berkas`, `document_status` (data dictionary). Settings `staff.list_page_size`,
   `staff.receipt_note`. Browser fixture `petugas-registration`.
-- Follow-ups after #112 merges: link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
+- Follow-ups now that R12 is merged (R14 or R16 may take them, small separate commits): link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
   `DocumentProgressCalculator::refresh()` after an applicant upload on the status page. Owner open point: wave moves
   (D-251) still check the wave quota although the backup form ignores it (D-047).
 

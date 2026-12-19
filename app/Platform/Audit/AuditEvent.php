@@ -14,6 +14,8 @@ use App\Support\Enums\HasValues;
  * export, D-252), logged once per file with the filters and row count, never personal data.
  * `signed_in` / `signed_out` record a staff member's or Platform Admin's sign-in
  * and sign-out (R5, D-206), with the account as the audited record.
+ * `card_issued` / `card_revoked` / `card_printed` record the registration card (R12, D-035, D-247), with the
+ * registration as the audited record; the token itself is never logged.
  */
 enum AuditEvent: string
 {
@@ -29,4 +31,7 @@ enum AuditEvent: string
     case Exported = 'exported';
     case SignedIn = 'signed_in';
     case SignedOut = 'signed_out';
+    case CardIssued = 'card_issued';
+    case CardRevoked = 'card_revoked';
+    case CardPrinted = 'card_printed';
 }

@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, exported (R13, D-252) |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
@@ -890,7 +890,7 @@ The area statuses are kept in step by the services that own each area; `registra
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | registration_id | bigint | no | | → registrations, CASCADE |
-| area | text | no | | class, wave, status, document_status, … |
+| area | text | no | | class, wave, status, document_status, correction (R12: `to_value` lists the keys the applicant changed), … |
 | from_value, to_value | text | yes | | codes or ids |
 | reason | text | yes | | required for class and wave changes and exceptions; always filled for staff changes (R13, D-251) |
 | changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system; the staff member on the first row of a backup-form registration (R13, D-254) |
@@ -989,18 +989,22 @@ submit.
 | sha256 | varchar(64) | no | | |
 | created_at | timestamptz | no | now() | |
 
-### C.5 Card — planned (R12)
+### C.5 Card — built (R12, D-247)
 
-#### `card_tokens` (C) — planned (R12)
+#### `card_tokens` (C) — built (R12)
+
+At most one active token per registration; staff renewing it revokes the old one. Applicant actor rows have
+`created_by` NULL. The token is hidden on the model and never written to the audit log.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | registration_id | bigint | no | | → registrations, CASCADE; index |
-| token | varchar(64) | no | | unique; 32 random bytes, base64url |
-| created_by | bigint | yes | | → users, SET NULL |
+| token | varchar(64) | no | | unique; 32 random bytes, base64url (43 characters) |
+| created_by | bigint | yes | | → users, SET NULL; NULL when issued for the applicant |
 | revoked_at | timestamptz | yes | | |
-| last_seen_at | timestamptz | yes | | |
+| last_seen_at | timestamptz | yes | | updated when the check page is opened |
+| created_at, updated_at | timestamptz | yes | | |
 
 ### C.6 Tests, scores and results — D-123, D-124
 
