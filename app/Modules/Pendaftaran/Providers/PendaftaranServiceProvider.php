@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Pendaftaran\Providers;
 
+use App\Modules\Pendaftaran\Applicant\Access\ApplicantLimits;
 use App\Modules\Pendaftaran\Console\PruneDraftsCommand;
 use App\Modules\Pendaftaran\Contracts\OpenRegistrationGate;
 use App\Modules\Pendaftaran\Contracts\RegistrationGate;
 use App\Platform\Modules\ModuleServiceProvider;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Console\Scheduling\Schedule;
 use Override;
 
@@ -35,6 +37,8 @@ final class PendaftaranServiceProvider extends ModuleServiceProvider
 
     public function boot(): void
     {
+        $this->callAfterResolving(RateLimiter::class, ApplicantLimits::register(...));
+
         if ($this->app->runningInConsole()) {
             $this->commands([PruneDraftsCommand::class]);
         }
