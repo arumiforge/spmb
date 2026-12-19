@@ -49,8 +49,12 @@ final readonly class ModelAuditor
             return;
         }
 
+        // A central row that belongs to a school (subscription, support grant, …) names that school even when it is
+        // changed from the platform host, where no school is current.
         $school = School::current();
-        $this->logger->central($event, $type, $id, $old, $new, $school instanceof School ? $school->id : null);
+        $ownSchool = $model->getAttribute('school_id');
+        $schoolId = $school instanceof School ? $school->id : (is_string($ownSchool) ? $ownSchool : null);
+        $this->logger->central($event, $type, $id, $old, $new, $schoolId);
     }
 
     /**

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { sharedProps } from '@/components/admin/test-props';
@@ -10,7 +11,7 @@ import type { SchoolDetail, ShowProps } from './types';
 
 // Translations are not loaded here: missing keys show as the key itself, which the tests look for.
 
-function props(school: Partial<SchoolDetail> = {}): ShowProps {
+function props(school: Partial<SchoolDetail> = {}, subscription: ShowProps['subscription'] = null): ShowProps {
     return {
         school: {
             id: '1',
@@ -29,6 +30,7 @@ function props(school: Partial<SchoolDetail> = {}): ShowProps {
         },
         checklist: [],
         run: null,
+        subscription,
         abilities: { suspend: true, activate: false, archive: true },
         breadcrumbs: [],
     };
@@ -96,6 +98,43 @@ describe('Platform/Sekolah/Show', () => {
         expect(screen.getByRole('link', { name: /PlatformSekolah.show.manageDomains/ })).toHaveAttribute(
             'href',
             '/sekolah/contoh/domain',
+        );
+    });
+
+    it('shows the subscription and asks for a reason when the status changes through it', async () => {
+        const subscription: NonNullable<ShowProps['subscription']> = {
+            status: 'active',
+            statusLabel: 'Aktif',
+            endsOn: '2027-06-30',
+            held: false,
+            reasonRequired: true,
+            path: '/langganan/contoh',
+        };
+        const user = userEvent.setup();
+        await renderPage(
+            'Platform/Sekolah/Show',
+            Show,
+            { ...sharedProps(), ...props({}, subscription) },
+            '/sekolah/contoh',
+        );
+
+        expect(screen.getByText('Aktif')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /PlatformSekolah.subscription.open/ })).toHaveAttribute(
+            'href',
+            '/langganan/contoh',
+        );
+
+        await user.click(screen.getByRole('button', { name: /PlatformSekolah.actions.suspend$/ }));
+        expect(await screen.findByLabelText(/PlatformSekolah.actions.reason/)).toBeInTheDocument();
+    });
+
+    it('links to the subscription page even without a subscription', async () => {
+        await renderPage('Platform/Sekolah/Show', Show, { ...sharedProps(), ...props() }, '/sekolah/contoh');
+
+        expect(screen.getByText('PlatformSekolah.subscription.none')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /PlatformSekolah.subscription.open/ })).toHaveAttribute(
+            'href',
+            '/langganan/contoh',
         );
     });
 });

@@ -1737,6 +1737,134 @@ Decision:
   delivers them tidy (`spmb-ai-image`). New SVG visuals go into `resources/img/<area>/` and are referenced from CSS
   or imported from TypeScript, never placed in `public/assets/img/`. WebP paintings stay in `public/assets/img/`.
 
+## D-230 — Billing schema and where the subscription lives (2026-12-19)
+Status: accepted (R9).
+Context: R2 left plans and `PlanLimits` reading `schools.plan_id`; R7 added manual school status actions. R9 adds
+subscriptions, invoices, payments and reminders, and the school's Super Admin needs a page for them.
+Decision:
+- Code in `app/Central/Billing` (models, enums, `SubscriptionChanges`, settings reader, Platform pages, jobs);
+  `Plan` stays in `App\Platform\Plans` and gains `description`, `sort_order` and `retired_at`. All billing tables are
+  central: `subscriptions` (one per school), `subscription_events` (append-only history: status, end date, plan and
+  hold changes with reason and actor), `subscription_invoices`, `subscription_payments`,
+  `subscription_payment_proofs`, `subscription_reminders` and `billing_counters`.
+- `SubscriptionChanges` is the only writer of a subscription. It records an event for every change, audits through
+  `AuditsChanges`, and mirrors the subscription onto `schools.plan_id` and `schools.status` (trial, active, grace and
+  read_only → active; suspended → suspended; archived → archived). A school still in provisioning is left alone.
+- `PlanLimits` keeps its public API and reads the plan from the subscription, falling back to `schools.plan_id`.
+- The period `academic_year` runs twelve months from the end date, like `yearly`; the school's academic year dates
+  are not used for billing.
+- The school side is the core module `langganan` (provider `App\Central\Billing\School\LanggananModule`, registered
+  by `BillingServiceProvider`), permission `sistem.langganan` (Super Admin only), React pages under
+  `resources/js/pages/Langganan`. `app/Modules/Pembayaran` stays free for the school-fee module (R21).
+- Central models audited from a Platform Admin host have no current school; `ModelAuditor` then takes the model's own
+  `school_id`, so every billing audit row names its school.
+- Plans are never deleted. Retiring sets `active = false` and `retired_at`; restoring clears both. `Plan::choosable()`
+  leaves retired plans out of the school wizard, the new-school form and plan changes. The plan form saves every
+  `plan.*` limit key: a blank count means no limit (`null`), and "all" on a list means `null`.
+
+## D-231 — Subscription lifecycle and the open-wave hold (2026-12-19)
+Status: accepted (R9). Builds on D-168 and D-230.
+Context: a lapsed subscription must lose access step by step, but never while the school is taking registrations.
+Decision:
+- `spmb:subscriptions:tick` runs daily at 00:15 on the central scheduler (`onOneServer`, `withoutOverlapping`) and
+  queues one `TickSubscription` job per school on the `maintenance` queue, unique per school per UTC day. The job
+  makes the school current only to read its time zone (`school.timezone`) and its registration waves, and leaves no
+  school current behind.
+- Steps are counted in the school's calendar days from `status_since`: trial or active past `ends_on` → grace
+  (from `ends_on` + 1); grace for `platform.subscription.grace_days` → read_only; read_only for `read_only_days` →
+  suspended; suspended for `archive_after_days` → archived. Each step starts on the day the previous one ran out, so
+  a late tick catches up and records every step with its own day (`details.effective_on`). A second run on the same
+  day changes nothing. `subscriptions.ticked_at` records the last tick and is not audited.
+- Hold (D-168): while `platform.subscription.hold_during_open_wave` is on and a switched-on (`is_active`) wave is
+  open in the school's time zone, trial and active still move to grace, but nothing leaves grace; the hold is
+  recorded once in the history. It ends when the wave closes or the setting is turned off; a grace that already ran
+  out then moves to read_only that day, and the read-only days count from there.
+- Platform Admin actions (extend, suspend, activate, archive, change plan) go through `SubscriptionChanges` with a
+  required reason; R7's school status actions become subscription actions when the school has a subscription.
+- Every manual action needs a reason (at most 500 characters) and uses `BillingClock::today()`. Start needs a plan
+  and the status trial or active, and is refused for a school still provisioning or one that already has a
+  subscription. Extend needs a date after the current end date and makes a lapsed subscription active again; a
+  trial stays a trial, so the trial can be lengthened by hand. A confirmed payment (`extendByPeriod`) also ends a
+  trial: the subscription becomes active from the day of the confirmation, with the payment's reason. Change plan
+  refuses the same plan or a retired one. Suspend, activate and archive follow `SubscriptionChanges::allowsManual`
+  (archive only from suspended). The status buttons on the school page call `SubscriptionChanges::transition` with
+  the reason when the school has a subscription and is not provisioning, and the old `SchoolChanges` otherwise.
+
+## D-232 — What each subscription state allows on a school host (2026-12-19)
+Status: accepted (R9). Builds on D-231.
+Decision:
+- One middleware, `App\Central\Billing\Access\SubscriptionGate`, is appended to the `web` group and acts only on
+  school hosts. `SchoolAccess` answers the same questions for code: `state()`, `mayAcceptRegistrations()` (no
+  subscription, trial, active or grace), `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`,
+  `forget()`. The status is read once per routed request and kept in a request attribute (Octane-safe); console and
+  queue code read it on every call. A school without a subscription counts as paid up, unless `schools.status` was
+  set to suspended or archived by hand, which then gives the state.
+- trial, active: no change. grace: everything works; signed-in staff get the shared prop `subscriptionBanner` (state, end
+  date, message, link to `langganan` only for users with `sistem.langganan`).
+- read_only: GET and HEAD pass; other requests are refused (staff: back with an error message; JSON: 403; public: a
+  403 page), except the route-name patterns in `SubscriptionGate::READ_ONLY_ALLOWED` (sign-in and sign-out,
+  two-step, passkeys, forced set-up, password confirmation and reset, profile security, `dukungan.*`, `langganan*`,
+  `cek-status*`, `errors.store`). Applicant status-check routes must be named `cek-status*` (R12).
+- suspended: the friendly `errors.school-stopped` page with HTTP 503 and no school data (Inertia visits get a
+  full-page redirect), except `SubscriptionGate::SUSPENDED_ALLOWED` (sign-in, forced set-up, `dukungan.*`,
+  `langganan*`, `errors.store`), so the Super Admin can still pay; a valid support session is treated as read_only.
+  Central (Platform Admin) hosts are never gated.
+- archived: the same `errors.school-not-found` 404 as an unknown host.
+- The public registration form (R11) asks R11's `RegistrationGate` (D-240); `BillingServiceProvider` binds it to
+  `SubscriptionRegistrationGate`, which allows exactly when `SchoolAccess::mayAcceptRegistrations()` and leaves the
+  closed-page text to the form's own translated "gate" message.
+
+## D-233 — Subscription payments, proofs, numbers and billing PDFs (2026-12-19)
+Status: accepted (R9). Builds on D-230 and D-231.
+Context: schools pay by bank transfer and send a proof; a Platform Admin checks it. Invoices and receipts need
+numbers and PDFs a school can keep.
+Decision:
+- The school's Super Admin pays from `/langganan` on the school host (route `langganan`, permission
+  `sistem.langganan`): plan, end date, open invoice, payment history and a proof upload (JPG, PNG, WebP or PDF, at
+  most `platform.subscription.proof_max_kb`). One payment per subscription can wait for review at a time (checked in
+  code under a row lock on the subscription). The open invoice is created on demand or when a payment comes in, due
+  after `platform.subscription.invoice_due_days`.
+- A proof is stored on the school's private `school` disk at `billing/proofs/<uuid>.<ext>` with its SHA-256, real MIME
+  type and size. The Platform Admin gets it only from the owning school, after a SHA-256 check, with `nosniff` and
+  `no-store`; `?unduh=1` downloads it.
+- A Platform Admin reviews payments at `/pembayaran` and records manual payments. Confirming runs in one central
+  transaction: the payment is confirmed with `extended_from` and `extended_to`, the invoice is paid, the subscription
+  is extended by one plan period (`SubscriptionChanges::extendByPeriod`) and a receipt is issued; `PaymentConfirmed`
+  fires after commit. Rejecting needs a reason, which the school sees; the reason for confirming is optional and goes
+  into the subscription history. A payment is decided once. `decided_by` holds the audit actor key and
+  `decided_by_name` the name, with no foreign key to platform accounts.
+- Invoice and receipt numbers are `INV-YYYY-NNNNNN` and `KWT-YYYY-NNNNNN` from the central `billing_counters` table
+  (one key per year, `upsert … returning`).
+- The PDFs are rendered with the school's engine for the document type, limited by `plan.pdf_engines` (never the
+  browser engine for archive copies), and archived once at issue in the school's own PDF archive (`PdfArchiver`
+  through `$school->execute`). They are served from the archive after a SHA-256 check. A copy is archived again when
+  the row or file is missing, the checksum fails, or the copy is older than `paid_at` (or `updated_at` for a cancelled
+  invoice). If archiving fails at issue, the row is kept, a warning is logged, and the PDF is made on first download.
+  The PDFs carry only the school name and the payer's name, never a payment reference or an internal note.
+- Routes: `platform.pembayaran.*` (including `platform.pembayaran.tagihan.pdf` and `platform.pembayaran.kuitansi.pdf`)
+  on the central host; `langganan`, `langganan.dokumen.tagihan` and `langganan.dokumen.kuitansi` on school hosts.
+- The staff banner of D-232 is shared as `subscriptionBanner`, so a page prop named `subscription` cannot hide it.
+- Home billing overview (`PlatformDashboard::billing()`, R9 c1) reads only the central `subscriptions` and
+  `subscription_payments` tables with aggregate queries, never a school database. Its "today" and "this month" use
+  the platform zone (`platform.locale.default_timezone`, else `BillingClock::FALLBACK_ZONE`), at most one day from a
+  school's own day; "this month" sums confirmed payments by `decided_at`. Links appear only when their route exists.
+
+## D-234 — Subscription reminders and the trial at provisioning (2026-12-19)
+Status: accepted (R9). Builds on D-231 and D-233.
+Decision:
+- `spmb:subscriptions:remind` runs daily at 07:05 (`onOneServer`, `withoutOverlapping`) and queues one job per due
+  subscription on the `messages` queue. A subscription is due on each day in `platform.subscription.reminder_days`
+  before its end date, counted in the school's calendar days.
+- A listener on `SubscriptionStatusChanged` announces grace, read_only, suspended and archived, and active after a
+  lapse. A trial start and a renewal are not announced. A queued job whose status no longer matches is skipped.
+- At most one reminder per (subscription, day): the row in `subscription_reminders` is written first, then each
+  channel's outcome is filled in. A status change on a day that already had a reminder is not announced again.
+- Recipients: active Super Admins with an email, plus `school.identity.email` and `school.identity.whatsapp`. The email
+  is in plain Indonesian. WhatsApp follows `platform.whatsapp.driver`: `none`, `fake` (tests and demo), or `fonnte`,
+  which is not built yet and counts as `none` with a warning; no real Fonnte call is ever made.
+- The provisioning step `plan` starts a trial from today for `platform.subscription.trial_days` days through
+  `SubscriptionChanges::start`. With 0 days no trial starts and the Platform Admin starts the subscription by hand.
+  A retried run leaves an existing subscription unchanged.
 ## D-235 — Public website (Situs): routes, data and the module switch (2026-12-19)
 Status: accepted. Stage R10. Builds on D-072, D-103…D-105, D-109, D-149.
 Context: the rewrite needs the public pages of a school back, as a switchable module, without breaking the public

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Central\Schools;
 
+use App\Central\Billing\Models\Subscription;
+use App\Central\Billing\Subscriptions\SubscriptionChanges;
 use App\Central\Models\Domain;
 use App\Central\Models\PlatformUser;
 use App\Central\Models\School;
+use App\Central\Schools\Http\SchoolStatusController;
 use App\Central\Schools\Provisioning\Models\ProvisioningRun;
 use App\Central\Schools\Provisioning\Models\ProvisioningStepRecord;
 use App\Central\Schools\Provisioning\ProvisioningSteps;
@@ -109,8 +112,9 @@ final readonly class SchoolPresenter
      */
     public function detail(School $school, PlatformUser $viewer): array
     {
-        $school->loadMissing(['plan', 'domains', 'provisioningRun.steps', 'provisioningRun.starter']);
+        $school->loadMissing(['plan', 'domains', 'provisioningRun.steps', 'provisioningRun.starter', 'subscription']);
         $run = $school->provisioningRun;
+        $subscription = $school->subscription;
 
         return [
             'school' => [
@@ -124,12 +128,33 @@ final readonly class SchoolPresenter
             ],
             'checklist' => $this->checklist($school, $run),
             'run' => $run instanceof ProvisioningRun ? $this->run($run, $viewer) : null,
+            'subscription' => $subscription instanceof Subscription ? [
+                'status' => $subscription->status->value,
+                'statusLabel' => $subscription->status->label(),
+                'endsOn' => $subscription->ends_on->toDateString(),
+                'held' => $subscription->isHeld(),
+                // The status actions then go through the subscription and need a reason (D-230).
+                'reasonRequired' => $school->status !== SchoolStatus::Provisioning,
+                'path' => '/langganan/'.$school->slug,
+            ] : null,
             'abilities' => [
-                'suspend' => SchoolChanges::allows($school, SchoolStatus::Suspended),
-                'activate' => SchoolChanges::allows($school, SchoolStatus::Active),
-                'archive' => SchoolChanges::allows($school, SchoolStatus::Archived),
+                'suspend' => $this->allows($school, $subscription, SchoolStatus::Suspended),
+                'activate' => $this->allows($school, $subscription, SchoolStatus::Active),
+                'archive' => $this->allows($school, $subscription, SchoolStatus::Archived),
             ],
         ];
+    }
+
+    /**
+     * Whether a status action is offered: through the subscription when the school has one (D-230), else R7's rule.
+     */
+    private function allows(School $school, ?Subscription $subscription, SchoolStatus $to): bool
+    {
+        if ($subscription instanceof Subscription && $school->status !== SchoolStatus::Provisioning) {
+            return SubscriptionChanges::allowsManual($subscription, SchoolStatusController::subscriptionStatus($to));
+        }
+
+        return SchoolChanges::allows($school, $to);
     }
 
     /**

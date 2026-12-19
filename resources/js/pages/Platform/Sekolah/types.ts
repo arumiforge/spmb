@@ -74,6 +74,17 @@ export interface SchoolAbilities {
     archive: boolean;
 }
 
+/** The school's subscription in short (R9), with the link to its page under /langganan. */
+export interface SchoolSubscription {
+    status: 'trial' | 'active' | 'grace' | 'read_only' | 'suspended' | 'archived';
+    statusLabel: string;
+    endsOn: string;
+    held: boolean;
+    /** Status actions go through the subscription and need a reason. */
+    reasonRequired: boolean;
+    path: string;
+}
+
 export interface IndexProps {
     schools: TableResult<SchoolRow>;
     statuses: SchoolStatus[];
@@ -90,6 +101,7 @@ export interface ShowProps {
     school: SchoolDetail;
     checklist: ChecklistItem[];
     run: ProvisioningRun | null;
+    subscription: SchoolSubscription | null;
     abilities: SchoolAbilities;
     breadcrumbs: Breadcrumb[];
 }

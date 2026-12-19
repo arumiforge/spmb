@@ -47,7 +47,7 @@ final readonly class SchoolController
 
         return Inertia::render('Platform/Sekolah/Create', [
             'presets' => PresetOptions::names(),
-            'plans' => Plan::query()->where('active', true)->orderBy('price')->orderBy('name')->get(['id', 'name'])
+            'plans' => Plan::choosable()->get(['id', 'name'])
                 ->map(static fn (Plan $plan): array => ['id' => (string) $plan->id, 'name' => $plan->name])->all(),
             'title' => Copy::get('createTitle'),
             'description' => Copy::get('createDescription'),

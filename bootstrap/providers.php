@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
 use App\Central\Admins\AdminsServiceProvider;
+use App\Central\Billing\BillingServiceProvider;
 use App\Central\Domains\DomainsServiceProvider;
 use App\Central\Schools\SchoolsServiceProvider;
 use App\Central\Server\ServerServiceProvider;
@@ -57,4 +58,5 @@ return [
     PendaftaranServiceProvider::class,
     BerkasServiceProvider::class,
     TurnstileServiceProvider::class,
+    BillingServiceProvider::class, // R9 billing (D-230)
 ];

@@ -7,6 +7,7 @@ import { SupportBanner } from '@/components/admin/SupportBanner';
 import { shellText } from '@/components/admin/text';
 import { ThemeToggle } from '@/components/admin/ThemeToggle';
 import { UserMenu } from '@/components/admin/UserMenu';
+import { SubscriptionBanner } from '@/components/billing/SubscriptionBanner';
 import { Separator } from '@/components/ui/separator';
 import { Toaster } from '@/components/spmb/Toaster';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -62,6 +63,9 @@ export default function AdminLayout({ children, title, description, actions }: A
             <SidebarInset>
                 <header className="sticky top-0 z-40 border-b bg-card">
                     <SupportBanner />
+                    {/* R9 subscription banner (D-232) */}
+                    <SubscriptionBanner />
+                    {/* R9 subscription banner end */}
                     <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-6">
                         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                             <SidebarTrigger label={shellText.toggleMenu} />

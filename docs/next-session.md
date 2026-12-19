@@ -1,11 +1,11 @@
 # Next session
 
-R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
-(R11 is done on PR #108, R10 on PR #110; R9 writes its result block below when it finishes). Next: **R12 ∥ R13** as
-two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
+R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions** (all
+three are done: R11 merged (PR #108), R10 merged (PR #110), R9 on PR #111, which replaces #109). Next: **R12 ∥ R13** as
+two parallel coordinator sessions, prompts below, once the R9 PR (#111) is merged into `main` (R12 needs R11's
 access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
-required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
-can run the server commands.
+required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can
+run the server commands.
 Free D-numbers: R12 D-245…D-249, R13 D-250…D-254; the next free number is D-255.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
@@ -70,6 +70,26 @@ Indonesian to remove the proxy footer by hand. Then stop.
 
 Results of the finished stages (APIs later stages use):
 
+**R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:
+- `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in
+  console and queue code): `state()`, `mayAcceptRegistrations()` (true for no subscription, trial, active, grace),
+  `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`, `forget()`. R11's `RegistrationGate` is bound to
+  `Access\SubscriptionRegistrationGate` (allows exactly when `mayAcceptRegistrations()`); applicant status-check
+  routes must be named `cek-status*` (R12) to stay open in read_only.
+- Gate (`SubscriptionGate` on the `web` group, school hosts only, D-232): trial/active unchanged; grace adds the staff
+  banner (shared prop `subscriptionBanner`; do not name a page prop that); read_only lets GET/HEAD through and
+  refuses other requests except `SubscriptionGate::READ_ONLY_ALLOWED` route names; suspended shows
+  `errors.school-stopped` (503) except `SUSPENDED_ALLOWED` (sign-in, `dukungan.*`, `langganan*`); archived shows the
+  not-found page. Central hosts are never gated. A school without a subscription follows `schools.status`.
+- `PlanLimits` keeps its API and reads the plan from the school's subscription, falling back to `schools.plan_id`.
+- Every subscription change goes through `SubscriptionChanges` (history + audit + `schools.status`/`plan_id` mirror);
+  `SubscriptionStatusChanged` fires after each status change. A new school gets a trial in the provisioning step
+  `plan` (`platform.subscription.trial_days`).
+- School page `/langganan` (core module `langganan`, permission `sistem.langganan`, Super Admin) and Platform pages
+  `/paket`, `/langganan`, `/pembayaran` (route names `platform.*`). Commands: `spmb:subscriptions:tick` (00:15),
+  `spmb:subscriptions:remind` (07:05).
+- A central request may run code for a school (`$school->execute(...)`): `PrefixCacheTask` gives the request its own
+  session store back afterwards, so flash messages set after it are saved. A confirmed payment ends a trial.
 **R10 result (PR #110, `igi/relaxed-albattani-7ktxi5`, D-235…D-239)** — for R12 onwards:
 - Modules: `situs` (public pages, optional, D-235) and `analitik` (visit counting, optional, D-236/D-238). Tenant
   tables `site_qna_items`, `site_news_items`, `analytics_daily`, `analytics_daily_breakdowns` (data dictionary C.11).

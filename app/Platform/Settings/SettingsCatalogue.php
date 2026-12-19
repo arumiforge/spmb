@@ -155,6 +155,10 @@ final readonly class SettingsCatalogue
             $this->platformSetting('platform.subscription.archive_after_days', SettingType::Integer, 180, rules: ['min:1', 'max:3650'], label: 'Diarsipkan setelah (hari)'),
             $this->platformSetting('platform.subscription.reminder_days', SettingType::IntegerList, [30, 14, 7, 3, 1], label: 'Pengingat sebelum berakhir (hari)'),
             $this->platformSetting('platform.subscription.hold_during_open_wave', SettingType::Boolean, true, label: 'Tunda penghentian saat gelombang dibuka'),
+            // R9 billing (D-233)
+            $this->platformSetting('platform.subscription.invoice_due_days', SettingType::Integer, 14, rules: ['min:1', 'max:90'], label: 'Batas bayar tagihan (hari)'),
+            $this->platformSetting('platform.subscription.proof_max_kb', SettingType::Integer, 5120, rules: ['min:100', 'max:20480'], label: 'Ukuran bukti bayar paling besar (KB)'),
+            // R9 billing end
 
             $this->platformSetting('platform.support.max_grant_days', SettingType::Integer, 7, rules: ['min:1', 'max:90'], label: 'Batas lama akses bantuan (hari)'),
             $this->platformSetting('platform.support.handover_seconds', SettingType::Integer, 60, rules: ['min:10', 'max:600'], label: 'Masa berlaku tautan masuk bantuan (detik)'),

@@ -51,6 +51,9 @@ export const MENU_ICONS: Record<string, IconName> = {
     search: 'search',
     upload: 'upload-04',
     download: 'download-04',
+    package: 'package',
+    wallet: 'wallet-01',
+    banknote: 'money-01',
 };
 
 export const FALLBACK_MENU_ICON: IconName = 'dashboard-square-01';

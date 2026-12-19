@@ -114,4 +114,54 @@ describe('AdminLayout', () => {
         );
         expect(screen.getByText('Panitia')).toBeInTheDocument();
     });
+
+    // R9 subscription banner (D-232)
+    it('shows no subscription banner while the school is paid up', () => {
+        render(<AdminLayout>isi</AdminLayout>);
+
+        expect(screen.queryByTestId('subscription-banner')).toBeNull();
+    });
+
+    it('shows the subscription banner with the link to pay for the Super Admin', () => {
+        page.props = {
+            ...page.props,
+            subscriptionBanner: {
+                state: 'read_only',
+                endsOn: '2027-01-31',
+                title: 'Data hanya bisa dilihat',
+                message: 'Masa langganan sekolah berakhir pada 31 Januari 2027.',
+                actionLabel: 'Buka halaman Langganan',
+                actionUrl: '/langganan',
+            },
+        };
+        render(<AdminLayout>isi</AdminLayout>);
+
+        const banner = screen.getByTestId('subscription-banner');
+        expect(banner).toHaveAttribute('data-state', 'read_only');
+        expect(within(banner).getByText(/31 Januari 2027/)).toBeInTheDocument();
+        expect(within(banner).getByRole('link', { name: 'Buka halaman Langganan' })).toHaveAttribute(
+            'href',
+            '/langganan',
+        );
+    });
+
+    it('shows the grace banner without a link for other staff', () => {
+        page.props = {
+            ...page.props,
+            subscriptionBanner: {
+                state: 'grace',
+                endsOn: '2027-01-31',
+                title: 'Masa langganan sudah habis',
+                message: 'Minta Super Admin sekolah untuk memperpanjang langganan.',
+                actionLabel: null,
+                actionUrl: null,
+            },
+        };
+        render(<AdminLayout>isi</AdminLayout>);
+
+        const banner = screen.getByTestId('subscription-banner');
+        expect(within(banner).getByText('Masa langganan sudah habis.')).toBeInTheDocument();
+        expect(within(banner).queryByRole('link')).toBeNull();
+    });
+    // R9 subscription banner end
 });

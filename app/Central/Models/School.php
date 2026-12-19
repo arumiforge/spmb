@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Central\Models;
 
+use App\Central\Billing\Models\Subscription;
 use App\Central\Schools\Provisioning\Models\ProvisioningRun;
 use App\Enums\SchoolStatus;
 use App\Platform\Plans\Models\Plan;
@@ -33,6 +34,7 @@ use Spatie\Multitenancy\Models\Tenant;
  * @property-read Collection<int, Domain> $domains
  * @property-read Plan|null $plan
  * @property-read ProvisioningRun|null $provisioningRun
+ * @property-read Subscription|null $subscription
  */
 #[Connection('central')]
 #[Fillable(['slug', 'name', 'status', 'database_name'])]
@@ -67,6 +69,16 @@ class School extends Tenant
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
+    }
+
+    /**
+     * The school's one subscription (D-230); null before provisioning started it.
+     *
+     * @return HasOne<Subscription, $this>
+     */
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
     }
 
     /**

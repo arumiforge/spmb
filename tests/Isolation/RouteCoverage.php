@@ -78,6 +78,43 @@ final class RouteCoverage
         // R7 Pengaturan platform
         'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
         'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
+        // R9 Billing (D-230): platform pages, guard platform, central connection only. Each area adds its routes
+        // inside its own sub-block.
+        // R9 Paket (a1)
+        'GET paket @central' => 'plans list (guard platform), central `plans` only (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET paket/baru @central' => 'add-plan form (guard platform) (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket @central' => 'add a plan (guard platform), central connection only, audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET paket/{plan}/ubah @central' => 'edit-plan form (guard platform) (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'PUT paket/{plan} @central' => 'save a plan (guard platform), central connection only, audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket/{plan}/pensiunkan @central' => 'retire a plan (guard platform), audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST paket/{plan}/pakai-lagi @central' => 'bring a retired plan back (guard platform), audited (tests/Isolation/BillingPlatformIsolationTest.php)',
+        // R9 Paket end
+        // --
+        // R9 Langganan (a1)
+        'GET langganan @central' => 'every school\'s subscription (guard platform), central rows only, no children data (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'GET langganan/{school} @central' => 'one school\'s subscription and history (guard platform), central rows only (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/mulai @central' => 'start a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/perpanjang @central' => 'extend a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/ganti-paket @central' => 'change the plan (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/hentikan @central' => 'suspend a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/aktifkan @central' => 'activate a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        'POST langganan/{school}/arsipkan @central' => 'archive a subscription (guard platform), through SubscriptionChanges with a reason (tests/Isolation/BillingPlatformIsolationTest.php)',
+        // R9 Langganan end
+        // --
+        // R9 Pembayaran (b1)
+        'GET pembayaran @central' => 'every school\'s payments for the Platform Admin (guard platform), central rows only (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran @central' => 'record a payment by hand (guard platform), through PaymentDecisions (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'GET pembayaran/{payment} @central' => 'one payment with its proofs (guard platform), central rows only (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'GET pembayaran/{payment}/bukti/{proof} @central' => 'a payment proof streamed from that school\'s own private disk (guard platform) (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran/{payment}/terima @central' => 'confirm a payment (guard platform): extends through SubscriptionChanges, then issues the receipt (tests/Isolation/BillingPaymentIsolationTest.php)',
+        'POST pembayaran/{payment}/tolak @central' => 'reject a payment with a reason (guard platform), the end date stays (tests/Isolation/BillingPaymentIsolationTest.php)',
+        // R9 Pembayaran end
+        // --
+        // R9 Dokumen tagihan (b2)
+        'GET pembayaran/tagihan/{invoice}/pdf @central' => 'any school\'s invoice PDF for the Platform Admin (guard platform), read from that school\'s own archive (tests/Isolation/BillingDocumentIsolationTest.php)',
+        'GET pembayaran/{payment}/kuitansi/pdf @central' => 'any school\'s receipt PDF for the Platform Admin (guard platform), read from that school\'s own archive (tests/Isolation/BillingDocumentIsolationTest.php)',
+        // R9 Dokumen tagihan end
+        // R9 Billing end
         // R7 Landing
         'GET en @central' => 'portal front page in English, no school data (tests/Isolation/LandingIsolationTest.php)',
         'GET ar @central' => 'portal front page in Arabic, no school data (tests/Isolation/LandingIsolationTest.php)',
@@ -161,6 +198,18 @@ final class RouteCoverage
         'GET .well-known/spmb-sekolah' => 'tests/Isolation/DomainIsolationTest.php',
         // R7 Monitoring
         'POST errors' => 'tests/Isolation/MonitoringIsolationTest.php',
+        // R9 Langganan (D-230): the school Super Admin's subscription page on school hosts (app/Central/Billing/School).
+        // R9 Langganan sekolah (b1)
+        'GET langganan' => 'tests/Isolation/BillingPaymentIsolationTest.php',
+        'POST langganan/tagihan' => 'tests/Isolation/BillingPaymentIsolationTest.php',
+        'POST langganan/pembayaran' => 'tests/Isolation/BillingPaymentIsolationTest.php',
+        // R9 Langganan sekolah end
+        // --
+        // R9 Dokumen sekolah (b2)
+        'GET langganan/tagihan/{invoice}/pdf' => 'tests/Isolation/BillingDocumentIsolationTest.php',
+        'GET langganan/kuitansi/{payment}/pdf' => 'tests/Isolation/BillingDocumentIsolationTest.php',
+        // R9 Dokumen sekolah end
+        // R9 end
         // R8 Pengaturan: school settings pages under /pengaturan (app/Modules/Pengaturan).
         'GET aset/merek/{file}' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
         'GET pengaturan/sekolah' => 'tests/Isolation/PengaturanSekolahIsolationTest.php',
