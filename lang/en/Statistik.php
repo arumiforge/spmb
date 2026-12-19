@@ -13,7 +13,7 @@ return [
         'label' => 'Choose data',
         'year' => 'Academic year',
         'apply' => 'Show',
-        'showing' => 'Showing academic year {0}.',
+        'showing' => 'Showing data for {0}.',
     ],
 
     'tiles' => [

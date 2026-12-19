@@ -14,7 +14,7 @@ return [
         'label' => 'Pilih data',
         'year' => 'Tahun ajaran',
         'apply' => 'Tampilkan',
-        'showing' => 'Menampilkan tahun ajaran {0}.',
+        'showing' => 'Menampilkan data {0}.',
     ],
 
     'tiles' => [

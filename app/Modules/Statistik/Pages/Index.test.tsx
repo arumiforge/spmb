@@ -17,7 +17,7 @@ const translations = {
             label: 'Pilih data',
             year: 'Tahun ajaran',
             apply: 'Tampilkan',
-            showing: 'Menampilkan tahun ajaran {0}.',
+            showing: 'Menampilkan data {0}.',
         },
         tiles: { label: 'Ringkasan', total: 'Semua pendaftar', cancelled: 'Dibatalkan' },
         sections: {
@@ -94,7 +94,7 @@ describe('Statistik page', () => {
 
         expect(screen.getByTestId('tile-total')).toHaveTextContent('1.250');
         expect(screen.getByTestId('tile-cancelled')).toHaveTextContent('< 3');
-        expect(screen.getByText('Menampilkan tahun ajaran Tahun Ajaran 2031/2032.')).toBeInTheDocument();
+        expect(screen.getByText('Menampilkan data Tahun Ajaran 2031/2032.')).toBeInTheDocument();
     });
 
     it('opens and closes the table of a chart', async () => {
