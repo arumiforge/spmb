@@ -49,7 +49,7 @@ const EXPECTED_SETTING_KEYS = [
     'registration.draft_retention_hours', // R11
     'registration.turnstile', 'registration.form', 'registration.flow', 'registration.duplicate_scope',
     'documents.types', 'documents.image_max_edge', 'documents.image_quality', 'documents.image_upload_limit_kb',
-    'card.available_when',
+    'card.available_when', 'card.note', 'status_page.corrections_enabled', 'status_page.uploads_enabled',
     'tes.eligible_statuses', 'tes.require_complete_documents', 'tes.schedule_visible', 'tes.instructions',
     'scores.components', 'scores.formula.strategy', 'selection.strategy', 'results.outcomes', 'interview.lists',
     'reregistration.allow_done_with_open_installments',

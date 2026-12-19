@@ -258,6 +258,11 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('documents.image_upload_limit_kb', SettingType::Integer, self::SUPER_ADMIN, 10240, rules: ['min:100', 'max:51200'], label: 'Batas ukuran unggahan foto (KB)'),
 
             $this->schoolSetting('card.available_when', SettingType::Choice, $registration, 'immediately', choices: ['immediately', 'after_check'], label: 'Kartu pendaftaran tersedia'),
+            // R12 Kartu and Cek Status (D-245…D-249)
+            $this->schoolSetting('card.note', SettingType::String, $registration, rules: ['max:300'], label: 'Catatan di kartu'),
+            $this->schoolSetting('status_page.corrections_enabled', SettingType::Boolean, $registration, true, label: 'Pendaftar boleh memperbaiki data'),
+            $this->schoolSetting('status_page.uploads_enabled', SettingType::Boolean, $registration, true, label: 'Pendaftar boleh mengunggah berkas di Cek Status'),
+            // end R12
 
             $this->schoolSetting('tes.eligible_statuses', SettingType::List, 'tes.atur', ['registered', 'verified'], label: 'Status pendaftar yang ikut tes'),
             $this->schoolSetting('tes.require_complete_documents', SettingType::Boolean, 'tes.atur', false, label: 'Tes hanya untuk berkas lengkap'),

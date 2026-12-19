@@ -304,5 +304,37 @@ final class RouteCoverage
         'GET en/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         'GET ar/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         // end R11
+        // R12 Kartu and applicant access (app/Modules/Kartu, app/Modules/Pendaftaran/Applicant).
+        // R12 applicant access (a1)
+        'GET cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET en/cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET ar/cek-status' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/masuk' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET en/tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'GET ar/tautan/{token}' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/keluar' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        'POST cek-status/tautan-baru' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
+        // R12 status page (a2)
+        'GET cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'PUT cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'POST cek-status/berkas/{documentType}' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        // R12 kartu (a3)
+        'GET cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET en/cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET ar/cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET en/kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET ar/kartu/{token}' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET pendaftar/{registration}/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'POST pendaftar/{registration}/kartu/baru' => 'tests/Isolation/KartuIsolationTest.php',
+        'GET pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        'PUT pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
+        // end R12
     ];
 }

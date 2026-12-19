@@ -12,6 +12,7 @@ use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
 use App\Modules\Analitik\Providers\AnalitikServiceProvider;
 use App\Modules\Berkas\Providers\BerkasServiceProvider;
+use App\Modules\Kartu\Providers\KartuServiceProvider;
 use App\Modules\Pendaftaran\Providers\PendaftaranServiceProvider;
 use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
@@ -57,6 +58,8 @@ return [
     // R11 Pendaftaran and Berkas (D-240).
     PendaftaranServiceProvider::class,
     BerkasServiceProvider::class,
+    // R12 Kartu (D-247).
+    KartuServiceProvider::class,
     TurnstileServiceProvider::class,
     BillingServiceProvider::class, // R9 billing (D-230)
 ];

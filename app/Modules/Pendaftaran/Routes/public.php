@@ -45,3 +45,12 @@ PublicRoute::get('daftar/selesai', SelesaiController::class, 'pendaftaran.selesa
     'lang:PendaftaranKirim',
     'throttle:60,1,pendaftaran-selesai',
 ]);
+
+// R12 applicant side (D-245, D-246): Cek Status, the private link, the status page, corrections and uploads.
+foreach (['access', 'status'] as $applicantRoutes) {
+    $applicantPath = __DIR__.'/../Applicant/Routes/'.$applicantRoutes.'.php';
+
+    if (is_file($applicantPath)) {
+        require $applicantPath;
+    }
+}

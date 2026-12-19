@@ -1,11 +1,8 @@
 # Next session
 
-R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions** (all
-three are done: R11 merged (PR #108), R10 merged (PR #110), R9 on PR #111, which replaces #109). Next: **R12 ∥ R13** as
-two parallel coordinator sessions, prompts below, once the R9 PR (#111) is merged into `main` (R12 needs R11's
-access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
-required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can
-run the server commands.
+R1–R11 are merged or waiting for the owner's merge (R9 on PR #111). **R12 ∥ R13** run as two parallel coordinator
+sessions: R12 is done (PR #112, result below); R13's prompt is below if it has not run yet. S1 (server pre-flight) and
+the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
 Free D-numbers: R12 D-245…D-249, R13 D-250…D-254; the next free number is D-255.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
@@ -14,34 +11,8 @@ scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Sh
 `// R12` and one `// R13` block), `bootstrap/providers.php` (one line each), the permission registry (R13 only; R12
 adds no staff permission), generated types (regenerate after merging). Every session: coordinator under 200K tokens,
 `worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the
-owner in short Indonesian (D-200). The last of R12/R13 to finish writes the next prompts here (plan §13: R14 onwards)
-with D-numbers from D-255, and removes both prompts.
-
-```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R12 — Kartu + applicant access (docs/rewrite-plan.md §13 row R12; D-008, D-126, D-161, D-240…D-244;
-R11 result below; the previous `cek-status.e2e` on the `react` branch).
-Base: origin/main (with PRs for R9, R10 and R11 merged). Own branch; push after the first commit, open the PR into
-main right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R13. You own D-245…D-249, tenant migrations 2027_01_12_HHMMSS (each sub-agent its own hour), and:
-app/Modules/Kartu/**, app/Modules/Pendaftaran/Applicant*/** (new folders for the applicant side), the routes
-`pendaftaran.tautan` (`/tautan/{token}`, AccessLink::ROUTE) and `cek-status` (AccessLink::STATUS_ROUTE, public slug
-via PublicRoute in three languages, RTL), lang/<locale>/Kartu*.php and PendaftaranStatus*.php, tests and
-tests/Browser/specs/cek-status*.spec.ts. Do not edit app/Modules/Berkas, staff Pendaftaran pages (R13), app/Central,
-app/Modules/{Situs,Analitik} or the public layout (write needed changes in the PR text).
-Scope: Cek Status (registration number + date of birth, Turnstile, throttled, no NIK/NISN in the URL), the private
-link (ApplicantAccessToken::find, rotate on request), an applicant session scoped to one registration that expires,
-status page areas (progress, documents still missing with upload through UploadService, schedule, announcements),
-corrections the applicant may make while the school allows them (audited, AuditActor::guest()), card PDF through R4's
-renderer on the engine the setting picks, `/kartu/<token>` with a QR code that carries only a random token. Income
-fields never appear (D-126, D-161). Settings first (catalogue + §5).
-Done when: ported cek-status scenarios green on `umum` and `demo`; leak tests (one applicant session never reads
-another registration, another school or staff data); card PDF renders on every allowed engine; isolation cases for
-every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R12 result block in docs/next-session.md, commit as Arumi
-Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
-Indonesian to remove the proxy footer by hand. Then stop.
-```
+owner in short Indonesian (D-200). R13, finishing last, writes the next prompts here (plan §13: R14 onwards) with
+D-numbers from D-255, and removes its own prompt; keep the R12 result block.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -69,6 +40,30 @@ Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R12 result (PR #112, `igi/kind-franklin-jpplut`, D-245…D-249)** — for R13 onwards:
+- Applicant side in `app/Modules/Pendaftaran/Applicant/`: `Session\ApplicantSession` (`grant(registration)`,
+  `current()`, `expired()`, `touch()`, `end()`, `minutes()`; one registration per browser session, bound to the school,
+  expires after `registration.applicant_session_minutes` idle) and middleware `EnsureApplicantSession`; R11's submit
+  grants it, so the finish page can link straight to the status page.
+- Routes (`web` + `school`, public, three languages where GET): `cek-status` (sign-in page), POST `cek-status.masuk`
+  (number + date of birth + Turnstile, 10/min per IP), `pendaftaran.tautan` `/tautan/{token}` (20/min, no-store,
+  Referrer-Policy no-referrer), POST `cek-status.keluar`, POST `cek-status.tautan-baru` (rotates the private link,
+  5/min), `cek-status.data` (status page), `cek-status.ubah` GET/PUT (corrections while
+  `status_page.corrections_enabled`), POST `cek-status.berkas` (one file per document type, through `UploadService`,
+  while `status_page.uploads_enabled`), `cek-status.kartu` (card PDF), `kartu.periksa` `/kartu/{token}` (30/min).
+- Module `kartu` (optional, D-247): `Cards\CardTokenService` (`tokenFor`, `renew`, `resolve`, `touch`, `printed`;
+  43-char random token, table `card_tokens`), `Cards\CardAvailability` (`immediately` / `after_check`, never for
+  cancelled), `Cards\CardDocument` (PDF type `card`, engine `pdf.engine.card`). It binds
+  `Applicant\Contracts\StatusCard`; with the module off the status page has no card area. Staff routes (auth):
+  `kartu.cetak` GET `/pendaftar/{registration}/kartu`, `kartu.baru` POST `/pendaftar/{registration}/kartu/baru`,
+  settings page `pengaturan.kartu` (`/pengaturan/kartu`, `pengaturan.pendaftaran`). R13: link both from the staff
+  registration page (`kartu.baru` as a POST form) and add `pendaftar.show` so the check page can link staff to it.
+- Audit: `card_issued`, `card_revoked`, `card_printed` (tenant CHECK only); corrections write `updated` with guest actor
+  and a `correction` history row. Settings `card.note`, `status_page.corrections_enabled`, `status_page.uploads_enabled`
+  added to the catalogue.
+- Not done here (see progress open points): corrections and uploads in read_only, document status
+  recompute after an applicant upload (Berkas), `SitePages::localizedPaths` with route parameters.
 
 **R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:
 - `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in
