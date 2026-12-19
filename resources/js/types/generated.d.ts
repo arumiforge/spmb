@@ -431,6 +431,11 @@ declare namespace App {
                 };
             }
         }
+        namespace Statistik {
+            namespace Enums {
+                export type Breakdown = 'gelombang' | 'kelas' | 'status' | 'sekolah-asal' | 'wilayah';
+            }
+        }
     }
 }
 declare namespace Illuminate {

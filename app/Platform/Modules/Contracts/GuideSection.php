@@ -6,7 +6,9 @@ namespace App\Platform\Modules\Contracts;
 
 /**
  * A section of the in-app guide (/panduan) a module contributes; hidden when the module is off (D-147).
- * `page` names the guide page (R3/R7 decide the format), `roles` the roles it is written for.
+ * `page` names the guide page: the Markdown file `app/Modules/Panduan/Guide/<page>.md` (D-263). `roles` the roles it is
+ * written for (empty: every role); `permission`, when given, hides the section on the guide of a role without it
+ * (D-163).
  */
 final readonly class GuideSection
 {
@@ -19,5 +21,6 @@ final readonly class GuideSection
         public string $page,
         public array $roles = [],
         public int $order = 100,
+        public ?string $permission = null,
     ) {}
 }

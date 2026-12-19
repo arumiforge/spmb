@@ -362,5 +362,21 @@ final class RouteCoverage
         'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         // end R13
+        // R16 Situs admin, Riwayat, Statistik, Analitik admin, Panduan (app/Modules/{Situs/Staff,Riwayat,Statistik,Analitik/Staff,Panduan}).
+        // R16 a1 (Situs admin)
+        // R16 a1 end
+        // R16 a2 (Statistik)
+        'GET admin/statistik' => 'tests/Isolation/StatistikIsolationTest.php',
+        'GET admin/statistik/unduh/{bagian}' => 'tests/Isolation/StatistikIsolationTest.php',
+        // R16 a2 end
+        // R16 a3 (Panduan)
+        'GET admin/panduan' => 'tests/Isolation/PanduanIsolationTest.php',
+        'GET admin/panduan/{peran}' => 'tests/Isolation/PanduanIsolationTest.php',
+        // R16 a3 end
+        // R16 b1 (Riwayat)
+        // R16 b1 end
+        // R16 b2 (Analitik admin)
+        // R16 b2 end
+        // end R16
     ];
 }

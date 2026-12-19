@@ -8,6 +8,7 @@ use App\Modules\Pendaftaran\Applicant\Access\ApplicantLimits;
 use App\Modules\Pendaftaran\Console\PruneDraftsCommand;
 use App\Modules\Pendaftaran\Contracts\OpenRegistrationGate;
 use App\Modules\Pendaftaran\Contracts\RegistrationGate;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiter;
@@ -108,5 +109,16 @@ final class PendaftaranServiceProvider extends ModuleServiceProvider
                 require $path;
             }
         }
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('pendaftar-daftar', 'Data pendaftar', 'pendaftaran/daftar', order: 40, permission: 'pendaftar.view'),
+            new GuideSection('pendaftar-ubah', 'Mengubah pendaftaran', 'pendaftaran/ubah', order: 41, permission: 'pendaftar.edit'),
+            new GuideSection('pendaftar-tambah', 'Formulir cadangan', 'pendaftaran/tambah', order: 42, permission: 'pendaftar.create'),
+            new GuideSection('pendaftar-hapus', 'Menghapus pendaftaran', 'pendaftaran/hapus', order: 43, permission: 'pendaftar.delete'),
+        ];
     }
 }

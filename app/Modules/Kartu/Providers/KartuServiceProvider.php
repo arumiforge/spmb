@@ -6,6 +6,7 @@ namespace App\Modules\Kartu\Providers;
 
 use App\Modules\Kartu\Cards\KartuStatusCard;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusCard;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -59,5 +60,14 @@ final class KartuServiceProvider extends ModuleServiceProvider
     {
         require __DIR__.'/../Routes/public.php';
         require __DIR__.'/../Routes/staff.php';
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('kartu-pengaturan', 'Kartu dan halaman status', 'kartu/pengaturan', ['super-admin', 'admin-sekolah'], order: 12, permission: 'pengaturan.pendaftaran'),
+            new GuideSection('kartu-cetak', 'Kartu pendaftaran', 'kartu/cetak', order: 46, permission: 'kartu.cetak'),
+        ];
     }
 }
