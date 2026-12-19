@@ -47,6 +47,9 @@ final readonly class PeriksaController
             'school' => SchoolBranding::current()->name(),
             'card' => $registration instanceof Registration ? $this->details($registration) : null,
             'staffUrl' => $registration instanceof Registration ? $this->staffUrl($request, $registration) : null,
+            // No SEO tags: the page is never indexed (header below), and canonical or hreflang links would repeat the
+            // token and need the route parameter that the site's SEO helper does not pass.
+            'seo' => null,
         ])->toResponse($request);
 
         $response->setStatusCode($state === self::STATE_INVALID ? 404 : 200);
