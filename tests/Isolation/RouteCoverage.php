@@ -362,5 +362,20 @@ final class RouteCoverage
         'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         // end R13
+        // R14 a3 (Ruang Tes, Kalender Tes, Sesi Tes)
+        'GET admin/tes/ruang' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/ruang' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/ruang/{testRoom}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/ruang/{testRoom}/status' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/ruang/{testRoom}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'GET admin/tes/kalender' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/kalender/libur' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/kalender/libur/{testHoliday}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'GET admin/tes/sesi' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/sesi' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/sesi/{testSession}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/sesi/{testSession}/status' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/sesi/{testSession}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        // R14 a3 end
     ];
 }
