@@ -25,14 +25,15 @@ final class RegistrationChangesController
 
     public function placement(ChangeClassOrWaveRequest $request, Registration $registration, ChangeClassOrWave $action): RedirectResponse
     {
-        $areas = $action->handle(
+        $outcome = $action->handle(
             $registration,
             $request->integer('class_type_id'),
             $request->integer('wave_id'),
             $request->reason(),
             $this->userId($request),
         );
-        Inertia::flash('success', __($areas === [] ? 'PendaftaranStafDetail.flash.unchanged' : 'PendaftaranStafDetail.flash.moved'));
+        Inertia::flash('success', __($outcome->changed() ? 'PendaftaranStafDetail.flash.moved' : 'PendaftaranStafDetail.flash.unchanged'));
+        $this->warn($outcome);
 
         return back();
     }
@@ -47,8 +48,9 @@ final class RegistrationChangesController
 
     public function restore(ReasonRequest $request, Registration $registration, RestoreRegistration $action): RedirectResponse
     {
-        $action->handle($registration, $request->reason(), $this->userId($request));
+        $outcome = $action->handle($registration, $request->reason(), $this->userId($request));
         Inertia::flash('success', __('PendaftaranStafDetail.flash.restored'));
+        $this->warn($outcome);
 
         return back();
     }
@@ -60,6 +62,16 @@ final class RegistrationChangesController
         Inertia::flash('success', __('PendaftaranStafDetail.flash.deleted', ['name' => $name]));
 
         return redirect()->to(Route::has('pendaftar') ? route('pendaftar') : url('/admin/pendaftar'));
+    }
+
+    /** Shows a quota warning next to the success message (D-255): staff go over a quota, but are told. */
+    private function warn(ChangeOutcome $outcome): void
+    {
+        $warning = $outcome->warning();
+
+        if ($warning !== null) {
+            Inertia::flash('warning', $warning);
+        }
     }
 
     private function userId(ReasonRequest $request): ?int

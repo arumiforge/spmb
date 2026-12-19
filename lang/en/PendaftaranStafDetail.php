@@ -45,10 +45,13 @@ return [
         'notCancelled' => 'This registration is not cancelled.',
         'class' => 'Choose a class that is still open.',
         'wave' => 'Choose a wave that is still open in this school year.',
-        'waveFull' => 'The quota of :wave is full.',
         'reasonRequired' => 'Please write the reason for the change.',
         'reasonShort' => 'The reason is too short. Write at least 5 characters.',
         'reasonLong' => 'The reason is too long. At most 500 characters.',
+    ],
+    'warnings' => [
+        'waveOverQuota' => 'This wave is now over its quota.',
+        'classOverQuota' => 'This class is now over its quota.',
     ],
     'flash' => [
         'saved' => 'The changes have been saved.',
