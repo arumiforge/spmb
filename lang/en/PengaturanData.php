@@ -77,6 +77,7 @@ return [
     ],
     'classType' => [
         'code' => 'The class code is one digit, 0 to 9.',
+        'quota' => 'The class quota must be a whole number, at least 1. Leave it empty for no limit.',
     ],
     'classStatement' => [
         'codeFormat' => 'The code may only contain lower-case letters, digits, underscores (_) and hyphens (-).',

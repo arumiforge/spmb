@@ -201,6 +201,13 @@ export default function Kelas() {
                                                       count: row.statementsCount,
                                                   })
                                                 : t('PengaturanPendaftaran.classes.noStatements')}
+                                            {row.quota !== null && (
+                                                <span>
+                                                    {t('PengaturanPendaftaran.classes.quotaValue', {
+                                                        quota: row.quota,
+                                                    })}
+                                                </span>
+                                            )}
                                             {!row.isActive && (
                                                 <Badge variant="outline">
                                                     {t('PengaturanPendaftaran.common.inactive')}
@@ -354,6 +361,7 @@ function ClassForm({ row, onClose }: { row: ClassRow | null; onClose: () => void
             code: row ? String(row.code) : '',
             name: translated(row?.name, row?.nameEn, row?.nameAr),
             description: translated(row?.description, row?.descriptionEn, row?.descriptionAr),
+            quota: row?.quota === null || row?.quota === undefined ? '' : String(row.quota),
             is_active: row?.isActive ?? true,
         },
     });
@@ -389,6 +397,13 @@ function ClassForm({ row, onClose }: { row: ClassRow | null; onClose: () => void
                     name="description"
                     label={t('PengaturanPendaftaran.classes.descriptionField')}
                     multiline
+                />
+                <InputField
+                    name="quota"
+                    type="number"
+                    inputMode="numeric"
+                    label={t('PengaturanPendaftaran.classes.quota')}
+                    description={t('PengaturanPendaftaran.classes.quotaHelp')}
                 />
                 <SwitchField name="is_active" label={t('PengaturanPendaftaran.classes.isActive')} />
             </SpmbForm>

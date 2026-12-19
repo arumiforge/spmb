@@ -78,6 +78,7 @@ return [
     ],
     'classType' => [
         'code' => 'Kode kelas berupa satu angka, 0 sampai 9.',
+        'quota' => 'Kuota kelas harus angka bulat, paling sedikit 1. Kosongkan kalau tanpa batas.',
     ],
     'classStatement' => [
         'codeFormat' => 'Kode hanya boleh berisi huruf kecil, angka, garis bawah (_) dan tanda minus (-).',

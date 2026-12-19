@@ -24,6 +24,7 @@ use Override;
 
 /**
  * A class an applicant can choose (D-115, D-224). `code` 0–9 is the `{K}` token of the registration number (D-226).
+ * `quota` is optional (D-255): once reached, the public form shows the class as full (Pendaftaran ClassQuota).
  *
  * @property int $id
  * @property int $code
@@ -35,6 +36,7 @@ use Override;
  * @property string|null $description_ar
  * @property bool $is_active
  * @property int $sort_order
+ * @property int|null $quota registrations allowed this academic year; null = no limit (D-255)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -44,6 +46,7 @@ use Override;
 #[Table(name: 'class_types')]
 #[Fillable([
     'code', 'name', 'name_en', 'name_ar', 'description', 'description_en', 'description_ar', 'is_active', 'sort_order',
+    'quota',
 ])]
 #[UseFactory(ClassTypeFactory::class)]
 final class ClassType extends Model implements Auditable
@@ -101,6 +104,7 @@ final class ClassType extends Model implements Auditable
             'code' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
+            'quota' => 'integer',
         ];
     }
 }
