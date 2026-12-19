@@ -1,4 +1,5 @@
 import type { FormFieldProps } from '../../../components/types';
+import type { DocumentsPanelData } from '@modules/Berkas/Pages/Staf/types';
 
 /** Props of `Pendaftaran/Staf/Pendaftar/Detail` (RegistrationPresenter, D-251). */
 export interface RegistrationSummary {
@@ -83,9 +84,6 @@ export interface DetailProps {
     duplicates: Duplicates;
     abilities: { edit: boolean; delete: boolean };
     actions: DetailUrls;
-    /**
-     * The Berkas tab. Optional: the controller wires the documents panel in later (Berkas module); the tab shows an
-     * empty state while it is missing.
-     */
-    documents?: unknown;
+    /** The Berkas tab: the Berkas module's documents panel, or null while that module is off (empty state). */
+    documents: DocumentsPanelData | null;
 }

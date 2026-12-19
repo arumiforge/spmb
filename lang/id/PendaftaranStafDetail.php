@@ -28,7 +28,9 @@ return [
             'data_contact' => 'Kontak diubah',
             'data_origin_school' => 'Sekolah asal diubah',
             'data_custom' => 'Data tambahan diubah',
+            'document_status' => 'Kelengkapan berkas',
         ],
+        'document' => 'Berkas :name',
     ],
     'duplicates' => [
         'match' => [
@@ -132,6 +134,7 @@ return [
             'emptyBody' => 'Setiap perubahan pada pendaftaran ini akan dicatat di sini.',
             'change' => '{from} → {to}',
             'reason' => 'Alasan: {reason}',
+            'note' => 'Catatan: {reason}',
             'by' => 'Oleh {name}, {at}',
             'at' => '{at}',
             'system' => 'sistem',

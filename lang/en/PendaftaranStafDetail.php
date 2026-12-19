@@ -28,7 +28,9 @@ return [
             'data_contact' => 'Contact changed',
             'data_origin_school' => 'Previous school changed',
             'data_custom' => 'Extra details changed',
+            'document_status' => 'Document completeness',
         ],
+        'document' => 'Document :name',
     ],
     'duplicates' => [
         'match' => [
@@ -132,6 +134,7 @@ return [
             'emptyBody' => 'Every change to this registration is recorded here.',
             'change' => '{from} → {to}',
             'reason' => 'Reason: {reason}',
+            'note' => 'Note: {reason}',
             'by' => 'By {name}, {at}',
             'at' => '{at}',
             'system' => 'system',

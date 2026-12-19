@@ -36,7 +36,13 @@ export function HistoryList({ rows }: { rows: HistoryRow[] }) {
                         ) : null}
                         {row.reason ? (
                             <p className="break-words">
-                                {t('PendaftaranStafDetail.ui.history.reason', { reason: row.reason })}
+                                {t(
+                                    // Berkas rows carry the staff note of a check or a receipt, not a reason.
+                                    row.area === 'berkas'
+                                        ? 'PendaftaranStafDetail.ui.history.note'
+                                        : 'PendaftaranStafDetail.ui.history.reason',
+                                    { reason: row.reason },
+                                )}
                             </p>
                         ) : null}
                         <p className="text-muted-foreground">

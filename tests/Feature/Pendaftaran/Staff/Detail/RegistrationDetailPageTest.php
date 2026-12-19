@@ -48,7 +48,7 @@ it('shows the answers, the summary and the history', function (): void {
             ->where('values.full_name', 'Aisyah Putri')
             ->has('form.steps')
             ->has('placement.waves', 1)
-            ->missing('documents'));
+            ->has('documents.documents'));
 });
 
 it('hides the change tools and shortens personal numbers for staff who may only look', function (): void {

@@ -28,7 +28,9 @@ return [
             'data_contact' => 'تعديل بيانات التواصل',
             'data_origin_school' => 'تعديل المدرسة السابقة',
             'data_custom' => 'تعديل البيانات الإضافية',
+            'document_status' => 'اكتمال المستندات',
         ],
+        'document' => 'المستند :name',
     ],
     'duplicates' => [
         'match' => [
@@ -132,6 +134,7 @@ return [
             'emptyBody' => 'يُسجَّل هنا كل تغيير على هذا التسجيل.',
             'change' => '{from} ← {to}',
             'reason' => 'السبب: {reason}',
+            'note' => 'ملاحظة: {reason}',
             'by' => 'بواسطة {name}، {at}',
             'at' => '{at}',
             'system' => 'النظام',
