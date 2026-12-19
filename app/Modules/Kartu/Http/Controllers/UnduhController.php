@@ -44,7 +44,7 @@ final readonly class UnduhController
             return redirect()->to($this->statusPage());
         }
 
-        $card = $tokens->tokenFor($registration, null);
+        $card = $tokens->tokenFor($registration);
 
         return CardResponse::make($renderer->render($documents->build($registration, $card), PdfContext::Download));
     }

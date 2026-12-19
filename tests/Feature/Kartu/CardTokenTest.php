@@ -30,7 +30,7 @@ it('reuses the active token until it is renewed', function (): void {
         ->and($first->token)->toMatch('/^[A-Za-z0-9_-]{43}$/')
         ->and(CardToken::query()->count())->toBe(1);
 
-    $renewed = $tokens->renew($registration, null);
+    $renewed = $tokens->renew($registration);
 
     expect($renewed->id)->not->toBe($first->id)
         ->and($first->refresh()->revoked_at)->not->toBeNull()
@@ -62,7 +62,7 @@ it('logs issue and revoke on the registration without the token', function (): v
     $registration = Applicants::registration();
     $tokens = resolve(CardTokenService::class);
     $card = $tokens->tokenFor($registration);
-    $tokens->renew($registration, null);
+    $tokens->renew($registration);
 
     $logs = AuditLog::query()
         ->where('auditable_id', (string) $registration->id)

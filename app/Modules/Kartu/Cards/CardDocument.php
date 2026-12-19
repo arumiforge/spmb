@@ -14,6 +14,7 @@ use App\Pdf\PdfOptions;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Tenancy\Tasks\PrefixStorageTask;
 use GdImage;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -89,7 +90,7 @@ final readonly class CardDocument
     {
         $document = StudentDocument::query()
             ->where('registration_id', $registration->id)
-            ->whereHas('documentType', static fn ($query) => $query->where('show_on_card', true))
+            ->whereHas('documentType', static fn (Builder $query) => $query->where('show_on_card', true))
             ->whereNotIn('status', [StudentDocumentStatus::Belum->value, StudentDocumentStatus::Ditolak->value])
             ->with('currentVersion')
             ->first();

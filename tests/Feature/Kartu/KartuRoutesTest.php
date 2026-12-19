@@ -119,7 +119,7 @@ it('treats a renewed card as unknown', function (): void {
     $registration = Applicants::registration();
     $service = resolve(CardTokenService::class);
     $old = $service->tokenFor($registration)->token;
-    $new = $service->renew($registration, null)->token;
+    $new = $service->renew($registration)->token;
     School::forgetCurrent();
 
     $this->get('http://a.test/kartu/'.$old)->assertNotFound();
