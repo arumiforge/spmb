@@ -1,11 +1,11 @@
 # Next session
 
-R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
-(all three are done: R11 merged (PR #108), R10 merged (PR #110), R9 on PR #109). Next: **R12 ∥ R13** as
-two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
+R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions** (all
+three are done: R11 merged (PR #108), R10 merged (PR #110), R9 on PR #111, which replaces #109). Next: **R12 ∥ R13** as
+two parallel coordinator sessions, prompts below, once the R9 PR (#111) is merged into `main` (R12 needs R11's
 access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
-required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
-can run the server commands.
+required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can
+run the server commands.
 Free D-numbers: R12 D-245…D-249, R13 D-250…D-254; the next free number is D-255.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
@@ -70,7 +70,7 @@ Indonesian to remove the proxy footer by hand. Then stop.
 
 Results of the finished stages (APIs later stages use):
 
-**R9 result (PR #109, `igi/vigilant-gauss-ij6dlk`, D-230…D-234)** — for R10 onwards:
+**R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:
 - `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in
   console and queue code): `state()`, `mayAcceptRegistrations()` (true for no subscription, trial, active, grace),
   `isReadOnly()`, `isStopped()`, `showsBanner()`, `subscription()`, `forget()`. R11's `RegistrationGate` is bound to

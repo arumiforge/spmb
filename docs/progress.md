@@ -17,12 +17,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R9 (central panel II) done** on PR #109 (D-230…D-234): plans with every limit, one subscription per school
-  with its history, daily lifecycle with the open-wave hold, subscription gate on school hosts (`SchoolAccess`),
-  payment proofs and confirm/reject, invoice and receipt numbers and PDFs, reminders by email and WhatsApp (fake
-  driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends the trial;
-  success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the request
-  its session back).
+- **Stage R9 (central panel II) done** on PR #111, which replaces #109 (D-230…D-234): plans with every limit, one
+  subscription per school with its history, daily lifecycle with the open-wave hold, subscription gate on school hosts
+  (`SchoolAccess`), payment proofs and confirm/reject, invoice and receipt numbers and PDFs, reminders by email and
+  WhatsApp (fake driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends
+  the trial; success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the
+  request its session back).
 - **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
   site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
   and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse
@@ -81,7 +81,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | PR open (#109), done; resumed on `igi/brave-tesla-ojp5os` (flash fix, trial ends on payment) |
+| `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
+| `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | replaced by `igi/brave-tesla-ojp5os` (PR #111); close #109 unmerged |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
 | `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
