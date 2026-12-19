@@ -1,74 +1,120 @@
 # Next session
 
-R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions** (all
-three are done: R11 merged (PR #108), R10 merged (PR #110), R9 on PR #111, which replaces #109). Next: **R12 ∥ R13** as
-two parallel coordinator sessions, prompts below, once the R9 PR (#111) is merged into `main` (R12 needs R11's
-access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
-required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can
-run the server commands.
-Free D-numbers: R12 D-245…D-249, R13 D-250…D-254; the next free number is D-255.
+R1–R11 are merged or waiting for the owner's merge; **R12 and R13 ran as two parallel coordinator sessions** and both
+are done: R12 on PR #112 (`igi/kind-franklin-jpplut`), R13 on PR #113 (`igi/friendly-brahmagupta-6b535o`). Merge
+**#112 first, then #113** (shared docs: keep both sides; take #113's version of this file). Next: **R14 ∥ R16** as two
+parallel coordinator sessions, prompts below, once #112 and #113 are merged into `main`. S1 (server pre-flight) and
+the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+Free D-numbers: R14 D-255…D-259, R16 D-260…D-264; the next free number is D-265.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
-(R12 `card.*`/`status_page.*` keys, R13 `staff.*`/`export.*` keys only), `tests/Isolation/RouteCoverage.php` (one
-`// R12` and one `// R13` block), `bootstrap/providers.php` (one line each), the permission registry (R13 only; R12
-adds no staff permission), generated types (regenerate after merging). Every session: coordinator under 200K tokens,
-`worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the
-owner in short Indonesian (D-200). The last of R12/R13 to finish writes the next prompts here (plan §13: R14 onwards)
-with D-numbers from D-255, and removes both prompts.
+/ the settings catalogue (R14 `test.*` keys, R16 `site.*`/`analytics.*`/`guide.*` keys only),
+`tests/Isolation/RouteCoverage.php` (one `// R14` and one `// R16` block), `bootstrap/providers.php` (one line each),
+the permission registry (both may add entries, each in its own block; R14 merges second if both touch the same
+lines), generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents
+under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short
+Indonesian (D-200). The last of R14/R16 to finish writes the next prompts here (plan §13: R15 onwards, R15 may run
+parallel with R16 if R16 is still open) with D-numbers from D-265, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R12 — Kartu + applicant access (docs/rewrite-plan.md §13 row R12; D-008, D-126, D-161, D-240…D-244;
-R11 result below; the previous `cek-status.e2e` on the `react` branch).
-Base: origin/main (with PRs for R9, R10 and R11 merged). Own branch; push after the first commit, open the PR into
-main right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R13. You own D-245…D-249, tenant migrations 2027_01_12_HHMMSS (each sub-agent its own hour), and:
-app/Modules/Kartu/**, app/Modules/Pendaftaran/Applicant*/** (new folders for the applicant side), the routes
-`pendaftaran.tautan` (`/tautan/{token}`, AccessLink::ROUTE) and `cek-status` (AccessLink::STATUS_ROUTE, public slug
-via PublicRoute in three languages, RTL), lang/<locale>/Kartu*.php and PendaftaranStatus*.php, tests and
-tests/Browser/specs/cek-status*.spec.ts. Do not edit app/Modules/Berkas, staff Pendaftaran pages (R13), app/Central,
-app/Modules/{Situs,Analitik} or the public layout (write needed changes in the PR text).
-Scope: Cek Status (registration number + date of birth, Turnstile, throttled, no NIK/NISN in the URL), the private
-link (ApplicantAccessToken::find, rotate on request), an applicant session scoped to one registration that expires,
-status page areas (progress, documents still missing with upload through UploadService, schedule, announcements),
-corrections the applicant may make while the school allows them (audited, AuditActor::guest()), card PDF through R4's
-renderer on the engine the setting picks, `/kartu/<token>` with a QR code that carries only a random token. Income
-fields never appear (D-126, D-161). Settings first (catalogue + §5).
-Done when: ported cek-status scenarios green on `umum` and `demo`; leak tests (one applicant session never reads
-another registration, another school or staff data); card PDF renders on every allowed engine; isolation cases for
-every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R12 result block in docs/next-session.md, commit as Arumi
+Stage: rewrite R14 — Tes I: scheduling (docs/rewrite-plan.md §13 row R14; D-059…D-064, D-121, D-151, D-155; R11 and
+R13 results below; the scheduling part of the previous `tes.e2e` on the `react` branch).
+Base: origin/main (with PRs #112 and #113 merged). Own branch; push after the first commit, open the PR into main
+right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R16. You own D-255…D-259, tenant migrations 2027_01_14_HHMMSS (each sub-agent its own hour), and:
+app/Modules/Tes/** (new optional module `tes`, scheduling only; leave attendance and scores to R15), its routes
+under the admin prefix, permission registry entries for these screens, lang/<locale>/Tes*.php, tests and
+tests/Browser/specs/tes*.spec.ts. Read, do not rewrite, R11/R13 code (registrations, staff detail page); a needed
+change there (e.g. a "Jadwal tes" area on the staff detail page through a contract) is a small, separate commit
+named in the PR text. Do not edit app/Modules/{Situs,Analitik,Riwayat,Statistik,Panduan} (R16).
+Scope: rooms (capacity), test calendar and holidays, sessions (date, time, room, seats), the session generator,
+automatic scheduling of applicants into sessions (D-059/D-060: by wave and order, never past capacity, idempotent,
+re-run safe, queued job per school), manual move of one applicant's seat, participant lists, scheduling history
+(audited), and the applicant's own seat exposed through a contract the R12 status page can read (schedule area).
+Settings first (catalogue + §5). Income and other D-126 data never appear.
+Done when: ported tes.e2e scheduling scenarios green on `umum` and `demo`; scheduling tests (capacity, holidays,
+re-run, two schools); permission tests for each screen; isolation cases for every new route and job; composer test,
+test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, data dictionary, the R14 result block in docs/next-session.md, commit as Arumi
 Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
 Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R13 — Staff registrations + Berkas (docs/rewrite-plan.md §13 row R13; D-126, D-161, D-240…D-244; R11
-and R7 results below; the previous `petugas.e2e` on the `react` branch).
-Base: origin/main (with PRs for R9, R10 and R11 merged). Own branch; push after the first commit, open the PR into
-main right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R12. You own D-250…D-254, tenant migrations 2027_01_13_HHMMSS (each sub-agent its own hour), and:
-app/Modules/Pendaftaran/Staff/** (controllers, pages, actions for staff), app/Modules/Berkas/Staff/** (queue,
-verification, paper receipts), staff routes under the admin prefix, the permission registry entries for these
-screens, lang/<locale>/PendaftaranStaf*.php and BerkasStaf*.php, tests and tests/Browser/specs/petugas*.spec.ts. Read,
-do not rewrite, R11's public code (Form, Submit, Numbering, Duplicates, UploadService); a needed change there is a
-small, separate commit named in the PR text. Do not edit app/Modules/Kartu or Pendaftaran/Applicant* (R12).
-Scope: staff dashboard, Data Pendaftar (table with phone cards, filters, the quiet duplicate flag), registration
-detail, backup form (staff enter a registration for a family; channel = staff, same numbering and closing rules
-except the online switch), changes with reasons (audited), export with OpenSpout (never income or other D-126 data),
-Berkas queue (verify, reject with reason, replace), paper receipts PDF through R4's renderer. Decide the class quota
-open point (D-243) with the owner's interview answer if there is one, otherwise keep quotas per wave.
-Done when: ported petugas scenarios green on `umum` and `demo`; export test proves no D-126 field; permission tests
-for each screen; isolation cases for every new route and job; composer test, test:isolation, lint, pnpm build green;
-CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R13 result block in docs/next-session.md, commit as Arumi
+Stage: rewrite R16 — Situs admin, Riwayat, Statistik, Analitik admin, Panduan per role (docs/rewrite-plan.md §13 row
+R16; D-009/D-053/D-106, D-097, D-103/D-104, D-111, D-149, D-152, D-163, D-205, D-235…D-239; R10 and R13 results
+below; the previous `situs-admin`, `referensi-riwayat` and `statistik-panduan` e2e on the `react` branch).
+Base: origin/main (with PRs #112 and #113 merged). Own branch; push after the first commit, open the PR into main
+right away (ready for review), update it after each wave, never merge it.
+PARALLEL RUN with R14. You own D-260…D-264, tenant migrations 2027_01_16_HHMMSS (each sub-agent its own hour), and:
+app/Modules/Situs/Staff/** (admin side of the public site), app/Modules/{Riwayat,Statistik,Panduan}/**,
+app/Modules/Analitik/Staff/**, their routes under the admin prefix, permission registry entries for these screens,
+lang/<locale>/{SitusAdmin,Riwayat,Statistik,AnalitikAdmin,Panduan}*.php, tests and
+tests/Browser/specs/{situs-admin,riwayat,statistik,panduan}*.spec.ts. Read, do not rewrite, R10's public Situs code;
+a needed change there is a small, separate commit named in the PR text. Do not edit app/Modules/Tes (R14).
+Scope: Situs admin (home content, requirements, schedule text, Q&A, ticker "Berita singkat" and popup with frequency
+and preview, footer text, menu), Riwayat (registration history across registrations, filters, from R13's
+registration_history), Statistik (counts by wave, class, origin school, region; no personal data, D-111), Analitik
+admin pages on AnalyticsDay/AnalyticsBreakdown (D-236/D-238), Panduan per role inside the dashboard with in-page
+search (D-097, D-163, D-205: reuse the old guide text). Settings first (catalogue + §5). Never show income or D-126
+data in any list or chart.
+Done when: ported situs-admin, referensi-riwayat and statistik-panduan scenarios green on `umum` and `demo`;
+permission tests for each screen; isolation cases for every new route and job; composer test, test:isolation, lint,
+pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, data dictionary, the R16 result block in docs/next-session.md, commit as Arumi
 Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
 Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-254)** — for R14 onwards:
+- Staff routes (admin prefix, `auth`): `pendaftar` (Data Pendaftar, filters incl. `berkas=pending`, phone cards, quiet
+  duplicate flag), `pendaftar.ekspor` (OpenSpout xlsx/csv, never D-126 fields; audit `exported`), `pendaftar.tambah`
+  GET/`pendaftar.simpan` POST (backup form, D-254), `pendaftar.show` (detail with `?tab=data|berkas|riwayat`),
+  `pendaftar.update`, `pendaftar.placement` (class/wave move), `pendaftar.cancel`, `pendaftar.restore`,
+  `pendaftar.destroy` (each needs a reason, D-251); Berkas: `antrean-berkas` (`/admin/berkas`), `.lihat` (signed 5-min
+  preview), `.ganti`, `.periksa`, `.terima`, `.tanda-terima` (receipt PDF type `receipt`). `dasbor` shows
+  `RegistrationSummary` for users with `pendaftar.view`.
+- Permissions: `pendaftar.view`, `.create`, `.edit`, `.delete`, `.export`, `pendaftar.verifikasi` (Berkas). Page props
+  `abilities` and `actions` (do not name a page prop `can` or `urls`; shared props use those).
+- Seams: `RegistrationAvailability::forStaff()` (ignores the online switch and every quota, D-047),
+  `SubmitRegistration::submitForStaff()` (no Turnstile, no uploads, channel `admin`, first history row by the staff
+  member), `UploadService::storeStaffVersion()`, `DocumentProgressCalculator::refresh()/compute()` (sets
+  `document_status`), `RegistrationDocumentsData::for()`, `AuditEvent::Exported`. History areas: `status`, `class`,
+  `wave`, `deleted`, `data_*`, `berkas`, `document_status` (data dictionary). Settings `staff.list_page_size`,
+  `staff.receipt_note`. Browser fixture `petugas-registration`.
+- Follow-ups after #112 merges: link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
+  `DocumentProgressCalculator::refresh()` after an applicant upload on the status page. Owner open point: wave moves
+  (D-251) still check the wave quota although the backup form ignores it (D-047).
+
+**R12 result (PR #112, `igi/kind-franklin-jpplut`, D-245…D-249)** — for R13 onwards:
+- Applicant side in `app/Modules/Pendaftaran/Applicant/`: `Session\ApplicantSession` (`grant(registration)`,
+  `current()`, `expired()`, `touch()`, `end()`, `minutes()`; one registration per browser session, bound to the school,
+  expires after `registration.applicant_session_minutes` idle) and middleware `EnsureApplicantSession`; R11's submit
+  grants it, so the finish page can link straight to the status page.
+- Routes (`web` + `school`, public, three languages where GET): `cek-status` (sign-in page), POST `cek-status.masuk`
+  (number + date of birth + Turnstile, 10/min per IP), `pendaftaran.tautan` `/tautan/{token}` (20/min, no-store,
+  Referrer-Policy no-referrer), POST `cek-status.keluar`, POST `cek-status.tautan-baru` (rotates the private link,
+  5/min), `cek-status.data` (status page), `cek-status.ubah` GET/PUT (corrections while
+  `status_page.corrections_enabled`), POST `cek-status.berkas` (one file per document type, through `UploadService`,
+  while `status_page.uploads_enabled`), `cek-status.kartu` (card PDF), `kartu.periksa` `/kartu/{token}` (30/min).
+- Module `kartu` (optional, D-247): `Cards\CardTokenService` (`tokenFor`, `renew`, `resolve`, `touch`, `printed`;
+  43-char random token, table `card_tokens`), `Cards\CardAvailability` (`immediately` / `after_check`, never for
+  cancelled), `Cards\CardDocument` (PDF type `card`, engine `pdf.engine.card`). It binds
+  `Applicant\Contracts\StatusCard`; with the module off the status page has no card area. Staff routes (auth):
+  `kartu.cetak` GET `/pendaftar/{registration}/kartu`, `kartu.baru` POST `/pendaftar/{registration}/kartu/baru`,
+  settings page `pengaturan.kartu` (`/pengaturan/kartu`, `pengaturan.pendaftaran`). R13: link both from the staff
+  registration page (`kartu.baru` as a POST form) and add `pendaftar.show` so the check page can link staff to it.
+- Audit: `card_issued`, `card_revoked`, `card_printed` (tenant CHECK only); corrections write `updated` with guest actor
+  and a `correction` history row. Settings `card.note`, `status_page.corrections_enabled`, `status_page.uploads_enabled`
+  added to the catalogue.
+- Not done here (see progress open points): corrections and uploads in read_only, document status
+  recompute after an applicant upload (Berkas), `SitePages::localizedPaths` with route parameters.
+
 
 **R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:
 - `App\Central\Billing\Access\SchoolAccess` (static, Octane-safe: read once per routed request, on every call in

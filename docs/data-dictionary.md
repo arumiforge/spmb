@@ -854,7 +854,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 | initial_class_code | smallint | no | | frozen at issue |
 | form_definition_id | bigint | yes | | → form_definitions, SET NULL; the published form version the answers follow (D-240) |
 | method | text | no | `mandiri` | CHECK: mandiri, dibantu (information only, D-119) |
-| channel | text | no | `public` | CHECK: public, admin (backup form) |
+| channel | text | no | `public` | CHECK: public, admin (backup form, R13, D-254) |
 | origin_school_reference_id | bigint | yes | | `schools_reference.id`; no FK (other database), the app checks it (§6.4) |
 | origin_school_name | text | yes | | free text when not in the list |
 | origin_school_npsn | varchar(8) | yes | | copied from the list |
@@ -893,7 +893,7 @@ The area statuses are kept in step by the services that own each area; `registra
 | area | text | no | | class, wave, status, document_status, … |
 | from_value, to_value | text | yes | | codes or ids |
 | reason | text | yes | | required for class and wave changes and exceptions; always filled for staff changes (R13, D-251) |
-| changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system |
+| changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system; the staff member on the first row of a backup-form registration (R13, D-254) |
 
 Index: (registration_id, created_at).
 

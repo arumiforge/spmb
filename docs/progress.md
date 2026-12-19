@@ -23,6 +23,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   WhatsApp (fake driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends
   the trial; success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the
   request its session back).
+- **Stage R13 (staff registrations + Berkas) done** on PR #113 (D-250…D-254), run in parallel with R12: Data
+  Pendaftar list with filters, phone cards and the quiet duplicate badge, XLSX/CSV export without D-126 data (audited
+  `exported` event), dashboard summary, registration detail with changes by reason (data, class/wave, cancel,
+  restore, delete), backup form for staff (channel `admin`, D-047: no quota or online switch blocks staff), Periksa
+  Berkas (checks, paper receipts, replacements, receipt PDF), Playwright specs `petugas`/`petugas-tambah` on two
+  presets. Next: R12 (if still open), then R14 per `docs/next-session.md`.
 - **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
   site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
   and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse
@@ -81,7 +87,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-254), parallel with R12 | in progress |
+| `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-254), parallel with R12 | PR open (#113) |
 | `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
 | `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | replaced by `igi/brave-tesla-ojp5os` (PR #111); close #109 unmerged |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
@@ -162,7 +168,13 @@ One row per open branch. Do not work on a branch claimed here by another session
   yet; tests that need after-commit events set up a central-aware `DatabaseTransactionsManager` by hand (a shared
   `TestCase` helper would be cleaner); staff billing screens are Indonesian only; the `academic_year` period runs
   twelve months like `yearly`.
-- From R11 (open points, D-240…D-244): classes have no quota, only waves (D-243; ask the school before R13);
+- From R13 (open points, D-250…D-254): moving a registration into a full wave is refused while the backup form
+  ignores quotas (D-047 speaks of registering; the owner may want moves to pass too); class quotas are still not
+  built (no interview answer; D-243/D-254); a staff file stored by `UploadService::storeStaffVersion` stays on disk
+  if the outer transaction rolls back (cleanup later, like R4's archive files); the backup form has no upload step and
+  no staff-only fields (both on the detail page); the plan limit still blocks the backup form; the DataTable kit cuts
+  long search placeholders on narrow screens; non-editors see NIK/NISN/KK masked to the last four digits.
+- From R11 (open points, D-240…D-244): classes have no quota, only waves (D-243; kept per wave in R13, D-254);
   `BLIND_INDEX_KEY` must be set on every server before the first applicant and never changed (`docs/deployment.md`);
   public tenant routes
   take ids as strings because `SubstituteBindings` runs before the `school` middleware (a middleware priority entry
@@ -206,6 +218,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R13 · `igi/friendly-brahmagupta-6b535o` — rewrite stage R13: Data Pendaftar list, export,
+  dashboard summary, registration detail with changes by reason, backup form, Periksa Berkas with receipts, browser
+  specs on `umum` and `demo` (D-250…D-254; waves 0, a1–a3, b1–b2); PR #113; next: R12 (if open), then R14.
+
 - 2026-12-19 · session R9b · `igi/brave-tesla-ojp5os` — R9 resumed: central session store kept after
   `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
   toasts and the status again, isolation coverage checked; merged R10 and fixed the R9/R10 wiring clash (`CountVisit`
@@ -244,13 +260,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
   schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module
   types generation, `test:slow` (D-211…D-214; waves a1–a3, a4); PR #102; next: R5 ∥ S2 finish, then R7 ∥ R8.
-- 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
-  modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
-  (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:
-  R5 ∥ R6 ∥ S2.
-- 2026-12-18 · session rewrite-r3 · `claude/r3-frontend-foundation` — stage R3: Inertia 3 + React 19 + SSR, three
-  languages with RTL, shared props as generated types, Wayfinder, kits and art from `react`, error pages, DataTable
-  phone cards, CI js job, `spmb-ui` skill rewritten; D-188…D-192; PR #99; next: R5 ∥ R6 ∥ S2 after R2/R4.
-- 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
-  engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
-  (D-193…D-197); PR #101; next: R5 ∥ R6 ∥ S2 once R2 and R3 are merged.

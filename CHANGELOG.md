@@ -65,6 +65,13 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Periksa Berkas at `/admin/berkas`: documents waiting for a check first, filters and search, accept, reject or ask
   for a fix with a reason, note paper documents as received, replace a file, short-lived private previews and a
   paper receipt PDF with the new setting `staff.receipt_note`.
+- The Berkas tab of the detail page shows the same documents panel; the open tab stays in the address, and the
+  history names documents and statuses plainly, with staff notes as "Catatan". The dashboard counts registrations
+  with an upload waiting for a check and leads document checkers to Periksa Berkas.
+- Staff add a family through the backup form ("Tambah pendaftar", `/admin/pendaftar/tambah`): the same form and
+  rules as online, channel `admin`, no robot check, documents follow from the detail page; it works while online
+  registration is switched off or a wave's quota is full (D-047, D-254).
+- Playwright specs `petugas` and `petugas-tambah` for staff screens on the `umum` and `demo` presets.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).

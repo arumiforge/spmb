@@ -2105,3 +2105,20 @@ Decision:
 - The paper receipt (PDF type `receipt`, R4 renderer) has the school header, lists received documents only and
   prints `staff.receipt_note`; it has no receipt number. Previews use signed relative links valid for five minutes
   for staff with `pendaftar.verifikasi` or `pendaftar.view`; files stay on the private per-school disk.
+
+## D-254 — Backup form for staff (2026-12-19)
+Status: accepted (stage R13). Applies D-047, D-243; keeps R11's open point on class quotas.
+Decision:
+- Staff with `pendaftar.create` register a family at `/admin/pendaftar/tambah` ("Tambah pendaftar"). It uses the
+  public form's field and statement sections with the same validation, numbering, duplicate flag and consent; there
+  is no upload step, no review step and no Turnstile. Staff tick the class statements as agreed with the family, or
+  one "data benar" box when the class has none. The method question defaults to "Dibantu" when the school asks it.
+- The registration gets `channel = admin`; the audit actor is the staff member and the first history row has
+  `changed_by` set to them (`SubmitRegistration::submitForStaff`). Documents follow from the detail page or Periksa
+  Berkas; staff-only fields are filled on the detail page.
+- Staff can always register at school (D-047): `RegistrationAvailability::forStaff()` ignores the online switch and
+  never counts a wave as full, in either quota mode. The gate, a current academic year, an open wave, the plan limit
+  (`plan.applicants_per_year`) and the number sequence still apply; when one fails the page names the reason and the
+  next opening.
+- Moving a registration into another wave (D-251) still checks that wave's quota: the owner may say otherwise.
+- Classes have no quota (D-243 open point): no interview answer asked for one, so quotas stay per wave.
