@@ -10,6 +10,7 @@ use App\Http\Frontend\PublicRoute;
 use App\Http\Frontend\SchoolBranding;
 use App\Modules\Situs\Data\SeoAlternateData;
 use App\Modules\Situs\Data\SeoData;
+use App\Modules\Situs\Support\Chrome\Navigation;
 use App\Modules\Situs\Support\Seo\JsonLd;
 use App\Modules\Situs\Support\Seo\SeoHost;
 use App\Modules\Situs\Support\Seo\SeoText;
@@ -80,7 +81,7 @@ final readonly class PageSeo
             },
             description: $description !== '' ? $description : null,
             canonical: $host->url($this->request->getPathInfo()),
-            robots: $host->indexable() ? 'index, follow' : 'noindex, nofollow',
+            robots: $host->indexable() && $this->listed($page) ? 'index, follow' : 'noindex, nofollow',
             siteName: $school,
             ogLocale: self::OG_LOCALES[$locale] ?? self::OG_LOCALES[Locales::DEFAULT],
             ogLocaleAlternates: array_values(array_map(
@@ -123,6 +124,15 @@ final readonly class PageSeo
     public static function key(string $page): string
     {
         return str_replace('.', '-', (string) preg_replace('/^situs\./', '', $page));
+    }
+
+    /**
+     * Whether search engines may list this page: the sitemap pages and the registration form. Every other public page
+     * (the finish page of the form, later the status pages) stays `noindex` (D-239).
+     */
+    private function listed(string $page): bool
+    {
+        return $page === Navigation::REGISTER_ROUTE || in_array($page, resolve(SitePages::class)->names(), true);
     }
 
     /** Route name of the page without its language prefix (`en.situs.jadwal` → `situs.jadwal`). */

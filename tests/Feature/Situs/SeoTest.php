@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use App\Central\Models\School;
+use App\Modules\Situs\Support\PageSeo;
+use App\Platform\Settings\Contracts\SchoolSettings;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Inertia\Testing\AssertableInertia;
 
 /**
@@ -67,6 +71,23 @@ it('lets search engines index only the primary host in production', function (st
         ->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('seo.robots', 'noindex, nofollow')
             ->where('seo.canonical', 'http://'.$key.'.test/persyaratan'));
+})->with('schools');
+
+it('lets search engines index the registration form but never the pages behind it', function (string $key): void {
+    school($key);
+    School::forgetCurrent();
+    app()['env'] = 'production';
+
+    $this->get('http://'.$key.'.test/daftar')
+        ->assertOk()
+        ->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page->where('seo.robots', 'index, follow'));
+
+    // The finish page needs a sent form; its robots value comes from the same builder.
+    $request = Request::create('http://'.$key.'.test/daftar/selesai');
+    $request->setRouteResolver(static fn (): Route => resolve('router')->getRoutes()->match($request));
+    school($key);
+
+    expect(new PageSeo($request, resolve(SchoolSettings::class))->build()->robots)->toBe('noindex, nofollow');
 })->with('schools');
 
 it('renders the head tags in the server HTML', function (): void {
