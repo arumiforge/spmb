@@ -181,15 +181,15 @@ One row per open branch. Do not work on a branch claimed here by another session
   year; an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
   card are R12 (`AccessLink` builds the link until `pendaftaran.tautan` exists); a single browser spec runs with
   `pnpm run test:browser --trace off <file>` (no `--`).
-- From R12 (open points, D-245…D-249): `SubscriptionGate`'s read-only allowlist covers `cek-status*` but not
-  `pendaftaran.tautan` (app/Central; add `pendaftaran.tautan` and `*.pendaftaran.tautan`); `SitePages::localizedPaths`
-  calls `route($name, [])` and fails for public routes with parameters (the card check page sends no SEO block); R13
-  links `kartu.cetak` and a POST form for `kartu.baru` on the staff registration page, and the check page's staff
-  link appears once `pendaftar.show` exists (`PeriksaController::STAFF_PAGE`); an applicant upload does not
-  recompute the registration's document status (Berkas, R13) and promoting a file does not clear the reviewer note;
-  `UploadService` accepts only document types shown in the form (`in_form`); the corrections PUT validates the whole
-  form; no `status_checked` audit event; `central_audit_logs` CHECK has no card events (cards are tenant only); the
-  settings page lives in the Kartu module, so `status_page.*` cannot be changed while `kartu` is off.
+- From R12 (open points, D-245…D-249): in read_only, `SubscriptionGate` lets every `cek-status*` route through, so
+  applicant corrections and uploads still write (decide whether they should close with the school);
+  `SitePages::localizedPaths` calls `route($name, [])` and fails for public routes with parameters (the card check page
+  sends no SEO block); R13 links `kartu.cetak` and a POST form for `kartu.baru` on the staff registration page, and the
+  check page's staff link appears once `pendaftar.show` exists (`PeriksaController::STAFF_PAGE`); an applicant upload
+  does not recompute the registration's document status (Berkas, R13) and promoting a file does not clear the reviewer
+  note; `UploadService` accepts only document types shown in the form (`in_form`); the corrections PUT validates the
+  whole form; no `status_checked` audit event; `central_audit_logs` CHECK has no card events (cards are tenant only);
+  the settings page lives in the Kartu module, so `status_page.*` cannot be changed while `kartu` is off.
 - From R10 (open points, D-235…D-239): the icon chunk is about 260 KB (212 icons, `scripts/icons.mjs`); hydrating
   inside `startTransition` in `app.tsx` and not sending the `App` translations (~7 KB) on public pages would help
   further; fallback font metrics; check compression and cache headers in production; the shadcn sheet close button

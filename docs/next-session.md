@@ -62,7 +62,7 @@ Results of the finished stages (APIs later stages use):
 - Audit: `card_issued`, `card_revoked`, `card_printed` (tenant CHECK only); corrections write `updated` with guest actor
   and a `correction` history row. Settings `card.note`, `status_page.corrections_enabled`, `status_page.uploads_enabled`
   added to the catalogue.
-- Not done here (see progress open points): SubscriptionGate allowlist for `pendaftaran.tautan`, document status
+- Not done here (see progress open points): corrections and uploads in read_only, document status
   recompute after an applicant upload (Berkas), `SitePages::localizedPaths` with route parameters.
 
 **R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:
