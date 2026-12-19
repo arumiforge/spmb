@@ -37,7 +37,12 @@ export default function Pengaturan() {
     const pick = (names: string[]) => fields.filter((field) => names.includes(field.name));
     const sections: { id: string; title: string; icon: IconName; names: string[] }[] = [
         { id: 'bagian-peserta', title: t('TesPengaturan.whoSection'), icon: 'user-multiple', names: WHO_FIELDS },
-        { id: 'bagian-pendaftar', title: t('TesPengaturan.applicantSection'), icon: 'calendar-03', names: APPLICANT_FIELDS },
+        {
+            id: 'bagian-pendaftar',
+            title: t('TesPengaturan.applicantSection'),
+            icon: 'calendar-03',
+            names: APPLICANT_FIELDS,
+        },
     ];
 
     return (

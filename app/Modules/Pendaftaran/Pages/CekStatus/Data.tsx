@@ -273,7 +273,9 @@ function Schedule({ area, text }: { area: ScheduleArea; text: Text }) {
             </dl>
             {seat.instructions && (
                 <div className="flex flex-col gap-1 rounded-md bg-muted p-3">
-                    <p className="text-sm font-semibold">{text('areas.schedule.instructions', FALLBACK.instructions)}</p>
+                    <p className="text-sm font-semibold">
+                        {text('areas.schedule.instructions', FALLBACK.instructions)}
+                    </p>
                     <p className="text-sm whitespace-pre-line" data-testid="cek-status-schedule-instructions">
                         {seat.instructions}
                     </p>

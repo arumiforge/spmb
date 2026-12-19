@@ -76,7 +76,12 @@ const props: TesPengaturanProps = {
 
 describe('Tes/Pengaturan', () => {
     it('groups who is scheduled and what applicants see, with help under each field', async () => {
-        await renderPage('Tes/Pengaturan', Pengaturan, { ...sharedProps({ t: translations }), ...props }, '/pengaturan/tes');
+        await renderPage(
+            'Tes/Pengaturan',
+            Pengaturan,
+            { ...sharedProps({ t: translations }), ...props },
+            '/pengaturan/tes',
+        );
 
         expect(screen.getAllByText('Siapa yang ikut tes').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Yang dilihat calon murid').length).toBeGreaterThan(0);
