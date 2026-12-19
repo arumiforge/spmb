@@ -10,6 +10,7 @@ use App\Modules\Berkas\Models\StudentDocumentVersion;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Pengaturan\Enums\DocumentKind;
 use App\Modules\Pengaturan\Models\AcademicYear;
+use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\DocumentType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Tenancy\Tasks\PrefixStorageTask;
@@ -26,7 +27,8 @@ final class StaffBerkasFixtures
     private static int $sequence = 0;
 
     /**
-     * A registration of the current school, in the given wave (a new open wave of the current year by default).
+     * A registration of the current school, in the given wave (a new open wave of the current year by default) and
+     * the first class type (a preset's own class types are reused, so factory codes never collide with them).
      *
      * @param  array<string, mixed>  $student
      * @param  array<string, mixed>  $registration
@@ -40,7 +42,7 @@ final class StaffBerkasFixtures
             'nik' => '33000000'.str_pad((string) $number, 8, '0', STR_PAD_LEFT),
             'nisn' => '01'.str_pad((string) $number, 8, '0', STR_PAD_LEFT),
             ...$student,
-        ], $registration, $wave);
+        ], $registration, $wave, ClassType::query()->first() ?? ClassType::factory()->create());
     }
 
     /**
