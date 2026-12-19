@@ -9,8 +9,8 @@ use App\Modules\Pendaftaran\Applicant\Status\StatusController;
 use App\Modules\Pendaftaran\Enums\RegistrationStatus;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Pengaturan\Models\DocumentType;
+use App\Platform\Modules\ModuleManager;
 use App\Platform\Settings\Contracts\SchoolSettings;
-use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 use Tests\Feature\Pendaftaran\Applicant\StatusFixtures;
 use Tests\Support\Applicants;
@@ -39,6 +39,7 @@ function statusProps(Registration $registration, string $path = '/cek-status/dat
 
 it('shows the registration of the applicant session with its areas in order', function (): void {
     $registration = Applicants::registration(['full_name' => 'Ayu Contoh', 'address' => 'Jalan Mawar 1', 'rt' => '3', 'rw' => '4']);
+    resolve(ModuleManager::class)->disable('kartu');
 
     StatusFixtures::as($registration)->get('http://a.test/cek-status/data')
         ->assertOk()
@@ -125,6 +126,7 @@ it('hides upload buttons when uploads are off or the registration is cancelled',
 
 it('shows the card area only when the card module answers', function (): void {
     $registration = Applicants::registration();
+    resolve(ModuleManager::class)->disable('kartu');
 
     expect(collect(statusProps($registration)['areas'])->pluck('key')->all())->not->toContain('card');
 
@@ -150,8 +152,8 @@ it('shows a new private link once', function (): void {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->where('newLink', 'http://a.test/tautan/contoh')
-            ->where('actions.newLink', Route::has('cek-status.tautan-baru') ? route('cek-status.tautan-baru') : null)
-            ->where('actions.signOut', Route::has('cek-status.keluar') ? route('cek-status.keluar') : null)
+            ->where('actions.newLink', route('cek-status.tautan-baru'))
+            ->where('actions.signOut', route('cek-status.keluar'))
             ->etc());
     school('a');
 
@@ -172,7 +174,6 @@ it('is in three languages', function (string $prefix): void {
 
 it('lets nobody in without an applicant session', function (): void {
     Applicants::registration(['full_name' => 'Ayu Contoh']);
-    StatusFixtures::statusRoute();
 
     $response = StatusFixtures::as(null)->get('http://a.test/cek-status/data')->assertRedirect('http://a.test/cek-status');
 

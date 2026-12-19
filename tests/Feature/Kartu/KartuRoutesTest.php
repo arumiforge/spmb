@@ -14,7 +14,6 @@ use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Multitenancy\Events\MadeTenantCurrentEvent;
 use Tests\Feature\Pdf\Support\FakePdfDriver;
@@ -81,12 +80,6 @@ it('sends the applicant back with a warning while the card is not available', fu
 
 it('asks for the access link when there is no applicant session', function (): void {
     School::forgetCurrent();
-
-    // The access page (`cek-status`) belongs to the applicant access work of the same stage.
-    if (! Route::has('cek-status')) {
-        Route::get('cek-status', static fn (): string => '')->name('cek-status');
-        Route::getRoutes()->refreshNameLookups();
-    }
 
     $this->get('http://a.test/cek-status/kartu')->assertRedirect();
 });

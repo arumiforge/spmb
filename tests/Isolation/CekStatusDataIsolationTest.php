@@ -23,7 +23,6 @@ use Tests\Support\Applicants;
  * page, the corrections and the files stay with the school (Octane: alternating hosts in one process).
  */
 beforeEach(function (): void {
-    StatusFixtures::statusRoute();
     foreach (['a', 'b'] as $key) {
         schoolSetting($key, 'school.languages', ['id', 'en', 'ar']);
     }
@@ -94,7 +93,8 @@ it('never honours a school\'s applicant access on another school\'s host', funct
             ApplicantSession::SEEN_KEY => now()->getTimestamp(),
         ]);
 
-        $response = cekStatusSend($method, 'http://b.test'.$path, $data)->assertRedirect('http://b.test/cek-status');
+        $prefix = preg_match('#^/(en|ar)/#', $path, $match) === 1 ? '/'.$match[1] : '';
+        $response = cekStatusSend($method, 'http://b.test'.$path, $data)->assertRedirect('http://b.test'.$prefix.'/cek-status');
         expect((string) $response->getContent())->not->toContain('Murid Sekolah')
             ->and(School::current())->toBeNull();
     }

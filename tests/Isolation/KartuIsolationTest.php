@@ -10,7 +10,6 @@ use App\Modules\Pendaftaran\Applicant\Session\ApplicantSession;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Spatie\Multitenancy\Events\MadeTenantCurrentEvent;
 use Tests\Feature\Pdf\Support\FakePdfDriver;
 use Tests\Support\Applicants;
@@ -70,12 +69,7 @@ it('never gives a school\'s applicant session the card of another school', funct
     kartuIsolationSession($registrationA, $schoolA);
     School::forgetCurrent();
 
-    // Without a session of its own school, the applicant goes to the access page (applicant access work of R12).
-    if (! Route::has('cek-status')) {
-        Route::get('cek-status', static fn (): string => '')->name('cek-status');
-        Route::getRoutes()->refreshNameLookups();
-    }
-
+    // Without a session of its own school, the applicant goes to the Cek Status page.
     $other = $this->get('http://b.test/cek-status/kartu');
     expect($other->headers->get('Content-Type'))->not->toBe('application/pdf')
         ->and($other->status())->toBe(302);

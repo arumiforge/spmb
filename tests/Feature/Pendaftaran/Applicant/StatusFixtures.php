@@ -12,7 +12,6 @@ use App\Modules\Pengaturan\Enums\DocumentKind;
 use App\Modules\Pengaturan\Models\DocumentType;
 use Closure;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Pest\Support\HigherOrderTapProxy;
 use Spatie\Multitenancy\Events\MadeTenantCurrentEvent;
 use Tests\TestCase;
@@ -75,19 +74,6 @@ final class StatusFixtures
                 resolve('session.store')->put($key, $value);
             }
         });
-    }
-
-    /**
-     * The Cek Status page the applicant is sent to without access (a stand-in while that route is not registered).
-     */
-    public static function statusRoute(): void
-    {
-        if (Route::has('cek-status')) {
-            return;
-        }
-
-        Route::middleware(['web', 'school'])->get('cek-status', static fn (): string => 'cek-status')->name('cek-status');
-        Route::getRoutes()->refreshNameLookups();
     }
 
     /** The key ApplicantSession stores for `$school`. */
