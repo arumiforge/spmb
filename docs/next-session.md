@@ -1,7 +1,7 @@
 # Next session
 
 R1–R8 are merged or waiting for the owner's merge; **R9, R10 and R11 ran as three parallel coordinator sessions**
-(R11 is done on PR #108; R9 and R10 each write their result block below when they finish). Next: **R12 ∥ R13** as
+(R11 is done on PR #108, R10 on PR #110; R9 writes its result block below when it finishes). Next: **R12 ∥ R13** as
 two parallel coordinator sessions, prompts below, once PRs for R9, R10 and R11 are merged into `main` (R12 needs R11's
 access-token seam and R10's public layout; R13 needs R11's applicant tables and R9's gate binding is welcome but not
 required). S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
@@ -16,30 +16,6 @@ adds no staff permission), generated types (regenerate after merging). Every ses
 `worker` sub-agents under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the
 owner in short Indonesian (D-200). The last of R12/R13 to finish writes the next prompts here (plan §13: R14 onwards)
 with D-numbers from D-255, and removes both prompts.
-
-## R10 — paused before wrap-up (resume first)
-
-R10 (Situs public + Analitik counting, PR #110, branch `igi/relaxed-albattani-7ktxi5`) is built and paused for the
-usage limit. Done: waves a1–a3, b1–b3 merged; D-235…D-238; `origin/main` (R11) merged; `composer test`,
-`composer test:isolation` green after the merge; Lighthouse mobile on `/` 98 (all public pages ≥95). To resume, say
-"lanjutkan R10" in a new session on that branch, then (coordinator only, no new waves):
-1. `bash .claude/cloud/setup.sh`, `spmb-services`; `composer lint`, `pnpm run lint:js`, `pnpm run typecheck`,
-   `pnpm vitest run`, `pnpm run build`, then `BROWSER_TRACE=off pnpm run test:browser tests/Browser/specs/situs.spec.ts
-   tests/Browser/specs/situs-chrome.spec.ts tests/Browser/specs/ponsel-360.spec.ts` (R11's `daftar` route and
-   `berkas.contoh` now exist, so "Daftar" buttons and example links render; fix spec expectations if they assumed none).
-2. Docs: `docs/data-dictionary.md` C.11 analytics entry → the real tables of migration `2027_01_10_000300`;
-   CHANGELOG lines per wave; optional D-239 (share image: GD + DejaVuSans-Bold, cached at
-   `situs/gambar-bagikan/<hash>.png` on the school disk); `docs/progress.md` stage line, "From R10" open points
-   (icon chunk 260 KB, startTransition hydrate, App translations on public pages, sheet close button 16 px, hero photo
-   sizes, no settings for quota visibility/ticker interval/popup frequency → R16, footerText always '', unused
-   `Publik.home.*` keys, analytics admin pages → R16), session log, Active work row "PR #110 open".
-3. Replace this block with an "R10 result" block: public route names (`PublicRoute::HOME`, `situs.persyaratan`,
-   `situs.jadwal`, `situs.tanya-jawab`, `situs.panduan`, with `en.`/`ar.` variants; `situs.sitemap`, `situs.robots`,
-   `situs.gambar-bagikan`), layout props (`site` from SiteChrome, `seo` SeoData, public pages only), counting API
-   (CountVisit middleware, VisitBuffer, FlushVisits / `analitik:flush`, VisitorCounts binding,
-   `analytics.footer_counter`). No next-stage prompts.
-4. Merge `origin/main` again if it moved, push, `scripts/ci-wait.sh` in the background, update the PR #110 body
-   (no attribution), read it back, tell the owner to remove the proxy footer by hand. Stop.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -93,6 +69,28 @@ Indonesian to remove the proxy footer by hand. Then stop.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R10 result (PR #110, `igi/relaxed-albattani-7ktxi5`, D-235…D-239)** — for R12 onwards:
+- Modules: `situs` (public pages, optional, D-235) and `analitik` (visit counting, optional, D-236/D-238). Tenant
+  tables `site_qna_items`, `site_news_items`, `analytics_daily`, `analytics_daily_breakdowns` (data dictionary C.11).
+- Public routes (base names; `en.<name>` and `ar.<name>` exist for the pages, via `PublicRoute::get`): home
+  `PublicRoute::HOME` (`beranda`, `/`), `situs.persyaratan` `/persyaratan`, `situs.jadwal` `/jadwal`,
+  `situs.tanya-jawab` `/tanya-jawab` (404 unless `site.qna.enabled`), `situs.panduan` `/panduan-pendaftaran`;
+  per school, one language: `situs.sitemap` `/sitemap.xml`, `situs.robots` `/robots.txt`, `situs.gambar-bagikan`
+  `/aset/situs/gambar-bagikan.png`. Situs pages 404 while the module is off; the home page then shows only the hero.
+- Links to other stages appear only while their route exists: the "Daftar" button (`Navigation::REGISTER_ROUTE` =
+  `pendaftaran.formulir`) and example files (`PersyaratanDocumentData::EXAMPLE_ROUTE` = `berkas.contoh`, by type id).
+- Layout: `PublicLayout({ children, chrome? })` (unchanged signature). Shared props on public pages only (re-shared
+  on `RouteMatched`, Octane-safe): `site` (`SiteChrome`: menu, register button, identity, contacts, social links,
+  footer links, ticker, popup, visitor counter; types in `resources/js/components/public/types.ts`) and `seo`
+  (`SeoData`, rendered by `SeoHead`). A new public page gets title/description from `lang/<locale>/SitusSeo.php`
+  `pages.<key>` (key = route name without `situs.`, dots → dashes); robots is `index, follow` only in production, on
+  the primary domain and for sitemap pages plus the form (D-239), so status and card pages are `noindex` by default.
+- Counting API: `CountVisit` middleware on the `web` group (GET, 200, full HTML or Inertia navigation; no bots,
+  signed-in users, prefetch or partial reloads) → `VisitBuffer` (Valkey, `<schoolId>:analitik:`) → `FlushVisits`
+  job via `analitik:flush` every five minutes per school (`low` queue). Read side: `App\Modules\Situs\Contracts\
+  VisitorCounts::footer()` (bound by Analitik; `NoVisitorCounts` when off), shown when `analytics.footer_counter`.
+  R16 builds the admin pages on `AnalyticsDay` / `AnalyticsBreakdown`.
 
 **R11 result (PR #108, `igi/affectionate-darwin-pp38xw`, D-240…D-244)** — for R12 onwards:
 - Routes (all behind `web` + `school`, core modules): `pendaftaran.formulir` GET `/daftar` (+`/en`, `/ar`, RTL;

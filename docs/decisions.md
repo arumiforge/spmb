@@ -1815,6 +1815,21 @@ Decision:
 - The footer counter is hidden while the total is 0 (a new site shows no row of zeros); cached per school for five
   minutes and cleared after each flush.
 
+## D-239 — Search engines and the share image (2026-12-19)
+Status: accepted. Stage R10. Builds on D-149 and D-235.
+Decision:
+- Every public page sends a `seo` prop (title, description, canonical, hreflang alternates with `x-default`, robots,
+  share image, JSON-LD); `app.blade.php` writes robots and alternates itself only when a page sends none or SSR is
+  off, so no tag appears twice. Titles never repeat the school name.
+- Indexing only in production, only on the school's primary domain and only for the sitemap pages and the
+  registration form (`pendaftaran.formulir`); other environments, alias hosts and every other public page (the
+  form's finish page, later status pages) answer `noindex, nofollow`; canonical links point to the primary domain. `sitemap.xml` (pages that are on, in every
+  site language) and `robots.txt` are built per school and cached for an hour.
+- Share image: the uploaded one when set, else a 1200×630 PNG drawn with GD (school colour, name, tagline) in
+  DejaVuSans-Bold from `resources/pdf/fonts` (no new dependency), stored at `situs/gambar-bagikan/<hash>.png` on the
+  school disk; the hash covers everything drawn plus a version constant, so a settings change draws a new image.
+Consequences: R16 (site settings) needs no cache clearing for the image; changing the drawing raises the version.
+
 ## D-240 — Applicant schema, modules and shared seams (2026-12-19)
 Status: accepted (stage R11). Applies D-008, D-120, D-126, D-161, D-228 and plan §6.2.
 Decision:

@@ -1362,19 +1362,22 @@ Index: partial (sort_order, id) WHERE is_published AND deleted_at IS NULL. The p
 | is_active | boolean | no | true | |
 | created_at, updated_at, deleted_at | timestamptz | yes | | soft delete |
 
-#### `analytics_daily`, `analytics_daily_pages`, `analytics_visitors` — planned (R10)
+#### `analytics_daily`, `analytics_daily_breakdowns` (S) — R10, public site visits (D-236, D-238)
+
+Totals only, never a person: no IP, browser string, cookie or hash is stored. The daily-salted visitor hashes live
+only in Valkey (`<schoolId>:analitik:` keys) and expire. `FlushVisits` adds the buffered counts every five minutes
+(additive upserts); `date` is the day in the school time zone.
 
 | Table | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | analytics_daily | date | date | no | | primary key |
-| | page_views | integer | no | 0 | |
-| | visitors | integer | no | 0 | |
-| analytics_daily_pages | id | bigserial | no | | |
-| | date | date | no | | unique with path |
-| | path | text | no | | |
-| | views | integer | no | 0 | |
-| analytics_visitors | date | date | no | | primary key with hash |
-| | hash | varchar(32) | no | | daily salted visitor hash, no personal data |
+| | page_views | integer | no | 0 | check ≥ 0 |
+| | visitors | integer | no | 0 | unique visitors that day; check ≥ 0 |
+| | updated_at | timestamptz | yes | | last flush |
+| analytics_daily_breakdowns | date | date | no | | primary key with dimension and value |
+| | dimension | text | no | | `page`, `referrer`, `device`, `language` (check) |
+| | value | text | no | | page path, referrer host, device type or language; 1–191 characters (check) |
+| | views | integer | no | 0 | check ≥ 0 |
 
 #### `asisten_providers`, `asisten_questions`, `asisten_usage` — planned (R18)
 
