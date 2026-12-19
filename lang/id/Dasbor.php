@@ -10,7 +10,6 @@ return [
     'greeting' => 'Selamat datang, {0}.',
     'intro' => 'Ringkasan pekerjaan Anda hari ini.',
     'yourRoles' => 'Peran Anda',
-    'year' => 'Tahun ajaran {0}',
 
     'tiles' => [
         'total' => 'Total pendaftar',

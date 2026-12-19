@@ -63,6 +63,7 @@ return [
         'review' => 'Check',
         'receive' => 'Mark received',
         'replace' => 'Replace file',
+        'upload' => 'Upload file',
         'receipt' => 'Print receipt',
         'cancelled' => 'This registration was cancelled, so its documents cannot be changed.',
         'empty' => 'No document types need to be handed in yet.',
@@ -93,6 +94,9 @@ return [
     ],
 
     'replace' => [
+        'uploadTitle' => 'Upload {name}',
+        'uploadIntro' => 'Upload the file from the family. It still needs a check.',
+        'uploadFile' => 'File',
         'title' => 'Replace {name}',
         'intro' => 'Upload the replacement from the family. It still needs a check.',
         'file' => 'Replacement file',
@@ -105,7 +109,7 @@ return [
         'ditolak' => '{name} rejected.',
         'perlu_diperbaiki' => '{name} sent back for fixing.',
         'received' => '{name} marked as received.',
-        'replaced' => '{name} replaced.',
+        'replaced' => '{name} saved and waiting for a check.',
     ],
 
     'errors' => [

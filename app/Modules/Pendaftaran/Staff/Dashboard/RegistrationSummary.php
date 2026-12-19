@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Pendaftaran\Staff\Dashboard;
 
 use App\Models\User;
+use App\Modules\Berkas\Enums\StudentDocumentStatus;
+use App\Modules\Berkas\Providers\BerkasServiceProvider;
 use App\Modules\Pendaftaran\Enums\DocumentProgress;
 use App\Modules\Pendaftaran\Enums\RegistrationStatus;
 use App\Modules\Pendaftaran\Providers\PendaftaranServiceProvider;
@@ -19,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The Data Pendaftar summary on the staff home page (D-250): counts of the current academic year (all but the
- * cancelled ones, today, per wave, per class, per status), documents waiting for review and possible duplicates, each with a link to the list
+ * cancelled ones, today, per wave, per class, per status), registrations with an upload waiting for a check and possible duplicates, each with a link to the list
  * filtered the same way. Only for staff with `pendaftar.view` while the module is on; nobody else runs these queries.
  * Counts only: no names, no numbers and nothing of the interview (D-126, D-161).
  */
@@ -42,7 +44,7 @@ final readonly class RegistrationSummary
      */
     public function for(?User $user): ?array
     {
-        if (! $this->allows($user)) {
+        if (! $user instanceof User || ! $this->allows($user)) {
             return null;
         }
 
@@ -61,8 +63,11 @@ final readonly class RegistrationSummary
             'total' => $count(static fn (Builder $q): Builder => $q->where('registrations.status', '!=', RegistrationStatus::Cancelled->value)),
             'today' => $count(static fn (Builder $q): Builder => $q->where('registrations.registered_at', '>=', $today->utc())),
             'documentsPending' => [
-                'count' => $count(static fn (Builder $q): Builder => $q->where('registrations.document_status', DocumentProgress::Pending->value)),
-                'url' => self::link(['berkas' => DocumentProgress::Pending->value]),
+                'count' => $count(static fn (Builder $q): Builder => $q->whereHas(
+                    'documents',
+                    static fn (Builder $documents): Builder => $documents->where('status', StudentDocumentStatus::Diunggah->value),
+                )),
+                'url' => $this->documentsUrl($user),
             ],
             'duplicates' => [
                 'count' => $count(static fn (Builder $q): Builder => $q->where('registrations.possible_duplicate', true)),
@@ -88,6 +93,19 @@ final readonly class RegistrationSummary
                 'url' => self::link(['status' => $status->value]),
             ], RegistrationStatus::cases()),
         ];
+    }
+
+    /**
+     * Where the "waiting for a check" tile leads: the Berkas queue for staff who check documents, otherwise the list
+     * filtered by document progress.
+     */
+    private function documentsUrl(User $user): string
+    {
+        if ($user->can('pendaftar.verifikasi') && $this->modules->isEnabled(BerkasServiceProvider::KEY)) {
+            return route('antrean-berkas', absolute: false);
+        }
+
+        return self::link(['berkas' => DocumentProgress::Pending->value]);
     }
 
     /**

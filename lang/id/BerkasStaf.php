@@ -63,6 +63,7 @@ return [
         'review' => 'Periksa',
         'receive' => 'Catat diterima',
         'replace' => 'Ganti berkas',
+        'upload' => 'Unggah berkas',
         'receipt' => 'Cetak tanda terima',
         'cancelled' => 'Pendaftaran ini dibatalkan, jadi berkasnya tidak bisa diubah.',
         'empty' => 'Belum ada jenis berkas yang perlu diserahkan.',
@@ -93,6 +94,9 @@ return [
     ],
 
     'replace' => [
+        'uploadTitle' => 'Unggah {name}',
+        'uploadIntro' => 'Unggah berkas dari keluarga. Berkas ini tetap perlu diperiksa.',
+        'uploadFile' => 'Berkas',
         'title' => 'Ganti {name}',
         'intro' => 'Unggah berkas pengganti dari keluarga. Berkas ini tetap perlu diperiksa.',
         'file' => 'Berkas pengganti',
@@ -105,7 +109,7 @@ return [
         'ditolak' => '{name} ditolak.',
         'perlu_diperbaiki' => '{name} diminta diperbaiki.',
         'received' => '{name} dicatat sudah diterima.',
-        'replaced' => 'Berkas {name} sudah diganti.',
+        'replaced' => 'Berkas {name} sudah disimpan dan menunggu diperiksa.',
     ],
 
     'errors' => [

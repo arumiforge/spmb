@@ -378,6 +378,7 @@ function ReplaceDialog({ document, action, t }: { document: StaffDocument; actio
     const [open, setOpen] = useState(false);
     const form = useForm<{ file: File | null }>({ file: null });
     const id = `ganti-${document.code}`;
+    const first = document.file === null;
     const accept = document.accept.extensions.map((extension) => MIME_BY_EXTENSION[extension] ?? `.${extension}`);
     const error = form.errors.file ?? (form.errors as Record<string, string | undefined>).registration;
 
@@ -394,11 +395,11 @@ function ReplaceDialog({ document, action, t }: { document: StaffDocument; actio
             trigger={
                 <Button size="sm" variant="outline">
                     <Icon name="upload-04" aria-hidden />
-                    {t('BerkasStaf.panel.replace')}
+                    {t(first ? 'BerkasStaf.panel.upload' : 'BerkasStaf.panel.replace')}
                 </Button>
             }
-            title={t('BerkasStaf.replace.title', { name: document.name })}
-            description={t('BerkasStaf.replace.intro')}
+            title={t(first ? 'BerkasStaf.replace.uploadTitle' : 'BerkasStaf.replace.title', { name: document.name })}
+            description={t(first ? 'BerkasStaf.replace.uploadIntro' : 'BerkasStaf.replace.intro')}
             submitLabel={t('BerkasStaf.replace.save')}
             processing={form.processing || form.data.file === null}
             onSubmit={(event) => {
@@ -408,7 +409,7 @@ function ReplaceDialog({ document, action, t }: { document: StaffDocument; actio
             t={t}
         >
             <div className="flex flex-col gap-2">
-                <Label htmlFor={id}>{t('BerkasStaf.replace.file')}</Label>
+                <Label htmlFor={id}>{t(first ? 'BerkasStaf.replace.uploadFile' : 'BerkasStaf.replace.file')}</Label>
                 <FileDrop
                     id={id}
                     value={form.data.file ? [form.data.file] : []}

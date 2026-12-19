@@ -126,7 +126,7 @@ function RegistrationCards({ summary }: { summary: RegistrationSummary }) {
                     {t('Dasbor.registrationsTitle')}
                     {summary.year !== null && (
                         <span className="ms-2 text-sm font-normal text-muted-foreground">
-                            {t('Dasbor.year', [summary.year])}
+                            {summary.year}
                         </span>
                     )}
                 </h2>
