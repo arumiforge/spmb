@@ -66,11 +66,11 @@ function props(overrides: Partial<IndexProps> = {}): IndexProps {
     };
 }
 
-function show(overrides: Partial<IndexProps> = {}) {
+function show(overrides: Partial<IndexProps> = {}, can: string[] = []) {
     return renderPage(
         'Pendaftaran/Staf/Pendaftar/Index',
         Index,
-        { ...sharedProps(), title: 'Data pendaftar', ...props(overrides) },
+        { ...sharedProps({ can }), title: 'Data pendaftar', ...props(overrides) },
         '/admin/pendaftar',
     );
 }
@@ -88,6 +88,16 @@ describe('Data Pendaftar', () => {
         expect(within(table).getAllByText('Menunggu diperiksa').length).toBeGreaterThan(0);
         expect(within(table).getAllByText('PendaftaranStafDaftar.duplicate')).toHaveLength(1);
         expect(screen.queryByRole('link', { name: 'PendaftaranStafDaftar.export.excel' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'PendaftaranStafDaftar.add' })).not.toBeInTheDocument();
+    });
+
+    it('offers the backup form to staff who may add applicants', async () => {
+        await show({}, ['pendaftar.view', 'pendaftar.create']);
+
+        expect(screen.getByRole('link', { name: 'PendaftaranStafDaftar.add' })).toHaveAttribute(
+            'href',
+            '/admin/pendaftar/tambah',
+        );
     });
 
     it('offers Excel and CSV downloads of the current search and filters to staff who may export', async () => {

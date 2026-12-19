@@ -49,6 +49,7 @@ return [
         'hint' => 'File berisi pendaftar sesuai saringan yang sedang dipakai.',
     ],
 
+    'add' => 'Tambah pendaftar',
     'empty' => [
         'title' => 'Belum ada pendaftar',
         'description' => 'Pendaftar akan muncul di sini setelah ada yang mendaftar.',

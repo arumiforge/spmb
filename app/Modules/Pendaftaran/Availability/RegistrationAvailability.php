@@ -33,6 +33,10 @@ use LogicException;
  *
  * lockForSubmit() repeats the checks inside the submit transaction with the year and wave rows locked, so two last
  * applicants cannot both pass a quota. Stateless (Octane-safe).
+ *
+ * forStaff() gives the rules of the staff backup form (R13, D-254): the online switch does not apply and a wave is
+ * never full, because staff can always register at school (D-047). Every other check stays: the gate, a current year,
+ * an open wave, the plan limit and the number sequence.
  */
 final readonly class RegistrationAvailability
 {
@@ -42,7 +46,20 @@ final readonly class RegistrationAvailability
         private PlanLimits $limits,
         private RegistrationNumberStrategy $numbers,
         private SchoolTime $time,
+        private bool $staff = false,
     ) {}
+
+    /** The same checks for a registration staff enter through the backup form (R13, D-254). */
+    public function forStaff(): self
+    {
+        return new self($this->settings, $this->gate, $this->limits, $this->numbers, $this->time, staff: true);
+    }
+
+    /** Whether this instance checks for the staff backup form. */
+    public function isForStaff(): bool
+    {
+        return $this->staff;
+    }
 
     /**
      * The form's state now. With `$wave`, that wave must be the open one; without, the first open active wave of the
@@ -75,14 +92,21 @@ final readonly class RegistrationAvailability
         return $this->evaluate($locked);
     }
 
-    /** Whether the wave reached its quota (D-047); shown as "Penuh" (RegistrationWave::status(full: true)). */
+    /**
+     * Whether the wave reached its quota (D-047); shown as "Penuh" (RegistrationWave::status(full: true)). Never for
+     * staff: they can always register at school (D-047).
+     */
     public function isFull(RegistrationWave $wave): bool
     {
+        if ($this->staff) {
+            return false;
+        }
+
         return match ($wave->quota_mode) {
             QuotaMode::None => false,
-            QuotaMode::Close => $wave->quota !== null && $this->countInWave($wave, publicOnly: false) >= $wave->quota,
             QuotaMode::OnlineLimit => $wave->online_quota !== null
                 && $this->countInWave($wave, publicOnly: true) >= $wave->online_quota,
+            QuotaMode::Close => $wave->quota !== null && $this->countInWave($wave, publicOnly: false) >= $wave->quota,
         };
     }
 
@@ -94,7 +118,7 @@ final readonly class RegistrationAvailability
 
     private function evaluate(?RegistrationWave $chosen, bool $missingWave = false): AvailabilityResult
     {
-        if ($this->settings->get('registration.online_open') === false) {
+        if (! $this->staff && $this->settings->get('registration.online_open') === false) {
             return AvailabilityResult::closed(ClosedReason::OnlineClosed);
         }
 

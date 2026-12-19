@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
+use App\Models\User;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Berkas\Models\UploadDraft;
 use App\Modules\Berkas\Uploads\UploadService;
@@ -14,15 +16,20 @@ use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Pendaftaran\Models\RegistrationDraft;
 use App\Modules\Pendaftaran\Models\RegistrationHistory;
 use App\Modules\Pendaftaran\Models\Student;
+use App\Modules\Pendaftaran\Submit\SubmitInput;
+use App\Modules\Pendaftaran\Submit\SubmitRefused;
 use App\Modules\Pendaftaran\Submit\SubmitRegistration;
+use App\Modules\Pendaftaran\Submit\SubmittedRegistration;
 use App\Modules\Pengaturan\Models\ClassStatement;
 use App\Modules\Pengaturan\Models\RegistrationWave;
+use App\Platform\Audit\Contracts\AuditActor;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Settings\Contracts\PlatformSettings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\SignInSession;
+use Tests\Support\StaffAccounts;
 
 require_once __DIR__.'/Support.php';
 
@@ -312,4 +319,65 @@ it('allows five sends a minute per visitor', function (): void {
     }
 
     kirim()->assertTooManyRequests();
+});
+
+it('sends a staff draft without the robot check or uploads, on the staff channel and audited as the staff member', function (string $preset): void {
+    $class = kirimSchool($preset);
+    resolve(PlatformSettings::class)->set('platform.turnstile.site_key', 'situs');
+    resolve(PlatformSettings::class)->set('platform.turnstile.secret_key', 'rahasia');
+    schoolSetting('a', 'registration.turnstile', true);
+    $draft = kirimDraft($class, uploads: false);
+    schoolSetting('a', 'registration.online_open', false);
+
+    $sent = school('a')->execute(static function () use ($draft): SubmittedRegistration {
+        $staff = StaffAccounts::make(SchoolRole::Panitia);
+
+        return resolve(SubmitRegistration::class)->submitForStaff(
+            $draft,
+            new SubmitInput(statements: ['data_benar'], ip: '127.0.0.1'),
+            AuditActor::user($staff->id, $staff->name),
+        );
+    });
+
+    school('a');
+    $registration = Registration::query()->sole();
+    $staff = User::query()->sole();
+
+    expect($sent->registration->is($registration))->toBeTrue()
+        ->and($registration->channel)->toBe(RegistrationChannel::Admin)
+        ->and($registration->registration_number)->toEndWith('-0001')
+        ->and(RegistrationHistory::query()->sole()->changed_by)->toBe($staff->id)
+        ->and(ConsentRecord::query()->sole()->statement_code)->toBe('data_benar')
+        ->and(RegistrationDraft::query()->count())->toBe(0)
+        ->and(AuditLog::query()
+            ->where('auditable_type', $registration->getMorphClass())
+            ->where('event', 'created')
+            ->where('actor_type', 'user')
+            ->where('actor_id', (string) $staff->id)
+            ->exists())->toBeTrue();
+})->with(['umum', 'demo']);
+
+it('still asks staff for the answers and the ticked statements', function (): void {
+    $class = kirimSchool();
+    $answers = kirimAnswers($class);
+    unset($answers['student']['full_name']);
+    $draft = kirimDraft($class, $answers, uploads: false);
+
+    $refused = school('a')->execute(static function () use ($draft): ?SubmitRefused {
+        $staff = AuditActor::user(StaffAccounts::make(SchoolRole::Panitia)->id);
+
+        try {
+            resolve(SubmitRegistration::class)->submitForStaff($draft, new SubmitInput(statements: []), $staff);
+        } catch (SubmitRefused $refused) {
+            return $refused;
+        }
+
+        return null;
+    });
+
+    expect($refused)->toBeInstanceOf(SubmitRefused::class)
+        ->and(array_keys($refused?->errors ?? []))->toContain('answers.student.full_name', 'consent');
+
+    school('a');
+    expect(Registration::query()->count())->toBe(0);
 });
