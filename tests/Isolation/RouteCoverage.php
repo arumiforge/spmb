@@ -309,7 +309,12 @@ final class RouteCoverage
 
         // R13 a1 end
         // R13 a2 (registration detail, changes with reasons)
-
+        'GET admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'PUT admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'PUT admin/pendaftar/{registration}/kelas-gelombang' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'POST admin/pendaftar/{registration}/batal' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'POST admin/pendaftar/{registration}/pulihkan' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'DELETE admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
         // R13 a2 end
         // R13 a3 (Berkas queue, verification, paper receipts)
 
