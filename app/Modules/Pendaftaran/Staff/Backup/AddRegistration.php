@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Pendaftaran\Staff\Backup;
 
+use App\Models\User;
 use App\Modules\Berkas\Staff\DocumentProgressCalculator;
+use App\Modules\Berkas\Staff\StaffDocumentActions;
 use App\Modules\Pendaftaran\Availability\AvailabilityResult;
 use App\Modules\Pendaftaran\Availability\RegistrationAvailability;
 use App\Modules\Pendaftaran\Enums\RegistrationMethod;
@@ -17,8 +19,10 @@ use App\Modules\Pendaftaran\Submit\SubmitRefused;
 use App\Modules\Pendaftaran\Submit\SubmitRegistration;
 use App\Modules\Pengaturan\Enums\SectionKind;
 use App\Modules\Pengaturan\Models\AcademicYear;
+use App\Modules\Pengaturan\Models\DocumentType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Platform\Audit\Contracts\AuditActor;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,11 +31,16 @@ use Illuminate\Validation\ValidationException;
  * The backup form (formulir cadangan, R13, D-254): staff enter a registration for a family at school. The answers go
  * through the same form, rules and sending as the public form (ApplicantForm, SubmitRegistration): same number
  * sequence, duplicate flag, consent records and access token. The staff rules of RegistrationAvailability apply (the
- * online switch and the online quota do not stop staff); no robot check; uploads may follow in the Berkas queue.
+ * online switch and the online quota do not stop staff); no robot check.
+ *
+ * Files the family handed over may come along (optional upload step, D-255 R7-7): each is kept exactly as a Berkas tab
+ * replacement (StaffDocumentActions::replace: the same checks, storage on the school's disk, history and audit) for a
+ * document type the registration needs. Documents without a file stay missing and follow on the Berkas tab.
  *
  * The answers are checked step by step like the public steps and kept in a draft that only lives inside the
- * transaction: when anything is refused, nothing is left behind and no number is used. Errors come back as
- * `answers.<field>`, `consent` (statements) and `form` (closed, or a general message).
+ * transaction. The registration and its files are saved in that one transaction: when an answer or a file is refused,
+ * nothing is left behind (stored files are deleted on rollback) and no number is used. Errors come back as
+ * `answers.<field>`, `files.<document type id>`, `consent` (statements) and `form` (closed, or a general message).
  */
 final readonly class AddRegistration
 {
@@ -42,6 +51,7 @@ final readonly class AddRegistration
         private ClassChoice $choice,
         private SubmitRegistration $submit,
         private DocumentProgressCalculator $documents,
+        private StaffDocumentActions $files,
     ) {}
 
     /** Whether staff may add a registration now (the staff rules, D-254). */
@@ -53,6 +63,7 @@ final readonly class AddRegistration
     /**
      * @param  array<array-key, mixed>  $answers  every answer of the form, flat (`<field>` => value)
      * @param  list<string>  $statements  codes of the statements the family agreed to
+     * @param  array<int, UploadedFile>  $files  files the family handed over, by document type id (needs `$uploader`)
      *
      * @throws ValidationException when an answer must be fixed or registration is closed for staff
      */
@@ -64,6 +75,8 @@ final readonly class AddRegistration
         AuditActor $staff,
         ?string $ip = null,
         ?string $userAgent = null,
+        array $files = [],
+        ?User $uploader = null,
     ): Registration {
         $result = $this->availability();
         $year = $result->academicYear;
@@ -75,6 +88,8 @@ final readonly class AddRegistration
 
         $form = ApplicantForm::current();
         $class = $this->classOf($answers);
+        // Class quota (D-255 R7-2): staff pass a full class with a warning; the coordinator adds the check here
+        // (ClassQuota::isFull) once the class quota lands.
         $draft = new RegistrationDraft([
             'academic_year_id' => $year->id,
             'wave_id' => $wave->id,
@@ -89,7 +104,7 @@ final readonly class AddRegistration
         $staffId = is_int($staff->id) ? $staff->id : null;
 
         try {
-            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $staffId, $ip, $userAgent): Registration {
+            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $staffId, $ip, $userAgent, $files, $uploader): Registration {
                 $draft->forceFill([
                     'token_hash' => RegistrationDraft::hashToken(Str::random(64)),
                     'expires_at' => now()->addHour(),
@@ -102,11 +117,63 @@ final readonly class AddRegistration
                 );
                 $this->documents->refresh($sent->registration, $staffId);
 
+                if ($files !== [] && $uploader instanceof User) {
+                    $this->attach($sent->registration, $files, $uploader);
+                }
+
                 return $sent->registration;
             });
         } catch (SubmitRefused $refused) {
             throw ValidationException::withMessages($this->rekeyed($refused->errors));
         }
+    }
+
+    /**
+     * Keeps each handed-over file as the first version of its document, as a Berkas tab upload. Runs inside the
+     * saving transaction: a refused file rolls everything back.
+     *
+     * @param  array<int, UploadedFile>  $files
+     *
+     * @throws ValidationException
+     */
+    private function attach(Registration $registration, array $files, User $uploader): void
+    {
+        $needed = $this->documents->applicableTypes($registration)->keyBy('id');
+
+        foreach ($files as $typeId => $file) {
+            $type = $needed->get($typeId);
+
+            if (! $type instanceof DocumentType) {
+                $this->refuseFile($typeId, trans('PendaftaranStafCadangan.errors.notNeeded'));
+            }
+
+            try {
+                $this->files->replace($registration, $type, $file, $uploader);
+            } catch (ValidationException $refused) {
+                $this->refuseFile($typeId, $this->firstMessage($refused));
+            }
+        }
+    }
+
+    /** The first message of a refused upload, re-keyed to its file by refuseFile(). */
+    private function firstMessage(ValidationException $refused): string
+    {
+        foreach ($refused->validator->errors()->all() as $message) {
+            return $message;
+        }
+
+        return trans('PendaftaranStafCadangan.errors.file');
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function refuseFile(int $typeId, string $message): never
+    {
+        throw ValidationException::withMessages([
+            SubmitRefused::FORM => [trans('PendaftaranStafCadangan.errors.files')],
+            'files.'.$typeId => [$message],
+        ]);
     }
 
     /**

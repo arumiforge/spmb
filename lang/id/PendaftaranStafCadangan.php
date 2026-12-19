@@ -17,6 +17,9 @@ return [
     ],
     'errors' => [
         'check' => 'Masih ada isian yang perlu dibetulkan. Lihat tanda merah di bawah.',
+        'files' => 'Ada berkas yang belum bisa disimpan, jadi pendaftaran belum tersimpan. Lihat tanda merah di bagian Unggah Berkas.',
+        'file' => 'Berkas ini tidak bisa dibaca. Coba pilih ulang filenya.',
+        'notNeeded' => 'Berkas ini tidak diminta untuk pendaftar ini. Hapus filenya, lalu simpan lagi.',
     ],
     'closed' => [
         'title' => 'Pendaftar belum bisa ditambah',
@@ -29,6 +32,12 @@ return [
         'statements' => [
             'hint' => 'Bacakan pernyataan ini kepada keluarga, lalu centang yang mereka setujui.',
             'chooseClass' => 'Pilih kelas dulu untuk melihat pernyataan yang perlu disetujui keluarga.',
+        ],
+        'documents' => [
+            'title' => 'Unggah Berkas (boleh dilewati)',
+            'hint' => 'Unggah berkas yang sudah dibawa keluarga. Yang belum ada boleh menyusul di tab Berkas.',
+            'required' => 'Wajib',
+            'optional' => 'Tidak wajib',
         ],
         'closed' => [
             'title' => 'Pendaftar belum bisa ditambah',

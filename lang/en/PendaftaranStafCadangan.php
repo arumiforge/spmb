@@ -17,6 +17,9 @@ return [
     ],
     'errors' => [
         'check' => 'Some answers still need fixing. See the red notes below.',
+        'files' => 'A file could not be saved, so the registration was not saved. See the red notes under Upload documents.',
+        'file' => 'This file could not be read. Try choosing it again.',
+        'notNeeded' => 'This document is not asked of this applicant. Remove the file and save again.',
     ],
     'closed' => [
         'title' => 'Applicants cannot be added yet',
@@ -29,6 +32,12 @@ return [
         'statements' => [
             'hint' => 'Read these statements to the family, then tick the ones they agree to.',
             'chooseClass' => 'Choose a class first to see the statements the family needs to agree to.',
+        ],
+        'documents' => [
+            'title' => 'Upload documents (optional)',
+            'hint' => 'Upload the documents the family brought. The rest can follow on the Documents tab.',
+            'required' => 'Required',
+            'optional' => 'Optional',
         ],
         'closed' => [
             'title' => 'Applicants cannot be added yet',

@@ -76,6 +76,7 @@ function props(overrides: Partial<TambahProps> = {}): TambahProps {
         methods: [],
         action: '/admin/pendaftar/tambah',
         list_url: '/admin/pendaftar',
+        documents: null,
         ...overrides,
     };
 }
@@ -153,6 +154,95 @@ describe('Pendaftaran/Staf/Pendaftar/Tambah', () => {
         });
 
         expect(screen.getByRole('radio', { name: 'Dibantu panitia' })).toBeChecked();
+    });
+
+    it('lists the documents asked for the chosen way of registering and sends the attached file', async () => {
+        const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+        const user = userEvent.setup();
+        await render({
+            method_question: true,
+            methods: [
+                { value: 'mandiri', label: 'Mendaftar sendiri', help: '' },
+                { value: 'dibantu', label: 'Dibantu panitia', help: '' },
+            ],
+            documents: [
+                {
+                    id: 11,
+                    name: 'Kartu Keluarga',
+                    description: 'Foto atau pindaian yang jelas.',
+                    required: true,
+                    methods: ['mandiri', 'dibantu'],
+                    extensions: ['pdf', 'jpg'],
+                    max_size_kb: 2048,
+                },
+                {
+                    id: 12,
+                    name: 'Surat pernyataan',
+                    description: null,
+                    required: false,
+                    methods: ['mandiri'],
+                    extensions: ['pdf'],
+                    max_size_kb: 2048,
+                },
+            ],
+        });
+
+        const documents = screen.getByTestId('tambah-documents');
+        expect(within(documents).getByText('PendaftaranStafCadangan.ui.documents.title')).toBeInTheDocument();
+        expect(within(documents).getByText('Kartu Keluarga')).toBeInTheDocument();
+        expect(within(documents).queryByText('Surat pernyataan')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('radio', { name: 'Mendaftar sendiri' }));
+        expect(within(documents).getByText('Surat pernyataan')).toBeInTheDocument();
+
+        const kk = new File(['%PDF-1.4'], 'kk.pdf', { type: 'application/pdf' });
+        const input = screen.getByTestId('tambah-document-11').querySelector('input[type="file"]') as HTMLInputElement;
+        await user.upload(input, kk);
+
+        await user.type(screen.getByTestId('daftar-field-full_name'), 'Ahmad Fauzi');
+        await user.click(screen.getByLabelText('Reguler'));
+        await user.click(within(screen.getByTestId('tambah-statements')).getByText('Data sudah benar.'));
+        await user.click(screen.getByRole('button', { name: /PendaftaranStafCadangan.ui.save/ }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalled());
+        const [, options] = visit.mock.calls[0] ?? [];
+        expect(options).toMatchObject({ method: 'post', forceFormData: true, data: { method: 'mandiri' } });
+        expect((options?.data as { files?: Record<number, File> }).files).toEqual({ 11: kk });
+    });
+
+    it('sends no files and no form data when nothing is attached', async () => {
+        const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+        const user = userEvent.setup();
+        const steps = props().steps.map((step) => ({
+            ...step,
+            sections: step.sections.map((section) =>
+                section.kind === 'statements' ? { ...section, statements: [] } : section,
+            ),
+        }));
+        await render({
+            steps,
+            documents: [
+                {
+                    id: 11,
+                    name: 'Kartu Keluarga',
+                    description: null,
+                    required: true,
+                    methods: ['mandiri'],
+                    extensions: ['pdf'],
+                    max_size_kb: 2048,
+                },
+            ],
+        });
+
+        await user.type(screen.getByTestId('daftar-field-full_name'), 'Ahmad Fauzi');
+        await user.click(screen.getByLabelText('Reguler'));
+        await user.click(screen.getByTestId('daftar-confirm'));
+        await user.click(screen.getByRole('button', { name: /PendaftaranStafCadangan.ui.save/ }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalled());
+        const [, options] = visit.mock.calls[0] ?? [];
+        expect(options).toMatchObject({ forceFormData: false });
+        expect(options?.data).not.toHaveProperty('files');
     });
 
     it('explains why no applicant can be added when registration is closed for staff too', async () => {

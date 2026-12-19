@@ -28,14 +28,11 @@ use Carbon\CarbonInterface;
 /**
  * The props of the staff registration page (D-251): summary, the answers labelled by the registration's form version,
  * the edit form (only for `pendaftar.edit`), class and wave choices with full waves marked, the history and possible
- * duplicates. Personal numbers are shortened for staff who may only look. Occupation, education and income are never
- * part of a registration (D-126, D-161), so they never reach this page.
+ * duplicates. Every staff member who may open the page sees NIK, NISN and KK numbers in full (D-255). Occupation,
+ * education and income are never part of a registration (D-126, D-161), so they never reach this page.
  */
 final readonly class RegistrationPresenter
 {
-    /** Personal numbers shown shortened to staff who may only look. */
-    private const array PERSONAL = ['nik', 'nisn', 'kk_number', 'father_nik', 'mother_nik', 'guardian_nik'];
-
     public function __construct(
         private DuplicateRefresher $duplicates,
         private RegistrationAvailability $availability,
@@ -62,7 +59,7 @@ final readonly class RegistrationPresenter
                 ['label' => $name],
             ],
             'registration' => $this->summary($registration),
-            'sections' => $this->sections($steps, $answers, $canEdit),
+            'sections' => $this->sections($steps, $answers),
             'form' => $canEdit ? ['steps' => $steps] : null,
             'values' => $canEdit ? $answers : null,
             'placement' => $canEdit ? $this->placement($registration) : null,
@@ -161,7 +158,7 @@ final readonly class RegistrationPresenter
      * @param  array<string, mixed>  $answers
      * @return list<array{key: string, label: string, items: list<array{key: string, label: string, value: string|null}>}>
      */
-    private function sections(array $steps, array $answers, bool $full): array
+    private function sections(array $steps, array $answers): array
     {
         $sections = [];
 
@@ -182,7 +179,7 @@ final readonly class RegistrationPresenter
                     $items[] = [
                         'key' => $key,
                         'label' => is_string($field['label'] ?? null) ? $field['label'] : $key,
-                        'value' => $this->display($field, $answers, $full),
+                        'value' => $this->display($field, $answers),
                     ];
                 }
 
@@ -199,7 +196,7 @@ final readonly class RegistrationPresenter
      * @param  array<string, mixed>  $field
      * @param  array<string, mixed>  $answers
      */
-    private function display(array $field, array $answers, bool $full): ?string
+    private function display(array $field, array $answers): ?string
     {
         $key = is_string($field['key'] ?? null) ? $field['key'] : '';
         $value = $answers[$key] ?? null;
@@ -208,19 +205,13 @@ final readonly class RegistrationPresenter
             return null;
         }
 
-        $text = match (FieldType::tryFrom(is_string($field['type'] ?? null) ? $field['type'] : '')) {
+        return match (FieldType::tryFrom(is_string($field['type'] ?? null) ? $field['type'] : '')) {
             FieldType::YesNo => $this->line($value === true ? 'data.yes' : 'data.no'),
             FieldType::Choice => $this->choice($field, $value),
             FieldType::Date => is_string($value) ? $this->date(CarbonImmutable::parse($value), 'j F Y', false) : null,
             FieldType::School => $this->school($answers),
             default => is_scalar($value) ? (string) $value : null,
         };
-
-        if ($text !== null && ! $full && in_array($key, self::PERSONAL, true)) {
-            return str_repeat('•', max(0, mb_strlen($text) - 4)).mb_substr($text, -4);
-        }
-
-        return $text;
     }
 
     /**

@@ -51,13 +51,15 @@ it('shows the answers, the summary and the history', function (): void {
             ->has('documents.documents'));
 });
 
-it('hides the change tools and shortens personal numbers for staff who may only look', function (): void {
+it('hides the change tools but shows personal numbers in full to staff who may only look', function (): void {
     $registration = Applicants::registration();
     $leader = StaffAccounts::make(SchoolRole::Pimpinan);
 
     $this->actingAs($leader, 'web')->get("http://a.test/admin/pendaftar/{$registration->id}")
         ->assertOk()
-        ->assertDontSee('3300000000000001')
+        ->assertSee('3300000000000001')
+        ->assertSee('0140000001')
+        ->assertSee('3300000000000002')
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('abilities.edit', false)
             ->where('abilities.delete', false)
@@ -65,7 +67,7 @@ it('hides the change tools and shortens personal numbers for staff who may only 
             ->where('values', null)
             ->where('placement', null)
             ->where('sections', fn ($sections): bool => collect($sections)->flatMap(fn ($section) => $section['items'])
-                ->contains(fn ($item): bool => $item['key'] === 'nik' && $item['value'] === '••••••••••••0001')));
+                ->contains(fn ($item): bool => $item['key'] === 'nik' && $item['value'] === '3300000000000001')));
 });
 
 it('notes possible duplicates with links to them', function (): void {

@@ -1,8 +1,18 @@
 // Backup form for staff (R13, D-254): a committee member signs in, opens Data Pendaftar, adds a family through
 // "Tambah pendaftar" with the same form families use online, and lands on the new registration with its number. The
-// form also fits a 360px phone without sideways scrolling.
+// form also fits a 360px phone without sideways scrolling. A file attached on the optional upload step (D-255) is
+// saved with the registration.
+import { readFile } from 'node:fs/promises';
+
 import { createAccount, submitSignIn } from '../support/auth.ts';
-import { applicant, fillStep, numberPattern, type OpenRegistration, openRegistration } from '../support/daftar.ts';
+import {
+    applicant,
+    fillStep,
+    numberPattern,
+    type OpenRegistration,
+    openRegistration,
+    uploadFiles,
+} from '../support/daftar.ts';
 import { DEMO_SCHOOLS, expect, gotoSchool, HOSTS, test } from '../support/index.ts';
 
 let open: OpenRegistration;
@@ -39,6 +49,14 @@ test('a committee member adds a family with the backup form and lands on the new
     } else {
         await statements.getByTestId('daftar-confirm').locator('button[role=checkbox]').click();
     }
+
+    // The optional upload step: one file for the first document listed, a PDF where it takes one.
+    await expect(page.getByTestId('tambah-documents')).toContainText('Unggah Berkas (boleh dilewati)');
+    const input = page.locator('[data-testid^="tambah-document-"] input[type=file]').first();
+    const files = uploadFiles();
+    const file = ((await input.getAttribute('accept')) ?? '').includes('application/pdf') ? files.pdf : files.jpeg;
+    await input.setInputFiles({ name: file.name, mimeType: file.mimeType, buffer: await readFile(file.path) });
+    await expect(page.getByTestId('tambah-documents')).toContainText(file.name);
 
     await page.getByTestId('tambah-save').click();
 
