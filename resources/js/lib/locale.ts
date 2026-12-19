@@ -41,8 +41,33 @@ export function numberLocale(locale: Locale | string): string {
     return `${locale}-u-nu-latn`;
 }
 
+// Building an Intl formatter is slow (tens of milliseconds per page on a phone when a list formats every row), so
+// each locale and options pair builds one and keeps it.
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+function cached<T>(cache: Map<string, T>, locale: string, options: object | undefined, build: () => T): T {
+    const key = `${locale}|${options ? JSON.stringify(options) : ''}`;
+    let format = cache.get(key);
+
+    if (!format) {
+        format = build();
+        cache.set(key, format);
+    }
+
+    return format;
+}
+
 export function formatNumber(value: number, locale: Locale | string, options?: Intl.NumberFormatOptions): string {
-    return new Intl.NumberFormat(numberLocale(locale), options).format(value);
+    // Whole numbers below 1000 read the same in every language with Western digits (no grouping, no sign), and the
+    // first Intl formatter of a page costs a phone a few dozen milliseconds of locale data: step numbers, quotas.
+    if (!options && Number.isInteger(value) && value >= 0 && value < 1000) {
+        return String(value);
+    }
+
+    const tag = numberLocale(locale);
+
+    return cached(numberFormats, tag, options, () => new Intl.NumberFormat(tag, options)).format(value);
 }
 
 export function formatDate(
@@ -50,7 +75,10 @@ export function formatDate(
     locale: Locale | string,
     options?: Intl.DateTimeFormatOptions,
 ): string {
-    return new Intl.DateTimeFormat(numberLocale(locale), options ?? { dateStyle: 'long' }).format(
+    const tag = numberLocale(locale);
+    const settings = options ?? { dateStyle: 'long' };
+
+    return cached(dateFormats, tag, settings, () => new Intl.DateTimeFormat(tag, settings)).format(
         typeof value === 'string' ? new Date(value) : value,
     );
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use App\Central\Home\PlatformHomeController;
 use App\Central\Home\PlatformLandingController;
-use App\Http\Controllers\Demo\BerandaController;
 use App\Http\Controllers\Demo\DasborController;
 use App\Http\Controllers\Health\KesehatanController;
 use App\Http\Controllers\Internal\SchoolProbeController;
 use App\Http\Frontend\Locales;
 use App\Http\Frontend\PublicRoute;
+use App\Modules\Situs\Http\Controllers\BerandaController;
 use App\Tenancy\DomainSchoolFinder;
 use Illuminate\Support\Facades\Route;
 
@@ -46,8 +46,8 @@ foreach (resolve(DomainSchoolFinder::class)->centralHosts() as $centralHost) {
 }
 
 // Public pages of a school, in Indonesian, English (/en) and Arabic (/ar) (D-109).
-// R10: the real home page (Situs, rewrite plan §13) replaces the demo controller.
-PublicRoute::get('/', BerandaController::class, PublicRoute::HOME);
+// R10 Situs (D-235): the home page stays on when Situs is off; the other public pages are module routes.
+PublicRoute::get('/', BerandaController::class, PublicRoute::HOME, ['lang:Situs,SitusBeranda']);
 
 // INTERNAL: isolation probe and frontend demo for the test suite and local work, never registered in staging or
 // production.

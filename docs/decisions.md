@@ -1865,6 +1865,98 @@ Decision:
 - The provisioning step `plan` starts a trial from today for `platform.subscription.trial_days` days through
   `SubscriptionChanges::start`. With 0 days no trial starts and the Platform Admin starts the subscription by hand.
   A retried run leaves an existing subscription unchanged.
+## D-235 — Public website (Situs): routes, data and the module switch (2026-12-19)
+Status: accepted. Stage R10. Builds on D-072, D-103…D-105, D-109, D-149.
+Context: the rewrite needs the public pages of a school back, as a switchable module, without breaking the public
+form of R11 (same layout, own `daftar` route) and without hard-coding any school.
+Decision:
+- Two switchable modules (Pennant, limited by `plan.modules`, on by default): `situs` (Situs sekolah) and `analitik`
+  (Statistik pengunjung, D-236). Neither is core.
+- Route names (each also `en.<name>` and `ar.<name>`, slugs stay Indonesian): `beranda` (`/`, in routes/web.php,
+  served even when Situs is off, with only the identity and the register button then), `situs.persyaratan`
+  (`/persyaratan`), `situs.jadwal` (`/jadwal`), `situs.tanya-jawab` (`/tanya-jawab`), `situs.panduan`
+  (`/panduan-pendaftaran`; `/panduan` belongs to Panduan, R20). These four are module routes: 404 when Situs is off.
+- SEO routes of every school host, outside the module gate and without the `web` group (no session, no cookie):
+  `situs.sitemap` (`/sitemap.xml`), `situs.robots` (`/robots.txt`; `public/robots.txt` is removed so the web server
+  does not answer it for every host), `situs.gambar-bagikan` (`/aset/situs/gambar-bagikan.png`, built with GD from
+  the branding, cached in the school's storage).
+- Data: questions and answers in `site_qna_items`, ticker messages in `site_news_items` (text, optional link and
+  date window); both keep `<col>`, `<col>_en`, `<col>_ar` columns like the R8 tables and are audited. The setting
+  `site.ticker.text` is dropped (`site.ticker.enabled` stays); the popup stays in `site.popup.*` settings and its
+  version is a hash of its content, so a changed popup shows again once.
+- The site chrome reaches the layout as the `site` page prop with the existing `SiteChrome` shape
+  (`resources/js/components/public/types.ts`), so `PublicLayout` keeps its props and R11 uses it unchanged. "Daftar"
+  buttons and document example links appear only when `Route::has()` finds R11's routes.
+Consequences: the admin pages for these tables and settings are R16. Translated fields fall back to Indonesian;
+`plan.languages` and `school.languages` decide which languages exist (Locales).
+
+## D-236 — Visitor counting without personal data (2026-12-19)
+Status: accepted. Stage R10. Implements D-106 and D-149 for the rewrite.
+Decision:
+- A terminable middleware of Analitik counts a request only when it is a public page (`PublicRoute::isPublic`), the
+  response is 200 HTML, the visitor is not a bot (user agent list) and nobody is signed in. Nothing about the visitor
+  is stored: no IP, no cookie. A one-way hash of IP + browser + a salt that changes every day (kept in the school's
+  cache) goes into a per-school Valkey set for that day only (expires after two days); a new member counts one
+  visitor.
+- Counters (page views, visitors, views per page path, referrer host, device class, language) are buffered in
+  Valkey per school and written in batches by the queued job `App\Modules\Analitik\Jobs\FlushVisits` (scheduled per
+  school where Analitik is on) as additive upserts into `analytics_daily` and `analytics_daily_breakdowns`.
+- The footer counter (today, this month, total) reads those tables, cached for a few minutes, while
+  `analytics.footer_counter` is on and Analitik is on.
+
+## D-237 — Public site chrome and home page content (2026-12-19)
+Status: accepted. Stage R10. Builds on D-103…D-105 and D-235.
+Decision:
+- Popup: home page only (D-104), shown once per version (`version` = crc32 of the stored title, body, image and
+  link; remembered in `localStorage`, no cookie). The body is Markdown turned into HTML with raw HTML stripped and
+  unsafe links blocked, then limited to an allowlist of tags. `frequency` is always `once` and the ticker interval is
+  5000 ms (D-103): neither has a setting. The admin preview (`?popup=pratinjau`) is R16.
+- Footer links (`site.footer_links`): a list of `{label, href, external}`; internal links start with a single `/`,
+  external links are http(s); links to a Situs page missing from the menu are hidden and Situs links follow the
+  visitor's language. Empty: Tanya jawab and Panduan, when the menu shows them.
+- `site.home_sections`: a JSON list; each entry is a type string or `{type, enabled?, title?, body?}` with `type` in
+  `waves | dates | steps | photos | text`; `title`/`body` are a string or `{id, en?, ar?}` (Indonesian fallback);
+  `body` only for `text`, plain text with line breaks. Order kept; unknown types, broken entries and repeats of
+  non-text types ignored; `enabled: false` hides an entry; at most 12. Nothing recognised: `["waves", "dates",
+  "steps", "photos"]`. A band with nothing to show is skipped; while Situs is off only the hero shows.
+- Requirements page: a document shows when it is due at some point (`due_self`, else `due_assisted`); example-file
+  links use R11's route `berkas.contoh` (`GET /contoh-berkas/{documentType}`, the document type id;
+  `PersyaratanDocumentData::EXAMPLE_ROUTE`) and show only while that route exists.
+- Waves: the quota shows when it is above 0 (no setting hides it; `online_quota` never shows). Test dates come from
+  the Tes module later; until then the test stage reads "Belum ditentukan".
+Consequences: R11's example download is `berkas.contoh` (merged); a rename changes the constant. R16 adds the admin pages
+and, if wanted, settings for popup frequency and ticker interval.
+
+## D-238 — Visitor counting details (2026-12-19)
+Status: accepted. Stage R10. Refines D-236.
+Decision:
+- The daily salt and the visit buffer live on the default (non-evicting) Valkey connection under `<schoolId>:analitik:`,
+  not in the evicting school cache, so no counts are lost; the salt is random per day, the hash set expires after two
+  days. One Lua script per visit updates the buffer.
+- Counted: GET, status 200, full HTML (`Sec-Fetch-Dest` document or empty) or an Inertia navigation; never partial
+  reloads, prefetch/prerender, HEAD, signed-in users or bots (empty or non-`Mozilla/` user agent, plus a bot list).
+- Breakdowns: page = route name without the `en.`/`ar.` prefix; referrer = external host, lowercase, without
+  `www.`, `langsung` when there is none, same host not recorded; device = mobile, tablet or desktop; language = the
+  page locale. Values at most 191 characters, at most 50 distinct values per day and dimension, the rest `lainnya`.
+- Days follow the school's display time zone. `analitik:flush` runs every five minutes per school (one server) on the
+  `low` queue, one tenant transaction per run; on failure the pending buffer is kept and retried.
+- The footer counter is hidden while the total is 0 (a new site shows no row of zeros); cached per school for five
+  minutes and cleared after each flush.
+
+## D-239 — Search engines and the share image (2026-12-19)
+Status: accepted. Stage R10. Builds on D-149 and D-235.
+Decision:
+- Every public page sends a `seo` prop (title, description, canonical, hreflang alternates with `x-default`, robots,
+  share image, JSON-LD); `app.blade.php` writes robots and alternates itself only when a page sends none or SSR is
+  off, so no tag appears twice. Titles never repeat the school name.
+- Indexing only in production, only on the school's primary domain and only for the sitemap pages and the
+  registration form (`pendaftaran.formulir`); other environments, alias hosts and every other public page (the
+  form's finish page, later status pages) answer `noindex, nofollow`; canonical links point to the primary domain. `sitemap.xml` (pages that are on, in every
+  site language) and `robots.txt` are built per school and cached for an hour.
+- Share image: the uploaded one when set, else a 1200×630 PNG drawn with GD (school colour, name, tagline) in
+  DejaVuSans-Bold from `resources/pdf/fonts` (no new dependency), stored at `situs/gambar-bagikan/<hash>.png` on the
+  school disk; the hash covers everything drawn plus a version constant, so a settings change draws a new image.
+Consequences: R16 (site settings) needs no cache clearing for the image; changing the drawing raises the version.
 
 ## D-240 — Applicant schema, modules and shared seams (2026-12-19)
 Status: accepted (stage R11). Applies D-008, D-120, D-126, D-161, D-228 and plan §6.2.

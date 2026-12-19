@@ -62,6 +62,11 @@ declare namespace App {
         }
     }
     namespace Modules {
+        namespace Analitik {
+            namespace Enums {
+                export type BreakdownDimension = 'page' | 'referrer' | 'device' | 'language';
+            }
+        }
         namespace Berkas {
             namespace Enums {
                 export type StudentDocumentStatus = 'belum' | 'diunggah' | 'diterima' | 'ditolak' | 'perlu_diperbaiki';
@@ -280,6 +285,149 @@ declare namespace App {
                 export type RegionLevel = 1 | 2 | 3 | 4;
                 export type SchoolLevel = 'sd' | 'mi' | 'sdlb' | 'paket_a' | 'lainnya';
                 export type SchoolStatus = 'negeri' | 'swasta';
+            }
+        }
+        namespace Situs {
+            namespace Data {
+                export type BerandaData = {
+                    hero: App.Modules.Situs.Data.BerandaHeroData;
+                    sections: App.Modules.Situs.Data.BerandaSectionData[];
+                    academicYear: string | null;
+                    waves: App.Modules.Situs.Data.WaveData[];
+                    keyDates: App.Modules.Situs.Data.BerandaKeyDateData[];
+                    steps: Array<
+                        'registration' | 'documents' | 'test' | 'interview' | 'announcement' | 'reregistration'
+                    >;
+                    photos: App.Modules.Situs.Data.BerandaPhotoData[];
+                    links: App.Modules.Situs.Data.WaveLinksData;
+                };
+                export type BerandaHeroData = {
+                    name: string;
+                    tagline: string | null;
+                    photo: App.Modules.Situs.Data.BerandaPhotoData | null;
+                    logo: string | null;
+                };
+                export type BerandaKeyDateData = {
+                    key: 'opens' | 'closes' | 'announcement' | 'reregistration';
+                    wave: string;
+                    moment: App.Modules.Situs.Data.WaveMomentData;
+                };
+                export type BerandaPhotoData = {
+                    src: string;
+                    width: number;
+                    height: number;
+                };
+                export type BerandaSectionData = {
+                    type: 'waves' | 'dates' | 'steps' | 'photos' | 'text';
+                    title: string | null;
+                    body: string | null;
+                };
+                export type JadwalData = {
+                    academicYear: string | null;
+                    waves: App.Modules.Situs.Data.WaveData[];
+                    zone: string;
+                    links: App.Modules.Situs.Data.WaveLinksData;
+                };
+                export type PanduanPendaftaranData = {
+                    requirementsUrl: string | null;
+                    scheduleUrl: string | null;
+                    registerUrl: string | null;
+                    qnaUrl: string | null;
+                };
+                export type PersyaratanClassData = {
+                    code: number;
+                    name: string;
+                    description: string | null;
+                    statements: App.Modules.Situs.Data.PersyaratanStatementData[];
+                };
+                export type PersyaratanData = {
+                    classes: App.Modules.Situs.Data.PersyaratanClassData[];
+                    statements: App.Modules.Situs.Data.PersyaratanStatementData[];
+                    documents: App.Modules.Situs.Data.PersyaratanDocumentData[];
+                    steps: Array<
+                        'registration' | 'documents' | 'test' | 'interview' | 'announcement' | 'reregistration'
+                    >;
+                };
+                export type PersyaratanDocumentData = {
+                    code: string;
+                    name: string;
+                    description: string | null;
+                    required: boolean;
+                    kind: 'upload' | 'paper';
+                    due: 'registration' | 'reregistration';
+                    extensions: string[];
+                    maxSizeKb: number;
+                    exampleUrl: string | null;
+                    exampleLabel: string | null;
+                };
+                export type PersyaratanStatementData = {
+                    text: string;
+                    required: boolean;
+                };
+                export type SeoAlternateData = {
+                    hreflang: string;
+                    href: string;
+                };
+                export type SeoData = {
+                    title: string;
+                    shareTitle: string;
+                    description: string | null;
+                    canonical: string;
+                    robots: string;
+                    siteName: string;
+                    ogLocale: string;
+                    ogLocaleAlternates: string[];
+                    alternates: App.Modules.Situs.Data.SeoAlternateData[];
+                    image: string | null;
+                    imageAlt: string;
+                    imageWidth: number;
+                    imageHeight: number;
+                    jsonLd: string[];
+                };
+                export type TanyaJawabItemData = {
+                    id: number;
+                    anchor: string;
+                    question: string;
+                    answer: string;
+                };
+                export type TanyaJawabPageData = {
+                    topics: App.Modules.Situs.Data.TanyaJawabTopicData[];
+                    faqJsonLd: string | null;
+                    requirementsUrl: string | null;
+                    scheduleUrl: string | null;
+                };
+                export type TanyaJawabTopicData = {
+                    anchor: string;
+                    title: string;
+                    items: App.Modules.Situs.Data.TanyaJawabItemData[];
+                };
+                export type WaveData = {
+                    id: number;
+                    name: string;
+                    description: string | null;
+                    state: 'upcoming' | 'open' | 'closed' | 'finished';
+                    opens: App.Modules.Situs.Data.WaveMomentData;
+                    closes: App.Modules.Situs.Data.WaveMomentData;
+                    quota: number | null;
+                    stages: App.Modules.Situs.Data.WaveStageData[];
+                };
+                export type WaveLinksData = {
+                    register: string | null;
+                    requirements: string | null;
+                    schedule: string | null;
+                };
+                export type WaveMomentData = {
+                    iso: string;
+                    date: string;
+                    time: string;
+                };
+                export type WaveStageData = {
+                    key: 'registration' | 'test' | 'announcement' | 'reregistration';
+                    start: App.Modules.Situs.Data.WaveMomentData | null;
+                    end: App.Modules.Situs.Data.WaveMomentData | null;
+                    state: 'past' | 'current' | 'upcoming' | 'unscheduled';
+                    pending: boolean;
+                };
             }
         }
     }

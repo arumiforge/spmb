@@ -20,7 +20,7 @@ it('serves the home page in Indonesian, English and Arabic', function (string $p
         ->assertSee('<html lang="'.$locale.'" dir="'.$dir.'"', false)
         ->assertSee('hreflang="ar"', false)
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->component('Demo/Beranda', shouldExist: false)
+            ->component('Situs/Beranda')
             ->where('locale', $locale)
             ->where('dir', $dir)
             ->where('languages.0.code', 'id')

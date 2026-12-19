@@ -1460,43 +1460,48 @@ Written in the same transaction as the hand-over, with the variant row locked (`
 
 ### C.11 Public site, analytics and assistant
 
-#### `site_questions` (S) — planned (R10)
+#### `site_qna_items` (S) — R10, questions and answers of the public site (D-235)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| topic, topic_en, topic_ar | text | no / yes | | |
+| topic, topic_en, topic_ar | text | no / yes | | English and Arabic fall back to Indonesian when empty |
 | question, question_en, question_ar | text | no / yes | | |
-| answer, answer_en, answer_ar | text | no / yes | | |
+| answer, answer_en, answer_ar | text | no / yes | | plain text; blank lines separate paragraphs |
 | sort_order | integer | no | 0 | |
 | is_published | boolean | no | true | |
+| created_at, updated_at, deleted_at | timestamptz | yes | | soft delete |
 
-Index: (is_published, sort_order).
+Index: partial (sort_order, id) WHERE is_published AND deleted_at IS NULL. The page shows only when `site.qna.enabled`.
 
-#### `site_news` (S) — planned (R10), news ticker
+#### `site_news_items` (S) — R10, news ticker (D-235, D-237)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| text, text_en, text_ar | text | no / yes | | |
-| url | text | no | `''` | |
-| starts_on, ends_on | date | yes | | |
-| is_active | boolean | no | true | |
+| text, text_en, text_ar | text | no / yes | | at most 200 characters (check) |
+| url | text | yes | | optional link |
+| starts_on, ends_on | date | yes | | shown from/until, school time zone; check ends_on ≥ starts_on |
 | sort_order | integer | no | 0 | |
+| is_active | boolean | no | true | |
+| created_at, updated_at, deleted_at | timestamptz | yes | | soft delete |
 
-#### `analytics_daily`, `analytics_daily_pages`, `analytics_visitors` — planned (R10)
+#### `analytics_daily`, `analytics_daily_breakdowns` (S) — R10, public site visits (D-236, D-238)
+
+Totals only, never a person: no IP, browser string, cookie or hash is stored. The daily-salted visitor hashes live
+only in Valkey (`<schoolId>:analitik:` keys) and expire. `FlushVisits` adds the buffered counts every five minutes
+(additive upserts); `date` is the day in the school time zone.
 
 | Table | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | analytics_daily | date | date | no | | primary key |
-| | page_views | integer | no | 0 | |
-| | visitors | integer | no | 0 | |
-| analytics_daily_pages | id | bigserial | no | | |
-| | date | date | no | | unique with path |
-| | path | text | no | | |
-| | views | integer | no | 0 | |
-| analytics_visitors | date | date | no | | primary key with hash |
-| | hash | varchar(32) | no | | daily salted visitor hash, no personal data |
+| | page_views | integer | no | 0 | check ≥ 0 |
+| | visitors | integer | no | 0 | unique visitors that day; check ≥ 0 |
+| | updated_at | timestamptz | yes | | last flush |
+| analytics_daily_breakdowns | date | date | no | | primary key with dimension and value |
+| | dimension | text | no | | `page`, `referrer`, `device`, `language` (check) |
+| | value | text | no | | page path, referrer host, device type or language; 1–191 characters (check) |
+| | views | integer | no | 0 | check ≥ 0 |
 
 #### `asisten_providers`, `asisten_questions`, `asisten_usage` — planned (R18)
 

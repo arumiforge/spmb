@@ -26,11 +26,11 @@ describe('resolvePage', () => {
 
     it('loads lazy pages and fails clearly for unknown pages', async () => {
         const pages = {
-            './pages/Demo/Beranda.tsx': async () => ({ default: Page }),
+            './pages/Demo/Dasbor.tsx': async () => ({ default: Page }),
             '../../app/Modules/Pendaftaran/Pages/Admin/Index.tsx': async () => ({ default: ModulePage }),
         };
 
-        await expect(resolvePage('Demo/Beranda', pages)).resolves.toEqual({ default: Page });
+        await expect(resolvePage('Demo/Dasbor', pages)).resolves.toEqual({ default: Page });
         await expect(resolvePage('Pendaftaran/Admin/Index', pages)).resolves.toEqual({ default: ModulePage });
         await expect(resolvePage('Missing', pages)).rejects.toThrow(/Page not found: Missing/);
     });
