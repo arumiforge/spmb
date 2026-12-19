@@ -108,8 +108,14 @@ return [
             'tooBig' => 'Ukuran berkas terlalu besar. Paling besar :size.',
         ],
         'schedule' => [
-            'title' => 'Jadwal',
-            'empty' => 'Belum ada jadwal. Jadwal akan muncul di sini.',
+            'title' => 'Jadwal tes',
+            'empty' => 'Belum dijadwalkan. Jadwal tes akan muncul di sini.',
+            'day' => 'Hari, tanggal',
+            'time' => 'Jam',
+            'room' => 'Ruang',
+            'location' => 'Tempat',
+            'status' => 'Status',
+            'instructions' => 'Petunjuk',
         ],
         'announcements' => [
             'title' => 'Pengumuman',

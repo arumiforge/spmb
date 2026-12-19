@@ -24,12 +24,14 @@ use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Pengaturan\Support\SchoolTime;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Route;
 
 /**
  * The props of the staff registration page (D-251): summary, the answers labelled by the registration's form version,
  * the edit form (only for `pendaftar.edit`), class and wave choices with full waves marked, the history and possible
- * duplicates. Every staff member who may open the page sees NIK, NISN and KK numbers in full (D-255). Occupation,
- * education and income are never part of a registration (D-126, D-161), so they never reach this page.
+ * duplicates, and a link to the applicant's test schedule once the test module has that page. Every staff member who
+ * may open the page sees NIK, NISN and KK numbers in full (D-255). Occupation, education and income are never part
+ * of a registration (D-126, D-161), so they never reach this page.
  */
 final readonly class RegistrationPresenter
 {
@@ -39,10 +41,15 @@ final readonly class RegistrationPresenter
         private SchoolTime $time,
     ) {}
 
+    /** The test module's page of one applicant's test seat (built by that module, D-062). */
+    public const string TEST_SCHEDULE_ROUTE = 'tes.jadwal-pendaftar';
+
     /**
+     * `$canSeeTestSchedule`: the test module is on and the staff member has `tes.kehadiran`.
+     *
      * @return array<string, mixed>
      */
-    public function props(Registration $registration, bool $canEdit, bool $canDelete): array
+    public function props(Registration $registration, bool $canEdit, bool $canDelete, bool $canSeeTestSchedule = false): array
     {
         $registration->loadMissing(['student', 'guardians', 'wave', 'classType', 'academicYear']);
         $form = StaffForm::for($registration);
@@ -73,6 +80,11 @@ final readonly class RegistrationPresenter
                 'cancel' => url("/admin/pendaftar/{$id}/batal"),
                 'restore' => url("/admin/pendaftar/{$id}/pulihkan"),
                 'destroy' => url("/admin/pendaftar/{$id}"),
+            ],
+            'links' => [
+                'testSchedule' => $canSeeTestSchedule && Route::has(self::TEST_SCHEDULE_ROUTE)
+                    ? route(self::TEST_SCHEDULE_ROUTE, ['registration' => $id])
+                    : null,
             ],
         ];
     }

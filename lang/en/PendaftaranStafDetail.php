@@ -80,6 +80,7 @@ return [
         'actions' => [
             'edit' => 'Edit details',
             'placement' => 'Change class or wave',
+            'testSchedule' => 'Test schedule',
             'cancel' => 'Cancel registration',
             'restore' => 'Restore registration',
             'delete' => 'Delete registration',

@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { StatusBadge } from '@/components/spmb';
@@ -55,12 +55,24 @@ function urlWithTab(url: string, tab: Tab): string {
 /**
  * Staff view of one registration (D-251): a summary, then "Data" (read-only, labelled by the form), "Berkas" and
  * "Riwayat". Staff who may edit change the data, the class or the wave, cancel, restore or delete, always with a
- * reason that goes into the history. Income and the other interview data never reach this page (D-126).
+ * reason that goes into the history. "Jadwal tes" opens the test module's page of the applicant's seat when the
+ * server sends that link. Income and the other interview data never reach this page (D-126).
  */
 export default function Detail() {
     const props = usePage<SharedProps & DetailProps>().props;
-    const { registration, sections, form, values, placement, history, duplicates, abilities, actions, documents } =
-        props;
+    const {
+        registration,
+        sections,
+        form,
+        values,
+        placement,
+        history,
+        duplicates,
+        abilities,
+        actions,
+        links,
+        documents,
+    } = props;
     const t = useT();
     const page = usePage();
     const [editing, setEditing] = useState(false);
@@ -86,7 +98,7 @@ export default function Detail() {
                 </p>
             ) : null}
 
-            {(abilities.edit || abilities.delete) && !editing ? (
+            {(abilities.edit || abilities.delete || links.testSchedule) && !editing ? (
                 <div className="flex flex-wrap gap-2" data-testid="detail-actions">
                     {editable && form && values ? (
                         <Button
@@ -111,6 +123,14 @@ export default function Detail() {
                                 </Button>
                             }
                         />
+                    ) : null}
+                    {links.testSchedule ? (
+                        <Button variant="outline" asChild>
+                            <Link href={links.testSchedule} data-testid="detail-test-schedule">
+                                <Icon name="calendar-03" aria-hidden="true" />
+                                {t('PendaftaranStafDetail.ui.actions.testSchedule')}
+                            </Link>
+                        </Button>
                     ) : null}
                     {abilities.edit && !registration.cancelled ? (
                         <ReasonDialog
