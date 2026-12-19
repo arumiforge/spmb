@@ -381,5 +381,12 @@ final class RouteCoverage
         'PUT admin/tes/sesi/{testSession}/status' => 'tests/Isolation/TesJadwalIsolationTest.php',
         'DELETE admin/tes/sesi/{testSession}' => 'tests/Isolation/TesJadwalIsolationTest.php',
         // R14 a3 end
+        // R14 a4 (bulk session generator and automatic scheduling)
+        'GET admin/tes/sesi/buat-banyak' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/sesi/buat-banyak/pratinjau' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/sesi/buat-banyak' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'GET admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        // end R14 a4
     ];
 }
