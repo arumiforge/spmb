@@ -35,7 +35,7 @@ final readonly class ApplicantSession
     {
         $this->session->migrate(true);
         $this->session->put([
-            self::REGISTRATION_KEY => (string) $registration->getKey(),
+            self::REGISTRATION_KEY => $this->key($registration->getKey()),
             self::SCHOOL_KEY => $this->schoolKey(),
             self::SEEN_KEY => now()->getTimestamp(),
         ]);
@@ -108,6 +108,11 @@ final readonly class ApplicantSession
     {
         $school = School::current();
 
-        return $school instanceof School ? (string) $school->getKey() : null;
+        return $school instanceof School ? $this->key($school->getKey()) : null;
+    }
+
+    private function key(mixed $key): ?string
+    {
+        return is_int($key) || is_string($key) ? (string) $key : null;
     }
 }

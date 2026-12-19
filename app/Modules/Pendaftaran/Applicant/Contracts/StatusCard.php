@@ -13,7 +13,7 @@ use App\Modules\Pendaftaran\Models\Registration;
 interface StatusCard
 {
     /**
-     * @return array{available: bool, url: string|null, reason: string|null}|null  null: no card area (module off);
+     * @return array{available: bool, url: string|null, reason: string|null}|null null: no card area (module off);
      *                                                                            reason: why the card is not available yet
      */
     public function forApplicant(Registration $registration): ?array;

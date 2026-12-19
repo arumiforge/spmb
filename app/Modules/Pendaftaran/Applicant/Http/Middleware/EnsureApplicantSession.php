@@ -23,7 +23,10 @@ final class EnsureApplicantSession
 {
     public const string ATTRIBUTE = 'applicant.registration';
 
-    public function handle(Request $request, Closure $next): Response
+    /**
+     * @param  Closure(Request): mixed  $next
+     */
+    public function handle(Request $request, Closure $next): mixed
     {
         $access = resolve(ApplicantSession::class);
         $registration = $access->current();
@@ -36,15 +39,17 @@ final class EnsureApplicantSession
 
             $response = $request->expectsJson() && ! $request->header('X-Inertia')
                 ? response()->json(['message' => __('Sesi sudah berakhir. Silakan masuk lagi lewat Cek Status.')], 401)
-                : redirect()->to(self::statusUrl());
+                : redirect()->to($this->statusUrl());
 
-            return self::private($response);
+            return $this->private($response);
         }
 
         $access->touch();
         $request->attributes->set(self::ATTRIBUTE, $registration);
 
-        return self::private($next($request));
+        $response = $next($request);
+
+        return $response instanceof Response ? $this->private($response) : $response;
     }
 
     /** The registration the middleware found (call only behind this middleware). */
@@ -57,7 +62,7 @@ final class EnsureApplicantSession
         return $registration;
     }
 
-    private static function statusUrl(): string
+    private function statusUrl(): string
     {
         $locale = Locales::current();
         $name = PublicRoute::name(AccessLink::STATUS_ROUTE, $locale);
@@ -65,7 +70,7 @@ final class EnsureApplicantSession
         return route(Route::has($name) ? $name : AccessLink::STATUS_ROUTE);
     }
 
-    private static function private(Response $response): Response
+    private function private(Response $response): Response
     {
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
