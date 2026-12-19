@@ -197,11 +197,11 @@ export function BackupForm({ steps, classes, method_question, methods, action, l
                         : renderFields(step.key, section, stepFields),
                 );
             })}
-            <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
                 <Button type="button" variant="outline" asChild>
                     <Link href={list_url}>{t('PendaftaranStafCadangan.ui.cancel')}</Link>
                 </Button>
-                <Button type="submit" disabled={form.processing}>
+                <Button type="submit" disabled={form.processing} data-testid="tambah-save">
                     <Icon name="floppy-disk" aria-hidden="true" />
                     {form.processing ? t('PendaftaranStafCadangan.ui.saving') : t('PendaftaranStafCadangan.ui.save')}
                 </Button>
