@@ -7,6 +7,7 @@ namespace App\Auth\Http\Controllers;
 use App\Auth\Accounts;
 use App\Http\Frontend\Translations;
 use App\Models\User;
+use App\Modules\Pendaftaran\Staff\Dashboard\RegistrationSummary;
 use App\Modules\Pengaturan\Checklist\SetupChecklist;
 use App\Modules\Pengaturan\Data\ChecklistData;
 use Illuminate\Http\Request;
@@ -15,11 +16,11 @@ use Inertia\Response;
 
 /**
  * The staff home page of a school (`/dasbor`): a welcome and, for staff who set up the school, the setup checklist
- * (D-227), until the dashboard module (a later stage) fills it.
+ * (D-227), and for staff who may see Data Pendaftar a summary of this year's registrations (D-250).
  */
 final class DasborController
 {
-    public function __invoke(Request $request, SetupChecklist $checklist): Response
+    public function __invoke(Request $request, SetupChecklist $checklist, RegistrationSummary $registrations): Response
     {
         $user = Accounts::current();
         $setup = $user instanceof User ? ChecklistData::for($checklist, $user) : null;
@@ -28,10 +29,17 @@ final class DasborController
             Translations::share($request, 'PengaturanChecklist');
         }
 
+        $summary = $registrations->for($user instanceof User ? $user : null);
+
+        if ($summary !== null) {
+            Translations::share($request, 'Dasbor');
+        }
+
         return Inertia::render('Dasbor', [
             'title' => __('Akun.dasborTitle'),
             'name' => $user === null ? '' : $user->name,
             'checklist' => $setup,
+            'registrations' => $summary,
         ]);
     }
 }

@@ -336,5 +336,31 @@ final class RouteCoverage
         'GET pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
         'PUT pengaturan/kartu' => 'tests/Isolation/KartuIsolationTest.php',
         // end R12
+        // R13 staff registrations and Berkas (app/Modules/{Pendaftaran,Berkas}/Staff).
+        // R13 a1 (Data Pendaftar list, export, dashboard)
+        'GET admin/pendaftar' => 'tests/Isolation/PendaftaranStaffListIsolationTest.php',
+        'GET admin/pendaftar/ekspor' => 'tests/Isolation/PendaftaranStaffListIsolationTest.php',
+        // R13 a1 end
+        // R13 a2 (registration detail, changes with reasons)
+        'GET admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'PUT admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'PUT admin/pendaftar/{registration}/kelas-gelombang' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'POST admin/pendaftar/{registration}/batal' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'POST admin/pendaftar/{registration}/pulihkan' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        'DELETE admin/pendaftar/{registration}' => 'tests/Isolation/PendaftaranStaffDetailIsolationTest.php',
+        // R13 a2 end
+        // R13 a3 (Berkas queue, verification, paper receipts)
+        'GET admin/berkas' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'GET admin/berkas/versi/{version}' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'GET admin/berkas/{registration}/tanda-terima' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/periksa' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/terima' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        'POST admin/berkas/{registration}/jenis/{documentType}/ganti' => 'tests/Isolation/BerkasStaffIsolationTest.php',
+        // R13 a3 end
+        // R13 b (backup form and later waves)
+        // R13 b1 (backup form)
+        'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
+        'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
+        // end R13
     ];
 }

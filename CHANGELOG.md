@@ -51,6 +51,30 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Faster public pages on phones (Lighthouse mobile 95–99 on every public page, 98 on home): deferred sections,
   Arabic font preload, lighter number formatting, better contrast and larger footer contact links; Playwright specs
   for the public site and a 360 px phone on the `demo` and `umum` presets.
+- Rewrite stage R13 (staff registrations + Berkas, D-250…D-255): Data Pendaftar at `/admin/pendaftar` with
+  this year's registrations, search by number, name or full NISN, filters (year, wave, class, status, document
+  status, possible duplicate), sort, phone cards, a quiet "Mungkin ganda" badge and rows per page from the new
+  setting `staff.list_page_size`.
+- Data Pendaftar export as XLSX or CSV (OpenSpout) from a fixed column list that never holds NIK, KK, guardians,
+  the school's own questions or interview data; every download is audited with the new `exported` event.
+- The staff dashboard shows this year's registration numbers, each linking to the filtered list.
+- Registration detail page `/admin/pendaftar/{id}` with a summary, Data / Berkas / Riwayat tabs and a quiet
+  possible-duplicate note; staff change the data, the class or the wave, and cancel, restore or delete a
+  registration, each with a reason kept in the history and the audit log; the number never changes and wave quotas
+  are checked.
+- Interview round 7 (D-255): classes can have an optional quota (Pengaturan Kelas); the public form shows a full
+  class as "Penuh" and refuses it, while staff may still add or move a registration into it with a warning.
+- The Tambah pendaftar form has an optional "Unggah Berkas" step; attached files are saved with the registration.
+- Periksa Berkas at `/admin/berkas`: documents waiting for a check first, filters and search, accept, reject or ask
+  for a fix with a reason, note paper documents as received, replace a file, short-lived private previews and a
+  paper receipt PDF with the new setting `staff.receipt_note`.
+- The Berkas tab of the detail page shows the same documents panel; the open tab stays in the address, and the
+  history names documents and statuses plainly, with staff notes as "Catatan". The dashboard counts registrations
+  with an upload waiting for a check and leads document checkers to Periksa Berkas.
+- Staff add a family through the backup form ("Tambah pendaftar", `/admin/pendaftar/tambah`): the same form and
+  rules as online, channel `admin`, no robot check, documents follow from the detail page; it works while online
+  registration is switched off or a wave's quota is full (D-047, D-254).
+- Playwright specs `petugas` and `petugas-tambah` for staff screens on the `umum` and `demo` presets.
 - Rewrite stage R11 (public registration form + Berkas upload service, D-240…D-244): applicant tables on the school
   database (students, guardians, registrations, history, consent records, drafts, documents with versions) with
   encrypted NIK, NISN and KK and per-school blind indexes (`BLIND_INDEX_KEY`); no income fields (D-126, D-161).
@@ -253,6 +277,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- Staff moving or restoring a registration into a full wave now get a warning instead of a refusal (D-255).
+- Every staff member who may open a registration sees NIK, NISN and KK in full (D-255).
+- The plan's yearly applicant limit no longer counts cancelled registrations (D-255).
 - A sent registration now gives the browser access to the applicant's status page right away (R12).
 - Once a school has a subscription, its status buttons on the school page ask for a reason and are recorded in the
   subscription history.
@@ -278,6 +305,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- A staff file stored inside a transaction that rolls back is now removed from the school disk.
 - Visit counting works again next to the subscription gate: the Analitik middleware is added to the `web` group
   through the HTTP kernel, so a later kernel change no longer drops it.
 - Success messages after a Platform Admin billing action (confirm a payment, activate a subscription, …) are shown

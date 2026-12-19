@@ -36,7 +36,8 @@ final class DraftController
 
     /**
      * `POST daftar/draf`: start a draft for a class (and method) in the open wave. Refused (422, with the reason
-     * and the next opening) while RegistrationAvailability says the form is closed (D-243).
+     * and the next opening) while RegistrationAvailability says the form is closed (D-243), and on the class field
+     * when the class is full (ClassQuota, D-255; submit checks again with the row locked).
      */
     public function store(
         Request $request,
@@ -76,6 +77,13 @@ final class DraftController
         }
 
         $classId = $request->integer('class_type_id');
+
+        if (in_array($classId, $choice->fullClassIds(), true)) {
+            $message = trans('Pendaftaran.drafts.classFull', [], $locale);
+
+            return $this->invalid($message, ['class_type_id' => [$message]]);
+        }
+
         $method = $asks ? RegistrationMethod::from($request->string('method')->toString()) : RegistrationMethod::Mandiri;
         $form = ApplicantForm::current();
         $data = [];

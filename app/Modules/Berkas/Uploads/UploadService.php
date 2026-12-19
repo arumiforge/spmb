@@ -83,42 +83,7 @@ final readonly class UploadService
             throw UploadRefused::because(UploadRefused::NOT_ACCEPTED, 'notAccepted');
         }
 
-        $path = $file->getRealPath();
-
-        if (! $file->isValid() || ! is_string($path) || $path === '') {
-            throw UploadRefused::because(UploadRefused::FAILED, 'failed');
-        }
-
-        $extension = $this->checkedExtension($type, $file, $path);
-        $maxBytes = $type->max_size_kb * 1024;
-        $size = (int) $file->getSize();
-
-        if (in_array($extension, self::IMAGE_EXTENSIONS, true)) {
-            $limitKb = $this->integer('documents.image_upload_limit_kb', 10240);
-
-            if ($size > $limitKb * 1024) {
-                throw UploadRefused::because(UploadRefused::IMAGE_TOO_BIG, 'imageTooBig', ['size' => $this->readableSize($limitKb)]);
-            }
-
-            $contents = $this->images->reencode(
-                $path,
-                $extension,
-                $this->integer('documents.image_max_edge', 1600),
-                $this->integer('documents.image_quality', 80),
-            );
-
-            if ($contents === null) {
-                throw UploadRefused::because(UploadRefused::UNREADABLE, 'unreadable');
-            }
-        } else {
-            $contents = null;
-        }
-
-        $newSize = $contents === null ? $size : strlen($contents);
-
-        if ($newSize > $maxBytes) {
-            throw UploadRefused::because(UploadRefused::TOO_BIG, 'tooBig', ['size' => $this->readableSize($type->max_size_kb)]);
-        }
+        [$extension, $contents, $newSize, $path] = $this->checkedFile($type, $file);
 
         $previous = UploadDraft::query()->where('registration_draft_id', $draft->id)->where('document_type_id', $type->id)->first();
         $this->assertRoom($newSize - ($previous === null ? 0 : $previous->size_bytes));
@@ -164,6 +129,68 @@ final readonly class UploadService
         }
 
         return $upload;
+    }
+
+    /**
+     * Keeps `$file` as a new version of `$document`, uploaded by a staff member (D-253): the same checks, re-encoding
+     * and storage as an applicant upload, for any active upload type (also those not asked in the form). The document
+     * goes back to "uploaded" (it is checked again) and loses the earlier verdict; earlier versions stay. Inside an
+     * outer transaction (the backup form saves the registration and its files together) the stored file is deleted
+     * again when that transaction rolls back.
+     *
+     * @throws UploadRefused
+     */
+    public function storeStaffVersion(StudentDocument $document, DocumentType $type, UploadedFile $file, int $staffId): StudentDocumentVersion
+    {
+        if (! $type->is_active || $type->kind !== DocumentKind::Upload || $type->trashed()) {
+            throw UploadRefused::because(UploadRefused::NOT_ACCEPTED, 'notAccepted');
+        }
+
+        [$extension, $contents, $newSize, $path] = $this->checkedFile($type, $file);
+        $this->assertRoom($newSize);
+
+        $stored = $this->randomPath(self::DOCUMENTS.'/'.$document->registration_id, $extension);
+        $disk = $this->disk();
+
+        if ($contents === null) {
+            $disk->putFileAs(dirname($stored), $file, basename($stored));
+            $sha256 = (string) hash_file('sha256', $path);
+        } else {
+            $disk->put($stored, $contents);
+            $sha256 = hash('sha256', $contents);
+        }
+
+        try {
+            $connection = $this->connection();
+
+            return $connection->transaction(function () use ($connection, $document, $type, $file, $stored, $newSize, $sha256, $extension, $staffId): StudentDocumentVersion {
+                $connection->afterRollBack(static fn () => Storage::disk(PrefixStorageTask::DISK)->delete($stored));
+
+                $version = StudentDocumentVersion::query()->create([
+                    'student_document_id' => $document->id,
+                    'file_path' => $stored,
+                    'original_name' => $this->originalName($file->getClientOriginalName(), $type, $extension),
+                    'mime' => self::MIME_TYPES[$extension],
+                    'size_bytes' => $newSize,
+                    'sha256' => $sha256,
+                    'uploaded_by' => $staffId,
+                ]);
+
+                $document->forceFill([
+                    'status' => StudentDocumentStatus::Diunggah,
+                    'current_version_id' => $version->id,
+                    'verified_by' => null,
+                    'verified_at' => null,
+                    'note' => null,
+                ])->save();
+
+                return $version;
+            });
+        } catch (Throwable $exception) {
+            $disk->delete($stored);
+
+            throw $exception;
+        }
     }
 
     public function deleteDraftUpload(UploadDraft $upload): void
@@ -298,6 +325,56 @@ final readonly class UploadService
         assert($disk instanceof FilesystemAdapter);
 
         return $disk;
+    }
+
+    /**
+     * Checks an upload for `$type` and re-encodes photos: the extension, the content (or null to keep the file as
+     * sent), the size to store and the temporary path.
+     *
+     * @return array{0: string, 1: string|null, 2: int, 3: string}
+     *
+     * @throws UploadRefused
+     */
+    private function checkedFile(DocumentType $type, UploadedFile $file): array
+    {
+        $path = $file->getRealPath();
+
+        if (! $file->isValid() || ! is_string($path) || $path === '') {
+            throw UploadRefused::because(UploadRefused::FAILED, 'failed');
+        }
+
+        $extension = $this->checkedExtension($type, $file, $path);
+        $maxBytes = $type->max_size_kb * 1024;
+        $size = (int) $file->getSize();
+
+        if (in_array($extension, self::IMAGE_EXTENSIONS, true)) {
+            $limitKb = $this->integer('documents.image_upload_limit_kb', 10240);
+
+            if ($size > $limitKb * 1024) {
+                throw UploadRefused::because(UploadRefused::IMAGE_TOO_BIG, 'imageTooBig', ['size' => $this->readableSize($limitKb)]);
+            }
+
+            $contents = $this->images->reencode(
+                $path,
+                $extension,
+                $this->integer('documents.image_max_edge', 1600),
+                $this->integer('documents.image_quality', 80),
+            );
+
+            if ($contents === null) {
+                throw UploadRefused::because(UploadRefused::UNREADABLE, 'unreadable');
+            }
+        } else {
+            $contents = null;
+        }
+
+        $newSize = $contents === null ? $size : strlen($contents);
+
+        if ($newSize > $maxBytes) {
+            throw UploadRefused::because(UploadRefused::TOO_BIG, 'tooBig', ['size' => $this->readableSize($type->max_size_kb)]);
+        }
+
+        return [$extension, $contents, $newSize, $path];
     }
 
     /**

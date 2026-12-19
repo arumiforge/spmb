@@ -226,7 +226,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `school.languages` | [id] (en, ar optional, within the plan) | `pengaturan.sekolah` | D-109 |
 | `school.modules` (not a setting: Pennant features, `ModuleManager`) | per preset, within the plan | Super Admin (`sistem.modul`) | D-169, D-185 |
 | `school.academic_years` (table) | table; one current year | `pengaturan.pendaftaran` | D-145 |
-| `school.classes`, `school.class_statements` (table) | one class "Reguler", statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116 |
+| `school.classes`, `school.class_statements` (table; a class may have a quota per academic year) | one class "Reguler" without a quota, statement `data_benar` | `pengaturan.pendaftaran` | D-115, D-116, D-255 |
 | `school.waves` (table) | table | `pengaturan.pendaftaran` | D-121, D-047 |
 | `registration.online_open` | true | `pengaturan.pendaftaran` | D-047 |
 | `registration.number.strategy` | `pattern` | `pengaturan.pendaftaran` | D-169 layer 4 |
@@ -238,6 +238,8 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `registration.duplicate_scope` | academic year | — (fixed) | D-045 |
 | `registration.applicant_session_minutes` | 30 | `pengaturan.pendaftaran` | D-034 |
 | `registration.draft_retention_hours` | 24 (1–168) | `pengaturan.pendaftaran` | D-146, D-241 |
+| `staff.list_page_size` | 25 (10–100) | `pengaturan.pendaftaran` | D-250 |
+| `staff.receipt_note` | empty (no note) | `pengaturan.pendaftaran` | D-253 |
 | `registration.turnstile` | true when keys exist | Super Admin (`sistem.pengaturan`) | F-005 |
 | `documents.types` (table) | Pas Foto (upload, card), Surat Keterangan Aktif (upload), KK, Akta (paper) | `pengaturan.pendaftaran` | D-098, D-118 |
 | `documents.image_max_edge`, `image_quality`, `image_upload_limit_kb` | 1600, 80, 10240 | Super Admin (`sistem.pengaturan`) | D-036, D-043 |

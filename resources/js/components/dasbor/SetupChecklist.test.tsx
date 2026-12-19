@@ -34,7 +34,7 @@ function render(checklist: App.Modules.Pengaturan.Data.ChecklistData | null) {
     return renderPage(
         'Dasbor',
         Dasbor as never,
-        { ...sharedProps({ t }), title: 'Dasbor', name: 'Ani', checklist },
+        { ...sharedProps({ t }), title: 'Dasbor', name: 'Ani', checklist, registrations: null },
         '/dasbor',
     );
 }

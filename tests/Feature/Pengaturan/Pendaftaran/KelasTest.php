@@ -149,6 +149,29 @@ it('changes, switches off and deletes a class', function (): void {
         ->and(AuditLog::query()->where('auditable_type', $class->getMorphClass())->where('event', AuditEvent::Deleted)->count())->toBe(1);
 });
 
+it('saves an optional class quota, audited, and clears it again (D-255)', function (): void {
+    school('a');
+    $class = ClassType::factory()->create(['code' => 1, 'name' => 'Reguler']);
+    $admin = StaffAccounts::make(SchoolRole::AdminSekolah);
+    $form = classPageForm(['code' => 1, 'name' => ['id' => 'Reguler', 'en' => null, 'ar' => null]]);
+
+    $this->actingAs($admin, 'web')->postJson(CLASSES_URL, classPageForm(['quota' => 0]))
+        ->assertJsonValidationErrors(['quota' => 'Kuota kelas harus angka bulat, paling sedikit 1. Kosongkan kalau tanpa batas.']);
+    $this->actingAs($admin, 'web')->put(CLASSES_URL.'/'.$class->id, [...$form, 'quota' => '30'])->assertRedirect('/pengaturan/kelas');
+
+    school('a');
+    expect($class->refresh()->quota)->toBe(30)
+        ->and(AuditLog::query()->where('auditable_type', $class->getMorphClass())->where('auditable_id', (string) $class->id)->where('event', AuditEvent::Updated)->sole()->new_values)
+        ->toMatchArray(['quota' => 30]);
+
+    $this->actingAs($admin, 'web')->get(CLASSES_URL)
+        ->assertInertia(fn (Assert $page): Assert => $page->where('classes.0.quota', 30));
+
+    $this->actingAs($admin, 'web')->put(CLASSES_URL.'/'.$class->id, [...$form, 'quota' => ''])->assertRedirect('/pengaturan/kelas');
+    school('a');
+    expect($class->refresh()->quota)->toBeNull();
+});
+
 it('refuses to delete a class that still has statements', function (): void {
     school('a');
     $class = ClassType::factory()->create(['code' => 1]);

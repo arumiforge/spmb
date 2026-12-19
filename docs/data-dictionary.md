@@ -174,7 +174,7 @@ The central app's audit log (D-184). `AppendOnly::revoke('central_audit_logs')`.
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
 | school_id | uuid | yes | | the school a change concerns; **no foreign key** (rows outlive a school) |
-| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported (`App\Platform\Audit\AuditEvent`) |
+| event | text | no | | CHECK `central_audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, exported (R13, D-252) (`App\Platform\Audit\AuditEvent`) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | key of the changed record (text: bigint, uuid or setting key) |
 | old_values | jsonb | yes | | sensitive values stored as "diubah"; income never |
@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only) |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
@@ -725,6 +725,7 @@ No soft delete: a year that has waves cannot be deleted (archive it instead); th
 | description, description_en, description_ar | text | yes | | shown on the class choice |
 | is_active | boolean | no | true | |
 | sort_order | smallint | no | 0 | |
+| quota | integer | yes | | R13, D-255: places per academic year, ≥ 1 (CHECK `class_types_quota_check`); NULL = no limit; counts registrations not cancelled or deleted; a full class shows "Penuh" online, staff pass with a warning |
 
 #### `class_statements` (S) — R8, D-116
 
@@ -854,7 +855,7 @@ No occupation, education or income here (D-126: `interview_guardians`).
 | initial_class_code | smallint | no | | frozen at issue |
 | form_definition_id | bigint | yes | | → form_definitions, SET NULL; the published form version the answers follow (D-240) |
 | method | text | no | `mandiri` | CHECK: mandiri, dibantu (information only, D-119) |
-| channel | text | no | `public` | CHECK: public, admin (backup form) |
+| channel | text | no | `public` | CHECK: public, admin (backup form, R13, D-254) |
 | origin_school_reference_id | bigint | yes | | `schools_reference.id`; no FK (other database), the app checks it (§6.4) |
 | origin_school_name | text | yes | | free text when not in the list |
 | origin_school_npsn | varchar(8) | yes | | copied from the list |
@@ -892,10 +893,16 @@ The area statuses are kept in step by the services that own each area; `registra
 | registration_id | bigint | no | | → registrations, CASCADE |
 | area | text | no | | class, wave, status, document_status, correction (R12: `to_value` lists the keys the applicant changed), … |
 | from_value, to_value | text | yes | | codes or ids |
-| reason | text | yes | | required for class and wave changes and exceptions |
-| changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system |
+| reason | text | yes | | required for class and wave changes and exceptions; always filled for staff changes (R13, D-251) |
+| changed_by | bigint | yes | | → users, SET NULL; NULL = applicant or system; the staff member on the first row of a backup-form registration (R13, D-254) |
 
 Index: (registration_id, created_at).
+
+Areas written by staff screens (R13, D-251, D-253): `status` (from/to status codes: registered, verified,
+cancelled); `class` and `wave` (from/to the names, not ids); `deleted` (from = status before deletion, to NULL);
+`data_student`, `data_guardians`, `data_contact`, `data_origin_school`, `data_custom` (to = comma-separated labels of
+the changed fields, never their values; from NULL); `berkas` (from/to `<document code>:<status>`, reason = the
+staff note); `document_status` (from/to the computed document status).
 
 #### `consent_records` (C, append-only) — built (R11), D-116, never deleted
 
@@ -965,7 +972,7 @@ Index: (registration_id, created_at).
 | mime | text | no | | |
 | size_bytes | bigint | no | | |
 | sha256 | varchar(64) | no | | |
-| uploaded_by | bigint | yes | | → users, SET NULL; NULL = applicant |
+| uploaded_by | bigint | yes | | → users, SET NULL; NULL = applicant; a staff id when staff replace a file (R13, D-253) |
 
 #### `upload_drafts` (C) — built (R11, D-241, D-244)
 

@@ -23,6 +23,7 @@ final class ClassTypeData extends Data
         public ?string $descriptionAr,
         public bool $isActive,
         public int $sortOrder,
+        public ?int $quota,
     ) {}
 
     public static function fromModel(ClassType $class): self
@@ -38,6 +39,7 @@ final class ClassTypeData extends Data
             descriptionAr: $class->description_ar,
             isActive: $class->is_active,
             sortOrder: $class->sort_order,
+            quota: $class->quota,
         );
     }
 }

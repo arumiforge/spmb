@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Berkas\Providers;
 
 use App\Modules\Berkas\Console\PruneCommand;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 
@@ -51,12 +52,35 @@ final class BerkasServiceProvider extends ModuleServiceProvider
             ->withoutOverlapping();
     }
 
+    /**
+     * The Berkas queue and the document actions on a registration (R13, D-253).
+     *
+     * @return array<string, string>
+     */
+    public function permissions(): array
+    {
+        return ['pendaftar.verifikasi' => 'Memeriksa berkas dan mencatat berkas kertas yang diterima'];
+    }
+
+    /** @return list<MenuItem> */
+    public function menu(): array
+    {
+        return [
+            new MenuItem('antrean-berkas', 'Periksa Berkas', route: 'antrean-berkas', permission: 'pendaftar.verifikasi', icon: 'file-verified', order: 21),
+        ];
+    }
+
+    /**
+     * Public routes (R11) and the staff routes under `/admin` (R13, Routes/staff.php).
+     */
     public function routes(): void
     {
-        $path = __DIR__.'/../Routes/public.php';
+        $files = [__DIR__.'/../Routes/public.php', ...(glob(__DIR__.'/../Routes/staff*.php') ?: [])];
 
-        if (is_file($path)) {
-            require $path;
+        foreach ($files as $path) {
+            if (is_file($path)) {
+                require $path;
+            }
         }
     }
 }

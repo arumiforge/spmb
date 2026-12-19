@@ -241,16 +241,20 @@ it('checks the wave the applicant chose', function (): void {
         ->and(availability()->check(wave: $full)->reason)->toBe(ClosedReason::WaveFull);
 });
 
-it('closes when the plan\'s applicants per year are reached, cancelled ones included', function (): void {
+it('closes when the plan\'s applicants per year are reached, without cancelled or deleted ones (D-255)', function (): void {
     $wave = availabilityWave();
     availabilityPlanLimit(2);
     availabilityApplicant($wave);
-
-    expect(availability()->check()->open)->toBeTrue();
-
     availabilityApplicant($wave, ['status' => RegistrationStatus::Cancelled]);
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin])->delete();
 
-    expect(availability()->check()->reason)->toBe(ClosedReason::PlanLimit);
+    expect(availability()->check()->open)->toBeTrue()
+        ->and(availability()->forStaff()->check()->open)->toBeTrue();
+
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
+
+    expect(availability()->check()->reason)->toBe(ClosedReason::PlanLimit)
+        ->and(availability()->forStaff()->check()->reason)->toBe(ClosedReason::PlanLimit);
 });
 
 it('closes when the number pattern has no free value left', function (): void {
@@ -286,6 +290,58 @@ it('repeats the checks inside the submit transaction with the wave locked', func
     $gone = DB::connection('tenant')->transaction(fn (): AvailabilityResult => availability()->lockForSubmit($wave));
 
     expect($gone->reason)->toBe(ClosedReason::NoOpenWave);
+});
+
+it('lets staff in while online registration is switched off', function (): void {
+    $wave = availabilityWave();
+    resolve(SchoolSettings::class)->set('registration.online_open', false);
+
+    $staff = availability()->forStaff()->check();
+
+    expect(availability()->check()->reason)->toBe(ClosedReason::OnlineClosed)
+        ->and(availability()->isForStaff())->toBeFalse()
+        ->and(availability()->forStaff()->isForStaff())->toBeTrue()
+        ->and($staff->open)->toBeTrue()
+        ->and($staff->wave?->id)->toBe($wave->id);
+});
+
+it('never counts a wave in online limit mode as full for staff', function (): void {
+    $wave = availabilityWave(['quota_mode' => QuotaMode::OnlineLimit, 'quota' => 1, 'online_quota' => 1]);
+    availabilityApplicant($wave);
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
+
+    $locked = DB::connection('tenant')->transaction(fn (): AvailabilityResult => availability()->forStaff()->lockForSubmit($wave));
+
+    expect(availability()->isFull($wave))->toBeTrue()
+        ->and(availability()->check()->reason)->toBe(ClosedReason::WaveFull)
+        ->and(availability()->forStaff()->isFull($wave))->toBeFalse()
+        ->and(availability()->forStaff()->check()->wave?->id)->toBe($wave->id)
+        ->and($locked->open)->toBeTrue();
+});
+
+it('never counts a wave in close mode as full for staff (D-047)', function (): void {
+    $wave = availabilityWave(['quota_mode' => QuotaMode::Close, 'quota' => 1]);
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
+
+    expect(availability()->check()->reason)->toBe(ClosedReason::WaveFull)
+        ->and(availability()->forStaff()->isFull($wave))->toBeFalse()
+        ->and(availability()->forStaff()->check()->wave?->id)->toBe($wave->id);
+});
+
+it('keeps every other closing rule for staff', function (): void {
+    $wave = availabilityWave();
+    availabilityApplicant($wave, ['channel' => RegistrationChannel::Admin]);
+    availabilityPlanLimit(1);
+
+    expect(availability()->forStaff()->check()->reason)->toBe(ClosedReason::PlanLimit);
+
+    $wave->update(['is_active' => false]);
+
+    expect(availability()->forStaff()->check()->reason)->toBe(ClosedReason::NoOpenWave);
+
+    AcademicYear::query()->update(['is_current' => false]);
+
+    expect(availability()->forStaff()->check()->reason)->toBe(ClosedReason::NoAcademicYear);
 });
 
 it('locks only inside a transaction', function (): void {

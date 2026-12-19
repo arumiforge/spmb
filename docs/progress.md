@@ -30,6 +30,14 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   WhatsApp (fake driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends
   the trial; success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the
   request its session back).
+- **Stage R13 (staff registrations + Berkas) done** on PR #113 (D-250…D-255), run in parallel with R12: Data
+  Pendaftar list with filters, phone cards and the quiet duplicate badge, XLSX/CSV export without D-126 data (audited
+  `exported` event), dashboard summary, registration detail with changes by reason (data, class/wave, cancel,
+  restore, delete), backup form for staff (channel `admin`, D-047: no wave quota or online switch blocks staff; optional uploads),
+  owner round 7 (D-255: class quotas, staff pass full waves and classes with a warning, NIK/NISN/KK in full, the plan
+  limit leaves cancelled registrations out), Periksa
+  Berkas (checks, paper receipts, replacements, receipt PDF), Playwright specs `petugas`/`petugas-tambah` on two
+  presets. Next: R14 ∥ R16 per `docs/next-session.md`.
 - **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
   site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
   and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse
@@ -88,7 +96,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | PR open (#112), done |
+| `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | PR open (#113) |
+| `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | merged (PR #112) |
 | `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
 | `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | replaced by `igi/brave-tesla-ojp5os` (PR #111); close #109 unmerged |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
@@ -156,7 +165,7 @@ One row per open branch. Do not work on a branch claimed here by another session
   `platform.identity.*` is filled in; Sekolah, Domain and platform pages are Indonesian only (Platform Admin screens).
 - From R8 (open points, D-224…D-228): `school.branding.art_accent` has one choice (`hijau`) until more art exists; no
   Pengaturan overview page (the crumb is not a link); PDF fallback engines outside the plan are dropped without a
-  message; classes have no quota and waves no "Penuh" status (R11 decides); reorder writes `sort_order` directly
+  message; reorder writes `sort_order` directly
   (audited); a class cannot be deleted while statements point at it; the number-pattern change warning shows only
   once registrations exist (R11); the public download of example files belongs to R11; `PresetResult->sections`
   keeps empty lists; worker worktrees can share hard-linked `vendor/` files with the main checkout, so
@@ -169,7 +178,11 @@ One row per open branch. Do not work on a branch claimed here by another session
   yet; tests that need after-commit events set up a central-aware `DatabaseTransactionsManager` by hand (a shared
   `TestCase` helper would be cleaner); staff billing screens are Indonesian only; the `academic_year` period runs
   twelve months like `yearly`.
-- From R11 (open points, D-240…D-244): classes have no quota, only waves (D-243; ask the school before R13);
+- From R13 (open points, D-250…D-255; round 7 decided the quota, plan-limit, read-only and masking points): backup-form
+  uploads are stored inside the registration transaction, so large images lengthen its locks, and one request carries
+  several files (check `post_max_size` and `upload_max_filesize` on the servers); the backup form has no staff-only fields (they are on the detail page); the DataTable kit
+  cuts long search placeholders on narrow screens.
+- From R11 (open points, D-240…D-244; class quotas and the plan limit decided by D-255):
   `BLIND_INDEX_KEY` must be set on every server before the first applicant and never changed (`docs/deployment.md`);
   public tenant routes
   take ids as strings because `SubstituteBindings` runs before the `school` middleware (a middleware priority entry
@@ -177,12 +190,10 @@ One row per open branch. Do not work on a branch claimed here by another session
   holding the session in its constructor (the `school` middleware replaces the session store); the finish page
   adds its own `noindex` while `app.blade.php` still writes `index, follow` for every public page (R10 owns the
   head; a per-route noindex flag would be cleaner); the Pengaturan `ContohDokumenController` docblock still says the
-  public example download is not built (it is `berkas.contoh`); the plan limit counts cancelled registrations of the
-  year; an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
+  public example download is not built (it is `berkas.contoh`); an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
   card are R12 (`AccessLink` builds the link until `pendaftaran.tautan` exists); a single browser spec runs with
   `pnpm run test:browser --trace off <file>` (no `--`).
-- From R12 (open points, D-245…D-249): in read_only, `SubscriptionGate` lets every `cek-status*` route through, so
-  applicant corrections and uploads still write (decide whether they should close with the school);
+- From R12 (open points, D-245…D-249; read_only keeps `cek-status*` corrections and uploads open, D-255):
   `SitePages::localizedPaths` calls `route($name, [])` and fails for public routes with parameters (the card check page
   sends no SEO block); R13 links `kartu.cetak` and a POST form for `kartu.baru` on the staff registration page, and the
   check page's staff link appears once `pendaftar.show` exists (`PeriksaController::STAFF_PAGE`); an applicant upload
@@ -222,6 +233,11 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R13 · `igi/friendly-brahmagupta-6b535o` — rewrite stage R13: Data Pendaftar list, export,
+  dashboard summary, registration detail with changes by reason, backup form, Periksa Berkas with receipts, browser
+  specs on `umum` and `demo` (D-250…D-254; waves 0, a1–a3, b1–b2); PR #113 (merged `main` after #112); interview round 7 recorded as
+  D-255 and built (workers q, b); next: R14 ∥ R16.
+
 - 2026-12-19 · session R12 · `igi/kind-franklin-jpplut` — rewrite stage R12: Cek Status sign-in and private link,
   applicant session, status page with uploads and corrections, Kartu module (card PDF on every engine, QR check page,
   staff print), settings, leak and isolation tests, Playwright specs (D-245…D-249; waves a1–a3, b1); PR #112; next:
@@ -260,7 +276,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   `spmb` CLI + `check-app` + bash tests, `app.env` template, `/kesehatan`, CI stack test with `spmb check`,
   deployment and servers docs, `spmb-deploy` skill (D-215…D-218); PR #103; next: S1 + first staging deploy by the
   owner, R7 ∥ R8.
-- 2026-12-18 · session R6 · `igi/optimistic-darwin-avek2a` — rewrite stage R6: reference schema read-only for the
-  app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
-  schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module
-  types generation, `test:slow` (D-211…D-214; waves a1–a3, a4); PR #102; next: R5 ∥ S2 finish, then R7 ∥ R8.

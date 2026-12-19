@@ -2115,3 +2115,113 @@ Decision:
   never reaches staff pages, and no applicant prop carries income, occupation or education. Every applicant and card
   route has an isolation case.
 - Page props of public pages never use the name `urls` (it would replace the shared prop the public layout reads).
+## D-250 — Data Pendaftar list and the dashboard summary (2026-12-19)
+Status: accepted (stage R13). Applies D-126, D-161, D-243.
+Decision:
+- Data Pendaftar (`/admin/pendaftar`, permission `pendaftar.view`) lists the current academic year by default. Search
+  matches the registration number, the normalised name (`name_key`) or a full NISN through its blind index; it never
+  searches NIK or KK. Filters use the kit format `filter[tahun|gelombang|kelas|status|berkas|ganda]`; sort is
+  `-daftar` (default), `daftar`, `nama` or `nomor`; rows per page come from `staff.list_page_size` (default 25,
+  10–100). The list and the export share `RegistrationFilters` and `RegistrationQuery`.
+- A possible duplicate (D-243) shows only a quiet "Mungkin ganda" badge and a filter; it never names the other record
+  in the list.
+- The staff dashboard shows this year's registration counts (total without cancelled, today, per status and document
+  status, possible duplicates) only to staff with `pendaftar.view`; every number links to the filtered list. Counts
+  only, no names.
+
+## D-251 — Staff changes with reasons, frozen numbers and wave quotas (2026-12-19)
+Status: accepted (stage R13), changed by D-255 (masking removed, full waves pass with a warning). Applies D-126,
+D-161, D-243; decides how staff correct a registration.
+Decision:
+- The registration detail page (`/admin/pendaftar/{id}`, `pendaftar.view`) has Data, Berkas and Riwayat tabs and a
+  quiet possible-duplicate note with links. Staff without `pendaftar.edit` see NIK, NISN, KK and the parents' NIK
+  shortened to the last four digits; staff who may edit see them in full. Income, occupation, education and
+  dependants never appear on these screens.
+- Every staff change needs a reason of 5–500 characters: data edits and class or wave moves and cancel and restore
+  (`pendaftar.edit`), delete (`pendaftar.delete`). Data edits use the public form's field rules (R11 `FieldRules`)
+  only for the fields that changed and the fields that depend on them, so older incomplete registrations can still be
+  corrected.
+- Each save writes one `registration_history` row per changed area (the field labels, never the values) next to
+  the model audit. A change of NIK, NISN, name or birth date runs duplicate detection again and refreshes
+  `possible_duplicate` on this registration and on those it used to match.
+- The registration number never changes, nor do the `initial_*` values. A move needs an active wave of the same
+  academic year with room: the wave row is locked; `close` counts every registration, `online_limit` only the public
+  channel (D-243). Cancelling keeps the record; restoring returns the status before cancelling (from the history)
+  and checks the wave quota again; deleting is a soft delete with a reason and refreshes the duplicate flags. A
+  cancelled registration cannot be edited or moved until it is restored.
+- Class quotas stay per wave: no interview answer asks for class quotas, so D-243's open point stays open.
+
+## D-252 — Data Pendaftar export (2026-12-19)
+Status: accepted (stage R13). Applies D-126, D-161.
+Decision:
+- Staff with `pendaftar.export` download the filtered list as XLSX (default) or CSV with OpenSpout (MIT), named
+  `data-pendaftar-<Y-m-d>`, at most 10 downloads a minute. Columns come from a whitelist (`ExportColumns`): academic
+  year, number, full name, sex, birth place and date, NISN, wave, class, origin school and its NPSN, graduation year,
+  phone and its owner, channel, registration time, registration status, document status, possible duplicate. NIK,
+  KK, guardians, custom fields and every D-126 field are never exported; a test proves it.
+- CSV cells that start with `=`, `+`, `-` or `@` are prefixed so spreadsheets do not run them as formulas.
+- Each download writes one audit row with the new `exported` event (`AuditEvent::Exported`; the event CHECK of both
+  audit tables is rebuilt): format, filters, whether a search was used (never its text), sort and row count; no
+  personal data.
+
+## D-253 — Berkas queue, checks and paper receipts (2026-12-19)
+Status: accepted (stage R13). Applies D-036, D-043, D-244.
+Decision:
+- Periksa Berkas (`/admin/berkas`, `pendaftar.verifikasi`) lists registrations with a document waiting for a check
+  first (oldest upload first), then the others, complete ones last; cancelled registrations are left out. Filters by
+  type, status and wave; search by number or name; `?buka=<id>` opens one registration's documents on the same page.
+  The same panel is the Berkas tab of the registration detail page.
+- A check ends as `diterima`, `ditolak` or `perlu_diperbaiki`; the last two need a reason the family sees. Paper
+  document types are noted as received (with an optional note), not checked. Staff may replace a file: a new
+  version with `uploaded_by` = the staff member and status `diunggah`, which clears the earlier check
+  (`UploadService::storeStaffVersion`).
+- `document_status` is computed by `DocumentProgressCalculator`, in order: `incomplete` (a required type due at
+  registration is missing, rejected or needs a fix), `pending` (a document waits for a check), `to_follow` (a type
+  due at re-registration or allowed later is outstanding), `complete`. The due moment is `due_assisted` for assisted
+  registrations and `due_self` otherwise; a type already accepted in another registration of the same student counts
+  as done.
+- Every action writes a history row in area `berkas` (`<code>:<status>`, the note as reason) and the model audit; a
+  change of `document_status` writes a row in area `document_status`.
+- The paper receipt (PDF type `receipt`, R4 renderer) has the school header, lists received documents only and
+  prints `staff.receipt_note`; it has no receipt number. Previews use signed relative links valid for five minutes
+  for staff with `pendaftar.verifikasi` or `pendaftar.view`; files stay on the private per-school disk.
+
+## D-254 — Backup form for staff (2026-12-19)
+Status: accepted (stage R13). Applies D-047, D-243; keeps R11's open point on class quotas.
+Decision:
+- Staff with `pendaftar.create` register a family at `/admin/pendaftar/tambah` ("Tambah pendaftar"). It uses the
+  public form's field and statement sections with the same validation, numbering, duplicate flag and consent; there
+  is no upload step, no review step and no Turnstile. Staff tick the class statements as agreed with the family, or
+  one "data benar" box when the class has none. The method question defaults to "Dibantu" when the school asks it.
+- The registration gets `channel = admin`; the audit actor is the staff member and the first history row has
+  `changed_by` set to them (`SubmitRegistration::submitForStaff`). Documents follow from the detail page or Periksa
+  Berkas; staff-only fields are filled on the detail page.
+- Staff can always register at school (D-047): `RegistrationAvailability::forStaff()` ignores the online switch and
+  never counts a wave as full, in either quota mode. The gate, a current academic year, an open wave, the plan limit
+  (`plan.applicants_per_year`) and the number sequence still apply; when one fails the page names the reason and the
+  next opening.
+- Moving a registration into another wave (D-251) still checks that wave's quota: the owner may say otherwise.
+  (Changed by D-255: a move may pass with a warning.)
+- Classes have no quota (D-243 open point): no interview answer asked for one, so quotas stay per wave. (Changed by
+  D-255: an optional quota per class.)
+
+## D-255 — Owner answers on quotas, plan limit, read-only and staff views (2026-12-19)
+Status: accepted (owner, interview round 7, `docs/interview/round-07.md`). Changes D-251, D-254; decides D-243.
+Decision:
+- R7-1: staff may move or bring back a registration into a wave that is full; the change goes through and the page
+  warns that the wave is now over its quota (D-047: staff can always register at school).
+- R7-2: each class may have an optional quota (`class_types.quota`, empty = no limit) for the current academic year,
+  counting registrations that are not cancelled or deleted. A full class shows "Penuh" on the public form, cannot be
+  chosen online and refuses a sent registration (row lock, like the wave quota). Staff (backup form, class moves,
+  restore) pass it with the same warning as for waves.
+- R7-3: the plan's yearly applicant limit (`plan.applicants_per_year`) keeps blocking every registration, staff ones
+  included.
+- R7-4: cancelled (and deleted) registrations do not count toward the plan's yearly limit, as for wave quotas.
+- R7-5: in read_only (D-232) applicants keep correcting data and uploading files on Cek Status (R12 behaviour stays).
+- R7-6: every staff member who may open a registration sees NIK, NISN and KK in full (the masking for staff without
+  `pendaftar.edit` from D-251 is removed). Income and other D-126 data still never appear.
+- R7-7: the backup form gets an optional upload step: staff may attach the files they hold; documents not uploaded
+  stay missing and can be added later on the Berkas tab. The step shows only to staff with `pendaftar.verifikasi`
+  while the Berkas module is on (as the Berkas tab); files are stored in the registration's transaction through the
+  Berkas staff actions (history, audit, document status), and a refused file saves nothing. A staff file stored in a
+  transaction that rolls back is deleted from the school disk (`UploadService::storeStaffVersion`, `afterRollBack`).
