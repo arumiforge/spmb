@@ -36,7 +36,7 @@ final class ProfilServiceProvider extends ModuleServiceProvider
 
     public function guideSections(): array
     {
-        // R7 (Panduan) writes the page; the key is reserved here. For every role.
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
         return [
             new GuideSection('profil', 'Profil dan keamanan akun', 'profil', order: 10),
         ];

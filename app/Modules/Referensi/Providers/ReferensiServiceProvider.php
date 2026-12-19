@@ -57,8 +57,9 @@ final class ReferensiServiceProvider extends ModuleServiceProvider
 
     public function guideSections(): array
     {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
         return [
-            new GuideSection('referensi-sekolah-asal', 'Daftar sekolah asal', 'referensi/admin-sekolah', ['admin-sekolah'], order: 60),
+            new GuideSection('referensi-sekolah-asal', 'Daftar sekolah asal', 'referensi/admin-sekolah', ['super-admin', 'admin-sekolah'], order: 60, permission: 'referensi.kelola'),
         ];
     }
 

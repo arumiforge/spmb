@@ -9,6 +9,7 @@ use App\Modules\Situs\Contracts\NoVisitorCounts;
 use App\Modules\Situs\Contracts\VisitorCounts;
 use App\Modules\Situs\Support\PageSeo;
 use App\Modules\Situs\Support\SiteChrome;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -112,5 +113,13 @@ final class SitusServiceProvider extends ModuleServiceProvider
 
             $app->make(Router::class)->middleware(['school'])->group(__DIR__.'/../Routes/seo.php');
         });
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('situs-isi', 'Isi website', 'situs/isi', order: 61, permission: 'situs.kelola'),
+        ];
     }
 }

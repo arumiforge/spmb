@@ -8,6 +8,7 @@ use App\Modules\Analitik\Http\Middleware\CountVisit;
 use App\Modules\Analitik\Jobs\FlushVisits;
 use App\Modules\Analitik\Support\AnalitikVisitorCounts;
 use App\Modules\Situs\Contracts\VisitorCounts;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -90,5 +91,13 @@ final class AnalitikServiceProvider extends ModuleServiceProvider
             ->name('analitik:flush')
             ->cron('*/'.self::FLUSH_MINUTES.' * * * *')
             ->onOneServer();
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('analitik-pengunjung', 'Pengunjung situs', 'analitik/pengunjung', order: 51, permission: 'analitik.view'),
+        ];
     }
 }
