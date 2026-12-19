@@ -2035,3 +2035,60 @@ Decision:
   message. Files are never public: a preview is served by a temporary signed route (≤ 5 minutes) that also checks
   the draft in the session. Example files (`document_types.template_*`) download publicly when
   `template_enabled`. `berkas:prune` (daily) deletes files under `drafts/` that no row names.
+
+## D-245 — Applicant session, Cek Status and the private link (2026-12-19)
+Status: accepted (stage R12). Applies D-008, D-148, D-241.
+Decision:
+- `App\Modules\Pendaftaran\Applicant\Session\ApplicantSession` keeps the access to **one registration of one school**
+  in the server session (registration id, school key, last request time; never the token, NIK or NISN). It is
+  granted by Cek Status (registration number + date of birth), the private link `/tautan/{token}` (D-241's
+  `ApplicantAccessToken::find`) and a successful submit, always under a new session id; it ends after
+  `registration.applicant_session_minutes` without a request, or on "Keluar". Middleware `EnsureApplicantSession`
+  guards the applicant's pages, sends an expired or missing access back to Cek Status and marks every answer
+  `no-store, private` and `noindex`.
+- Cek Status (`/cek-status`, three languages, RTL) posts to `cek-status.masuk`: Turnstile when
+  `registration.turnstile` is on and the platform keys exist (same verifier as the form), 10 tries per minute per IP
+  (right or wrong), one generic error that never says which part was wrong. The private link allows twice that per IP;
+  a wrong token goes to Cek Status with the same generic error. The applicant can ask for a new private link on the
+  status page: the old one stops working, the new one is shown once.
+- Applicant routes are named `cek-status*` (allowed by the subscription gate's read-only mode) and live in
+  `app/Modules/Pendaftaran/Applicant/Routes/` (loaded from the module's `Routes/public.php`); pages in
+  `app/Modules/Pendaftaran/Pages/CekStatus/`.
+
+## D-246 — The status page, corrections and uploads (2026-12-19)
+Status: accepted (stage R12). Applies D-126, D-148, D-161, D-244.
+Decision:
+- `/cek-status/data` shows, in a fixed order and without switched-off modules or flow stages: progress, documents,
+  schedule, announcements and the card (D-247). Schedule and announcements say "belum ada" until Tes (R14) and
+  Pengumuman (R15) fill them. NIK and KK number are masked; income, occupation and education never appear (D-126,
+  D-161). A cancelled registration is read-only.
+- Corrections (`status_page.corrections_enabled`, default on): only address, RT/RW, region names, postal code,
+  phones, phone owner and email (D-148); a changed region name clears its code; every change is audited with
+  `AuditActor::guest()` and noted in the registration history.
+- Uploads (`status_page.uploads_enabled`, default on): only for upload-kind types that are missing, rejected or
+  "Perlu diperbaiki"; they go through R11's `UploadService` (a short-lived draft holder, `storeDraftUpload`, then
+  `promote` into the registration in one transaction), so checks, re-encoding and the storage limit are the same.
+
+## D-247 — Card tokens and the check page (2026-12-19)
+Status: accepted (stage R12). Applies D-008, D-035, D-148.
+Decision:
+- Optional module `kartu` (`app/Modules/Kartu`, on by default, within the plan). Table `card_tokens` (data dictionary
+  C.5): one active random token (32 bytes, base64url) per registration, reused until staff renew it (the old one is
+  revoked). Events `card_issued`, `card_revoked`, `card_printed` are audited.
+- The QR code is a vector SVG (bacon/bacon-qr-code) of the absolute `/kartu/<token>` URL only. `/kartu/<token>`
+  (three languages, throttled, `noindex`, not cached) shows only state, number, name, class and wave, plus a link to
+  the registration for signed-in staff with `pendaftar.view`; a revoked or unknown token shows one neutral answer.
+- The card is available immediately or after "Sudah diperiksa" (`card.available_when`); staff with `kartu.cetak`
+  can always print and renew it.
+
+## D-248 — The card PDF (2026-12-19)
+Status: accepted (stage R12). Applies D-035, D-170, D-194.
+Decision:
+- The card is a `PdfDocument` of type `card` rendered by R4's `PdfRenderer` on `pdf.engine.card` (Gotenberg, mPDF or
+  the browser's print page in the download context), template `resources/pdf/kartu/card.blade.php`: top half of A4
+  with a cut line, black on white, 3×4 photo box (current non-rejected file of the `show_on_card` type, else "Tempel
+  pas foto"), number, name, birth, class, wave, `card.note` and the QR code. Without an available card the
+  applicant's download returns to the status page with a warning.
+
+## D-249 — Applicant access hardening (2026-12-19)
+Status: reserved (stage R12): limits, headers and the leak test suite, filled in when R12 ends.

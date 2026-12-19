@@ -304,5 +304,10 @@ final class RouteCoverage
         'GET en/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         'GET ar/daftar/selesai' => 'tests/Isolation/PendaftaranSubmitIsolationTest.php',
         // end R11
+        // R12 Kartu and applicant access (app/Modules/Kartu, app/Modules/Pendaftaran/Applicant).
+        // R12 applicant access (a1)
+        // R12 status page (a2)
+        // R12 kartu (a3)
+        // end R12
     ];
 }
