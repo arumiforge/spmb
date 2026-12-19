@@ -39,6 +39,7 @@ export default function Tambah() {
     return (
         <BackupForm
             steps={props.steps}
+            documents={props.documents}
             classes={props.classes}
             method_question={props.method_question}
             methods={props.methods}

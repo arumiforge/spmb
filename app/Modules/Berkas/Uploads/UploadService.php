@@ -134,7 +134,9 @@ final readonly class UploadService
     /**
      * Keeps `$file` as a new version of `$document`, uploaded by a staff member (D-253): the same checks, re-encoding
      * and storage as an applicant upload, for any active upload type (also those not asked in the form). The document
-     * goes back to "uploaded" (it is checked again) and loses the earlier verdict; earlier versions stay.
+     * goes back to "uploaded" (it is checked again) and loses the earlier verdict; earlier versions stay. Inside an
+     * outer transaction (the backup form saves the registration and its files together) the stored file is deleted
+     * again when that transaction rolls back.
      *
      * @throws UploadRefused
      */
@@ -159,7 +161,11 @@ final readonly class UploadService
         }
 
         try {
-            return $this->connection()->transaction(function () use ($document, $type, $file, $stored, $newSize, $sha256, $extension, $staffId): StudentDocumentVersion {
+            $connection = $this->connection();
+
+            return $connection->transaction(function () use ($connection, $document, $type, $file, $stored, $newSize, $sha256, $extension, $staffId): StudentDocumentVersion {
+                $connection->afterRollBack(static fn () => Storage::disk(PrefixStorageTask::DISK)->delete($stored));
+
                 $version = StudentDocumentVersion::query()->create([
                     'student_document_id' => $document->id,
                     'file_path' => $stored,
