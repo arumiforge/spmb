@@ -46,6 +46,24 @@ final class StatusFixtures
     }
 
     /**
+     * Each school's host carries an applicant session for its own registration (keyed by school key), for tests
+     * that alternate hosts in one process (Octane).
+     *
+     * @param  array<string, int>  $registrations
+     */
+    public static function perSchool(array $registrations): TestCase
+    {
+        return self::with(static function () use ($registrations): void {
+            $school = School::current();
+            $id = $school instanceof School ? ($registrations[self::schoolKey($school)] ?? null) : null;
+
+            if ($id !== null) {
+                resolve(ApplicantSession::class)->grant(Registration::query()->findOrFail($id));
+            }
+        });
+    }
+
+    /**
      * The next requests carry these raw session values (expired access, another school's access).
      *
      * @param  array<string, mixed>  $values

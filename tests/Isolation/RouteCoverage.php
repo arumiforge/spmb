@@ -307,6 +307,14 @@ final class RouteCoverage
         // R12 Kartu and applicant access (app/Modules/Kartu, app/Modules/Pendaftaran/Applicant).
         // R12 applicant access (a1)
         // R12 status page (a2)
+        'GET cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'PUT cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'POST cek-status/berkas/{documentType}' => 'tests/Isolation/CekStatusDataIsolationTest.php',
         // R12 kartu (a3)
         // end R12
     ];
