@@ -316,6 +316,14 @@ final class RouteCoverage
         'POST cek-status/keluar' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
         'POST cek-status/tautan-baru' => 'tests/Isolation/CekStatusAccessIsolationTest.php',
         // R12 status page (a2)
+        'GET cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/data' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET en/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'GET ar/cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'PUT cek-status/ubah' => 'tests/Isolation/CekStatusDataIsolationTest.php',
+        'POST cek-status/berkas/{documentType}' => 'tests/Isolation/CekStatusDataIsolationTest.php',
         // R12 kartu (a3)
         'GET cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
         'GET en/cek-status/kartu' => 'tests/Isolation/KartuIsolationTest.php',
