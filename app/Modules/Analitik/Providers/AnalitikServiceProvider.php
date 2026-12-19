@@ -8,6 +8,7 @@ use App\Modules\Analitik\Http\Middleware\CountVisit;
 use App\Modules\Analitik\Jobs\FlushVisits;
 use App\Modules\Analitik\Support\AnalitikVisitorCounts;
 use App\Modules\Situs\Contracts\VisitorCounts;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -21,7 +22,8 @@ use Override;
  * day without personal data (no IP stored, no tracking cookie; a daily salted hash lives only in Valkey for the
  * day), skips bots and signed-in staff, and writes the totals to the school's aggregate tables (analytics_daily,
  * analytics_daily_breakdowns) in batches through a queued job. The footer counter reads those totals while
- * `analytics.footer_counter` is on. The admin pages are R16.
+ * `analytics.footer_counter` is on. The admin page (`/admin/pengunjung`, R16, D-265) lives in Staff/** with its
+ * routes in Staff/Routes/*.php.
  *
  * Wiring: CountVisit is appended to the `web` middleware group through the HTTP kernel (it skips every route that is not a public page),
  * FlushVisits runs every five minutes for each school where the module is on, and AnalitikVisitorCounts replaces
@@ -66,6 +68,19 @@ final class AnalitikServiceProvider extends ModuleServiceProvider
     public function permissions(): array
     {
         return ['analitik.view' => resolve(PermissionRegistry::class)->label('analitik.view')];
+    }
+
+    public function menu(): array
+    {
+        return [new MenuItem('pengunjung', 'Pengunjung situs', route: 'pengunjung', permission: 'analitik.view', icon: 'chart-increase', order: 51)];
+    }
+
+    #[Override]
+    public function routes(): void
+    {
+        foreach (glob(__DIR__.'/../Staff/Routes/*.php') ?: [] as $path) {
+            require $path;
+        }
     }
 
     #[Override]

@@ -9,6 +9,7 @@ use App\Modules\Situs\Contracts\NoVisitorCounts;
 use App\Modules\Situs\Contracts\VisitorCounts;
 use App\Modules\Situs\Support\PageSeo;
 use App\Modules\Situs\Support\SiteChrome;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Contracts\Foundation\Application;
@@ -26,7 +27,8 @@ use Override;
  * chrome (`site` page prop: menu, ticker, popup, footer) and the SEO routes (Routes/seo.php: sitemap.xml, robots.txt,
  * share image), which every school host answers whether Situs is on or off.
  *
- * The admin pages (ticker, popup, questions, footer links) are R16.
+ * The admin pages (R16, D-264) live in Staff/** with their routes in Staff/Routes/*.php under `/admin`: home content,
+ * requirements and schedule text, questions and answers, ticker, popup, footer and menu, all with `situs.kelola`.
  */
 final class SitusServiceProvider extends ModuleServiceProvider
 {
@@ -73,9 +75,29 @@ final class SitusServiceProvider extends ModuleServiceProvider
         });
     }
 
+    public function menu(): array
+    {
+        $item = static fn (string $key, string $label, string $route, int $order): MenuItem => new MenuItem($key, $label, route: $route, permission: 'situs.kelola', order: $order);
+
+        return [
+            new MenuItem('situs-admin', 'Situs sekolah', icon: 'globe', order: 60, children: [
+                $item('situs-admin-beranda', 'Beranda', 'situs-admin.beranda', 1),
+                $item('situs-admin-halaman', 'Persyaratan dan jadwal', 'situs-admin.halaman', 2),
+                $item('situs-admin-tanya-jawab', 'Tanya jawab', 'situs-admin.tanya-jawab', 3),
+                $item('situs-admin-berita-singkat', 'Berita singkat', 'situs-admin.berita-singkat', 4),
+                $item('situs-admin-popup', 'Popup', 'situs-admin.popup', 5),
+                $item('situs-admin-footer', 'Menu dan footer', 'situs-admin.footer', 6),
+            ]),
+        ];
+    }
+
     public function routes(): void
     {
         require __DIR__.'/../Routes/public.php';
+
+        foreach (glob(__DIR__.'/../Staff/Routes/*.php') ?: [] as $path) {
+            require $path;
+        }
     }
 
     /**
