@@ -2068,6 +2068,9 @@ Decision:
 - Uploads (`status_page.uploads_enabled`, default on): only for upload-kind types that are missing, rejected or
   "Perlu diperbaiki"; they go through R11's `UploadService` (a short-lived draft holder, `storeDraftUpload`, then
   `promote` into the registration in one transaction), so checks, re-encoding and the storage limit are the same.
+  `UploadService` accepts only types shown in the form (`in_form`); recomputing the registration's document progress
+  after an applicant upload is left to Berkas (follow-up). Corrections are noted in the registration history under
+  the area `correction` (the changed keys).
 
 ## D-247 — Card tokens and the check page (2026-12-19)
 Status: accepted (stage R12). Applies D-008, D-035, D-148.
@@ -2079,7 +2082,13 @@ Decision:
   (three languages, throttled, `noindex`, not cached) shows only state, number, name, class and wave, plus a link to
   the registration for signed-in staff with `pendaftar.view`; a revoked or unknown token shows one neutral answer.
 - The card is available immediately or after "Sudah diperiksa" (`card.available_when`); staff with `kartu.cetak`
-  can always print and renew it.
+  can always print and renew it, except for a cancelled registration. The first download by the applicant issues
+  the token (`card_issued`, guest actor); a download itself is not logged; the token never enters the audit log. The
+  check page has three answers: valid, cancelled, and one neutral "not valid" (HTTP 404) for revoked and unknown
+  tokens.
+- Staff routes `kartu.cetak` (`/pendaftar/{registration}/kartu`) and `kartu.baru` (POST, renew); the settings page
+  "Kartu dan halaman status" (`/pengaturan/kartu`, `pengaturan.pendaftaran`) edits `card.available_when`,
+  `card.note` and the two `status_page.*` switches.
 
 ## D-248 — The card PDF (2026-12-19)
 Status: accepted (stage R12). Applies D-035, D-170, D-194.
@@ -2088,7 +2097,21 @@ Decision:
   the browser's print page in the download context), template `resources/pdf/kartu/card.blade.php`: top half of A4
   with a cut line, black on white, 3×4 photo box (current non-rejected file of the `show_on_card` type, else "Tempel
   pas foto"), number, name, birth, class, wave, `card.note` and the QR code. Without an available card the
-  applicant's download returns to the status page with a warning.
+  applicant's download returns to the status page with a warning. Table column widths in PDF templates are
+  percentages (html-to-pdfmake, used by the browser engine, cannot read millimetre widths on cells).
 
 ## D-249 — Applicant access hardening (2026-12-19)
-Status: reserved (stage R12): limits, headers and the leak test suite, filled in when R12 ends.
+Status: accepted (stage R12). Applies D-245…D-248, plan §9.3.
+Decision:
+- Named limiters per IP address in the school's own cache, registered lazily (after the rate limiter resolves, so
+  the per-school cache prefix is in place): sign-in `cek-status-masuk` 10 a minute (right and wrong tries count), the
+  private link `cek-status-tautan` 20 a minute, a new link `cek-status-tautan-baru` 5 a minute, the card check page
+  30 a minute. Over a limit the applicant gets a friendly "wait a minute" note on the page, not an error page.
+- Every applicant page and the check page answer `Cache-Control: no-store, private` and `X-Robots-Tag: noindex,
+  nofollow`; the private link also sends `Referrer-Policy: no-referrer`. The check page has no canonical or hreflang
+  links (they would repeat the token).
+- Leak tests: the session of one registration never reads, edits, uploads to or downloads the card of another
+  registration or another school (also with equal ids on two schools and alternating hosts in one Octane worker),
+  never reaches staff pages, and no applicant prop carries income, occupation or education. Every applicant and card
+  route has an isolation case.
+- Page props of public pages never use the name `urls` (it would replace the shared prop the public layout reads).

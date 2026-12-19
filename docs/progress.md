@@ -17,6 +17,13 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
+- **Stage R12 (Kartu + applicant access) done** on PR #112 (D-245…D-249), run in parallel with R13: Cek Status
+  sign-in (registration number + date of birth, Turnstile, throttled) and the private link `/tautan/{token}` (rotated
+  on request) open an applicant session for one registration that expires; status page with progress, missing
+  documents (upload through `UploadService`), schedule, announcements and card; corrections while the school allows
+  them (audited as guest); card PDF on every engine through R4's renderer; `/kartu/{token}` check page with a QR code
+  that carries only a random token; staff print and new card; settings page "Kartu dan halaman status"; leak and
+  isolation tests; Playwright `cek-status*` specs on `umum` and `demo`.
 - **Stage R9 (central panel II) done** on PR #111, which replaces #109 (D-230…D-234): plans with every limit, one
   subscription per school with its history, daily lifecycle with the open-wave hold, subscription gate on school hosts
   (`SchoolAccess`), payment proofs and confirm/reject, invoice and receipt numbers and PDFs, reminders by email and
@@ -81,7 +88,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | PR open (#112), in progress |
+| `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | PR open (#112), done |
 | `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
 | `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | replaced by `igi/brave-tesla-ojp5os` (PR #111); close #109 unmerged |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
@@ -174,6 +181,15 @@ One row per open branch. Do not work on a branch claimed here by another session
   year; an invalid stored number pattern falls back to `PMB-{YEAR}-{0000}`; Cek Status, `/tautan/{token}` and the
   card are R12 (`AccessLink` builds the link until `pendaftaran.tautan` exists); a single browser spec runs with
   `pnpm run test:browser --trace off <file>` (no `--`).
+- From R12 (open points, D-245…D-249): `SubscriptionGate`'s read-only allowlist covers `cek-status*` but not
+  `pendaftaran.tautan` (app/Central; add `pendaftaran.tautan` and `*.pendaftaran.tautan`); `SitePages::localizedPaths`
+  calls `route($name, [])` and fails for public routes with parameters (the card check page sends no SEO block); R13
+  links `kartu.cetak` and a POST form for `kartu.baru` on the staff registration page, and the check page's staff
+  link appears once `pendaftar.show` exists (`PeriksaController::STAFF_PAGE`); an applicant upload does not
+  recompute the registration's document status (Berkas, R13) and promoting a file does not clear the reviewer note;
+  `UploadService` accepts only document types shown in the form (`in_form`); the corrections PUT validates the whole
+  form; no `status_checked` audit event; `central_audit_logs` CHECK has no card events (cards are tenant only); the
+  settings page lives in the Kartu module, so `status_page.*` cannot be changed while `kartu` is off.
 - From R10 (open points, D-235…D-239): the icon chunk is about 260 KB (212 icons, `scripts/icons.mjs`); hydrating
   inside `startTransition` in `app.tsx` and not sending the `App` translations (~7 KB) on public pages would help
   further; fallback font metrics; check compression and cache headers in production; the shadcn sheet close button
@@ -206,6 +222,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-19 · session R12 · `igi/kind-franklin-jpplut` — rewrite stage R12: Cek Status sign-in and private link,
+  applicant session, status page with uploads and corrections, Kartu module (card PDF on every engine, QR check page,
+  staff print), settings, leak and isolation tests, Playwright specs (D-245…D-249; waves a1–a3, b1); PR #112; next:
+  per `docs/next-session.md`.
 - 2026-12-19 · session R9b · `igi/brave-tesla-ojp5os` — R9 resumed: central session store kept after
   `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
   toasts and the status again, isolation coverage checked; merged R10 and fixed the R9/R10 wiring clash (`CountVisit`
@@ -244,13 +264,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   app, `referensi:import` with manifest checks and region matcher, pg_trgm search and public lookups, local origin
   schools page, Platform Admin reference page, guest actor, `created_by` convention, `imported` audit event, module
   types generation, `test:slow` (D-211…D-214; waves a1–a3, a4); PR #102; next: R5 ∥ S2 finish, then R7 ∥ R8.
-- 2026-12-18 · session R2 · `claude/r2-platform-core` — rewrite stage R2: settings store and catalogue, audit logs,
-  modules + Pennant + plan limits, presets loader, PostgreSQL conventions, data dictionary, `spmb-module` skill
-  (D-183…D-187; waves a1–a3, b1–b2); last of R2/R3/R4, wrote the R5 ∥ R6 ∥ S2 prompts (D-206…); PR #100; next:
-  R5 ∥ R6 ∥ S2.
-- 2026-12-18 · session rewrite-r3 · `claude/r3-frontend-foundation` — stage R3: Inertia 3 + React 19 + SSR, three
-  languages with RTL, shared props as generated types, Wayfinder, kits and art from `react`, error pages, DataTable
-  phone cards, CI js job, `spmb-ui` skill rewritten; D-188…D-192; PR #99; next: R5 ∥ R6 ∥ S2 after R2/R4.
-- 2026-12-18 · session R4 · `claude/r4-pdf-service` — rewrite stage R4: PDF service with Gotenberg, mPDF and browser
-  engines, fallback chain, `pdf_archive`, pdftotext tests on all three engines, Gotenberg in dev compose and CI
-  (D-193…D-197); PR #101; next: R5 ∥ R6 ∥ S2 once R2 and R3 are merged.

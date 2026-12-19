@@ -67,6 +67,24 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   private access link.
 - Browser specs for the form on the `umum` and `demo` presets (phone screen, reload, statements, Arabic) and tests
   for preset number formats, concurrent numbering, the drafts flow and per-school clean-ups.
+- Rewrite stage R12 (Kartu + applicant access, D-245…D-249): Cek Status (`/cek-status`, also `/en/cek-status` and
+  `/ar/cek-status`): applicants open their own registration with the registration number and date of birth; every
+  failed try gets the same message, 10 tries a minute per address, Turnstile when the school turns it on. The private
+  link `/tautan/{token}` signs in directly; "Keluar" signs out; a new private link replaces the old one (audited as
+  the applicant). The applicant's access covers one registration of one school and ends after
+  `registration.applicant_session_minutes` without use; its pages are never cached or indexed.
+- Status page `/cek-status/data`: progress, missing or rejected documents, schedule and announcements (empty until
+  R14/R15), the card when it is ready, and a summary of the applicant's own data with NIK and KK masked; no income,
+  occupation or education. While the school allows it (`status_page.corrections_enabled`,
+  `status_page.uploads_enabled`), applicants correct their address and contact details (`/cek-status/ubah`, audited
+  and kept in the registration history) and upload missing, rejected or to-be-fixed documents.
+- Optional module Kartu: a registration card PDF on the top half of A4 with a cut line (school logo, number, name,
+  class, wave, photo or a "Tempel pas foto" box, the school's note `card.note`, and a vector QR code that carries
+  only the check address), on all three PDF engines; available right away or after the committee's check
+  (`card.available_when`). Public check page `/kartu/<token>` (three languages, never indexed or cached, rate
+  limited) shows valid, cancelled or not valid. Staff with `kartu.cetak` print a card and issue a new one, which
+  makes the old QR code invalid. Settings page "Kartu dan halaman status" (`/pengaturan/kartu`). Table
+  `card_tokens`; audit events `card_issued`, `card_revoked`, `card_printed`.
 - Rewrite stage R8 (Pengaturan + presets, D-224…D-228): the Pengaturan module with tenant tables for academic
   years, classes, class statements, registration waves, document types, form versions and flows (audited models and
   actions); new settings `school.identity.tagline` and `school.identity.website`.
@@ -233,6 +251,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- A sent registration now gives the browser access to the applicant's status page right away (R12).
 - Once a school has a subscription, its status buttons on the school page ask for a reason and are recorded in the
   subscription history.
 - School name, short name, motto, logo, brand colour, public languages, time zone and enabled modules come from the
