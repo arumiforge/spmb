@@ -306,7 +306,8 @@ final class RouteCoverage
         // end R11
         // R13 staff registrations and Berkas (app/Modules/{Pendaftaran,Berkas}/Staff).
         // R13 a1 (Data Pendaftar list, export, dashboard)
-
+        'GET admin/pendaftar' => 'tests/Isolation/PendaftaranStaffListIsolationTest.php',
+        'GET admin/pendaftar/ekspor' => 'tests/Isolation/PendaftaranStaffListIsolationTest.php',
         // R13 a1 end
         // R13 a2 (registration detail, changes with reasons)
 

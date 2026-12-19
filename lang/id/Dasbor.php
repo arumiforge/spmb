@@ -39,6 +39,7 @@ return [
         'test' => 'Tes',
     ],
     'openList' => 'Buka data pendaftar',
+    'registrationsTitle' => 'Pendaftaran',
     'backupForm' => 'Formulir cadangan',
 
     'queueTitle' => 'Berkas menunggu diperiksa',
