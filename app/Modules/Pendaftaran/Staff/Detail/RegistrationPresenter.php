@@ -66,8 +66,8 @@ final readonly class RegistrationPresenter
             'placement' => $canEdit ? $this->placement($registration) : null,
             'history' => $this->history($registration),
             'duplicates' => $this->duplicateLinks($registration),
-            'can' => ['edit' => $canEdit, 'delete' => $canDelete],
-            'urls' => [
+            'abilities' => ['edit' => $canEdit, 'delete' => $canDelete],
+            'actions' => [
                 'list' => url('/admin/pendaftar'),
                 'update' => url("/admin/pendaftar/{$id}"),
                 'placement' => url("/admin/pendaftar/{$id}/kelas-gelombang"),

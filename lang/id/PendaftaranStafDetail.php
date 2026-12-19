@@ -90,6 +90,9 @@ return [
             'save' => 'Simpan perubahan',
             'cancel' => 'Batal',
             'cancelledNote' => 'Pendaftaran ini sudah dibatalkan. Pulihkan dulu kalau datanya mau diubah.',
+            'reasonTitle' => 'Kenapa datanya diubah?',
+            'reasonBody' => 'Tulis alasannya singkat saja. Alasan ini disimpan di riwayat pendaftar.',
+            'fixErrors' => 'Ada isian yang perlu diperbaiki. Cek tulisan merah di bawah.',
         ],
         'placement' => [
             'title' => 'Ganti kelas atau gelombang',

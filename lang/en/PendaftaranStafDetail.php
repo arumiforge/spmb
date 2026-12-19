@@ -90,6 +90,9 @@ return [
             'save' => 'Save changes',
             'cancel' => 'Cancel',
             'cancelledNote' => 'This registration has been cancelled. Restore it first to change its details.',
+            'reasonTitle' => 'Why are you changing the details?',
+            'reasonBody' => 'Write a short reason. It is kept in the applicant\'s history.',
+            'fixErrors' => 'Some fields need fixing. Check the red notes below.',
         ],
         'placement' => [
             'title' => 'Change class or wave',
