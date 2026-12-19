@@ -6,6 +6,7 @@ namespace App\Modules\Pendaftaran\Http\Controllers;
 
 use App\Http\Frontend\Locales;
 use App\Http\Frontend\PublicRoute;
+use App\Modules\Pendaftaran\Applicant\Session\ApplicantSession;
 use App\Modules\Pendaftaran\Drafts\DraftSession;
 use App\Modules\Pendaftaran\Models\RegistrationDraft;
 use App\Modules\Pendaftaran\Submit\SubmitInput;
@@ -22,14 +23,21 @@ use Illuminate\Validation\ValidationException;
  * `POST daftar/kirim`: sends the session's draft (SubmitRegistration, D-241). JSON for the form page: 201
  * `{message, redirect}` (the finish page), 422 `{message, errors}` (keys `form`, `consent`, `turnstile`,
  * `answers.<step>.<field>`), 409 `{message}` when the session has no live draft. A plain form post redirects instead.
- * Messages are in the draft's language.
+ * Messages are in the draft's language. A sent registration also gives this browser the applicant's access
+ * (ApplicantSession, D-245).
  *
  * Everything is injected per action, never in the constructor: the controller is built before the `school`
  * middleware switches the session store to the school's.
  */
 final class SubmitController
 {
-    public function __invoke(Request $request, DraftSession $drafts, Session $session, SubmitRegistration $submit): JsonResponse|RedirectResponse
+    public function __invoke(
+        Request $request,
+        DraftSession $drafts,
+        Session $session,
+        SubmitRegistration $submit,
+        ApplicantSession $access,
+    ): JsonResponse|RedirectResponse
     {
         $draft = $drafts->current();
         $locale = $draft instanceof RegistrationDraft && Locales::isKnown($draft->locale) ? $draft->locale : $this->locale($request);
@@ -53,6 +61,8 @@ final class SubmitController
             }
 
             $drafts->forget();
+            // This browser may open Cek Status straight away (D-245); granting starts a new session id.
+            $access->grant($submitted->registration);
             SelesaiController::remember($session, $submitted, $locale);
             $finish = route(PublicRoute::name('pendaftaran.selesai', $locale));
 
