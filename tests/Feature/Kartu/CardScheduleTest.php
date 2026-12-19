@@ -42,7 +42,6 @@ function kartuFakeSchedule(?array $seat): object
         {
             $this->seenLocale = app()->getLocale();
 
-            /** @var array{scheduled: bool, visible: bool, date: string|null, dateLabel: string|null, time: string|null, room: string|null, location: string|null, status: string|null, statusLabel: string|null, instructions: string|null}|null */
             return $this->seat;
         }
     };
