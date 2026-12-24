@@ -91,7 +91,10 @@ function scenarios(label: string, resolveSchool: () => School): void {
             await page.getByRole('button', { name: 'Simpan pertanyaan' }).click();
             await expect(section.getByRole('listitem')).toHaveCount(2);
 
+            // The list moves at once; the reload below must wait until the new order is stored.
+            const stored = page.waitForResponse((response) => response.request().method() === 'PUT');
             await section.getByRole('button', { name: `Pindah ke atas: ${second}` }).click();
+            await stored;
             await expect(section.getByRole('listitem').first()).toContainText(second);
             await page.reload();
             await expect(section.getByRole('listitem').first()).toContainText(second);
