@@ -20,7 +20,7 @@ final readonly class FooterLinks
     private const array DEFAULTS = ['situs.tanya-jawab', 'situs.panduan'];
 
     /** Paths (without language prefix) of the Situs pages, so a stored link to a switched-off page hides. */
-    private const array PAGE_PATHS = [
+    public const array PAGE_PATHS = [
         '/persyaratan' => 'situs.persyaratan',
         '/jadwal' => 'situs.jadwal',
         '/tanya-jawab' => 'situs.tanya-jawab',
@@ -85,14 +85,26 @@ final readonly class FooterLinks
             return null;
         }
 
-        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
-        $route = self::PAGE_PATHS[$path] ?? null;
+        $page = self::pagePath($url);
+        $route = $page === null ? null : self::PAGE_PATHS[$page];
 
         if ($route !== null) {
             return isset($menu[$route]) ? ['label' => $label, 'href' => $menu[$route]['url'], 'external' => false] : null;
         }
 
         return ['label' => $label, 'href' => $url, 'external' => false];
+    }
+
+    /** The Situs page an address of the site points to (a key of PAGE_PATHS), or null for any other address. */
+    public static function pagePath(string $url): ?string
+    {
+        if (! str_starts_with($url, '/')) {
+            return null;
+        }
+
+        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        return isset(self::PAGE_PATHS[$path]) ? $path : null;
     }
 
     /**

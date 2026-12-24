@@ -385,6 +385,14 @@ final class RouteCoverage
         'DELETE admin/situs/tanya-jawab/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
         'PUT admin/situs/tanya-jawab/{item}/tampil' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
         // R16 a1 end
+        // R16 c1 (Situs tampilan)
+        'GET admin/situs/beranda' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/beranda' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'GET admin/situs/halaman' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/halaman' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'GET admin/situs/footer' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/footer' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        // R16 c1 end
         // R16 a2 (Statistik)
         'GET admin/statistik' => 'tests/Isolation/StatistikIsolationTest.php',
         'GET admin/statistik/unduh/{bagian}' => 'tests/Isolation/StatistikIsolationTest.php',
