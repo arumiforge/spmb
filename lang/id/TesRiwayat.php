@@ -32,7 +32,7 @@ return [
     'filter' => 'Terapkan',
     'reset' => 'Hapus filter',
     'filterLabel' => 'Saring riwayat jadwal',
-    'filterSearch' => 'Nama atau nomor pendaftaran',
+    'filterSearch' => 'Nama atau nomor',
     'filterKind' => 'Jenis perubahan',
     'filterFrom' => 'Dari tanggal',
     'filterTo' => 'Sampai tanggal',
