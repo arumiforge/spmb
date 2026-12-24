@@ -132,7 +132,9 @@ final class SesiController extends JadwalController
      */
     private function filters(Request $request): array
     {
-        $date = (static fn (mixed $value): string => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : '');
+        $date = (static fn (mixed $value): string => is_string($value)
+            && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $part) === 1
+            && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? $value : '');
         $from = $request->query->has('dari')
             ? $date($request->query('dari'))
             : now(resolve(SchoolTime::class)->zone())->toDateString();

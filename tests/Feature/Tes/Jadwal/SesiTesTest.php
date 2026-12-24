@@ -81,6 +81,12 @@ it('lists the sessions of the current year with filters', function (): void {
         ->assertInertia(static fn (Assert $page): Assert => $page->has('sessions', 1)->where('filters.wave', 'tanpa'));
 });
 
+it('ignores a date that does not exist', function (): void {
+    $this->actingAs($this->admin, 'web')->get(SESI_URL.'?dari=2027-99-99&sampai=2027-02-30')
+        ->assertOk()
+        ->assertInertia(static fn (Assert $page): Assert => $page->where('filters.from', '')->where('filters.to', ''));
+});
+
 it('adds a session with the room capacity as quota', function (): void {
     $response = sesiPost($this->admin, [
         'test_date' => '2027-03-10',
