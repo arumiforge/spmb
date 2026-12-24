@@ -16,6 +16,8 @@ use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Referensi\Models\OriginSchoolLocal;
 use App\Modules\Situs\Models\SiteNewsItem;
 use App\Modules\Situs\Models\SiteQnaItem;
+use App\Modules\Tes\Models\TestRoom;
+use App\Modules\Tes\Models\TestSession;
 use App\Platform\Audit\Contracts\AuditActorType;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Settings\SettingsCatalogue;
@@ -44,6 +46,8 @@ final readonly class AuditSearch
         OriginSchoolLocal::class => ['name', 'npsn'],
         SiteNewsItem::class => ['text'],
         SiteQnaItem::class => ['question'],
+        TestRoom::class => ['name'],
+        TestSession::class => ['label'],
     ];
 
     public function __construct(private SettingsCatalogue $settings) {}

@@ -17,6 +17,10 @@ use App\Modules\Pengaturan\Models\Flow;
 use App\Modules\Pengaturan\Models\FormDefinition;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Pengguna\Support\InterviewAccess;
+use App\Modules\Tes\Models\TestAssignment;
+use App\Modules\Tes\Models\TestRoom;
+use App\Modules\Tes\Models\TestSession;
+use App\Platform\Audit\AuditEvent;
 use App\Platform\Audit\ModelAuditor;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Modules\ModuleManager;
@@ -25,6 +29,7 @@ use App\Platform\Settings\SettingsCatalogue;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
@@ -47,6 +52,7 @@ final readonly class FieldChanges
         'class_type_id' => ClassType::class, 'kelas' => ClassType::class,
         'academic_year_id' => AcademicYear::class, 'tahun' => AcademicYear::class,
         'document_type_id' => DocumentType::class,
+        'room_id' => TestRoom::class,
         'received_by' => User::class, 'verified_by' => User::class, 'created_by' => User::class, 'published_by' => User::class,
     ];
 
@@ -59,6 +65,9 @@ final readonly class FieldChanges
         'security.two_factor_required_roles' => SchoolRole::class,
         'tes.eligible_statuses' => RegistrationStatus::class,
     ];
+
+    /** Events on a registration whose values are those of its test seat, not of the registration itself. */
+    private const array SEAT_EVENTS = [AuditEvent::TestAllocated, AuditEvent::TestAssigned, AuditEvent::TestMoved, AuditEvent::TestRemoved];
 
     private const array LANGUAGES = ['id', 'en', 'ar'];
 
@@ -87,6 +96,7 @@ final readonly class FieldChanges
     public function of(AuditLog $row, bool $seesApplicants): array
     {
         $changes = [];
+        $type = in_array($row->event, self::SEAT_EVENTS, true) ? TestAssignment::class : $row->auditable_type;
 
         foreach ($this->fields($row) as $field) {
             $before = $row->old_values[$field] ?? null;
@@ -99,9 +109,9 @@ final readonly class FieldChanges
             }
 
             $changes[] = [
-                'label' => $this->label($row->auditable_type, $field),
-                'before' => $row->old_values === null ? null : $this->shown($row->auditable_type, $field, $before, $seesApplicants),
-                'after' => $row->new_values === null ? null : $this->shown($row->auditable_type, $field, $after, $seesApplicants),
+                'label' => $this->label($type, $field),
+                'before' => $row->old_values === null ? null : $this->shown($type, $field, $before, $seesApplicants),
+                'after' => $row->new_values === null ? null : $this->shown($type, $field, $after, $seesApplicants),
             ];
         }
 
@@ -236,6 +246,18 @@ final readonly class FieldChanges
             return $number > 0 ? Text::line('upload', ['number' => $number]) : Text::line('gone');
         }
 
+        if ($field === 'session_id' && ctype_digit($text)) {
+            $session = TestSession::query()->withTrashed()->with(['room' => static fn (Relation $room) => $room->withoutGlobalScope(SoftDeletingScope::class)])
+                ->whereKey((int) $text)->first();
+
+            return $session instanceof TestSession ? RecordNames::ofSession($session) : Text::line('gone');
+        }
+
+        if ($field === 'weekdays' && preg_match('/^[1-7]$/', $text) === 1) {
+            // 1 January 2024 was a Monday, ISO day 1.
+            return CarbonImmutable::create(2024, 1, (int) $text)?->translatedFormat('l');
+        }
+
         $class = self::REFERENCES[$field] ?? null;
 
         if ($class === null || ! ctype_digit($text)) {
@@ -279,6 +301,11 @@ final readonly class FieldChanges
     private function moment(string $type, string $field, string $text): ?string
     {
         $cast = $this->cast($type, $field);
+
+        if (preg_match('/^\d{2}:\d{2}(:\d{2})?(–\d{2}:\d{2})?$/u', $text) === 1) {
+            return Text::clock($text);
+        }
+
         $isMoment = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/', $text) === 1;
 
         if (! $isMoment && preg_match('/^\d{4}-\d{2}-\d{2}$/', $text) !== 1) {
@@ -291,7 +318,7 @@ final readonly class FieldChanges
             return null;
         }
 
-        return ! $isMoment || in_array($cast, ['date', 'immutable_date'], true)
+        return ! $isMoment || preg_match('/^(immutable_)?date(:|$)/', (string) $cast) === 1
             ? $at->translatedFormat('j F Y')
             : $this->text->moment($at);
     }
@@ -305,7 +332,7 @@ final readonly class FieldChanges
 
     private function cast(string $type, string $field): ?string
     {
-        if (! RecordNames::isModel($type)) {
+        if ($type !== TestAssignment::class && ! RecordNames::isModel($type)) {
             return null;
         }
 

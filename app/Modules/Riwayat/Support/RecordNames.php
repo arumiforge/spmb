@@ -7,6 +7,8 @@ namespace App\Modules\Riwayat\Support;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Pendaftaran\Models\Guardian;
 use App\Modules\Pendaftaran\Models\Registration;
+use App\Modules\Tes\Models\TestHoliday;
+use App\Modules\Tes\Models\TestSession;
 use App\Platform\Audit\Contracts\Auditable;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Settings\SettingsCatalogue;
@@ -77,6 +79,7 @@ final readonly class RecordNames
         $with = match ($type) {
             Registration::class, Guardian::class => ['student' => $this->withDeleted(...)],
             StudentDocument::class => ['student' => $this->withDeleted(...), 'documentType' => $this->withDeleted(...)],
+            TestSession::class => ['room' => $this->withDeleted(...)],
             default => [],
         };
 
@@ -104,6 +107,14 @@ final readonly class RecordNames
             return $record->documentType->name.' ('.$record->student->full_name.')';
         }
 
+        if ($record instanceof TestSession) {
+            return self::ofSession($record);
+        }
+
+        if ($record instanceof TestHoliday) {
+            return $record->date->translatedFormat('j F Y');
+        }
+
         foreach (self::NAME_FIELDS as $field) {
             $value = $record->getAttribute($field);
 
@@ -117,6 +128,14 @@ final readonly class RecordNames
         }
 
         return null;
+    }
+
+    /**
+     * "15 Februari 2027, 08.00 (Ruang 1)": two sessions may share a label, never the same time and room.
+     */
+    public static function ofSession(TestSession $session): string
+    {
+        return $session->test_date->translatedFormat('j F Y').', '.Text::clock($session->starts_at).' ('.$session->room->name.')';
     }
 
     private function nameInRow(AuditLog $row): ?string
@@ -135,7 +154,10 @@ final readonly class RecordNames
             }
         }
 
-        return null;
+        // A removed test holiday is really gone; its date is its name.
+        $date = $row->auditable_type === TestHoliday::class ? ($row->new_values['date'] ?? $row->old_values['date'] ?? null) : null;
+
+        return is_string($date) ? Text::date($date) : null;
     }
 
     private function registrationId(?Model $record): ?int

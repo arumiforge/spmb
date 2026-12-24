@@ -10,7 +10,11 @@ use App\Modules\Pendaftaran\Models\Student;
 use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Situs\Models\SiteNewsItem;
+use App\Modules\Tes\Models\TestHoliday;
+use App\Modules\Tes\Models\TestRoom;
+use App\Modules\Tes\Models\TestSession;
 use App\Platform\Audit\AuditEvent;
+use App\Platform\Audit\Models\AuditLog;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Applicants;
@@ -246,3 +250,54 @@ it('does not break on an entry that does not exist', function (string $id): void
 
     expect($props['opened'])->toBeNull();
 })->with(['99999999', 'abc', '0']);
+
+it('reads test rooms, sessions, holidays and seats like the rest', function (): void {
+    $registration = Applicants::registration();
+    $room = TestRoom::factory()->create(['name' => 'Ruang Contoh']);
+    $first = TestSession::factory()->create(['room_id' => $room->id, 'test_date' => '2027-02-15', 'starts_at' => '08:00', 'ends_at' => '09:30', 'label' => 'Sesi pagi']);
+    $second = TestSession::factory()->create(['room_id' => $room->id, 'test_date' => '2027-02-16', 'starts_at' => '10:00', 'ends_at' => '11:30']);
+    $holiday = TestHoliday::query()->create(['date' => '2027-02-17', 'note' => 'Rapat']);
+    $holiday->delete();
+    $removed = (int) AuditLog::query()->max('id');
+    $made = (int) AuditLog::query()->where('auditable_type', TestSession::class)->where('auditable_id', $first->id)->max('id');
+    $moved = riwayatRow(Registration::class, $registration->id,
+        ['session_id' => $first->id, 'seat_number' => 3, 'status' => 'pending'],
+        ['session_id' => $second->id, 'seat_number' => 1, 'status' => 'rescheduled'], AuditEvent::TestMoved);
+    $many = riwayatRow(TestSession::class, null, null, [
+        'count' => 4, 'seats' => 80, 'date_from' => '2027-02-15', 'date_to' => '2027-02-20', 'weekdays' => [1, 7],
+        'slots' => ['08:00–09:30'], 'rooms' => ['Ruang Contoh'], 'wave_id' => null, 'skipped' => 2,
+    ], AuditEvent::SessionsGenerated);
+    $this->actingAs($this->admin, 'web');
+    $open = fn (int $id): array => riwayatProps($this->get(RIWAYAT_URL.'?catatan='.$id))['opened'];
+
+    expect($open($removed))->toMatchArray(['kind' => 'Hari libur tes', 'subject' => '17 Februari 2027', 'eventLabel' => 'Dihapus'])
+        ->and($open($made))->toMatchArray(['kind' => 'Sesi tes', 'subject' => '15 Februari 2027, 08.00 (Ruang Contoh)'])
+        ->and(riwayatChanges($open($made)))->toMatchArray([
+            'Ruang' => [null, 'Ruang Contoh'],
+            'Tanggal tes' => [null, '15 Februari 2027'],
+            'Jam mulai' => [null, '08.00'],
+            'Nama sesi' => [null, 'Sesi pagi'],
+        ])->not->toHaveKey('Isian lain')
+        ->and($open($moved)['eventLabel'])->toBe('Jadwal tes dipindah')
+        ->and(riwayatChanges($open($moved)))->toEqual([
+            'Sesi tes' => ['15 Februari 2027, 08.00 (Ruang Contoh)', '16 Februari 2027, 10.00 (Ruang Contoh)'],
+            'Nomor kursi' => ['3', '1'],
+            'Status' => ['Belum tes', 'Dijadwalkan ulang'],
+        ])
+        ->and(riwayatChanges($open($many)))->toEqual([
+            'Jumlah sesi' => [null, '4'],
+            'Jumlah kursi' => [null, '80'],
+            'Dari tanggal' => [null, '15 Februari 2027'],
+            'Sampai tanggal' => [null, '20 Februari 2027'],
+            'Hari' => [null, 'Senin | Minggu'],
+            'Jam' => [null, '08.00–09.30'],
+            'Ruang' => [null, 'Ruang Contoh'],
+            'Jadwal yang dilewati' => [null, '2'],
+        ]);
+});
+
+it('names every audited event', function (AuditEvent $event): void {
+    foreach (['id', 'en', 'ar'] as $locale) {
+        expect(trans('Riwayat.events.'.$event->value, [], $locale))->not->toStartWith('Riwayat.');
+    }
+})->with(AuditEvent::cases());
