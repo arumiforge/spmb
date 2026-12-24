@@ -205,7 +205,7 @@ final readonly class FieldChanges
         foreach ($value as $key => $item) {
             $key = (string) $key;
 
-            if (! is_numeric($key) && (ProtectedFields::isEconomic($key) || ProtectedFields::isTechnical($key) || ProtectedFields::isSecret($key))) {
+            if (! $translated && ! is_numeric($key) && (ProtectedFields::isEconomic($key) || ProtectedFields::isTechnical($key) || ProtectedFields::isSecret($key))) {
                 continue;
             }
 

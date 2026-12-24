@@ -39,7 +39,7 @@ final readonly class AuditSearch
         User::class => ['name', 'username'],
         AcademicYear::class => ['name', 'code'],
         RegistrationWave::class => ['name'],
-        ClassType::class => ['name', 'code'],
+        ClassType::class => ['name'],
         DocumentType::class => ['name'],
         OriginSchoolLocal::class => ['name', 'npsn'],
         SiteNewsItem::class => ['text'],
