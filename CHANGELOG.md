@@ -11,6 +11,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
     region, with a CSV per breakdown; groups of one or two show as "< 3" and no personal data is sent (D-262).
   - Staff guides per role at `/admin/panduan` with a search, built from the guide texts of the modules that are on
     (D-263).
+  - Visitor statistics for staff at `/admin/pengunjung`: 7, 30 or 90 days, this year or chosen dates, compared with
+    the previous period, by page, origin, device and language; the footer counter switch needs `situs.kelola` (D-265).
   - New website settings: ticker speed, popup dates, frequency and button text, footer text, menu choice and the
     introductions of the requirements and schedule pages; staff can preview the popup before it is on (D-264).
 - Rewrite stage R9 (central panel II, D-230…D-234): central subscriptions (one per school, with a full history of

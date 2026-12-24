@@ -2268,6 +2268,21 @@ Decision:
 - `site.footer_text`, `site.requirements.intro` and `site.schedule.intro` are plain text per language with the usual
   Indonesian fallback; an empty intro shows the standard sentence.
 
+## D-265 — Visitor statistics page for staff (2026-12-24)
+Status: accepted. Stage R16. Refines D-106, D-149 and D-236.
+Decision:
+- `/admin/pengunjung` (`analitik.view`) reads only the daily totals and breakdowns; no personal data is stored or shown.
+  It shows tiles, a daily chart with a table, and breakdowns by page, origin, device and language.
+- The range is in the address (`rentang=7|30|90|tahun|pilih`, with `dari` and `sampai`): 30 days by default, at most 366
+  days, in the school's time zone. "Tahun ini" is the calendar year, not the academic year. An invalid own range shows a
+  message and the last 30 days.
+- Visitors over a range are the sum of daily visitors (the hash changes every day), and the page says so.
+- The comparison with the previous period shows only when counting had already started on its first day and that period
+  has visits.
+- `analytics.footer_counter` is changed on this page and needs `situs.kelola` as well, because it changes the public
+  site; the catalogue now names that permission.
+Open: the dashboard card of D-106 is not built, and breakdown rows have no retention period yet.
+
 ## D-266 — Daily security check, and new versions wait one day (2026-12-24)
 Status: accepted (owner, 2026-12-24). Changes D-173, D-179 and D-202 (Renovate weekly). D-256…D-265 are reserved for
 R14 and R16.
