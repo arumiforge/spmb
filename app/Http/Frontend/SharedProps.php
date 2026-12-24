@@ -17,6 +17,7 @@ use App\Http\Data\MenuItemData;
 use App\Http\Data\SchoolData;
 use App\Http\Data\UrlsData;
 use App\Models\User;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Permissions\PermissionRegistry;
@@ -141,12 +142,15 @@ final class SharedProps
             active: request()->routeIs('dasbor'),
         )]];
 
-        foreach (resolve(ModuleManager::class)->menu($user) as $item) {
+        $items = resolve(ModuleManager::class)->menu($user);
+        $current = self::currentRoute(array_map(static fn (MenuItem $item): ?string => $item->route, $items));
+
+        foreach ($items as $item) {
             $groups[$item->group][] = new MenuItemData(
                 label: $item->label,
                 url: $item->route !== null && Route::has($item->route) ? route($item->route) : '#',
                 icon: $item->icon,
-                active: $item->route !== null && request()->routeIs($item->route, $item->route.'.*'),
+                active: $item->route !== null && $item->route === $current,
             );
         }
 
@@ -157,6 +161,25 @@ final class SharedProps
         }
 
         return $menu;
+    }
+
+    /**
+     * The menu route the current page belongs to: the page itself or the closest one above it, so a page below an
+     * entry marks that entry unless it has a menu entry of its own (`riwayat` and `riwayat.pendaftaran`).
+     *
+     * @param  list<string|null>  $routes
+     */
+    private static function currentRoute(array $routes): ?string
+    {
+        $current = null;
+
+        foreach ($routes as $route) {
+            if ($route !== null && request()->routeIs($route, $route.'.*') && strlen($route) > strlen((string) $current)) {
+                $current = $route;
+            }
+        }
+
+        return $current;
     }
 
     /**

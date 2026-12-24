@@ -86,6 +86,19 @@ it('links the guide to the staff guides once signed in', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->where('urls.guide', '/admin/panduan')->etc());
 });
 
+it('marks only the closest menu entry as the current page', function (string $path, string $label): void {
+    school('a');
+
+    $menu = $this->actingAs(StaffAccounts::make(SchoolRole::AdminSekolah), 'web')->get('http://a.test'.$path)->assertOk()->inertiaProps('menu');
+    $active = collect($menu)->pluck('items')->flatten(1)->where('active', true)->pluck('label')->all();
+
+    expect($active)->toBe([$label]);
+})->with([
+    'an entry' => ['/admin/riwayat', 'Riwayat perubahan'],
+    'an entry below another one' => ['/admin/riwayat/pendaftaran', 'Riwayat pendaftaran'],
+    'a page without its own entry' => ['/admin/panduan/admin-sekolah', 'Panduan'],
+]);
+
 it('turns an uploaded logo into its school URL and passes on only http(s) and root-relative logo URLs', function (string $stored, ?string $shared): void {
     schoolSetting('a', 'school.branding.logo_square', $stored);
 

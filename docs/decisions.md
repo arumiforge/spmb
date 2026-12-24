@@ -2227,6 +2227,20 @@ Decision:
   Berkas staff actions (history, audit, document status), and a refused file saves nothing. A staff file stored in a
   transaction that rolls back is deleted from the school disk (`UploadService::storeStaffVersion`, `afterRollBack`).
 
+## D-261 — Riwayat: read only, protected fields removed on the server (2026-12-24)
+Status: accepted. Stage R16. Refines D-126 and D-161.
+Decision:
+- `/admin/riwayat` (every audited change) and `/admin/riwayat/pendaftaran` (registration history of all applicants) need
+  `audit.view`. No edit, delete or export.
+- Fields covered by D-126 and D-161 (income and other interview data) are removed before the response, without a sign that
+  they changed. Secrets and encrypted fields show "disembunyikan". NIK, NISN and KK are never readable here, because the
+  audit log does not store them; long numbers in free text are masked for readers without `pendaftar.view`.
+- Applicant names and registration numbers show with `audit.view`; the link to the applicant needs `pendaftar.view`.
+- Search finds records by name or number, never by stored old or new values.
+- Values are shown as readable text, never raw JSON. A type or field without a label gets a neutral Indonesian text,
+  never a class or column name. A new audited model adds a case to `Riwayat/Support/RecordKind.php` and its labels.
+- The sidebar marks only the closest menu entry as current (`SharedProps::menu()`).
+
 ## D-262 — Statistik: counts only, small groups hidden (2026-12-19)
 Status: accepted. Stage R16. Refines D-111 and D-152.
 Decision:

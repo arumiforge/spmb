@@ -7,6 +7,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 
 ### Added
 - Rewrite stage R16 (Situs admin, Riwayat, Statistik, Analitik admin, Panduan, D-261…D-265):
+  - Riwayat perubahan (`/admin/riwayat`) and Riwayat pendaftaran (`/admin/riwayat/pendaftaran`): read-only lists with
+    search, filters and readable before/after values; income and other D-126 data never appear (D-261).
   - Statistik at `/admin/statistik`: registrations of one academic year by wave, class, status, origin school and
     region, with a CSV per breakdown; groups of one or two show as "< 3" and no personal data is sent (D-262).
   - Staff guides per role at `/admin/panduan` with a search, built from the guide texts of the modules that are on
