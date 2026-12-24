@@ -68,14 +68,14 @@ final class RegistrationExport
     {
         return new Row(array_map(static function (string|int|null $value) use ($format): Cell {
             if ($value === null) {
-                return new EmptyCell(null, null);
+                return new EmptyCell(null);
             }
 
             if (is_int($value)) {
-                return new NumericCell($value, null);
+                return new NumericCell($value);
             }
 
-            return new StringCell($format === ExportFormat::Csv ? self::safeCsv($value) : $value, null);
+            return new StringCell($format === ExportFormat::Csv ? self::safeCsv($value) : $value);
         }, $values));
     }
 

@@ -308,6 +308,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- Security updates: `league/commonmark` 2.11.2, `openspout/openspout` 5.16.2 (from 4.33) and
+  `spomky-labs/pki-framework` 1.6.5 close the advisories that made the `audit` check fail. The Data Pendaftar export
+  keeps its format.
 - A staff file stored inside a transaction that rolls back is now removed from the school disk.
 - Visit counting works again next to the subscription gate: the Analitik middleware is added to the `web` group
   through the HTTP kernel, so a later kernel change no longer drops it.
