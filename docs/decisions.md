@@ -2279,6 +2279,15 @@ Decision:
   with `situs.kelola`; anyone else gets the normal page.
 - `site.menu` decides which pages the menu shows (the home page always does). A page left out stays open, in the sitemap
   and in links; to close a page, switch its feature off.
+- Popup rules: the end is after the start; switching it on needs a title, text or picture; a button text needs a link.
+  Times are entered in school time and stored in UTC. The picture is saved as soon as it is chosen (at most 5 MB); the
+  preview shows the last saved popup.
+- Questions are grouped by topic; topics and the questions in a topic can be reordered. A topic is text on each
+  question, compared without regard to capitals; renaming it changes all its questions and joins a topic that already
+  has that name.
+- News: at most 160 characters, link rule as for the popup, both dates included in the school's time zone; shown to staff
+  as tampil, dijadwalkan, sudah lewat or disembunyikan.
+- Indonesian text is required once English or Arabic is filled in.
 - `site.footer_text`, `site.requirements.intro` and `site.schedule.intro` are plain text per language with the usual
   Indonesian fallback; an empty intro shows the standard sentence.
 
