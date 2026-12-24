@@ -9,7 +9,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
-const RIWAYAT_URL = 'http://a.test/admin/riwayat';
+const RIWAYAT_PERUBAHAN_URL = 'http://a.test/admin/riwayat';
 
 if (! function_exists('riwayatRow')) {
     /**

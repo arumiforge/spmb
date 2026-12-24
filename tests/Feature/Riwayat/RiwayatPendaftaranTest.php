@@ -12,7 +12,7 @@ use Tests\Support\StaffAccounts;
 
 require_once __DIR__.'/Support.php';
 
-const RIWAYAT_PENDAFTARAN_URL = RIWAYAT_URL.'/pendaftaran';
+const RIWAYAT_PENDAFTARAN_URL = RIWAYAT_PERUBAHAN_URL.'/pendaftaran';
 
 /**
  * @param  array<string, mixed>  $values

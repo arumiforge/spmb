@@ -28,17 +28,17 @@ beforeEach(function (): void {
 });
 
 it('is only for staff who may read the history', function (string $path): void {
-    $this->get(RIWAYAT_URL.$path)->assertRedirect();
+    $this->get(RIWAYAT_PERUBAHAN_URL.$path)->assertRedirect();
 
     school('a')->makeCurrent();
     $officer = StaffAccounts::make(permissions: ['pendaftar.view']);
-    $this->actingAs($officer, 'web')->get(RIWAYAT_URL.$path)->assertForbidden();
+    $this->actingAs($officer, 'web')->get(RIWAYAT_PERUBAHAN_URL.$path)->assertForbidden();
 
     school('a')->makeCurrent();
     $reader = StaffAccounts::make(permissions: ['audit.view']);
-    $this->actingAs($reader, 'web')->get(RIWAYAT_URL.$path)->assertOk();
-    $this->post(RIWAYAT_URL.$path)->assertStatus(405);
-    $this->delete(RIWAYAT_URL.$path)->assertStatus(405);
+    $this->actingAs($reader, 'web')->get(RIWAYAT_PERUBAHAN_URL.$path)->assertOk();
+    $this->post(RIWAYAT_PERUBAHAN_URL.$path)->assertStatus(405);
+    $this->delete(RIWAYAT_PERUBAHAN_URL.$path)->assertStatus(405);
 })->with(['changes' => '', 'registrations' => '/pendaftaran']);
 
 it('lists changes newest first with readable names', function (): void {
@@ -46,7 +46,7 @@ it('lists changes newest first with readable names', function (): void {
     $class = ClassType::factory()->create(['name' => 'Kelas Contoh']);
     $class->update(['name' => 'Kelas Contoh Baru', 'quota' => 40]);
 
-    $this->get(RIWAYAT_URL)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+    $this->get(RIWAYAT_PERUBAHAN_URL)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->component('Riwayat/Index')
         ->where('opened', null)
         ->where('entries.data.0.subject', 'Kelas Contoh Baru')
@@ -70,7 +70,7 @@ it('filters by search, staff, event, kind and dates', function (string $query, a
     $wave->update(['name' => 'Gelombang Uji Dua']);
 
     $query = strtr($query, ['{admin}' => (string) $this->admin->id]);
-    $rows = riwayatProps($this->get(RIWAYAT_URL.$query))['entries']['data'];
+    $rows = riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.$query))['entries']['data'];
 
     expect(array_values(array_unique(array_column(
         array_filter($rows, static fn (array $row): bool => $row['kind'] !== 'Tahun ajaran'),
@@ -95,8 +95,8 @@ it('finds everything of an applicant by name and by number', function (): void {
     $registration = Applicants::registration(['full_name' => 'Siti Pencarian']);
     Applicants::registration(['full_name' => 'Budi Lainnya'], wave: $registration->wave);
 
-    $byName = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?q=siti+pencarian'))['entries']['data'];
-    $byNumber = riwayatProps($this->get(RIWAYAT_URL.'?q='.$registration->registration_number))['entries']['data'];
+    $byName = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?q=siti+pencarian'))['entries']['data'];
+    $byNumber = riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.'?q='.$registration->registration_number))['entries']['data'];
 
     expect(array_column($byName, 'subject'))->toBe([
         $registration->registration_number.' (Siti Pencarian)', 'Ibu Siti Pencarian', 'Ayah Siti Pencarian', 'Siti Pencarian',
@@ -109,11 +109,11 @@ it('pages on the server without a query per row', function (): void {
         Applicants::registration(wave: $first->wave, classType: $first->classType);
     }
 
-    $this->actingAs($this->admin, 'web')->get(RIWAYAT_URL)->assertOk();
-    $few = riwayatQueries(fn () => $this->get(RIWAYAT_URL.'?per_page=25')->assertOk());
-    $many = riwayatQueries(fn () => $this->get(RIWAYAT_URL.'?per_page=50')->assertOk());
-    $pageOne = riwayatProps($this->get(RIWAYAT_URL.'?per_page=50'))['entries'];
-    $pageTwo = riwayatProps($this->get(RIWAYAT_URL.'?per_page=50&page=2'))['entries'];
+    $this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL)->assertOk();
+    $few = riwayatQueries(fn () => $this->get(RIWAYAT_PERUBAHAN_URL.'?per_page=25')->assertOk());
+    $many = riwayatQueries(fn () => $this->get(RIWAYAT_PERUBAHAN_URL.'?per_page=50')->assertOk());
+    $pageOne = riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.'?per_page=50'))['entries'];
+    $pageTwo = riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.'?per_page=50&page=2'))['entries'];
 
     expect($pageOne['data'])->toHaveCount(50)
         ->and($pageTwo['data'][0]['id'])->toBeLessThan($pageOne['data'][49]['id'])
@@ -131,7 +131,7 @@ it('opens an entry with readable values before and after', function (): void {
         ['wave_id' => $wave->id, 'has_guardian' => true, 'status' => 'verified', 'notes' => 'Baik', 'registered_at' => '2027-02-02T02:00:00.000000Z', 'unknown_thing' => 'b'],
     );
 
-    $entry = riwayatProps($this->get(RIWAYAT_URL.'?catatan='.$id))['opened'];
+    $entry = riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id))['opened'];
 
     expect($entry['registrationUrl'])->toContain((string) $registration->id)
         ->and(riwayatChanges($entry))->toEqual([
@@ -146,7 +146,7 @@ it('opens an entry with readable values before and after', function (): void {
 
 it('splits translated values, lists and settings into plain lines', function (string $type, ?string $id, array $new, array $expected): void {
     $row = riwayatRow($type, $id, null, $new, AuditEvent::SettingChanged);
-    $entry = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?catatan='.$row))['opened'];
+    $entry = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$row))['opened'];
 
     expect(riwayatChanges($entry))->toEqual(array_map(static fn (string $after): array => [null, $after], $expected))
         ->and(json_encode($entry))->not->toContain('App\\\\')->not->toContain('{\"');
@@ -166,7 +166,7 @@ it('names the applicant, the system and the support team', function (): void {
             'actor_id' => '7', 'actor_name' => 'Nama Asli Dukungan', 'created_at' => now(),
         ]);
 
-        $response = $this->actingAs($this->admin, 'web')->get(RIWAYAT_URL);
+        $response = $this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL);
         expect(riwayatProps($response)['entries']['data'][0]['actor'])->toBe($label);
         $response->assertDontSee('Nama Asli Dukungan');
     }
@@ -178,7 +178,7 @@ it('hides secrets and masked values on the server', function (): void {
         ['password' => 'diubah', 'two_factor_secret' => 'RAHASIA-BOCOR-2', 'name' => 'Baru'],
     );
 
-    $response = $this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?catatan='.$id)->assertDontSee('RAHASIA-BOCOR');
+    $response = $this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id)->assertDontSee('RAHASIA-BOCOR');
 
     expect(riwayatChanges(riwayatProps($response)['opened']))->toEqual([
         'Kata sandi' => ['disembunyikan', 'disembunyikan'],
@@ -191,12 +191,12 @@ it('shows identity numbers only to staff who may open applicants', function (): 
     $student = Applicants::student();
     $id = riwayatRow(Student::class, $student->id, ['nik' => '3300000000000009', 'nisn' => null], ['nik' => 'diubah', 'nisn' => '0140000009']);
 
-    $allowed = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?catatan='.$id))['opened'];
+    $allowed = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id))['opened'];
     expect(riwayatChanges($allowed))->toBe(['NIK' => ['3300000000000009', 'disembunyikan'], 'NISN' => ['', '0140000009']]);
 
     school('a')->makeCurrent();
     $reader = StaffAccounts::make(permissions: ['audit.view']);
-    $response = $this->actingAs($reader, 'web')->get(RIWAYAT_URL.'?catatan='.$id)
+    $response = $this->actingAs($reader, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id)
         ->assertDontSee('3300000000000009')->assertDontSee('0140000009');
     expect(riwayatChanges(riwayatProps($response)['opened'])['NIK'])->toBe(['disembunyikan', 'disembunyikan']);
 });
@@ -217,7 +217,7 @@ it('never shows family economy data (D-126)', function (): void {
 
     $changes = [];
     foreach ([$guardianRow, $answersRow, $onlyRow] as $id) {
-        $response = $this->get(RIWAYAT_URL.'?catatan='.$id);
+        $response = $this->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id);
         expect((string) $response->getContent())->not->toContain('BOCOR')
             ->and(json_encode(riwayatProps($response)))->not->toMatch('/penghasilan|pekerjaan|income|occupation|education|dependents/i');
         $changes[] = riwayatChanges(riwayatProps($response)['opened']);
@@ -235,7 +235,7 @@ it('has a label for every column of the audited data', function (): void {
     foreach ([$registration, $registration->student->refresh(), Guardian::query()->firstOrFail(), $this->admin->refresh(), $registration->wave, $registration->classType->refresh()] as $record) {
         school('a')->makeCurrent();
         $id = riwayatRow($record::class, $record->getKey(), null, array_map(static fn (): string => 'isi', $record->getAttributes()));
-        $labels = array_column(riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?catatan='.$id))['opened']['changes'], 'label');
+        $labels = array_column(riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id))['opened']['changes'], 'label');
 
         if (in_array('Isian lain', $labels, true)) {
             $missing[] = $record::class;
@@ -246,7 +246,7 @@ it('has a label for every column of the audited data', function (): void {
 });
 
 it('does not break on an entry that does not exist', function (string $id): void {
-    $props = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_URL.'?catatan='.$id));
+    $props = riwayatProps($this->actingAs($this->admin, 'web')->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id));
 
     expect($props['opened'])->toBeNull();
 })->with(['99999999', 'abc', '0']);
@@ -268,7 +268,7 @@ it('reads test rooms, sessions, holidays and seats like the rest', function (): 
         'slots' => ['08:00–09:30'], 'rooms' => ['Ruang Contoh'], 'wave_id' => null, 'skipped' => 2,
     ], AuditEvent::SessionsGenerated);
     $this->actingAs($this->admin, 'web');
-    $open = fn (int $id): array => riwayatProps($this->get(RIWAYAT_URL.'?catatan='.$id))['opened'];
+    $open = fn (int $id): array => riwayatProps($this->get(RIWAYAT_PERUBAHAN_URL.'?catatan='.$id))['opened'];
 
     expect($open($removed))->toMatchArray(['kind' => 'Hari libur tes', 'subject' => '17 Februari 2027', 'eventLabel' => 'Dihapus'])
         ->and($open($made))->toMatchArray(['kind' => 'Sesi tes', 'subject' => '15 Februari 2027, 08.00 (Ruang Contoh)'])
