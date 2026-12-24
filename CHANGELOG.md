@@ -280,6 +280,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   the cloud setup.
 
 ### Changed
+- The stack moves to PHP 8.6, TypeScript 7 and the newest version of every package. Oxlint replaces ESLint, and only
+  PostgreSQL is still held back, on 18 until 19.2 (D-267).
 - Staff moving or restoring a registration into a full wave now get a warning instead of a refusal (D-255).
 - Every staff member who may open a registration sees NIK, NISN and KK in full (D-255).
 - The plan's yearly applicant limit no longer counts cancelled registrations (D-255).

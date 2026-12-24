@@ -113,4 +113,4 @@ extra per-user permissions; changing a role's permission set is a configuration 
 - NFR-07 Accessibility: WCAG 2.1 AA for contrast, labels, keyboard use; motion off under `prefers-reduced-motion` (D-070).
 - NFR-09 Frontend: React + TypeScript with shadcn/ui, shadcn studio blocks and Hugeicons, served by Laravel through Inertia, public pages server-rendered; art is 3D isometric vector. [confirmed, D-132, D-135, D-136, D-164]
 - NFR-10 Schema follows the school's ERD (students separate from yearly registrations). [confirmed, D-133]
-- NFR-08 Runtimes from `stack.env` (D-164): PHP 8.5, Node 26, PostgreSQL 18, Valkey 9; staging and production on separate servers as Docker Compose projects, images built in CI, production only runs images tested on staging (D-172).
+- NFR-08 Runtimes from `stack.env` (D-164, D-267): PHP 8.6, Node 26, PostgreSQL 18, Valkey 9; staging and production on separate servers as Docker Compose projects, images built in CI, production only runs images tested on staging (D-172).

@@ -11,8 +11,8 @@ decisions in [`docs/decisions.md`](docs/decisions.md); the current stage in [`do
 
 ## Stack
 
-Laravel 13 · PHP 8.5 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one database per school) · Valkey 9 ·
-Horizon · React 19 + TypeScript 6 + Inertia 3 (SSR on Node 26) · Vite 8 · Tailwind v4 · Pest, Larastan, Pint, Rector.
+Laravel 13 · PHP 8.6 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one database per school) · Valkey 9 ·
+Horizon · React 19 + TypeScript 7 + Inertia 3 (SSR on Node 26) · Vite 8 · Tailwind v4 · Pest, Larastan, Pint, Rector.
 Runtime versions: [`stack.env`](stack.env). JavaScript packages: **pnpm only** (never npm or yarn).
 
 ## Multi-school rules
