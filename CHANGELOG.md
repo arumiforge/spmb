@@ -9,6 +9,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Rewrite stage R16 (Situs admin, Riwayat, Statistik, Analitik admin, Panduan, D-261…D-265):
   - Situs admin pages Tanya jawab, Berita singkat and Popup under `/admin/situs`: questions by topic, news with dates and
     a readable state, and a popup with picture, dates, frequency and preview (D-264).
+  - Situs admin pages Beranda (order, visibility and titles of the home page sections, own texts, search result text),
+    Persyaratan dan jadwal (opening texts) and Menu dan kaki halaman (menu choice, footer links and text) (D-264).
   - Riwayat perubahan (`/admin/riwayat`) and Riwayat pendaftaran (`/admin/riwayat/pendaftaran`): read-only lists with
     search, filters and readable before/after values; income and other D-126 data never appear (D-261).
   - Statistik at `/admin/statistik`: registrations of one academic year by wave, class, status, origin school and
