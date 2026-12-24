@@ -193,7 +193,7 @@ describe('participants per session', function (): void {
 
         foreach ([$this->first, $this->second, $this->late] as $session) {
             for ($seat = 2; $seat <= 5; $seat++) {
-                participant('Murid Contoh', $this->wave2, null, $session, $seat);
+                participant('Murid Contoh', $this->wave2, $seat % 2 === 0 ? $this->classA : $this->classB, $session, $seat);
             }
         }
 

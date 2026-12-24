@@ -9,7 +9,7 @@ declare(strict_types=1);
 return [
     'crumb' => 'Tes Penempatan',
     'title' => 'Peserta Tes',
-    'description' => 'Pendaftar yang sudah mendapat jadwal tes, lengkap dengan sesi, ruang, dan nomor kursinya.',
+    'description' => 'Lihat siapa saja yang tes di tiap sesi, dan siapa yang belum dapat jadwal.',
     'noYear' => 'Belum ada tahun ajaran yang aktif. Minta admin sekolah mengatur tahun ajaran dulu di Pengaturan.',
 
     'view' => [
