@@ -402,33 +402,10 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Shared with the daily check of main (D-266).
   audit:
     name: audit
-    needs: versions
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ needs.versions.outputs.php }}
-          coverage: none
-          tools: composer:v2
-
-      - name: Composer audit
-        # Advisories fail the job; abandoned packages are only reported.
-        run: composer audit --locked --abandoned=report
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ needs.versions.outputs.node }}
-
-      - name: pnpm audit (production, high and critical)
-        run: pnpm audit --prod --audit-level high
+    uses: ./.github/workflows/audit.yml
 
   # The server CLI (deploy/server) with fake docker and curl: no images needed (D-218).
   deploy-scripts:

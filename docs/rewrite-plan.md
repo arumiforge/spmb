@@ -499,12 +499,15 @@ containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198)
 
 ## 11. Updates and CI gates (D-173)
 
-- Renovate runs weekly (Monday early morning WIB) from `.github/workflows/renovate.yml` with
+- Renovate runs every day (early morning WIB; D-266) from `.github/workflows/renovate.yml` with
   `renovatebot/github-action`, token `RENOVATE_TOKEN` (fine-grained PAT of the `arumiforge` account, repository
   contents + pull requests + workflows), `gitAuthor: "Arumi Studios <arumiforge@gmail.com>"`, `platformCommit`
   off. `renovate.json`: group all non-major updates into one weekly PR; one PR per major; Docker digests pinned;
-  regex manager for `stack.env` and `ARG …_VERSION` lines; `postUpgradeTasks` none; dashboard issue off (no bot
-  issues). Security updates (Renovate vulnerability alerts) may come any day.
+  regex manager for `stack.env` and `ARG …_VERSION` lines; `postUpgradeTasks` none; Dependency Dashboard issue
+  on (D-202). Normal updates are opened and refreshed on Mondays and only for versions at least 1 day old; security
+  fixes (OSV, direct packages) may come any day and do not wait.
+- `.github/workflows/audit.yml` checks the packages in both lock files, direct and indirect, each day on `main` (PHP:
+  every advisory; JavaScript: production packages, high and critical); it is also the `audit` job of CI. A red run means a known problem without a merged fix (D-266).
 - A Renovate PR is merged by Arumi Studios only after CI is green; majors get a short session that reads the upgrade
   guide and records a decision when behaviour changes.
 - Gates in CI (§9.4): composer audit and pnpm audit (high/critical fail), Trivy (high/critical fail, `.trivyignore`
