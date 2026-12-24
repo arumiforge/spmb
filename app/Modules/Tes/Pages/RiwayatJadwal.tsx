@@ -102,7 +102,7 @@ function Filters({
         <Form {...form}>
             <form
                 onSubmit={form.handleSubmit((values) => router.get(indexUrl, query(values), { preserveScroll: true }))}
-                className="mb-4 grid gap-3 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+                className="mb-4 grid gap-3 rounded-lg border p-3 sm:grid-cols-2 xl:grid-cols-4"
                 aria-label={t('TesRiwayat.filterLabel')}
             >
                 <InputField name="q" type="search" label={t('TesRiwayat.filterSearch')} />
@@ -113,7 +113,7 @@ function Filters({
                 />
                 <InputField name="dari" type="date" label={t('TesRiwayat.filterFrom')} />
                 <InputField name="sampai" type="date" label={t('TesRiwayat.filterTo')} />
-                <div className="flex flex-wrap gap-2">
+                <div className="col-span-full flex flex-wrap gap-2">
                     <Button type="submit">{t('TesRiwayat.filter')}</Button>
                     <Button type="button" variant="ghost" onClick={() => router.get(indexUrl)}>
                         {t('TesRiwayat.reset')}
