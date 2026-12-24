@@ -6,8 +6,7 @@ Setiap perubahan data dan pengaturan tercatat otomatis: siapa yang mengubah, kap
 2. Cari nama pendaftar, nomor pendaftaran, nama petugas, atau nama data. Anda juga bisa menyaring menurut petugas, kegiatan, jenis data, dan tanggal.
 3. Tekan **Lihat** pada sebuah catatan untuk melihat setiap isian yang berubah, dengan isi sebelum dan sesudahnya.
 
-- Jika kata sandi tampil disembunyikan, maka itu memang disengaja: kata sandi dan kode rahasia tidak pernah ditampilkan.
-- Jika NIK, NISN, atau nomor KK tampil disembunyikan, maka akun Anda tidak punya izin melihat data pendaftar.
+- Jika kata sandi, NIK, NISN, atau nomor KK tampil disembunyikan, maka itu memang disengaja. Yang tercatat hanya bahwa isinya berubah.
 - Jika kolom petugas berisi Sistem, maka perubahan dilakukan otomatis oleh aplikasi.
 - Jika kolom petugas berisi Pendaftar, maka datanya diisi atau diubah dari formulir pendaftaran.
 - Jika kolom petugas berisi Tim dukungan, maka perubahan dilakukan tim aplikasi yang sedang membantu sekolah.

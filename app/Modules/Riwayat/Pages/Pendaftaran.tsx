@@ -13,7 +13,6 @@ import type { HistoryProps, HistoryRow } from './types';
 export default function RiwayatPendaftaran() {
     const { entries, options } = usePage<SharedProps & HistoryProps>().props;
     const t = useT();
-    const searched = entries.meta.q !== '' || Object.keys(entries.meta.filters).length > 0;
 
     return (
         <DataTable
@@ -37,7 +36,7 @@ export default function RiwayatPendaftaran() {
                 },
             ]}
             toolbar={<DateRange meta={entries.meta} />}
-            empty={<EmptyState title={t(searched ? 'Riwayat.history.noResults' : 'Riwayat.history.empty')} />}
+            empty={<EmptyState title={t('Riwayat.history.empty')} />}
             getRowId={(row) => String(row.id)}
         />
     );

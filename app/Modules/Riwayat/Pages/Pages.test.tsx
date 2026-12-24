@@ -15,8 +15,18 @@ const t = {
     Riwayat: {
         filters: { from: 'Dari tanggal', until: 'Sampai tanggal' },
         changes: { open: 'Lihat', openLabel: 'Lihat catatan {subject}, {at}' },
-        detail: { by: 'Oleh {name}, {at}', hidden: 'disembunyikan', empty: 'Belum diisi', leftOut: 'Tidak ditampilkan.' },
-        history: { openLabel: 'Buka data {name}', change: '{from} menjadi {to}', reason: 'Alasan: {reason}', deleted: 'Sudah dihapus' },
+        detail: {
+            by: 'Oleh {name}, {at}',
+            hidden: 'disembunyikan',
+            empty: 'Belum diisi',
+            leftOut: 'Tidak ditampilkan.',
+        },
+        history: {
+            openLabel: 'Buka data {name}',
+            change: '{from} menjadi {to}',
+            reason: 'Alasan: {reason}',
+            deleted: 'Sudah dihapus',
+        },
     },
 };
 

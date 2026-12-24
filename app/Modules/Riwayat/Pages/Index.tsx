@@ -35,7 +35,6 @@ function openEntry(id: number | null) {
 export default function RiwayatPerubahan() {
     const { entries, options, opened } = usePage<SharedProps & ChangesProps>().props;
     const t = useT();
-    const searched = entries.meta.q !== '' || Object.keys(entries.meta.filters).length > 0;
 
     return (
         <>
@@ -66,7 +65,7 @@ export default function RiwayatPerubahan() {
                     },
                 ]}
                 toolbar={<DateRange meta={entries.meta} />}
-                empty={<EmptyState title={t(searched ? 'Riwayat.changes.noResults' : 'Riwayat.changes.empty')} />}
+                empty={<EmptyState title={t('Riwayat.changes.empty')} />}
                 getRowId={(row) => String(row.id)}
             />
             <EntrySheet entry={opened} onClose={() => openEntry(null)} />
