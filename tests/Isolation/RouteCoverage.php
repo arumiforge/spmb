@@ -388,5 +388,8 @@ final class RouteCoverage
         'GET admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
         'POST admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
         // end R14 a4
+        // R14 b1 (Peserta Tes)
+        'GET admin/tes/peserta' => 'tests/Isolation/TesPesertaIsolationTest.php',
+        // R14 b1 end
     ];
 }
