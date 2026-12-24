@@ -63,7 +63,7 @@ final readonly class DomainChecker
             $domain->forceFill(['status' => $ok ? DomainStatus::Ok : DomainStatus::Failed, 'checked_at' => $now])->save();
 
             $keep = $domain->checks()->limit(self::KEEP)->pluck('id')->all();
-            DomainCheck::query()->where('domain_id', $domain->id)->whereNotIn('id', $keep)->delete();
+            DomainCheck::query()->where('domain_id', $domain->id)->whereKeyNot($keep)->delete();
 
             return $check;
         });

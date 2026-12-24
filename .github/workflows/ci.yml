@@ -29,7 +29,6 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       php: ${{ steps.stack.outputs.PHP_VERSION }}
-      php_next: ${{ steps.stack.outputs.PHP_NEXT_VERSION }}
       node: ${{ steps.stack.outputs.NODE_VERSION }}
       postgres: ${{ steps.stack.outputs.POSTGRES_VERSION }}
       valkey: ${{ steps.stack.outputs.VALKEY_VERSION }}
@@ -91,21 +90,9 @@ jobs:
         run: composer lint
 
   test:
-    name: ${{ matrix.name }}
+    name: test
     needs: versions
     runs-on: ubuntu-26.04
-    continue-on-error: ${{ matrix.experimental }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: test
-            php: current
-            experimental: false
-          # The next PHP version stays non-blocking until a decision moves the stack (D-164).
-          - name: test-php-next
-            php: next
-            experimental: true
     services:
       postgres:
         image: postgres:${{ needs.versions.outputs.postgres }}
@@ -142,7 +129,6 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      PHP: ${{ matrix.php == 'next' && needs.versions.outputs.php_next || needs.versions.outputs.php }}
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: spmb
@@ -169,7 +155,7 @@ jobs:
 
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
-          php-version: ${{ env.PHP }}
+          php-version: ${{ needs.versions.outputs.php }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
           tools: composer:v2
@@ -181,16 +167,11 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ runner.os }}-${{ env.PHP }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-${{ env.PHP }}-
+          key: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-${{ needs.versions.outputs.php }}-
 
       - name: Install dependencies
-        run: |
-          if [ "${{ matrix.php }}" = "next" ]; then
-            composer install --no-interaction --no-progress --prefer-dist --ignore-platform-req=php+
-          else
-            composer install --no-interaction --no-progress --prefer-dist
-          fi
+        run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Prepare environment
         run: |

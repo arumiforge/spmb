@@ -144,7 +144,7 @@ final readonly class SubscriptionPresenter
 
         $planIds = $events->flatMap(static fn (SubscriptionEvent $event): array => [$event->from_plan_id, $event->to_plan_id])->filter()->unique()->values();
         /** @var array<string, string> $planNames */
-        $planNames = Plan::query()->whereIn('id', $planIds)->pluck('name', 'id')->all();
+        $planNames = Plan::query()->whereKey($planIds)->pluck('name', 'id')->all();
         $provisioning = $school->status === SchoolStatus::Provisioning;
 
         return [

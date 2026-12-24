@@ -7,7 +7,8 @@ use RectorLaravel\Set\LaravelSetList;
 
 /*
  * Rector (docs/rewrite-plan.md §9.1): dry run in `composer lint` and CI, writes with `composer fix`.
- * PHP sets follow composer.json (`php: ^8.5`); Laravel sets follow the installed laravel/framework version.
+ * PHP sets follow composer.json (`php: ^8.6`); Laravel sets follow the installed laravel/framework version
+ * (the Laravel rules ship inside rector/rector, D-267).
  */
 return RectorConfig::configure()
     ->withPaths([
@@ -21,6 +22,8 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__.'/bootstrap/cache',
+        // The code base starts every query with `Model::query()`; the static form is only another style.
+        RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector::class,
         // Test bootstrap and plain scripts run before the application (facades) exists.
         RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],
         RectorLaravel\Rector\ArrayDimFetch\EnvVariableToEnvHelperRector::class => [__DIR__.'/tests/Support', __DIR__.'/scripts'],

@@ -5,7 +5,7 @@
 # kept in step by Renovate (`# renovate:` comments, renovate.json).
 #
 #   docker buildx build \
-#     --build-arg PHP_VERSION=8.5 --build-arg NODE_VERSION=26 --build-arg FRANKENPHP_VERSION=1.14.1 -t spmb .
+#     --build-arg PHP_VERSION=8.6 --build-arg NODE_VERSION=26 --build-arg FRANKENPHP_VERSION=1.14.2 -t spmb .
 #
 # Runtime: `docker run -e APP_KEY=… -p 8000:8000 spmb` serves HTTP on :8000 (Cloudflare Tunnel terminates TLS, so
 # Caddy's automatic HTTPS stays off). The role is the command: web (default), horizon, scheduler, migrate
@@ -14,7 +14,7 @@
 # `--target ssr` builds the Node image for server-side rendering instead (`…:ssr-<sha12>`, port 13714, `/health`).
 
 # renovate: datasource=docker depName=php versioning=docker
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 # renovate: datasource=node-version depName=node versioning=node
 ARG NODE_VERSION=26
 # renovate: datasource=github-releases depName=php/frankenphp extractVersion=^v(?<version>.*)$
@@ -27,7 +27,7 @@ FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION} AS base
 
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 
-# opcache is built into PHP 8.5; install-php-extensions skips what is already there.
+# opcache is built into PHP; install-php-extensions skips what is already there.
 # Debian security updates first: the base image tag can lag behind fixed packages (Trivy gate, D-179).
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
