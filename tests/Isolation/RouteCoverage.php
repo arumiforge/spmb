@@ -364,6 +364,26 @@ final class RouteCoverage
         // end R13
         // R16 Situs admin, Riwayat, Statistik, Analitik admin, Panduan (app/Modules/{Situs/Staff,Riwayat,Statistik,Analitik/Staff,Panduan}).
         // R16 a1 (Situs admin)
+        'GET admin/situs/berita-singkat' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/berita-singkat' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/pengaturan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/urutan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/berita-singkat/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/{item}/aktif' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/popup' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/popup' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/popup/gambar' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/popup/gambar' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/tanya-jawab' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/tanya-jawab' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/pengaturan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/tanya-jawab/tambah' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/topik' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/urutan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/tanya-jawab/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/{item}/tampil' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
         // R16 a1 end
         // R16 a2 (Statistik)
         'GET admin/statistik' => 'tests/Isolation/StatistikIsolationTest.php',
