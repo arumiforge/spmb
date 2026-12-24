@@ -31,7 +31,7 @@ final readonly class Navigation
     ];
 
     /** Route name => its key in the `site.menu` setting. */
-    private const array MENU_KEYS = [
+    public const array MENU_KEYS = [
         'situs.persyaratan' => 'persyaratan',
         'situs.jadwal' => 'jadwal',
         'situs.tanya-jawab' => 'tanya-jawab',
