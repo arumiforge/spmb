@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Modules\Berkas\Enums\StudentDocumentStatus;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Berkas\Models\UploadDraft;
+use App\Modules\Pendaftaran\Enums\DocumentProgress;
 use App\Modules\Pendaftaran\Enums\RegistrationStatus;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Pendaftaran\Models\RegistrationDraft;
+use App\Modules\Pendaftaran\Models\RegistrationHistory;
 use App\Modules\Pengaturan\Enums\DocumentKind;
 use App\Modules\Pengaturan\Models\DocumentType;
 use App\Platform\Audit\Models\AuditLog;
@@ -67,6 +69,47 @@ it('keeps a missing document as a new uploaded version and leaves no draft behin
             ->where('auditable_id', (string) $document?->id)
             ->where('actor_type', 'guest')
             ->exists())->toBeTrue();
+});
+
+it('works out the document status at once, with one history row by nobody on the staff', function (): void {
+    DocumentType::query()->update(['is_active' => false]);
+    $registration = Applicants::registration();
+    [$birth, $family] = [StatusFixtures::uploadType(['is_required' => true]), StatusFixtures::uploadType(['is_required' => true])];
+    $history = static fn (): array => RegistrationHistory::query()
+        ->where('registration_id', $registration->id)
+        ->where('area', 'document_status')
+        ->get()
+        ->map(static fn (RegistrationHistory $row): array => [$row->from_value, $row->to_value, $row->changed_by])
+        ->all();
+
+    sendDocument($registration, (string) $birth->id)->assertRedirect('http://a.test/cek-status/data');
+
+    expect($registration->refresh()->document_status)->toBe(DocumentProgress::Incomplete)
+        ->and($history())->toBe([]);
+
+    sendDocument($registration, (string) $family->id)->assertRedirect('http://a.test/cek-status/data');
+
+    expect($registration->refresh()->document_status)->toBe(DocumentProgress::Pending)
+        ->and($history())->toBe([['incomplete', 'pending', null]]);
+
+    // Already sent: refused, and nothing is written again.
+    sendDocument($registration, (string) $family->id);
+
+    expect($registration->refresh()->document_status)->toBe(DocumentProgress::Pending)
+        ->and($history())->toHaveCount(1);
+});
+
+it('leaves the document status alone when the file is refused', function (): void {
+    DocumentType::query()->update(['is_active' => false]);
+    $registration = Applicants::registration();
+    $type = StatusFixtures::uploadType(['extensions' => 'pdf', 'is_required' => true]);
+
+    sendDocument($registration, (string) $type->id, BerkasFixtures::file('foto.png', BerkasFixtures::png(20, 20)))
+        ->assertRedirect();
+    expect(documentOf($registration, $type))->toBeNull();
+
+    expect($registration->refresh()->document_status)->toBe(DocumentProgress::Incomplete)
+        ->and(RegistrationHistory::query()->where('area', 'document_status')->count())->toBe(0);
 });
 
 it('takes a new version of a document that was sent back', function (string $status): void {

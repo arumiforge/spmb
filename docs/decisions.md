@@ -2226,6 +2226,76 @@ Decision:
   Berkas staff actions (history, audit, document status), and a refused file saves nothing. A staff file stored in a
   transaction that rolls back is deleted from the school disk (`UploadService::storeStaffVersion`, `afterRollBack`).
 
+## D-256 — Test module: tables and one place for seat changes (2026-12-24)
+Status: accepted (stage R14). Applies D-059, D-063, D-064, D-121.
+Decision:
+- Scheduling is the optional module `tes` (`app/Modules/Tes`) with five tenant tables: `test_rooms`, `test_holidays`,
+  `test_sessions`, `test_assignments` (one current seat per registration) and `test_schedule_changes` (append-only).
+  Attendance and scores join the same module in R15.
+- Two permissions: `tes.atur` (rooms, calendar, sessions, generator, automatic scheduling, settings; Admin Sekolah and
+  Super Admin) and `tes.kehadiran` (participants, history, one applicant's seat; also Panitia and Petugas Tes).
+- **Only `Seats\SeatService` changes a seat** (`place`, `move`, `remove`). One tenant transaction locks the
+  registration row, then the session row, and writes the seat, the history row, one audit event on the registration
+  (`test_allocated`, `test_assigned`, `test_moved`, `test_removed`) and `registrations.test_status` with its history.
+  Two requests for the last seat can therefore not both succeed; UNIQUE (`session_id`, `seat_number`) is the second
+  guard. A seat gets the lowest free number of its session.
+- A seat of an applicant who was present or has finished is never moved or taken away.
+- Cancelling or deleting a registration frees its seat in the same transaction (`Observers\FreeSeatOnCancel`).
+  Bringing the registration back does not return the seat: someone else may have it, so staff schedule again.
+
+## D-257 — Test sessions, holidays and the session generator (2026-12-24)
+Status: accepted (stage R14). Applies D-059, D-061.
+Decision:
+- A session belongs to an academic year and a room, optionally to one wave, with a date, start and end time and a
+  number of seats that defaults to the room's capacity. Times are the school's own clock (`time` without a zone).
+- No session on a test holiday, and no two sessions in one room at overlapping times. An inactive session still
+  occupies its room, a deleted one does not, and one session may start when another ends.
+- The number of seats can never go below the seats already taken. Changing the date, time, room or wave of a session
+  that has participants needs an explicit confirmation, because their schedule changes with it.
+- A room is deleted only when no session uses it; otherwise staff switch it off. A date with a session cannot become a
+  holiday. Holidays are added one by one or as a named range of at most 60 days.
+- The generator combines weekdays, time slots and rooms over a date range. The preview writes nothing and names every
+  skipped session with its reason (holiday or overlap); creating computes the list again with the rooms locked, so a
+  second run adds nothing twice. It leaves one audit event (`sessions_generated`), not one per session.
+
+## D-258 — Automatic scheduling (2026-12-24)
+Status: accepted (stage R14). Applies D-060, D-063.
+Decision:
+- Applicants are placed by wave, then registration time, then id, each in the first session (date, start, id) of
+  their own wave or open to every wave that still has a free seat. A session is never filled past its seats.
+- Who takes part comes from settings: `tes.eligible_statuses` (at least one stays ticked) and
+  `tes.require_complete_documents`. Applicants who already have a seat are left alone, so a run is safe to repeat.
+- Staff see the plan first. The run is the queued job `AllocateTestSeats`: unique per school, one attempt, never two at
+  once. It plans again when it starts and places through `SeatService`, so a change made in between is respected.
+- The counts of the last run (no names) stay in the school's cache for the page.
+
+## D-259 — The applicant sees the seat through a contract (2026-12-24)
+Status: accepted (stage R14). Applies D-062, D-121; completes D-245 and D-247.
+Decision:
+- The status page and the registration card read the seat through `Pendaftaran\Applicant\Contracts\StatusSchedule`,
+  which the Tes module binds to `Applicant\ApplicantSchedule`. Pendaftaran and Kartu do not know the Tes module.
+- The answer is null while the module is off for the school. While `tes.schedule_visible` is off it says only "not
+  visible" and holds no date, room or status, so no page can show them by mistake.
+- Day, time, state and instructions follow the page language (instructions fall back to Indonesian); the card is always
+  Indonesian. A waiting seat reads "Terjadwal" to the applicant, while staff see "Belum tes".
+- Two leftovers of R12 and R13 are closed with it: the staff detail page links the card PDF and has a button for a new
+  card, and an applicant's upload on the status page computes the registration's document status again.
+
+## D-260 — Participant list, one applicant's seat and the schedule log (2026-12-24)
+Status: accepted (stage R14). Applies D-059, D-061, D-064, D-151, D-155.
+Decision:
+- Peserta Tes (`tes.kehadiran`) is read only. It shows the seats of the current year per session, and in a second list
+  the applicants without a schedule, marked when automatic scheduling would take them now. Cancelled and deleted
+  registrations never appear. NIK, NISN and KK are neither shown nor searched. The link to an applicant's data needs
+  `pendaftar.view`. Attendance follows in R15.
+- One applicant's seat has its own page (`/admin/pendaftar/{id}/tes`): give, move or remove it. Moving and removing
+  need a reason (5–255 characters); for the first seat the reason is optional.
+- A full session (the tick "Tetap masukkan walau sesi penuh") and a move to an earlier or past date need `tes.atur`. A
+  first seat is never given in a past session. Holidays and inactive sessions are not offered.
+- A seat marked present or finished cannot be moved or removed, and a cancelled registration is read only.
+- Riwayat Jadwal is read only. Changes of sessions or registrations deleted later stay readable and are marked so; a
+  change without a staff member is shown as done by the system.
+
 ## D-266 — Daily security check, and new versions wait one day (2026-12-24)
 Status: accepted (owner, 2026-12-24). Changes D-173, D-179 and D-202 (Renovate weekly). D-256…D-265 are reserved for
 R14 and R16.
