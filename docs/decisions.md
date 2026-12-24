@@ -2225,3 +2225,25 @@ Decision:
   while the Berkas module is on (as the Berkas tab); files are stored in the registration's transaction through the
   Berkas staff actions (history, audit, document status), and a refused file saves nothing. A staff file stored in a
   transaction that rolls back is deleted from the school disk (`UploadService::storeStaffVersion`, `afterRollBack`).
+
+## D-266 — Daily security check, and new versions wait one day (2026-12-24)
+Status: accepted (owner, 2026-12-24). Changes D-173, D-179 and D-202 (Renovate weekly). D-256…D-265 are reserved for
+R14 and R16.
+Context: Security problems in packages were looked for once a week, so a fix could wait up to seven days. Renovate
+proposes fixes for direct packages only, while two of the three packages with advisories in December 2026 were
+indirect. A weekly update PR also failed CI because it held npm versions a few hours old, which pnpm refuses.
+Decision:
+- **Daily audit**: `.github/workflows/audit.yml` runs `composer audit` and `pnpm audit` on `main` every day at 04:07
+  WIB, and is the `audit` job of `ci.yml` (one definition for both). A failed daily run is the warning; GitHub
+  notifies the account that owns the schedule. No bot issues or comments.
+- **Renovate runs daily** (03:17 WIB). `schedule` in `renovate.json` keeps normal updates on Mondays (the whole day,
+  because GitHub starts scheduled runs hours late), `updateNotScheduled: false` leaves open PRs alone on other days,
+  and lock file maintenance moves to the first Monday of the month. Security fixes ignore the schedule.
+- **One day old**: Renovate offers a new npm or Packagist version only when it is 1 day old, pnpm's own limit. Docker
+  images, GitHub Actions and the runtimes in `stack.env` are not held: not every source publishes release times, and
+  an update without one would wait forever.
+- **Security fixes do not wait**: Renovate drops the delay for them and lists the fixed version under
+  `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, so CI and the image build accept it. If the fix needs another
+  package younger than a day, CI stays red until that package is a day old; then re-run the failed jobs.
+- A red daily audit without a Renovate PR (an indirect package) needs a normal session: update the package within its
+  allowed range, or its parent, and open a PR. Every fix still waits for the owner's merge and deploy.

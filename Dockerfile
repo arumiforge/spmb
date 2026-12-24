@@ -68,7 +68,7 @@ SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN PNPM_VERSION="$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '').split('+')[0]")" \
     && npm install --global --no-fund --no-audit "pnpm@${PNPM_VERSION}" \
     && pnpm install --frozen-lockfile
