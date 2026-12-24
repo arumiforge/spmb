@@ -15,6 +15,8 @@ use App\Modules\Situs\Support\Chrome\Popup;
 use App\Modules\Situs\Support\Chrome\SettingReader;
 use App\Modules\Situs\Support\Chrome\Ticker;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 
 /**
@@ -38,12 +40,14 @@ use Illuminate\Support\Number;
  *     developedBy: string,
  *     partner: array{name: string, logo: string|null}|null,
  *     ticker: array{interval: int, items: list<array{text: string, url: string|null, external: bool}>}|null,
- *     popup: array{title: string, html: string, image: string|null, attachment: null, button: array{label: string, url: string, external: bool}|null, frequency: 'once', version: int, preview: false}|null,
+ *     popup: array{title: string, html: string, image: string|null, attachment: null, button: array{label: string, url: string, external: bool}|null, frequency: 'once'|'daily'|'always', version: int, preview: bool}|null,
  *     visitors: array{today: string, month: string, total: string, labels: array{today: string, month: string, total: string}}|null
  * }
  */
-final class SiteChrome
+final readonly class SiteChrome
 {
+    public function __construct(private Request $request) {}
+
     /**
      * Null without a current school (the layout then falls back to defaultChrome()).
      *
@@ -58,28 +62,35 @@ final class SiteChrome
         $settings = resolve(SettingReader::class);
         $navigation = resolve(Navigation::class);
         $identity = new Identity($settings);
-        $menu = $navigation->items();
+        $pages = $navigation->pages();
         $situs = $navigation->situsOn();
 
         return [
             'nav' => array_map(static fn (array $item): array => [
                 'label' => $item['label'], 'url' => $item['url'], 'icon' => $item['icon'], 'active' => $item['active'],
-            ], $menu),
+            ], $navigation->menu($pages)),
             'register' => $navigation->register(),
             'logoWide' => $identity->logoWide(),
             'motto' => $identity->motto(),
             'tagline' => $identity->tagline(),
             'social' => $identity->social(),
             'contact' => $identity->contact(),
-            'footerLinks' => new FooterLinks($settings)->visible($menu),
-            'footerText' => '',
+            'footerLinks' => new FooterLinks($settings)->visible($pages),
+            'footerText' => $settings->translated('site.footer_text'),
             'year' => CarbonImmutable::now()->year,
             'developedBy' => $this->text('App.developedBy'),
             'partner' => $identity->partner(),
             'ticker' => $situs ? resolve(Ticker::class)->data() : null,
-            'popup' => $situs && $navigation->currentRoute() === PublicRoute::HOME ? new Popup($settings)->data() : null,
+            'popup' => $situs && $navigation->currentRoute() === PublicRoute::HOME ? new Popup($settings)->data($this->wantsPreview()) : null,
             'visitors' => $this->visitors(),
         ];
+    }
+
+    /** `/?popup=pratinjau`, only for signed-in staff who manage the website; anyone else gets the normal page. */
+    private function wantsPreview(): bool
+    {
+        return $this->request->query(Popup::PREVIEW_QUERY) === Popup::PREVIEW_VALUE
+            && Gate::forUser($this->request->user('web'))->allows('situs.kelola');
     }
 
     /**
