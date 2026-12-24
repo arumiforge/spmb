@@ -324,7 +324,7 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('asisten.picture', SettingType::String, 'asisten.atur', label: 'Gambar Tanya Asisten'),
             $this->schoolSetting('asisten.ai_enabled', SettingType::Boolean, 'asisten.ai', false, label: 'Jawaban AI Tanya Asisten'),
 
-            $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'analitik.view', true, label: 'Penghitung pengunjung di kaki halaman'),
+            $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'situs.kelola', true, label: 'Penghitung pengunjung di kaki halaman'),
 
             $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['super-admin'], label: 'Peran yang wajib verifikasi dua langkah'),
             $this->schoolSetting('support.access.enabled', SettingType::Boolean, 'sistem.keamanan', false, label: 'Akses bantuan tim Arumi Studios'),
