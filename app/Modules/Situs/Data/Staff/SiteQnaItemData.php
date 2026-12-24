@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Situs\Staff\Data;
+namespace App\Modules\Situs\Data\Staff;
 
 use App\Modules\Situs\Models\SiteQnaItem;
 use Spatie\LaravelData\Data;

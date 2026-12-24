@@ -7,7 +7,7 @@ namespace App\Modules\Situs\Staff\Actions;
 use App\Modules\Pengaturan\Actions\Concerns\TranslatedFields;
 use App\Modules\Pengaturan\Actions\Concerns\ValidatesInput;
 use App\Modules\Situs\Models\SiteNewsItem;
-use Closure;
+use App\Platform\Settings\SettingsCatalogue;
 use Illuminate\Validation\ValidationException;
 
 /** Creates or changes a message of the news ticker (D-103, D-264). */
@@ -18,9 +18,6 @@ final class SaveNewsItem
     /** One short sentence (D-103). */
     public const int TEXT_MAX = 160;
 
-    /** A page of this website: starts with one slash. */
-    private const string LOCAL_PATH = '#\A/(?![/\\\\])[^\s\\\\]*\z#';
-
     /**
      * @return array<string, mixed>
      */
@@ -28,7 +25,7 @@ final class SaveNewsItem
     {
         return [
             ...TranslatedFields::rules('text', required: true, max: self::TEXT_MAX),
-            'url' => ['nullable', 'string', 'max:2048', self::link(...)],
+            'url' => ['nullable', 'string', 'max:2048', 'regex:'.SettingsCatalogue::SITE_LINK_PATTERN],
             'starts_on' => ['nullable', 'date_format:Y-m-d'],
             'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'is_active' => ['sometimes', 'boolean'],
@@ -87,20 +84,10 @@ final class SaveNewsItem
     protected function ownMessages(): array
     {
         return [
+            'url.regex' => (string) __('SitusAdmin.linkInvalid'),
             'starts_on.date_format' => (string) __('SitusAdmin.news.dateInvalid'),
             'ends_on.date_format' => (string) __('SitusAdmin.news.dateInvalid'),
             'ends_on.after_or_equal' => (string) __('SitusAdmin.news.endBeforeStart'),
         ];
-    }
-
-    /** An `https://` address or a page of this website (`/jadwal`), the same as the ticker accepts. */
-    private static function link(string $attribute, mixed $value, Closure $fail): void
-    {
-        $address = is_string($value) ? trim($value) : '';
-        $isWeb = preg_match('#\Ahttps://#i', $address) === 1 && filter_var($address, FILTER_VALIDATE_URL) !== false;
-
-        if (! $isWeb && preg_match(self::LOCAL_PATH, $address) !== 1) {
-            $fail((string) __('SitusAdmin.news.urlInvalid'));
-        }
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Situs\Staff\Enums;
+namespace App\Modules\Situs\Enums;
 
 use App\Modules\Situs\Models\SiteNewsItem;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
