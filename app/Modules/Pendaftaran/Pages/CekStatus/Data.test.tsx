@@ -50,7 +50,7 @@ const props = {
             message: 'Data Anda sedang menunggu diperiksa panitia.',
         },
         { key: 'documents', title: 'Berkas', empty: 'Tidak ada berkas.', rows: [row] },
-        { key: 'schedule', title: 'Jadwal', empty: 'Belum ada jadwal.' },
+        { key: 'schedule', title: 'Jadwal tes', empty: 'Belum dijadwalkan.', seat: null },
         { key: 'announcements', title: 'Pengumuman', empty: 'Belum ada pengumuman.' },
         {
             key: 'card',
@@ -116,6 +116,37 @@ describe('Pendaftaran/CekStatus/Data', () => {
         expect(within(screen.getByTestId('cek-status-summary')).getByText('••••••••••••0001')).toBeInTheDocument();
         expect(screen.getByTestId('cek-status-document-note-7')).toHaveTextContent('Foto kurang jelas.');
         expect(screen.queryByTestId('cek-status-new-link')).not.toBeInTheDocument();
+    });
+
+    it('says the test is not scheduled yet while there is no seat', async () => {
+        await show();
+
+        expect(screen.getByTestId('cek-status-schedule-empty')).toHaveTextContent('Belum dijadwalkan.');
+        expect(screen.queryByTestId('cek-status-schedule')).not.toBeInTheDocument();
+    });
+
+    it('shows the day, time, room, place, status and instructions of the test seat', async () => {
+        const seat = {
+            date: '2027-07-05',
+            dateLabel: 'Senin, 5 Juli 2027',
+            time: '08.00–10.00',
+            room: 'Ruang Contoh 1',
+            location: 'Gedung Contoh, lantai 2',
+            status: 'scheduled',
+            statusLabel: 'Terjadwal',
+            instructions: 'Bawa pensil 2B dan kartu pendaftaran.',
+        };
+        await show('id', {
+            areas: props.areas.map((area) => (area.key === 'schedule' ? { ...area, seat } : area)),
+        });
+
+        expect(screen.queryByTestId('cek-status-schedule-empty')).not.toBeInTheDocument();
+        expect(screen.getByTestId('cek-status-schedule-day')).toHaveTextContent('Senin, 5 Juli 2027');
+        expect(screen.getByTestId('cek-status-schedule-time')).toHaveTextContent('08.00–10.00');
+        expect(screen.getByTestId('cek-status-schedule-room')).toHaveTextContent('Ruang Contoh 1');
+        expect(screen.getByTestId('cek-status-schedule-location')).toHaveTextContent('Gedung Contoh, lantai 2');
+        expect(screen.getByTestId('cek-status-schedule-status')).toHaveTextContent('Terjadwal');
+        expect(screen.getByTestId('cek-status-schedule-instructions')).toHaveTextContent('Bawa pensil 2B');
     });
 
     it('hides the edit button, the upload and the card link when the server sends none', async () => {

@@ -1,15 +1,16 @@
 # Next session
 
-R1–R11 are merged or waiting for the owner's merge; **R12 and R13 ran as two parallel coordinator sessions** and both
-are done: R12 merged (PR #112, `igi/kind-franklin-jpplut`), R13 on PR #113 (`igi/friendly-brahmagupta-6b535o`, already
-holds `main` with #112). Next: **R14 ∥ R16** as two
-parallel coordinator sessions, prompts below, once #113 is merged into `main`. S1 (server pre-flight) and
-the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; the next free number is D-268.
+R1–R13 are merged. **R14 and R16 run as two parallel coordinator sessions**: R14 is done on PR #115
+(`igi/inspiring-lamport-rfkfjj`, result below; its prompt stays here only until R16 finishes), R16 is still working on
+PR #114 (`igi/sleepy-euler-z13896`). Next: **R15** (Tes II: attendance and scores) once #115 is merged; R16 writes its
+prompt here. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
+can run the server commands.
+Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; D-266 (daily security check) and D-267 (new versions)
+are taken, so the next free number is D-268.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
-/ the settings catalogue (R14 `test.*` keys, R16 `site.*`/`analytics.*`/`guide.*` keys only),
+/ the settings catalogue (R14 `tes.*` keys, R16 `site.*`/`analytics.*`/`guide.*` keys only),
 `tests/Isolation/RouteCoverage.php` (one `// R14` and one `// R16` block), `bootstrap/providers.php` (one line each),
 the permission registry (both may add entries, each in its own block; R14 merges second if both touch the same
 lines), generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents
@@ -71,6 +72,24 @@ Indonesian to remove the proxy footer by hand. Then stop.
 
 Results of the finished stages (APIs later stages use):
 
+**R14 result (PR #115, `igi/inspiring-lamport-rfkfjj`, D-256…D-260)** — for R15 onwards:
+- Module `tes` (optional). Permissions `tes.atur` (Admin Sekolah, Super Admin) and `tes.kehadiran` (also Panitia and
+  Petugas Tes). Tenant tables `test_rooms`, `test_holidays`, `test_sessions`, `test_assignments`,
+  `test_schedule_changes` (append-only; data dictionary).
+- Staff routes, `tes.atur`: `tes.ruang`, `tes.kalender`, `tes.sesi`, `tes.sesi.buat-banyak`, `tes.penjadwalan`,
+  `pengaturan.tes`; `tes.kehadiran`: `tes.peserta` (`?jadwal=belum`, filters, phone cards; R15 adds attendance here),
+  `tes.jadwal-pendaftar` (`/admin/pendaftar/{id}/tes`, `.beri`, `.pindah`, `.keluarkan`), `tes.riwayat-jadwal`.
+- Seams: `Seats\SeatService` is the only place that changes a seat (`place`, `move`, `remove`; locks the session row,
+  writes the log and the audit event); `Seats\StaffSeatChanges` holds the staff rules; `FreeSeatOnCancel` frees a seat
+  when a registration is cancelled or deleted, except when it is marked present or finished;
+  `ScheduleChangeRow::of($change)` is the reusable row of the schedule log. Job `AllocateTestSeats` (unique per
+  school, one attempt).
+- The applicant side reads the seat through `Pendaftaran\Applicant\Contracts\StatusSchedule` (D-259). Settings
+  `tes.eligible_statuses`, `tes.require_complete_documents`, `tes.schedule_visible`, `tes.instructions`.
+- `tests/Feature/Tes/RoutePermissionTest.php` checks every Tes route from the router: list a new `tes.kehadiran` route
+  in `ATTEND_ROUTES`. Browser spec `tests/Browser/specs/tes.spec.ts` (`umum` and `demo`).
+- Open: Tes staff guide (needs R16's guide engine), see progress.
+
 **R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-255)** — for R14 onwards:
 - Staff routes (admin prefix, `auth`): `pendaftar` (Data Pendaftar, filters incl. `berkas=pending`, phone cards, quiet
   duplicate flag), `pendaftar.ekspor` (OpenSpout xlsx/csv, never D-126 fields; audit `exported`), `pendaftar.tambah`
@@ -88,8 +107,8 @@ Results of the finished stages (APIs later stages use):
   `document_status`), `RegistrationDocumentsData::for()`, `AuditEvent::Exported`. History areas: `status`, `class`,
   `wave`, `deleted`, `data_*`, `berkas`, `document_status` (data dictionary). Settings `staff.list_page_size`,
   `staff.receipt_note`. Browser fixture `petugas-registration`.
-- Follow-ups now that R12 is merged (R14 or R16 may take them, small separate commits): link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
-  `DocumentProgressCalculator::refresh()` after an applicant upload on the status page.
+- Done in R14: the detail page links `kartu.cetak` and posts `kartu.baru`; an applicant's upload calls
+  `DocumentProgressCalculator::refresh()`.
 - Round 7 (D-255): staff moves and restores into a full wave or class pass with a warning; class quota
   (`class_types.quota`); the plan limit leaves cancelled registrations out; staff see NIK/NISN/KK in full; the backup
   form has an optional upload step (`pendaftar.verifikasi` + Berkas module) stored in the registration's transaction.
@@ -115,8 +134,7 @@ Results of the finished stages (APIs later stages use):
 - Audit: `card_issued`, `card_revoked`, `card_printed` (tenant CHECK only); corrections write `updated` with guest actor
   and a `correction` history row. Settings `card.note`, `status_page.corrections_enabled`, `status_page.uploads_enabled`
   added to the catalogue.
-- Not done here (see progress open points): corrections and uploads in read_only, document status
-  recompute after an applicant upload (Berkas), `SitePages::localizedPaths` with route parameters.
+- Not done here (see progress open points): corrections and uploads in read_only, `SitePages::localizedPaths` with route parameters.
 
 
 **R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:

@@ -102,10 +102,9 @@ final readonly class AddRegistration
         ]);
 
         $draft->data = $this->checked($form, $draft, $answers, $statements);
-        $staffId = is_int($staff->id) ? $staff->id : null;
 
         try {
-            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $staffId, $ip, $userAgent, $files, $uploader): SubmittedRegistration {
+            return DB::connection('tenant')->transaction(function () use ($draft, $statements, $confirmed, $staff, $ip, $userAgent, $files, $uploader): SubmittedRegistration {
                 $draft->forceFill([
                     'token_hash' => RegistrationDraft::hashToken(Str::random(64)),
                     'expires_at' => now()->addHour(),
@@ -116,7 +115,6 @@ final readonly class AddRegistration
                     new SubmitInput(statements: $statements, confirmed: $confirmed, ip: $ip, userAgent: $userAgent),
                     $staff,
                 );
-                $this->documents->refresh($sent->registration, $staffId);
 
                 if ($files !== [] && $uploader instanceof User) {
                     $this->attach($sent->registration, $files, $uploader);

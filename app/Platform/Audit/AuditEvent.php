@@ -16,6 +16,10 @@ use App\Support\Enums\HasValues;
  * and sign-out (R5, D-206), with the account as the audited record.
  * `card_issued` / `card_revoked` / `card_printed` record the registration card (R12, D-035, D-247), with the
  * registration as the audited record; the token itself is never logged.
+ * `test_allocated` / `test_assigned` / `test_moved` / `test_removed` record an applicant's test seat (R14, D-059,
+ * D-064), with the registration as the audited record: placed by the automatic allocation, placed by staff, moved to
+ * another session, taken away. `sessions_generated` records one run of the session generator (R14), logged once per
+ * run with the counts instead of once per session. The Tes events are listed together in TEST_EVENTS.
  */
 enum AuditEvent: string
 {
@@ -34,4 +38,18 @@ enum AuditEvent: string
     case CardIssued = 'card_issued';
     case CardRevoked = 'card_revoked';
     case CardPrinted = 'card_printed';
+    case TestAllocated = 'test_allocated';
+    case TestAssigned = 'test_assigned';
+    case TestMoved = 'test_moved';
+    case TestRemoved = 'test_removed';
+    case SessionsGenerated = 'sessions_generated';
+
+    /** The Tes module's events (R14), for filters such as the scheduling history. */
+    public const array TEST_EVENTS = [
+        self::TestAllocated,
+        self::TestAssigned,
+        self::TestMoved,
+        self::TestRemoved,
+        self::SessionsGenerated,
+    ];
 }

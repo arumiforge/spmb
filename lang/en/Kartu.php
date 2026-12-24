@@ -14,6 +14,7 @@ return [
         'birth' => 'Place and date of birth',
         'classType' => 'Chosen class',
         'wave' => 'Intake',
+        'schedule' => 'Test schedule',
         'photo' => 'Stick a 3 × 4 photo here',
         'scan' => 'Scan to check the card',
         'cut' => 'cut here',

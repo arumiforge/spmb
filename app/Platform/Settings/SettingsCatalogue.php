@@ -268,7 +268,7 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('status_page.uploads_enabled', SettingType::Boolean, $registration, true, label: 'Pendaftar boleh mengunggah berkas di Cek Status'),
             // end R12
 
-            $this->schoolSetting('tes.eligible_statuses', SettingType::List, 'tes.atur', ['registered', 'verified'], label: 'Status pendaftar yang ikut tes'),
+            $this->schoolSetting('tes.eligible_statuses', SettingType::List, 'tes.atur', ['registered', 'verified'], choices: ['registered', 'verified'], rules: ['min:1'], label: 'Status pendaftar yang ikut tes'),
             $this->schoolSetting('tes.require_complete_documents', SettingType::Boolean, 'tes.atur', false, label: 'Tes hanya untuk berkas lengkap'),
             $this->schoolSetting('tes.schedule_visible', SettingType::Boolean, 'tes.atur', true, label: 'Jadwal tes terlihat oleh pendaftar'),
             $this->schoolSetting('tes.instructions', SettingType::Translated, 'tes.atur', label: 'Petunjuk tes'),
