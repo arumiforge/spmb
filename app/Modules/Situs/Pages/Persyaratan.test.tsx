@@ -81,7 +81,13 @@ const full: Data = {
     steps: ['registration', 'documents', 'announcement'],
 };
 
-const empty: Data = { intro: null, classes: [], statements: [], documents: [], steps: ['registration', 'announcement'] };
+const empty: Data = {
+    intro: null,
+    classes: [],
+    statements: [],
+    documents: [],
+    steps: ['registration', 'announcement'],
+};
 
 function show(
     persyaratan: Data,
