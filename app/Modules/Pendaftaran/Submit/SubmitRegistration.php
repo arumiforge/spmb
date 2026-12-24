@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pendaftaran\Submit;
 
 use App\Modules\Berkas\Models\UploadDraft;
+use App\Modules\Berkas\Staff\DocumentProgressCalculator;
 use App\Modules\Berkas\Uploads\UploadRefused;
 use App\Modules\Berkas\Uploads\UploadService;
 use App\Modules\Pendaftaran\Access\ApplicantAccessToken;
@@ -12,6 +13,7 @@ use App\Modules\Pendaftaran\Availability\AvailabilityResult;
 use App\Modules\Pendaftaran\Availability\RegistrationAvailability;
 use App\Modules\Pendaftaran\Duplicates\DuplicateDetector;
 use App\Modules\Pendaftaran\Enums\ContactPhoneOwner;
+use App\Modules\Pendaftaran\Enums\DocumentProgress;
 use App\Modules\Pendaftaran\Enums\GuardianRelation;
 use App\Modules\Pendaftaran\Enums\OriginSchoolType;
 use App\Modules\Pendaftaran\Enums\RegistrationChannel;
@@ -47,9 +49,9 @@ use Illuminate\Support\Facades\DB;
  * Sends a draft of the public form (`POST daftar/kirim`, D-241): checks first (robot check, every step, the
  * required uploads, the statements), then one tenant transaction that locks the wave, creates the student, the
  * parents/guardian and the registration with its number, flags a possible duplicate (never blocks, never reveals,
- * D-045), stores the consent records and the first history entry, moves the uploads and deletes the draft. When any
- * of it fails the transaction rolls back, so no registration number is used (D-242). The chosen class is locked and
- * refused when its quota is reached (ClassQuota, D-255).
+ * D-045), stores the consent records and the first history entry, moves the uploads, works out the document status
+ * (D-253) and deletes the draft. When any of it fails the transaction rolls back, so no registration number is used
+ * (D-242). The chosen class is locked and refused when its quota is reached (ClassQuota, D-255).
  *
  * The caller forgets the draft in the session after this returns. Audited as a guest (the applicant has no account,
  * D-008). Stateless: built per request (its DraftSession dependency belongs to the request).
@@ -84,6 +86,7 @@ final readonly class SubmitRegistration
         private TurnstileVerifier $verifier,
         private AuditActorResolver $actors,
         private ClassQuota $classQuota,
+        private DocumentProgressCalculator $progress,
     ) {}
 
     /**
@@ -332,8 +335,11 @@ final readonly class SubmitRegistration
             'contact_email' => $this->text($answers['contact_email'] ?? null),
             'custom_fields' => array_intersect_key($answers, array_flip($form->customKeys())),
             'possible_duplicate' => $duplicate->isPossibleDuplicate(),
+            // Worked out below; set here so an unchanged status writes no history row.
+            'document_status' => DocumentProgress::Incomplete,
             'registered_at' => now(),
         ]);
+        $staffId = $staff instanceof AuditActor && is_int($staff->id) ? $staff->id : null;
 
         $this->consents($registration, $statements, $ticked, $input);
 
@@ -342,10 +348,11 @@ final readonly class SubmitRegistration
             'area' => 'status',
             'from_value' => null,
             'to_value' => RegistrationStatus::Registered->value,
-            'changed_by' => $staff instanceof AuditActor && is_int($staff->id) ? $staff->id : null,
+            'changed_by' => $staffId,
         ]);
 
         $this->uploads->promote($locked, $registration);
+        $this->progress->refresh($registration, $staffId);
         $token = $this->tokens->issue($registration);
         $locked->delete();
 
