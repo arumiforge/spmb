@@ -30,6 +30,11 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   WhatsApp (fake driver), trial at provisioning, billing overview on the Platform Admin home; a confirmed payment ends
   the trial; success messages after central actions that run code for a school are kept (`PrefixCacheTask` gives the
   request its session back).
+- **Stage R16 (Situs admin, Riwayat, Statistik, Analitik admin, Panduan) done** on PR #114 (D-261…D-265), run in
+  parallel with R14: website pages for staff (home, page texts, questions, news, popup with dates and preview, footer
+  and menu) on new `site.*` settings that the public pages now use; read-only Riwayat of changes and of registrations;
+  Statistik with protected small counts and CSV; visitor page with ranges; staff guides per role with search; browser
+  specs on `umum` and `demo`. Next: R15 per `docs/next-session.md`.
 - **Stage R13 (staff registrations + Berkas) done** on PR #113 (D-250…D-255), run in parallel with R12: Data
   Pendaftar list with filters, phone cards and the quiet duplicate badge, XLSX/CSV export without D-126 data (audited
   `exported` event), dashboard summary, registration detail with changes by reason (data, class/wave, cancel,
@@ -96,10 +101,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | in progress |
-| `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | PR open (#113) |
+| `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | PR open (#114) |
+| `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | merged (PR #113) |
 | `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | merged (PR #112) |
-| `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | PR open (#111) |
+| `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | merged (PR #111) |
 | `igi/vigilant-gauss-ij6dlk` | session R9 | Rewrite R9: central panel II (Paket, Langganan, subscription payments, reminders) | replaced by `igi/brave-tesla-ojp5os` (PR #111); close #109 unmerged |
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
 | `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
@@ -205,10 +210,12 @@ One row per open branch. Do not work on a branch claimed here by another session
 - From R10 (open points, D-235…D-239): the icon chunk is about 260 KB (212 icons, `scripts/icons.mjs`); hydrating
   inside `startTransition` in `app.tsx` and not sending the `App` translations (~7 KB) on public pages would help
   further; fallback font metrics; check compression and cache headers in production; the shadcn sheet close button
-  is 16 px; hero photos have no stored size; no settings yet for quota visibility, ticker interval or popup
-  frequency, the popup preview and the analytics admin pages (all R16); `footerText` is always empty; `Publik.home.*`
+  is 16 px; hero photos have no stored size; no setting yet for quota visibility; `Publik.home.*`
   lang keys may be unused; the demo school has no popup or ticker (covered by Vitest and specs only). The finish
   page's own `noindex` in `Selesai.tsx` is now redundant (PageSeo gives `noindex, nofollow` to unlisted pages).
+- From R16 (open points, D-261…D-265): the dashboard card of D-106 is not built; rows of `analytics_daily_breakdowns`
+  have no retention period; applicant names in Riwayat show to everyone with `audit.view`; Riwayat repeats some
+  formatting that is private to the staff detail page (R13/R14 code).
 - Dependencies (D-202, D-266): Renovate runs daily at 03:17 WIB (normal updates on Mondays, security fixes any day;
   Dependency Dashboard issue) and `Security audit` checks `main` daily at 04:07 WIB; a scheduled report session at
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
@@ -235,6 +242,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-24 · session R16 · `igi/sleepy-euler-z13896` — rewrite stage R16 finished (started 2026-12-19): Situs admin,
+  Riwayat, Statistik, visitor page, staff guides, new `site.*` settings on the public pages (D-261…D-265; waves b1–b3,
+  c1); PR #114; next: R15.
 - 2026-12-19 · session R13 · `igi/friendly-brahmagupta-6b535o` — rewrite stage R13: Data Pendaftar list, export,
   dashboard summary, registration detail with changes by reason, backup form, Periksa Berkas with receipts, browser
   specs on `umum` and `demo` (D-250…D-254; waves 0, a1–a3, b1–b2); PR #113 (merged `main` after #112); interview round 7 recorded as
@@ -274,7 +284,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   school, Pengguna, Profil and Platform Admin pages, support access with signed hand-over, settings wiring of R3's
   stubs and PDF engines, `X-Request-Id`, Playwright browser tests (D-206…D-210; waves 1–3); R7 ∥ R8 prompts;
   PR #104; next: R7 ∥ R8.
-- 2026-12-18 · session S2 · `igi/dazzling-albattani-uebmia` — server stage S2: production compose, SSR image,
-  `spmb` CLI + `check-app` + bash tests, `app.env` template, `/kesehatan`, CI stack test with `spmb check`,
-  deployment and servers docs, `spmb-deploy` skill (D-215…D-218); PR #103; next: S1 + first staging deploy by the
-  owner, R7 ∥ R8.
