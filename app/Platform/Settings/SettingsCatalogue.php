@@ -73,6 +73,9 @@ final readonly class SettingsCatalogue
     /** Engines that render on the server, in the default fallback order (`pdf.fallback`, D-194). */
     public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
 
+    /** A link on the website: a full web address or a page of the site itself (`/jadwal`), never `//host` (D-264). */
+    public const string SITE_LINK_PATTERN = '#^(https?://[^\s/$.?\#][^\s]*|/(?!/)[^\s\\\\]*)$#i';
+
     /** How often the website popup shows to one visitor (`site.popup.frequency`, D-264): once per version, once a day, every visit. */
     public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
 
@@ -345,7 +348,7 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('site.popup.title', SettingType::Translated, $site, label: 'Judul jendela pengumuman'),
             $this->schoolSetting('site.popup.body', SettingType::Translated, $site, label: 'Isi jendela pengumuman'),
             $this->schoolSetting('site.popup.image', SettingType::String, $site, label: 'Gambar jendela pengumuman'),
-            $this->schoolSetting('site.popup.link_url', SettingType::Url, $site, label: 'Tautan jendela pengumuman'),
+            $this->schoolSetting('site.popup.link_url', SettingType::String, $site, rules: ['max:2048', 'regex:'.self::SITE_LINK_PATTERN], label: 'Tautan jendela pengumuman'),
             $this->schoolSetting('site.footer_links', SettingType::Json, $site, [], label: 'Tautan di kaki halaman'),
             $this->schoolSetting('site.qna.enabled', SettingType::Boolean, $site, false, label: 'Tanya jawab tampil'),
             $this->schoolSetting('site.home_sections', SettingType::Json, $site, [], label: 'Bagian halaman depan'),
