@@ -17,7 +17,7 @@ import { WaveCard } from './components/jadwal/WaveCard';
  * An empty state while nothing is planned.
  */
 export default function Jadwal() {
-    const { academicYear, waves, zone, links, locale } = usePage<PublicPageProps<JadwalProps>>().props;
+    const { academicYear, intro, waves, zone, links, locale } = usePage<PublicPageProps<JadwalProps>>().props;
     const t = useT();
 
     return (
@@ -29,7 +29,9 @@ export default function Jadwal() {
                     </p>
                 )}
                 <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{t('SitusJadwal.title')}</h1>
-                <p className="text-muted-foreground sm:text-lg">{t('SitusJadwal.intro')}</p>
+                <p className="whitespace-pre-line text-muted-foreground sm:text-lg" data-testid="page-intro">
+                    {intro ?? t('SitusJadwal.intro')}
+                </p>
             </header>
 
             {waves.length === 0 ? (

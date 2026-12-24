@@ -325,6 +325,7 @@ declare namespace App {
                 };
                 export type JadwalData = {
                     academicYear: string | null;
+                    intro: string | null;
                     waves: App.Modules.Situs.Data.WaveData[];
                     zone: string;
                     links: App.Modules.Situs.Data.WaveLinksData;
@@ -342,6 +343,7 @@ declare namespace App {
                     statements: App.Modules.Situs.Data.PersyaratanStatementData[];
                 };
                 export type PersyaratanData = {
+                    intro: string | null;
                     classes: App.Modules.Situs.Data.PersyaratanClassData[];
                     statements: App.Modules.Situs.Data.PersyaratanStatementData[];
                     documents: App.Modules.Situs.Data.PersyaratanDocumentData[];
