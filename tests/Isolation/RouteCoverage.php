@@ -394,5 +394,11 @@ final class RouteCoverage
         // R14 b2 (log of test schedule changes)
         'GET admin/tes/riwayat-jadwal' => 'tests/Isolation/TesRiwayatIsolationTest.php',
         // R14 b2 end
+        // R14 b3 (one applicant's test seat)
+        'GET admin/pendaftar/{registration}/tes' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/beri' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/pindah' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/keluarkan' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        // R14 b3 end
     ];
 }
