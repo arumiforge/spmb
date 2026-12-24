@@ -1,25 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "SPMB dependency updates (D-173): run weekly by .github/workflows/renovate.yml under the Arumi Studios account; never the hosted app.",
+  "description": "SPMB dependency updates (D-173): run daily by .github/workflows/renovate.yml (normal updates on Mondays, security fixes any day; D-266) under the Arumi Studios account; never the hosted app.",
   "extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests"],
   "timezone": "Asia/Jakarta",
+  "schedule": ["* * * * 1"],
+  "updateNotScheduled": false,
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Dependency Dashboard",
-  "dependencyDashboardHeader": "Every dependency update Renovate knows about, kept current by the weekly run (D-202). Open PRs, pending and held updates are listed below; tick a box to have the next run create or rebase that PR. A weekly Claude session reads the open update PRs and reports to the owner; it never merges.",
+  "dependencyDashboardHeader": "Every dependency update Renovate knows about, kept current by the daily run (D-202, D-266). Normal updates are opened on Mondays, security fixes on any day. Open PRs, pending and held updates are listed below; tick a box to have the next run create or rebase that PR. A weekly Claude session reads the open update PRs and reports to the owner; it never merges.",
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
   "rangeStrategy": "bump",
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
-  "prFooter": "Dependency update by the weekly Renovate run (D-173). Merge only after CI is green; a major update gets its own session that reads the upgrade guide.",
+  "prFooter": "Dependency update by Renovate (D-173, D-266). Merge only after CI is green; a major update gets its own session that reads the upgrade guide.",
   "vulnerabilityAlerts": {
     "enabled": true
   },
   "osvVulnerabilityAlerts": true,
+  "toolSettings": {
+    "minimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* 0-6 1-7 * *"]
+    "schedule": ["* * 1-7 * 1"]
   },
   "customManagers": [
     {
@@ -33,6 +38,12 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "A new package version waits 1 day (D-266): pnpm refuses npm versions younger than that, and a broken or malicious release is usually withdrawn by then. Security fixes do not wait. Only registries that publish release times; other sources would wait forever.",
+      "matchDatasources": ["npm", "packagist"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "1 day"
+    },
     {
       "description": "One weekly PR for every non-major update.",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],

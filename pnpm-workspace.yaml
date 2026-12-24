@@ -1,0 +1,6 @@
+# pnpm settings only; this repository is a single package.
+#
+# A npm version must be 1 day (1440 minutes) old before it may be installed (D-266). This is pnpm's own default; it is
+# written here because Renovate then lists the fixed version of a security update under `minimumReleaseAgeExclude`, so
+# a security fix does not wait. Entries older than a day may be removed.
+minimumReleaseAge: 1440
