@@ -97,7 +97,7 @@ function props(overrides: Partial<DetailProps> = {}): DetailProps {
             restore: '/admin/pendaftar/7/pulihkan',
             destroy: '/admin/pendaftar/7',
         },
-        links: { testSchedule: null },
+        links: { testSchedule: null, cardPrint: null, cardRenew: null },
         documents: null,
         ...overrides,
     };
@@ -263,12 +263,51 @@ describe('Pendaftaran/Staf/Pendaftar/Detail', () => {
             form: null,
             values: null,
             placement: null,
-            links: { testSchedule: '/admin/pendaftar/7/tes' },
+            links: { testSchedule: '/admin/pendaftar/7/tes', cardPrint: null, cardRenew: null },
         });
 
         const link = screen.getByRole('link', { name: 'PendaftaranStafDetail.ui.actions.testSchedule' });
         expect(link).toHaveAttribute('href', '/admin/pendaftar/7/tes');
         expect(screen.queryByRole('button', { name: /PendaftaranStafDetail.ui.actions/ })).not.toBeInTheDocument();
+    });
+
+    it('offers no card without the card links', async () => {
+        await render();
+
+        expect(screen.queryByTestId('detail-card-print')).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'PendaftaranStafDetail.ui.actions.cardRenew' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('prints the card with a plain link and replaces it only after a question', async () => {
+        const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+        const user = userEvent.setup();
+        await render({
+            abilities: { edit: false, delete: false },
+            form: null,
+            values: null,
+            placement: null,
+            links: {
+                testSchedule: null,
+                cardPrint: '/pendaftar/7/kartu',
+                cardRenew: '/pendaftar/7/kartu/baru',
+            },
+        });
+
+        expect(screen.getByRole('link', { name: 'PendaftaranStafDetail.ui.actions.cardPrint' })).toHaveAttribute(
+            'href',
+            '/pendaftar/7/kartu',
+        );
+
+        await user.click(screen.getByRole('button', { name: 'PendaftaranStafDetail.ui.actions.cardRenew' }));
+        const dialog = await screen.findByRole('alertdialog');
+        expect(visit).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole('button', { name: 'PendaftaranStafDetail.ui.cardRenew.confirm' }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalledTimes(1));
+        expect(firstVisit(visit).url).toContain('/pendaftar/7/kartu/baru');
+        expect(firstVisit(visit).options).toMatchObject({ method: 'post' });
     });
 
     it('asks for a reason before cancelling', async () => {

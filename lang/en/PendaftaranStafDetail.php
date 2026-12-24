@@ -81,10 +81,17 @@ return [
             'edit' => 'Edit details',
             'placement' => 'Change class or wave',
             'testSchedule' => 'Test schedule',
+            'cardPrint' => 'Print card',
+            'cardRenew' => 'Make a new card',
             'cancel' => 'Cancel registration',
             'restore' => 'Restore registration',
             'delete' => 'Delete registration',
             'more' => 'More actions',
+        ],
+        'cardRenew' => [
+            'title' => 'Make a new card for {name}?',
+            'description' => 'The old card stops working, including printed copies. Use this when the card is lost or used by someone else, then print the new card.',
+            'confirm' => 'Yes, make a new card',
         ],
         'data' => [
             'empty' => 'Not filled in',

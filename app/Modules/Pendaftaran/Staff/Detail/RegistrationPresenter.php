@@ -46,11 +46,17 @@ final readonly class RegistrationPresenter
 
     /**
      * `$canSeeTestSchedule`: the test module is on and the staff member has `tes.kehadiran`.
+     * `$canPrintCard`: the card module is on, the staff member has `kartu.cetak` and the registration may have a card.
      *
      * @return array<string, mixed>
      */
-    public function props(Registration $registration, bool $canEdit, bool $canDelete, bool $canSeeTestSchedule = false): array
-    {
+    public function props(
+        Registration $registration,
+        bool $canEdit,
+        bool $canDelete,
+        bool $canSeeTestSchedule = false,
+        bool $canPrintCard = false,
+    ): array {
         $registration->loadMissing(['student', 'guardians', 'wave', 'classType', 'academicYear']);
         $form = StaffForm::for($registration);
         $answers = StaffForm::answers($registration);
@@ -85,6 +91,8 @@ final readonly class RegistrationPresenter
                 'testSchedule' => $canSeeTestSchedule && Route::has(self::TEST_SCHEDULE_ROUTE)
                     ? route(self::TEST_SCHEDULE_ROUTE, ['registration' => $id])
                     : null,
+                'cardPrint' => $canPrintCard ? route('kartu.cetak', ['registration' => $id]) : null,
+                'cardRenew' => $canPrintCard ? route('kartu.baru', ['registration' => $id]) : null,
             ],
         ];
     }
