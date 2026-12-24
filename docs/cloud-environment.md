@@ -66,15 +66,17 @@ Package registries (Packagist, npm) are covered by "Allow package managers". Add
 
 | Host | Why |
 | --- | --- |
-| `github.com`, `api.github.com`, `codeload.github.com`, `objects.githubusercontent.com` | git clones for the Composer seed; FrankenPHP and Valkey release downloads |
+| `github.com`, `release-assets.githubusercontent.com` | git clones for the Composer seed; the FrankenPHP release download, which redirects to the second host |
 | `packages.sury.org` | PHP packages and their signing key |
 | `deb.nodesource.com` | Node.js |
 | `apt.postgresql.org`, `www.postgresql.org` | PostgreSQL packages and their signing key |
 | `download.valkey.io` | Valkey release tarballs |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`, `ghcr.io` | Docker images when testing the deployment image |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudfront.docker.com`, `ghcr.io` | Docker images when testing the deployment image |
 | `dapo.kemendikdasmen.go.id`, `sekolah.data.kemendikdasmen.go.id` | School data importer (only when that task needs it) |
 
-Docker Hub can move its download hosts; if a pull is refused, add the host named in the error.
+A rerun of the setup script in an existing session passed with only the GitHub, PHP, Node.js, PostgreSQL and Valkey
+hosts above plus "Allow package managers" (2026-12-24). Docker Hub and GitHub can move their download hosts; if a
+download is refused, add the host named in the error.
 
 ## When something fails
 

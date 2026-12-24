@@ -19,7 +19,7 @@
         "laravel/tinker": "^3.2.0",
         "laravel/wayfinder": "^0.1.23",
         "mpdf/mpdf": "^8.3.2",
-        "openspout/openspout": "^4.33",
+        "openspout/openspout": "^5.16.2",
         "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-data": "^4.24.0",
         "spatie/laravel-multitenancy": "^4.4.0",

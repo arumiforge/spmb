@@ -1,6 +1,8 @@
 name: Renovate
 
-# Weekly dependency updates under the Arumi Studios account (D-003, D-173; docs/rewrite-plan.md §11).
+# Dependency updates under the Arumi Studios account (D-003, D-173, D-266; docs/rewrite-plan.md §11).
+# Runs every day so a security fix does not wait for Monday; `schedule` in renovate.json keeps normal updates on
+# Mondays (WIB). To get one on another day, tick its box in the Dependency Dashboard issue and run this by hand.
 # Repository config: renovate.json. Commits are made through git (not the GitHub API) with the Arumi Studios
 # identity, so the commit policy accepts them and no bot becomes a contributor.
 #
@@ -9,8 +11,8 @@ name: Renovate
 
 on:
   schedule:
-    # Monday 03:17 WIB (Sunday 20:17 UTC).
-    - cron: '17 20 * * 0'
+    # Every day 03:17 WIB (20:17 UTC the day before). GitHub may start it hours late.
+    - cron: '17 20 * * *'
   workflow_dispatch:
 
 concurrency:

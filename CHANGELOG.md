@@ -236,6 +236,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 - Interview round 6 (D-203…D-205): server page for Platform Admin only, setup and provisioning checklists, neutral
   default art with school-specific art in presets, UI patterns carried over, guides/scenarios/demo data reused, no
   feature dropped; detailed coordinator prompt for stage R2 in `docs/next-session.md`.
+- Daily security check of the PHP and production JavaScript packages on `main` (`Security audit` workflow), and a
+  daily Renovate run that proposes security fixes on any day; normal updates stay on Mondays and wait until a version
+  is 1 day old (D-266).
 - Renovate Dependency Dashboard issue, Node updates in their own PR, and a weekly Claude session (Mondays 05:37
   WIB) that reports what the open dependency updates bring (D-202).
 - Interview round 5 (D-198…D-200): SIGRAK's server guide adopted as `docs/reference/app-on-sigrak-servers.md` with
@@ -305,6 +308,9 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- Security updates: `league/commonmark` 2.11.2, `openspout/openspout` 5.16.2 (from 4.33) and
+  `spomky-labs/pki-framework` 1.6.5 close the advisories that made the `audit` check fail. The Data Pendaftar export
+  keeps its format.
 - A staff file stored inside a transaction that rolls back is now removed from the school disk.
 - Visit counting works again next to the subscription gate: the Analitik middleware is added to the `web` group
   through the HTTP kernel, so a later kernel change no longer drops it.

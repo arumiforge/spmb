@@ -1,0 +1,52 @@
+name: Security audit
+
+# Known security problems in the PHP packages and the production JavaScript packages (high and critical), direct and
+# indirect (D-266). Runs every day on main, and as the `audit` job of ci.yml on every pull request and push. A failed daily run is the warning: GitHub
+# notifies the account that owns the schedule. Renovate only proposes fixes for direct packages.
+
+on:
+  schedule:
+    # Every day 04:07 WIB (21:07 UTC the day before), after Renovate. GitHub may start it hours late.
+    - cron: '7 21 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: packages
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Read stack.env
+        id: stack
+        run: grep -E '^(PHP|NODE)_VERSION=[^[:space:]]+$' stack.env >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ steps.stack.outputs.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer audit
+        # Advisories fail the job; abandoned packages are only reported.
+        run: composer audit --locked --abandoned=report
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: ${{ !cancelled() }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: ${{ !cancelled() }}
+        with:
+          node-version: ${{ steps.stack.outputs.NODE_VERSION }}
+
+      - name: pnpm audit (production, high and critical)
+        # Also when composer audit failed, so one run shows every problem.
+        if: ${{ !cancelled() }}
+        run: pnpm audit --prod --audit-level high
