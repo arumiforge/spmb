@@ -187,7 +187,7 @@ it('keeps nothing stored for the standard layout and offers left out sections as
     School::forgetCurrent();
 
     $this->get(TAMPILAN.'beranda')->assertInertia(fn ($page) => $page
-        ->where('values.sections', fn ($rows) => collect($rows)->map(fn ($row) => [$row['type'], $row['enabled']])->all() === [
+        ->where('values.sections', fn ($rows): bool => collect($rows)->map(fn ($row): array => [$row['type'], $row['enabled']])->all() === [
             ['dates', true], ['waves', false], ['steps', false], ['photos', false],
         ]));
 
@@ -291,8 +291,8 @@ it('saves menu, links and closing text and shows them on the website', function 
         ->where('values.links.2.active', false));
 
     $this->get('http://a.test/')->assertInertia(fn ($page) => $page
-        ->where('site.nav', fn ($menu) => collect($menu)->pluck('url')->all() === ['/', '/jadwal', '/panduan-pendaftaran'])
-        ->where('site.footerLinks', fn ($links) => collect($links)->pluck('label')->all() === ['Peta sekolah', 'Jadwal'])
+        ->where('site.nav', fn ($menu): bool => collect($menu)->pluck('url')->all() === ['/', '/jadwal', '/panduan-pendaftaran'])
+        ->where('site.footerLinks', fn ($links): bool => collect($links)->pluck('label')->all() === ['Peta sekolah', 'Jadwal'])
         ->where('site.footerText', 'Sekolah ramah anak'));
 
     // Out of the menu, still open by its address.
@@ -314,7 +314,7 @@ it('keeps only the home page in the menu when no page is ticked, and every page 
 
 it('marks a page visitors cannot open yet', function (): void {
     situsAdmin($this)->get(TAMPILAN.'footer')->assertInertia(fn ($page) => $page
-        ->where('pages', fn ($pages) => collect($pages)->pluck('open', 'key')->all() === [
+        ->where('pages', fn ($pages): bool => collect($pages)->pluck('open', 'key')->all() === [
             'persyaratan' => true, 'jadwal' => true, 'tanya-jawab' => false, 'panduan' => true,
         ]));
 });
