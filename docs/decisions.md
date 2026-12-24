@@ -2281,6 +2281,21 @@ Decision:
 - Two leftovers of R12 and R13 are closed with it: the staff detail page links the card PDF and has a button for a new
   card, and an applicant's upload on the status page computes the registration's document status again.
 
+## D-260 — Participant list, one applicant's seat and the schedule log (2026-12-24)
+Status: accepted (stage R14). Applies D-059, D-061, D-064, D-151, D-155.
+Decision:
+- Peserta Tes (`tes.kehadiran`) is read only. It shows the seats of the current year per session, and in a second list
+  the applicants without a schedule, marked when automatic scheduling would take them now. Cancelled and deleted
+  registrations never appear. NIK, NISN and KK are neither shown nor searched. The link to an applicant's data needs
+  `pendaftar.view`. Attendance follows in R15.
+- One applicant's seat has its own page (`/admin/pendaftar/{id}/tes`): give, move or remove it. Moving and removing
+  need a reason (5–255 characters); for the first seat the reason is optional.
+- A full session (the tick "Tetap masukkan walau sesi penuh") and a move to an earlier or past date need `tes.atur`. A
+  first seat is never given in a past session. Holidays and inactive sessions are not offered.
+- A seat marked present or finished cannot be moved or removed, and a cancelled registration is read only.
+- Riwayat Jadwal is read only. Changes of sessions or registrations deleted later stay readable and are marked so; a
+  change without a staff member is shown as done by the system.
+
 ## D-266 — Daily security check, and new versions wait one day (2026-12-24)
 Status: accepted (owner, 2026-12-24). Changes D-173, D-179 and D-202 (Renovate weekly). D-256…D-265 are reserved for
 R14 and R16.
