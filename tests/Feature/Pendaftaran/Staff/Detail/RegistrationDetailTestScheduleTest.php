@@ -13,16 +13,8 @@ use Tests\Support\StaffAccounts;
 
 /*
  * The "Jadwal tes" link on the staff registration page (D-062): it leads to the test module's page of the applicant's
- * seat, only once that page exists, while the test module is on and for staff with `tes.kehadiran`.
+ * seat, while the test module is on and for staff with `tes.kehadiran`.
  */
-
-/** Stands in for the test module's page until that module registers it. */
-function detailTestScheduleRoute(): void
-{
-    Route::middleware('web')->get('/admin/pendaftar/{registration}/tes', static fn (): string => 'ok')
-        ->name(RegistrationPresenter::TEST_SCHEDULE_ROUTE);
-    Route::getRoutes()->refreshNameLookups();
-}
 
 function detailTestScheduleLink(SchoolRole $role): mixed
 {
@@ -44,25 +36,20 @@ beforeEach(function (): void {
     school('a');
 });
 
-it('shows no link while the test module has no schedule page', function (): void {
-    expect(Route::has(RegistrationPresenter::TEST_SCHEDULE_ROUTE))->toBeFalse()
-        ->and(detailTestScheduleLink(SchoolRole::AdminSekolah))->toBeNull();
+it('uses the schedule page of the test module', function (): void {
+    expect(Route::has(RegistrationPresenter::TEST_SCHEDULE_ROUTE))->toBeTrue()
+        ->and(route(RegistrationPresenter::TEST_SCHEDULE_ROUTE, 7, absolute: false))->toBe('/admin/pendaftar/7/tes');
 });
 
 it('links to the schedule page for staff who record attendance', function (SchoolRole $role): void {
-    detailTestScheduleRoute();
-
     expect(detailTestScheduleLink($role))->toBe('http://a.test/admin/pendaftar/{id}/tes');
 })->with([SchoolRole::AdminSekolah, SchoolRole::Panitia]);
 
 it('shows no link to staff without the attendance permission', function (): void {
-    detailTestScheduleRoute();
-
     expect(detailTestScheduleLink(SchoolRole::Pimpinan))->toBeNull();
 });
 
 it('shows no link while the test module is off', function (): void {
-    detailTestScheduleRoute();
     resolve(ModuleManager::class)->disable(TesServiceProvider::KEY);
 
     expect(detailTestScheduleLink(SchoolRole::AdminSekolah))->toBeNull();

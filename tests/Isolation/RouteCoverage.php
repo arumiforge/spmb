@@ -388,5 +388,11 @@ final class RouteCoverage
         'GET admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
         'POST admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
         // end R14 a4
+        // R14 b3 (one applicant's test seat)
+        'GET admin/pendaftar/{registration}/tes' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/beri' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/pindah' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/keluarkan' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        // R14 b3 end
     ];
 }
