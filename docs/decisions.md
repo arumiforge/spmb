@@ -2361,11 +2361,12 @@ Decision:
 - `site.footer_text`, `site.requirements.intro` and `site.schedule.intro` are plain text per language with the usual
   Indonesian fallback; an empty intro shows the standard sentence.
 - Beranda edits `site.home_sections` (order, shown or hidden, own title; a section of school data once, free texts may
-  repeat and need a body) and `site.seo.*`. The hero is always first and always shown.
+  repeat and need a body; 12 at most) and `site.seo.*`. The hero is always first and always shown.
 - Persyaratan dan jadwal edits only the two intros; the rest of those pages comes from Pengaturan and the page links
   there.
 - Menu dan kaki halaman edits `site.menu`, `site.footer_links` and `site.footer_text`. A link to a page that visitors
-  cannot open yet stays stored and is hidden on the website; without links the default ones show.
+  cannot open yet stays stored and is hidden on the website; without links the default ones show; 12 links at
+  most.
 
 ## D-265 — Visitor statistics page for staff (2026-12-24)
 Status: accepted. Stage R16. Refines D-106, D-149 and D-236.
