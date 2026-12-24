@@ -69,7 +69,11 @@ final readonly class JadwalPendaftarPresenter
             ],
             'links' => [
                 'registration' => $detail,
-                'participants' => $this->link('tes.peserta', ['q' => $number]),
+                // Peserta Tes lists applicants without a seat apart, and cancelled ones not at all.
+                'participants' => $cancelled ? null : $this->link('tes.peserta', [
+                    'cari' => $number,
+                    ...($seat instanceof TestAssignment ? [] : ['jadwal' => 'belum']),
+                ]),
                 'changes' => $this->link('tes.riwayat-jadwal', ['q' => $number]),
                 'sessions' => $manages ? $this->link('tes.sesi') : null,
             ],

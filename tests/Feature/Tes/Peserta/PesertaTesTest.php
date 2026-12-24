@@ -19,7 +19,6 @@ use App\Platform\Settings\Contracts\SchoolSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Applicants;
@@ -309,8 +308,7 @@ it('marks who automatic scheduling would take now, following the settings', func
 describe('links and access', function (): void {
     it('links the applicant data only for staff who may read it', function (): void {
         $ani = participant('Ani Contoh', $this->wave1, $this->classA, $this->first, 1);
-        // The schedule page is another part of R14; until its route exists the link is left out.
-        $schedule = Route::has('tes.jadwal-pendaftar') ? "/admin/pendaftar/{$ani->id}/tes" : null;
+        $schedule = "/admin/pendaftar/{$ani->id}/tes";
 
         openParticipants(role: SchoolRole::Panitia)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->where('groups.0.participants.0.urls.detail', route('pendaftar.show', $ani->id, absolute: false))
@@ -322,12 +320,7 @@ describe('links and access', function (): void {
             ->where('groups.0.participants.0.urls.schedule', $schedule));
     });
 
-    it('links the schedule page of a row once its route exists', function (): void {
-        if (! Route::has('tes.jadwal-pendaftar')) {
-            Route::get('/admin/pendaftar/{registration}/tes', static fn (): string => '')->name('tes.jadwal-pendaftar');
-            Route::getRoutes()->refreshNameLookups();
-        }
-
+    it('links the schedule page of a row in both lists', function (): void {
         $ani = participant('Ani Contoh', $this->wave1, $this->classA, $this->first, 1);
         $dodi = participant('Dodi Contoh', $this->wave1, $this->classA);
 

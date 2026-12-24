@@ -17,7 +17,6 @@ use App\Platform\Modules\ModuleManager;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\Applicants;
 use Tests\Support\StaffAccounts;
@@ -139,15 +138,9 @@ it('keeps changes of deleted sessions and registrations readable', function (): 
         ->and($rows[0]['to'])->toBe(['day' => 'Rabu, 10 Maret 2027', 'time' => '08:00–10:00', 'room' => 'Ruang Satu', 'deleted' => true]);
 });
 
-it('links to the applicant\'s test seat only once that page exists', function (): void {
+it('links to the applicant\'s test seat', function (): void {
     $registration = Applicants::registration(wave: $this->wave);
     riwayatChange($registration);
-
-    if (! Route::has('tes.jadwal-pendaftar')) {
-        expect(riwayatRows($this->staff)[0]['applicant']['url'])->toBeNull();
-        Route::middleware('web')->get('/admin/pendaftar/{registration}/tes', static fn (): string => 'ok')->name('tes.jadwal-pendaftar');
-        Route::getRoutes()->refreshNameLookups();
-    }
 
     expect(riwayatRows($this->staff)[0]['applicant']['url'])->toBe("/admin/pendaftar/{$registration->id}/tes");
 });

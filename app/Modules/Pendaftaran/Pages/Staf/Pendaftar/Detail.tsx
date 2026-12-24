@@ -56,7 +56,8 @@ function urlWithTab(url: string, tab: Tab): string {
  * Staff view of one registration (D-251): a summary, then "Data" (read-only, labelled by the form), "Berkas" and
  * "Riwayat". Staff who may edit change the data, the class or the wave, cancel, restore or delete, always with a
  * reason that goes into the history. "Jadwal tes" opens the test module's page of the applicant's seat when the
- * server sends that link; the card can be printed, or replaced by a new one after a question. Income and the other interview data never reach this page (D-126).
+ * server sends that link; the card can be printed, or replaced by a new one after a question. Income and the other
+ * interview data never reach this page (D-126).
  */
 export default function Detail() {
     const props = usePage<SharedProps & DetailProps>().props;

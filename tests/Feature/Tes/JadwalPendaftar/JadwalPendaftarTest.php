@@ -21,7 +21,6 @@ use App\Modules\Tes\Seats\SeatService;
 use App\Platform\Modules\ModuleManager;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\Applicants;
@@ -219,15 +218,19 @@ it('shows the applicant, the seat, the history and the links', function (): void
         ->where('history.0.to', 'Kamis, 11 Maret 2027, 08:00–10:00, Sesi A, Ruang 1')
         ->where('history.1.by', null)
         ->where('history.1.from', null)
-        ->where('links.registration', "/admin/pendaftar/{$registration->id}")
-        ->where('links.sessions', '/admin/tes/sesi'));
+        ->where('links', [
+            'registration' => "/admin/pendaftar/{$registration->id}",
+            'participants' => "/admin/tes/peserta?cari={$registration->registration_number}",
+            'changes' => "/admin/tes/riwayat-jadwal?q={$registration->registration_number}",
+            'sessions' => '/admin/tes/sesi',
+        ]));
 
-    $links = $response->inertiaProps('links');
-    foreach (['participants' => 'tes.peserta', 'changes' => 'tes.riwayat-jadwal'] as $link => $name) {
-        expect($links[$link])->toBe(Route::has($name)
-            ? route($name, ['q' => $registration->registration_number], absolute: false)
-            : null);
-    }
+    // The link opens the list with exactly this applicant.
+    $this->actingAs($staff, 'web')->get('http://a.test'.$response->inertiaProps('links')['participants'])->assertOk()
+        ->assertInertia(static fn (Assert $page): Assert => $page
+            ->has('groups', 1)
+            ->has('groups.0.participants', 1)
+            ->where('groups.0.participants.0.name', 'Budi Contoh'));
 });
 
 it('shows an applicant without a seat, sessions and history', function (): void {
@@ -243,6 +246,7 @@ it('shows an applicant without a seat, sessions and history', function (): void 
             ->where('actions.move', null)
             ->where('actions.remove', null)
             ->where('links.registration', null)
+            ->where('links.participants', "/admin/tes/peserta?cari={$registration->registration_number}&jadwal=belum")
             ->where('links.sessions', null));
 });
 
@@ -508,6 +512,7 @@ it('is read-only for a cancelled registration', function (): void {
 
     jpPage($admin, $registration)->assertOk()->assertInertia(static fn (Assert $page): Assert => $page
         ->where('applicant.cancelled', true)
+        ->where('links.participants', null)
         ->where('seat.date', 'Kamis, 11 Maret 2027')
         ->where('choices', [])
         ->where('actions', ['assign' => null, 'move' => null, 'remove' => null]));
