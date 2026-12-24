@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Berkas\Models\UploadDraft;
 use App\Modules\Berkas\Uploads\UploadService;
+use App\Modules\Pendaftaran\Enums\DocumentProgress;
 use App\Modules\Pendaftaran\Enums\GuardianRelation;
 use App\Modules\Pendaftaran\Enums\RegistrationChannel;
 use App\Modules\Pendaftaran\Models\ConsentRecord;
@@ -83,7 +84,16 @@ it('stores the registration with its number, family, consents, history, document
         ->and($consent->answer)->toBeTrue()
         ->and($consent->ip_address)->not->toBeNull();
 
-    expect(RegistrationHistory::query()->sole()->to_value)->toBe('registered')
+    // Every required document came along, so the document status already waits for a check (D-253).
+    $history = RegistrationHistory::query()->orderBy('id')->get()
+        ->map(static fn (RegistrationHistory $row): array => [$row->area, $row->from_value, $row->to_value, $row->changed_by])
+        ->all();
+
+    expect($history)->toBe([
+        ['status', null, 'registered', null],
+        ['document_status', 'incomplete', 'pending', null],
+    ])
+        ->and($registration->document_status)->toBe(DocumentProgress::Pending)
         ->and(StudentDocument::query()->where('registration_id', $registration->id)->count())->toBeGreaterThanOrEqual(2)
         ->and(UploadDraft::query()->count())->toBe(0)
         ->and(RegistrationDraft::query()->count())->toBe(0);

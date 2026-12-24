@@ -22,6 +22,7 @@ use App\Modules\Referensi\Providers\ReferensiServiceProvider;
 use App\Modules\Riwayat\Providers\RiwayatServiceProvider;
 use App\Modules\Situs\Providers\SitusServiceProvider;
 use App\Modules\Statistik\Providers\StatistikServiceProvider;
+use App\Modules\Tes\Providers\TesServiceProvider;
 use App\Monitoring\MonitoringServiceProvider;
 use App\Pdf\PdfServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
@@ -63,6 +64,8 @@ return [
     BerkasServiceProvider::class,
     // R12 Kartu (D-247).
     KartuServiceProvider::class,
+    // R14 Tes (D-256).
+    TesServiceProvider::class,
     TurnstileServiceProvider::class,
     BillingServiceProvider::class, // R9 billing (D-230)
     // R16 Riwayat, Statistik and Panduan (D-261…D-263).

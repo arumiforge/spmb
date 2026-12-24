@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252) |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252), test_allocated, test_assigned, test_moved, test_removed, sessions_generated (R14, tenant only, D-256, D-257) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
@@ -902,7 +902,8 @@ Areas written by staff screens (R13, D-251, D-253): `status` (from/to status cod
 cancelled); `class` and `wave` (from/to the names, not ids); `deleted` (from = status before deletion, to NULL);
 `data_student`, `data_guardians`, `data_contact`, `data_origin_school`, `data_custom` (to = comma-separated labels of
 the changed fields, never their values; from NULL); `berkas` (from/to `<document code>:<status>`, reason = the
-staff note); `document_status` (from/to the computed document status).
+staff note); `document_status` (from/to the computed document status);
+`test_status` (from/to the test status when a seat is given, moved or taken away, D-256).
 
 #### `consent_records` (C, append-only) — built (R11), D-116, never deleted
 
@@ -1007,20 +1008,20 @@ At most one active token per registration; staff renewing it revokes the old one
 | last_seen_at | timestamptz | yes | | updated when the check page is opened |
 | created_at, updated_at | timestamptz | yes | | |
 
-### C.6 Tests, scores and results — D-123, D-124
+### C.6 Tests, scores and results — D-123, D-124, D-256…D-260
 
-#### `test_rooms` (S) — planned (R14)
+#### `test_rooms` (S)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | name | text | no | | |
-| capacity | smallint | no | | |
+| capacity | smallint | no | | CHECK > 0 |
 | location | text | yes | | building/floor, shown to applicants |
 | sort_order | smallint | no | 0 | |
 | is_active | boolean | no | true | |
 
-#### `test_holidays` (T) — planned (R14)
+#### `test_holidays` (T)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1028,7 +1029,7 @@ At most one active token per registration; staff renewing it revokes the old one
 | date | date | no | | unique |
 | note | text | yes | | |
 
-#### `test_sessions` (S) — planned (R14)
+#### `test_sessions` (S)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1036,37 +1037,38 @@ At most one active token per registration; staff renewing it revokes the old one
 | academic_year_id | bigint | no | | → academic_years, RESTRICT |
 | wave_id | bigint | yes | | → registration_waves, SET NULL; NULL = every wave |
 | test_date | date | no | | |
-| starts_at, ends_at | time | no | | school's local clock time |
+| starts_at, ends_at | time | no | | school's local clock time; CHECK ends_at > starts_at |
 | room_id | bigint | no | | → test_rooms, RESTRICT; index |
-| quota | smallint | no | | seats; defaults to the room capacity |
+| quota | smallint | no | | seats; defaults to the room capacity; CHECK ≥ 0, the app keeps it at or above the seats taken |
 | label | text | yes | | e.g. "Sesi 1" |
 | is_active | boolean | no | true | false = no new allocations |
 | notes | text | yes | | |
 
 Index: (academic_year_id, test_date, starts_at).
 
-#### `test_assignments` (T) — planned (R14)
+#### `test_assignments` (T)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | registration_id | bigint | no | | → registrations, CASCADE; unique |
 | session_id | bigint | no | | → test_sessions, RESTRICT |
-| seat_number | smallint | yes | | order within the session |
+| seat_number | smallint | yes | | place in the session, lowest free number; CHECK > 0 |
 | status | text | no | `pending` | CHECK: pending, present, absent, rescheduled, finished |
 | attended_at | timestamptz | yes | | |
 | recorded_by | bigint | yes | | → users, SET NULL; staff who recorded attendance |
 | assigned_by | bigint | yes | | → users, SET NULL; NULL = automatic allocation |
 
-Index: (session_id, status).
+Index: (session_id, status). Unique: (session_id, seat_number). Changed only through `SeatService` (D-256), which
+logs one audit event on the registration instead of generic row changes.
 
-#### `test_schedule_changes` (C, append-only) — planned (R14)
+#### `test_schedule_changes` (C, append-only)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | registration_id | bigint | no | | → registrations, CASCADE |
-| from_session_id, to_session_id | bigint | yes | | |
+| from_session_id, to_session_id | bigint | yes | | no foreign key, the row outlives a session |
 | kind | text | no | | CHECK: allocated, assigned, moved, removed |
 | reason | text | yes | | |
 | changed_by | bigint | yes | | → users, SET NULL; NULL = system |

@@ -42,7 +42,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   owner round 7 (D-255: class quotas, staff pass full waves and classes with a warning, NIK/NISN/KK in full, the plan
   limit leaves cancelled registrations out), Periksa
   Berkas (checks, paper receipts, replacements, receipt PDF), Playwright specs `petugas`/`petugas-tambah` on two
-  presets. Next: R14 ∥ R16 per `docs/next-session.md`.
+  presets.
+
+- **Stage R14 (Tes I: scheduling) done** on PR #115 (D-256…D-260), run in parallel with R16: rooms, calendar with
+  holidays, sessions and "Buat Banyak Sesi", automatic scheduling as a queued job per school, Peserta Tes, one
+  applicant's seat with reasons, Riwayat Jadwal, Pengaturan Tes, the seat on the status page and the card. Next: R16
+  finishes, then R15 (attendance and scores).
 - **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
   site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
   and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse
@@ -102,6 +107,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
 | `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | PR open (#114) |
+| `igi/inspiring-lamport-rfkfjj` | session R14 | Rewrite R14: Tes I scheduling (D-256…D-260), parallel with R16 | merged (#115) |
 | `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | merged (PR #113) |
 | `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | merged (PR #112) |
 | `igi/brave-tesla-ojp5os` | session R9b | Rewrite R9 finished: flash fix, trial ends on payment, merge with R10 | merged (PR #111) |
@@ -109,7 +115,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 | `igi/relaxed-albattani-7ktxi5` | session R10 | Rewrite R10: Situs public pages + Analitik counting (parallel with R9, R11) | merged (PR #110) |
 | `igi/affectionate-darwin-pp38xw` | session R11 | Rewrite R11: Pendaftaran public form + Berkas upload service (D-240…D-244), parallel with R9 and R10 | merged (PR #108) |
 | `igi/epic-gates-d42tsx` | session R7 | Rewrite R7: central panel I (Sekolah, provisioning, Domain, Kondisi server, platform settings, landing, Horizon, Sentry) | merged (PR #106) |
-| `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | PR open (#105) |
+| `igi/zen-cerf-ens5hk` | session R8 | Rewrite R8: Pengaturan + presets (settings pages, setup checklist, presets `umum`/`demo`/client) | merged (PR #105) |
 | `igi/magical-mayer-dumeod` | session R5 | Rewrite R5: auth and accounts (Fortify, passkeys, roles, Pengguna, Profil, platform guard, support access); R7 ∥ R8 prompts | merged (PR #104) |
 | `igi/serene-bohr-nj22lt` | session housekeeping-1 | Detailed R2 coordinator prompt, progress tidy-up | merged (PR #98) |
 | `igi/optimistic-darwin-avek2a` | session R6 | Rewrite R6: Referensi (reference DB import, search, local origin schools, pages) | merged (PR #102) |
@@ -124,9 +130,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Owner: merge PR #104 (R5). R1–R4, R6 and S2 are merged.
-3. Owner: merge PR #105 (R8). Then R9 ∥ R10 per `docs/next-session.md` (D-230…D-239). S1 and the first staging
-   deploy whenever the owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
+2. Owner: merge PR #114 (R16; `main` with R14 is already merged into it). R1–R14 and S2 are merged.
+3. Then R15 with the prompt in `docs/next-session.md`. S1 and the first staging deploy whenever the owner can run the
+   server commands; then on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
   actor are done in R5/R6): rename `ContohIntiModule`'s key
@@ -188,6 +194,12 @@ One row per open branch. Do not work on a branch claimed here by another session
   uploads are stored inside the registration transaction, so large images lengthen its locks, and one request carries
   several files (check `post_max_size` and `upload_max_filesize` on the servers); the backup form has no staff-only fields (they are on the detail page); the DataTable kit
   cuts long search placeholders on narrow screens.
+- From R14 (open points, D-256…D-260): attendance and scores are R15 (seat states "present" and "finished" exist and
+  already block a move); the staff guide for Tes is not written yet (R15; the guide engine is there since R16); the
+  `kosong-riwayat-jadwal` picture has a prompt in `ai/prompts` but is not made, the page uses an icon; the mark "taken by
+  automatic scheduling" on the list without a schedule reads all candidates of the year in one query, which grows with
+  the school; a page number past the end of Peserta Tes shows the empty text; `composer test:affected` stops at Composer's
+  300 s limit when everything is affected (set `COMPOSER_PROCESS_TIMEOUT=0`); dark mode was not looked at.
 - From R11 (open points, D-240…D-244; class quotas and the plan limit decided by D-255):
   `BLIND_INDEX_KEY` must be set on every server before the first applicant and never changed (`docs/deployment.md`);
   public tenant routes
@@ -201,10 +213,7 @@ One row per open branch. Do not work on a branch claimed here by another session
   `pnpm run test:browser --trace off <file>` (no `--`).
 - From R12 (open points, D-245…D-249; read_only keeps `cek-status*` corrections and uploads open, D-255):
   `SitePages::localizedPaths` calls `route($name, [])` and fails for public routes with parameters (the card check page
-  sends no SEO block); R13 links `kartu.cetak` and a POST form for `kartu.baru` on the staff registration page, and the
-  check page's staff link appears once `pendaftar.show` exists (`PeriksaController::STAFF_PAGE`); an applicant upload
-  does not recompute the registration's document status (Berkas, R13) and promoting a file does not clear the reviewer
-  note; `UploadService` accepts only document types shown in the form (`in_form`); the corrections PUT validates the
+  sends no SEO block); promoting a file does not clear the reviewer note; `UploadService` accepts only document types shown in the form (`in_form`); the corrections PUT validates the
   whole form; no `status_checked` audit event; `central_audit_logs` CHECK has no card events (cards are tenant only);
   the settings page lives in the Kartu module, so `status_page.*` cannot be changed while `kartu` is off.
 - From R10 (open points, D-235…D-239): the icon chunk is about 260 KB (212 icons, `scripts/icons.mjs`); hydrating
@@ -245,11 +254,14 @@ One row per open branch. Do not work on a branch claimed here by another session
 - 2026-12-24 · session R16 · `igi/sleepy-euler-z13896` — rewrite stage R16 finished (started 2026-12-19): Situs admin,
   Riwayat, Statistik, visitor page, staff guides, new `site.*` settings on the public pages (D-261…D-265; waves b1–b3,
   c1); PR #114; next: R15.
+- 2026-12-24 · session R14 · `igi/inspiring-lamport-rfkfjj` — rewrite stage R14 finished (started 2026-12-19): Tes
+  module with rooms, calendar, sessions, generator, automatic scheduling, settings, Peserta Tes, one applicant's seat,
+  Riwayat Jadwal, the seat on the status page and card, permission test over every Tes route, browser specs on `umum`
+  and `demo` (D-256…D-260); R12/R13 leftovers (card buttons, document status); PR #115; next: R16, then R15.
 - 2026-12-19 · session R13 · `igi/friendly-brahmagupta-6b535o` — rewrite stage R13: Data Pendaftar list, export,
   dashboard summary, registration detail with changes by reason, backup form, Periksa Berkas with receipts, browser
-  specs on `umum` and `demo` (D-250…D-254; waves 0, a1–a3, b1–b2); PR #113 (merged `main` after #112); interview round 7 recorded as
-  D-255 and built (workers q, b); next: R14 ∥ R16.
-
+  specs on `umum` and `demo` (D-250…D-254; waves 0, a1–a3, b1–b2); PR #113 (merged `main` after #112); interview
+  round 7 recorded as D-255 and built (workers q, b); next: R14 ∥ R16.
 - 2026-12-19 · session R12 · `igi/kind-franklin-jpplut` — rewrite stage R12: Cek Status sign-in and private link,
   applicant session, status page with uploads and corrections, Kartu module (card PDF on every engine, QR check page,
   staff print), settings, leak and isolation tests, Playwright specs (D-245…D-249; waves a1–a3, b1); PR #112; next:
@@ -279,8 +291,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   engine, Domain page with Cloudflare behind an interface and status checks, Kondisi server, Horizon, Sentry with
   scrubbing and `POST /errors`, platform settings page, portal front page (three languages) and Platform Admin home,
   browser test that provisions a school (D-219…D-223; waves 1–2); PR #106; next: R8 finish, then R9 ∥ R10.
-- 2026-12-18 · session R5 · `igi/magical-mayer-dumeod` — rewrite stage R5: Fortify sign-in (email or username),
-  two-step with recovery codes, forced password change, passkeys, `web`/`platform` guards per host, D-130 roles per
-  school, Pengguna, Profil and Platform Admin pages, support access with signed hand-over, settings wiring of R3's
-  stubs and PDF engines, `X-Request-Id`, Playwright browser tests (D-206…D-210; waves 1–3); R7 ∥ R8 prompts;
-  PR #104; next: R7 ∥ R8.

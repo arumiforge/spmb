@@ -402,5 +402,43 @@ final class RouteCoverage
         'PUT admin/pengunjung/pengaturan' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
         // R16 b2 end
         // end R16
+        // R14 a2 (Pengaturan Tes)
+        'GET pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',
+        'PUT pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',
+        // R14 a2 end
+        // R14 a3 (Ruang Tes, Kalender Tes, Sesi Tes)
+        'GET admin/tes/ruang' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/ruang' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/ruang/{testRoom}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/ruang/{testRoom}/status' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/ruang/{testRoom}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'GET admin/tes/kalender' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/kalender/libur' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/kalender/libur/{testHoliday}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'GET admin/tes/sesi' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'POST admin/tes/sesi' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/sesi/{testSession}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'PUT admin/tes/sesi/{testSession}/status' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        'DELETE admin/tes/sesi/{testSession}' => 'tests/Isolation/TesJadwalIsolationTest.php',
+        // R14 a3 end
+        // R14 a4 (bulk session generator and automatic scheduling)
+        'GET admin/tes/sesi/buat-banyak' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/sesi/buat-banyak/pratinjau' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/sesi/buat-banyak' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'GET admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        'POST admin/tes/penjadwalan' => 'tests/Isolation/TesPenjadwalanIsolationTest.php',
+        // end R14 a4
+        // R14 b1 (Peserta Tes)
+        'GET admin/tes/peserta' => 'tests/Isolation/TesPesertaIsolationTest.php',
+        // R14 b1 end
+        // R14 b2 (log of test schedule changes)
+        'GET admin/tes/riwayat-jadwal' => 'tests/Isolation/TesRiwayatIsolationTest.php',
+        // R14 b2 end
+        // R14 b3 (one applicant's test seat)
+        'GET admin/pendaftar/{registration}/tes' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/beri' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/pindah' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        'POST admin/pendaftar/{registration}/tes/keluarkan' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
+        // R14 b3 end
     ];
 }

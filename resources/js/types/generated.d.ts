@@ -467,6 +467,12 @@ declare namespace App {
                 export type Breakdown = 'gelombang' | 'kelas' | 'status' | 'sekolah-asal' | 'wilayah';
             }
         }
+        namespace Tes {
+            namespace Enums {
+                export type AssignmentStatus = 'pending' | 'present' | 'absent' | 'rescheduled' | 'finished';
+                export type ScheduleChangeKind = 'allocated' | 'assigned' | 'moved' | 'removed';
+            }
+        }
     }
 }
 declare namespace Illuminate {

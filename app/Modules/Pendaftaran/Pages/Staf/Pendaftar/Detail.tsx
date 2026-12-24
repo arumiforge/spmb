@@ -1,7 +1,7 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import { StatusBadge } from '@/components/spmb';
+import { ConfirmDialog, StatusBadge } from '@/components/spmb';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -55,12 +55,25 @@ function urlWithTab(url: string, tab: Tab): string {
 /**
  * Staff view of one registration (D-251): a summary, then "Data" (read-only, labelled by the form), "Berkas" and
  * "Riwayat". Staff who may edit change the data, the class or the wave, cancel, restore or delete, always with a
- * reason that goes into the history. Income and the other interview data never reach this page (D-126).
+ * reason that goes into the history. "Jadwal tes" opens the test module's page of the applicant's seat when the
+ * server sends that link; the card can be printed, or replaced by a new one after a question. Income and the other
+ * interview data never reach this page (D-126).
  */
 export default function Detail() {
     const props = usePage<SharedProps & DetailProps>().props;
-    const { registration, sections, form, values, placement, history, duplicates, abilities, actions, documents } =
-        props;
+    const {
+        registration,
+        sections,
+        form,
+        values,
+        placement,
+        history,
+        duplicates,
+        abilities,
+        actions,
+        links,
+        documents,
+    } = props;
     const t = useT();
     const page = usePage();
     const [editing, setEditing] = useState(false);
@@ -86,7 +99,8 @@ export default function Detail() {
                 </p>
             ) : null}
 
-            {(abilities.edit || abilities.delete) && !editing ? (
+            {(abilities.edit || abilities.delete || links.testSchedule || links.cardPrint || links.cardRenew) &&
+            !editing ? (
                 <div className="flex flex-wrap gap-2" data-testid="detail-actions">
                     {editable && form && values ? (
                         <Button
@@ -112,6 +126,24 @@ export default function Detail() {
                             }
                         />
                     ) : null}
+                    {links.testSchedule ? (
+                        <Button variant="outline" asChild>
+                            <Link href={links.testSchedule} data-testid="detail-test-schedule">
+                                <Icon name="calendar-03" aria-hidden="true" />
+                                {t('PendaftaranStafDetail.ui.actions.testSchedule')}
+                            </Link>
+                        </Button>
+                    ) : null}
+                    {links.cardPrint ? (
+                        // A plain link: the answer is a PDF, not a page.
+                        <Button variant="outline" asChild>
+                            <a href={links.cardPrint} data-testid="detail-card-print">
+                                <Icon name="printer" aria-hidden="true" />
+                                {t('PendaftaranStafDetail.ui.actions.cardPrint')}
+                            </a>
+                        </Button>
+                    ) : null}
+                    {links.cardRenew ? <CardRenew name={name} action={links.cardRenew} /> : null}
                     {abilities.edit && !registration.cancelled ? (
                         <ReasonDialog
                             id="cancel"
@@ -196,6 +228,34 @@ export default function Detail() {
                 </TabsContent>
             </Tabs>
         </div>
+    );
+}
+
+/** Makes a new card after a question, because the old one stops working at once. */
+function CardRenew({ name, action }: { name: string; action: string }) {
+    const t = useT();
+
+    return (
+        <ConfirmDialog
+            title={t('PendaftaranStafDetail.ui.cardRenew.title', { name })}
+            description={t('PendaftaranStafDetail.ui.cardRenew.description')}
+            confirmLabel={t('PendaftaranStafDetail.ui.cardRenew.confirm')}
+            onConfirm={() =>
+                new Promise<void>((resolve, reject) => {
+                    router.post(
+                        action,
+                        {},
+                        { preserveScroll: true, onSuccess: () => resolve(), onError: () => reject(new Error()) },
+                    );
+                })
+            }
+            trigger={
+                <Button type="button" variant="outline">
+                    <Icon name="refresh" aria-hidden="true" />
+                    {t('PendaftaranStafDetail.ui.actions.cardRenew')}
+                </Button>
+            }
+        />
     );
 }
 

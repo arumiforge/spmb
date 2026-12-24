@@ -1,11 +1,8 @@
 # Next session
 
-R1–R13 are merged. **R14 and R16 ran as two parallel coordinator sessions** and both are done: R14 on PR #115
-(`igi/inspiring-lamport-rfkfjj`), R16 on PR #114 (`igi/sleepy-euler-z13896`). Whichever merges second first needs
-`main` merged into it, keeping both sides (`bootstrap/providers.php`, `lang/id/App.php`,
-`tests/Isolation/RouteCoverage.php`, `docs/decisions.md`, `docs/progress.md`, this file; then `composer types`).
-Next: **R15**, prompt below, once both are merged into `main`. S1 (server pre-flight) and the first staging deploy
-(`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+R1–R14 are merged; **R16 is done on PR #114** (`igi/sleepy-euler-z13896`, `main` with R14 already merged in) and waits
+for the owner's merge. Next: **R15**, prompt below, once #114 is merged. S1 (server pre-flight) and the first staging
+deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
 D-266 is taken (daily security check); the next free number is D-267, reserved for R15 up to D-271.
 
 ```text
@@ -13,7 +10,7 @@ Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You a
 Stage: rewrite R15 — Tes II and Nilai: attendance and scores (docs/rewrite-plan.md §13 row R15; D-059…D-064, D-121,
 D-123, D-151, D-155, D-256…D-260; R14 and R16 results below; the attendance part of `tes.e2e` and all of `nilai.e2e`
 on the `react` branch).
-Base: origin/main (with PR #114 and PR #115 merged; if one is still open, stop and ask the owner). Own branch; push
+Base: origin/main (with PR #114 merged; if it is still open, stop and ask the owner). Own branch; push
 after the first commit, open the PR into main right away (ready for review), update it after each wave, never merge it.
 You own D-267…D-271, tenant migrations 2027_01_15_HHMMSS (each sub-agent its own hour), app/Modules/Tes (attendance and
 scores), its routes, permissions, lang/<locale>/{Tes,Nilai}*.php, tests and tests/Browser/specs/{tes,nilai}*.spec.ts.
@@ -34,7 +31,7 @@ Rules: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of a
 (`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200).
 ```
 
-Results of the finished stages (APIs later stages use; the R14 block is on PR #115):
+Results of the finished stages (APIs later stages use):
 
 **R16 result (PR #114, `igi/sleepy-euler-z13896`, D-261…D-265)** — for R15 onwards:
 - Staff routes: `situs-admin.*` (`/admin/situs/…`, `situs.kelola`; lists in `Staff/Routes/daftar.php`, texts and footer
@@ -53,6 +50,24 @@ Results of the finished stages (APIs later stages use; the R14 block is on PR #1
   `resources/js/lib/menu-icons.ts`.
 - No tenant migrations. Open points: see "From R16" in `docs/progress.md`.
 
+**R14 result (PR #115, `igi/inspiring-lamport-rfkfjj`, D-256…D-260)** — for R15 onwards:
+- Module `tes` (optional). Permissions `tes.atur` (Admin Sekolah, Super Admin) and `tes.kehadiran` (also Panitia and
+  Petugas Tes). Tenant tables `test_rooms`, `test_holidays`, `test_sessions`, `test_assignments`,
+  `test_schedule_changes` (append-only; data dictionary).
+- Staff routes, `tes.atur`: `tes.ruang`, `tes.kalender`, `tes.sesi`, `tes.sesi.buat-banyak`, `tes.penjadwalan`,
+  `pengaturan.tes`; `tes.kehadiran`: `tes.peserta` (`?jadwal=belum`, filters, phone cards; R15 adds attendance here),
+  `tes.jadwal-pendaftar` (`/admin/pendaftar/{id}/tes`, `.beri`, `.pindah`, `.keluarkan`), `tes.riwayat-jadwal`.
+- Seams: `Seats\SeatService` is the only place that changes a seat (`place`, `move`, `remove`; locks the session row,
+  writes the log and the audit event); `Seats\StaffSeatChanges` holds the staff rules; `FreeSeatOnCancel` frees a seat
+  when a registration is cancelled or deleted, except when it is marked present or finished;
+  `ScheduleChangeRow::of($change)` is the reusable row of the schedule log. Job `AllocateTestSeats` (unique per
+  school, one attempt).
+- The applicant side reads the seat through `Pendaftaran\Applicant\Contracts\StatusSchedule` (D-259). Settings
+  `tes.eligible_statuses`, `tes.require_complete_documents`, `tes.schedule_visible`, `tes.instructions`.
+- `tests/Feature/Tes/RoutePermissionTest.php` checks every Tes route from the router: list a new `tes.kehadiran` route
+  in `ATTEND_ROUTES`. Browser spec `tests/Browser/specs/tes.spec.ts` (`umum` and `demo`).
+- Open: Tes staff guide (R16's guide engine is there now), see progress.
+
 **R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-255)** — for R14 onwards:
 - Staff routes (admin prefix, `auth`): `pendaftar` (Data Pendaftar, filters incl. `berkas=pending`, phone cards, quiet
   duplicate flag), `pendaftar.ekspor` (OpenSpout xlsx/csv, never D-126 fields; audit `exported`), `pendaftar.tambah`
@@ -70,8 +85,8 @@ Results of the finished stages (APIs later stages use; the R14 block is on PR #1
   `document_status`), `RegistrationDocumentsData::for()`, `AuditEvent::Exported`. History areas: `status`, `class`,
   `wave`, `deleted`, `data_*`, `berkas`, `document_status` (data dictionary). Settings `staff.list_page_size`,
   `staff.receipt_note`. Browser fixture `petugas-registration`.
-- Follow-ups now that R12 is merged (R14 or R16 may take them, small separate commits): link `kartu.cetak` and `kartu.baru` (POST form) from the staff detail page; call
-  `DocumentProgressCalculator::refresh()` after an applicant upload on the status page.
+- Done in R14: the detail page links `kartu.cetak` and posts `kartu.baru`; an applicant's upload calls
+  `DocumentProgressCalculator::refresh()`.
 - Round 7 (D-255): staff moves and restores into a full wave or class pass with a warning; class quota
   (`class_types.quota`); the plan limit leaves cancelled registrations out; staff see NIK/NISN/KK in full; the backup
   form has an optional upload step (`pendaftar.verifikasi` + Berkas module) stored in the registration's transaction.
@@ -97,8 +112,7 @@ Results of the finished stages (APIs later stages use; the R14 block is on PR #1
 - Audit: `card_issued`, `card_revoked`, `card_printed` (tenant CHECK only); corrections write `updated` with guest actor
   and a `correction` history row. Settings `card.note`, `status_page.corrections_enabled`, `status_page.uploads_enabled`
   added to the catalogue.
-- Not done here (see progress open points): corrections and uploads in read_only, document status
-  recompute after an applicant upload (Berkas), `SitePages::localizedPaths` with route parameters.
+- Not done here (see progress open points): corrections and uploads in read_only, `SitePages::localizedPaths` with route parameters.
 
 
 **R9 result (PR #111, `igi/brave-tesla-ojp5os`, replaces #109; D-230…D-234)** — for R10 onwards:

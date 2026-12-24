@@ -291,6 +291,21 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   policy, risks and the stage table (R1…R24, S1…S6).
 - `stack.env`: the one versions file (PHP, Node, PostgreSQL, Valkey, FrankenPHP, Gotenberg) for Dockerfiles, CI and
   the cloud setup.
+- Rewrite stage R14 (Tes I: scheduling, D-256…D-260), the optional module `tes`: test rooms with a capacity
+  (`/admin/tes/ruang`), a month calendar with test holidays (`/admin/tes/kalender`) and test sessions
+  (`/admin/tes/sesi`), which refuse holidays and overlaps in the same room.
+- "Buat Banyak Sesi" makes sessions for a range of dates, times and rooms after a preview; holidays and clashes are
+  skipped with the reason.
+- Automatic scheduling (`/admin/tes/penjadwalan`) shows the plan per wave first, then places applicants by wave and
+  registration time in a queued job; it never goes past a session's seats and is safe to run again.
+- Peserta Tes (`/admin/tes/peserta`): participants per session and applicants still without a schedule, with filters,
+  search and phone cards.
+- The test seat page of one applicant (`/admin/pendaftar/{id}/tes`) gives, moves or removes a seat with a reason;
+  Riwayat Jadwal (`/admin/tes/riwayat-jadwal`) lists every change with who, when and why.
+- Pengaturan Tes (`/pengaturan/tes`): who is scheduled, complete documents, whether applicants see their schedule and
+  the instructions for them in three languages.
+- Applicants see their test schedule on the status page and on the registration card (D-259).
+- The registration detail page links the card PDF ("Cetak kartu") and has a button for a new card.
 
 ### Changed
 - Staff moving or restoring a registration into a full wave now get a warning instead of a refusal (D-255).
@@ -321,6 +336,8 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- The document status of a registration is worked out again right after the family uploads a file, on the status page
+  or with the form; before, it changed only when staff touched a document.
 - Security updates: `league/commonmark` 2.11.2, `openspout/openspout` 5.16.2 (from 4.33) and
   `spomky-labs/pki-framework` 1.6.5 close the advisories that made the `audit` check fail. The Data Pendaftar export
   keeps its format.
