@@ -8,6 +8,7 @@ use App\Modules\Pengaturan\Forms\StandardFlow;
 use App\Modules\Pengaturan\Models\ClassStatement;
 use App\Modules\Pengaturan\Models\ClassType;
 use App\Modules\Pengaturan\Models\DocumentType;
+use App\Modules\Situs\Support\Chrome\SettingReader;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Content of the public page "Persyaratan" (D-235): open classes with their statements, the statements for every
  * class, the documents to prepare and the stages of the registration flow. Three queries plus the flow.
+ * `intro` is the school's own introduction (`site.requirements.intro`, D-264); null shows the standard text.
  */
 #[TypeScript]
 final class PersyaratanData extends Data
@@ -26,6 +28,7 @@ final class PersyaratanData extends Data
      * @param  list<string>  $steps  enabled flow stages, in order
      */
     public function __construct(
+        public ?string $intro,
         public array $classes,
         public array $statements,
         public array $documents,
@@ -68,6 +71,7 @@ final class PersyaratanData extends Data
         }
 
         return new self(
+            intro: resolve(SettingReader::class)->translated('site.requirements.intro') ?: null,
             classes: array_values($classes->map(
                 static fn (ClassType $class): PersyaratanClassData => PersyaratanClassData::fromModel($class, $byClass[$class->id] ?? []),
             )->all()),

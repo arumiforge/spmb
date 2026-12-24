@@ -46,6 +46,7 @@ const texts = {
 };
 
 const full: Data = {
+    intro: null,
     classes: [
         { code: 1, name: 'Reguler', description: 'Kelas umum', statements: [] },
         { code: 2, name: 'Tahfidz', description: null, statements: [{ text: 'Siap menghafal', required: false }] },
@@ -80,7 +81,7 @@ const full: Data = {
     steps: ['registration', 'documents', 'announcement'],
 };
 
-const empty: Data = { classes: [], statements: [], documents: [], steps: ['registration', 'announcement'] };
+const empty: Data = { intro: null, classes: [], statements: [], documents: [], steps: ['registration', 'announcement'] };
 
 function show(
     persyaratan: Data,
@@ -110,6 +111,12 @@ describe('Situs/Persyaratan', () => {
             configurable: true,
             value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
         });
+    });
+
+    it('shows the introduction of the school instead of the standard text', async () => {
+        await show({ ...full, intro: 'Siapkan berkas asli.' });
+
+        expect(screen.getByTestId('page-intro')).toHaveTextContent('Siapkan berkas asli.');
     });
 
     it('lists classes, documents by kind, statements and numbered steps', async () => {

@@ -12,6 +12,7 @@ import Jadwal from './Jadwal';
 function show(props: Partial<JadwalProps> = {}, locale: SharedProps['locale'] = 'id', t: SharedProps['t'] = {}) {
     const page: JadwalProps = {
         academicYear: '2027/2028',
+        intro: null,
         waves: [wave()],
         zone: 'WIB',
         links: { register: null, requirements: '/persyaratan', schedule: '/jadwal' },
@@ -52,6 +53,12 @@ describe('Situs/Jadwal', () => {
         ]);
         expect(stages[0]).toHaveAttribute('data-state', 'current');
         expect(within(stages[1]!).getByText(situsTranslations.SitusJadwal.testPending)).toBeInTheDocument();
+    });
+
+    it('shows the introduction of the school instead of the standard text', async () => {
+        await show({ intro: 'Jadwal dapat berubah.' });
+
+        expect(screen.getByTestId('page-intro')).toHaveTextContent('Jadwal dapat berubah.');
     });
 
     it('shows an empty state when nothing is planned', async () => {

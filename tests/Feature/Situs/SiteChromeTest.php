@@ -10,6 +10,7 @@ use App\Modules\Situs\Support\Chrome\Popup;
 use App\Platform\Modules\ModuleManager;
 use Illuminate\Support\Facades\Date;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffAccounts;
 
 /**
  * The `site` page prop (D-235): menu, register button, identity, footer links, ticker, popup and visitor counter,
@@ -227,4 +228,80 @@ it('shows the visitor counter only when the counts exist', function (): void {
         'total' => '1.234.567',
         'labels' => ['today' => 'Hari ini', 'month' => 'Bulan ini', 'total' => 'Total'],
     ]);
+});
+
+it('leaves pages out of the menu without closing them', function (): void {
+    schoolSetting('a', 'site.menu', ['jadwal']);
+
+    $site = siteProp('http://a.test/persyaratan');
+
+    expect(array_column($site['nav'], 'url'))->toBe(['/', '/jadwal'])
+        ->and(array_column($site['footerLinks'], 'href'))->toBe(['/panduan-pendaftaran'])
+        ->and(array_column(siteProp('http://b.test/')['nav'], 'url'))->toContain('/persyaratan');
+
+    schoolSetting('a', 'site.menu', []);
+    expect(array_column(siteProp('http://a.test/')['nav'], 'url'))->toBe(['/']);
+});
+
+it('shows the footer text of the school in the page language', function (): void {
+    schoolSetting('a', 'site.footer_text', ['id' => 'Hubungi kami setiap hari kerja', 'en' => 'Reach us on working days']);
+    schoolSetting('a', 'school.languages', ['id', 'en', 'ar']);
+
+    expect(siteProp('http://a.test/')['footerText'])->toBe('Hubungi kami setiap hari kerja')
+        ->and(siteProp('http://a.test/en')['footerText'])->toBe('Reach us on working days')
+        ->and(siteProp('http://a.test/ar')['footerText'])->toBe('Hubungi kami setiap hari kerja')
+        ->and(siteProp('http://b.test/')['footerText'])->toBe('');
+});
+
+it('uses the ticker speed of the school', function (): void {
+    schoolSetting('a', 'site.ticker.enabled', true);
+    schoolSetting('a', 'site.ticker.interval_seconds', 12);
+    school('a');
+    SiteNewsItem::factory()->create();
+    School::forgetCurrent();
+
+    expect(siteProp('http://a.test/')['ticker']['interval'])->toBe(12000);
+});
+
+it('shows the popup only inside its window, with the chosen frequency and button text', function (): void {
+    schoolSetting('a', 'site.popup.enabled', true);
+    schoolSetting('a', 'site.popup.title', ['id' => 'Pendaftaran dibuka']);
+    schoolSetting('a', 'site.popup.link_url', '/daftar');
+    schoolSetting('a', 'site.popup.frequency', 'daily');
+    schoolSetting('a', 'site.popup.button_label', ['id' => 'Daftar sekarang']);
+    schoolSetting('a', 'site.popup.starts_at', '2027-03-10T01:00:00Z');
+    schoolSetting('a', 'site.popup.ends_at', '2027-03-12T01:00:00Z');
+
+    Date::setTestNow('2027-03-10 00:59:59');
+    expect(siteProp('http://a.test/')['popup'])->toBeNull();
+
+    Date::setTestNow('2027-03-11 00:00:00');
+    $popup = siteProp('http://a.test/')['popup'];
+    expect($popup['frequency'])->toBe('daily')
+        ->and($popup['preview'])->toBeFalse()
+        ->and($popup['button'])->toBe(['label' => 'Daftar sekarang', 'url' => '/daftar', 'external' => false]);
+
+    Date::setTestNow('2027-03-12 01:00:01');
+    expect(siteProp('http://a.test/')['popup'])->toBeNull();
+});
+
+it('previews a switched-off popup only for staff who manage the website', function (): void {
+    schoolSetting('a', 'site.popup.title', ['id' => 'Masih rancangan']);
+    $url = 'http://a.test/?popup=pratinjau';
+
+    expect(siteProp($url)['popup'])->toBeNull();
+
+    school('a');
+    $viewer = StaffAccounts::make([], ['laporan.view']);
+    $editor = StaffAccounts::make([], ['situs.kelola']);
+    School::forgetCurrent();
+
+    $this->actingAs($viewer, 'web');
+    expect(siteProp($url)['popup'])->toBeNull();
+
+    $this->actingAs($editor, 'web');
+    expect(siteProp($url)['popup'])->toMatchArray(['title' => 'Masih rancangan', 'preview' => true]);
+
+    $this->actingAs($editor, 'web');
+    expect(siteProp('http://a.test/')['popup'])->toBeNull();
 });
