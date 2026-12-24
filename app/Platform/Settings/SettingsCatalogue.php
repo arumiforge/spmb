@@ -73,13 +73,13 @@ final readonly class SettingsCatalogue
     /** Engines that render on the server, in the default fallback order (`pdf.fallback`, D-194). */
     public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
 
-    /** Documents with their own engine setting (`pdf.engine.<document>`). */
     /** How often the website popup shows to one visitor (`site.popup.frequency`, D-264): once per version, once a day, every visit. */
     public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
 
     /** Pages the website menu can show (`site.menu`, D-264); the home page is always there. Keys of Situs' Navigation. */
     public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'];
 
+    /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
 
     /** Neutral brand colour of the "Umum" preset. */
