@@ -213,6 +213,8 @@ One row per open branch. Do not work on a branch claimed here by another session
   05:37 WIB tells the owner what is new and which PRs are ready; adjustments go to a normal session.
 - Watch (D-201): when PHP 8.6.2 (with a FrankenPHP `php8.6` image) or PostgreSQL 19.2 is out, remove its hold rule
   in `renovate.json` and take the update.
+- Watch (D-164): when typescript-eslint supports TypeScript 7, remove the `typescript` hold rule in `renovate.json`
+  and take the update.
 
 ## Blockers / waiting on
 
