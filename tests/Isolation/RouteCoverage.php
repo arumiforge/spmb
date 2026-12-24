@@ -376,6 +376,8 @@ final class RouteCoverage
         // R16 b1 (Riwayat)
         // R16 b1 end
         // R16 b2 (Analitik admin)
+        'GET admin/pengunjung' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
+        'PUT admin/pengunjung/pengaturan' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
         // R16 b2 end
         // end R16
     ];
