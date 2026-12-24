@@ -29,7 +29,7 @@ function pengunjungDays(array $days): void
 
 function pengunjungGroup(string $date, string $dimension, string $value, int $views): void
 {
-    AnalyticsBreakdown::query()->toBase()->insert(compact('date', 'dimension', 'value', 'views'));
+    AnalyticsBreakdown::query()->toBase()->insert(['date' => $date, 'dimension' => $dimension, 'value' => $value, 'views' => $views]);
 }
 
 function pengunjungStaff(SchoolRole $role = SchoolRole::AdminSekolah): User
