@@ -195,7 +195,7 @@ export default function TanyaJawab() {
                                             saveOrder(reorderTopic(topics, topic.name, ids.map(Number)))
                                         }
                                         className="divide-y rounded-lg border"
-                                        itemClassName="bg-card"
+                                        itemClassName="bg-card first:rounded-t-lg last:rounded-b-lg"
                                     >
                                         {(row, { handle, moveButtons }) => (
                                             <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3">
