@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Tes\Providers;
 
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusSchedule;
 use App\Modules\Pendaftaran\Models\Registration;
+use App\Modules\Tes\Applicant\ApplicantSchedule;
 use App\Modules\Tes\Observers\FreeSeatOnCancel;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
@@ -13,9 +15,9 @@ use Override;
 
 /**
  * Optional module Tes (rewrite plan §13 R14/R15; D-059…D-064, D-151, D-256): rooms, the test calendar with holidays,
- * sessions and the session generator, automatic scheduling, one applicant's seat, the participant list and the
- * scheduling history. Attendance and scores follow in R15. Every file in Routes/ is loaded inside the module group
- * (`web`, `school`, `module:tes`), so each page group keeps its own route file.
+ * sessions and the session generator, automatic scheduling, one applicant's seat (also on the status page and the
+ * card), the participant list and the scheduling history. Attendance and scores follow in R15. Every file in Routes/
+ * is loaded inside the module group (`web`, `school`, `module:tes`), so each page group keeps its own route file.
  */
 final class TesServiceProvider extends ModuleServiceProvider
 {
@@ -26,6 +28,15 @@ final class TesServiceProvider extends ModuleServiceProvider
 
     /** Participant list, scheduling history and one applicant's seat (also Panitia and Petugas Tes). */
     public const string ATTEND = 'tes.kehadiran';
+
+    /** The status page and the registration card read the applicant's seat through this contract (D-062, D-259). */
+    #[Override]
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(StatusSchedule::class, ApplicantSchedule::class);
+    }
 
     /**
      * A cancelled or deleted registration frees its test seat (FreeSeatOnCancel; it checks the module per school).
