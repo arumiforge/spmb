@@ -81,10 +81,17 @@ return [
             'edit' => 'Ubah data',
             'placement' => 'Ganti kelas atau gelombang',
             'testSchedule' => 'Jadwal tes',
+            'cardPrint' => 'Cetak kartu',
+            'cardRenew' => 'Buat kartu baru',
             'cancel' => 'Batalkan pendaftaran',
             'restore' => 'Pulihkan pendaftaran',
             'delete' => 'Hapus pendaftaran',
             'more' => 'Tindakan lain',
+        ],
+        'cardRenew' => [
+            'title' => 'Buat kartu baru untuk {name}?',
+            'description' => 'Kartu lama tidak berlaku lagi, termasuk yang sudah dicetak. Pakai ini jika kartu hilang atau dipakai orang lain, lalu cetak kartu yang baru.',
+            'confirm' => 'Ya, buat kartu baru',
         ],
         'data' => [
             'empty' => 'Belum diisi',

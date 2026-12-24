@@ -84,8 +84,13 @@ export interface DetailProps {
     duplicates: Duplicates;
     abilities: { edit: boolean; delete: boolean };
     actions: DetailUrls;
-    /** The test module's page of the applicant's test seat, or null (page not there, module off, or not allowed). */
-    links: { testSchedule: string | null };
+    links: {
+        /** The test module's page of the applicant's seat, or null (page not there, module off, or not allowed). */
+        testSchedule: string | null;
+        /** Prints the test card (a PDF) and replaces it by a new one; null when the staff member may not. */
+        cardPrint: string | null;
+        cardRenew: string | null;
+    };
     /** The Berkas tab: the Berkas module's documents panel, or null while that module is off (empty state). */
     documents: DocumentsPanelData | null;
 }

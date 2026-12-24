@@ -391,5 +391,8 @@ final class RouteCoverage
         // R14 b1 (Peserta Tes)
         'GET admin/tes/peserta' => 'tests/Isolation/TesPesertaIsolationTest.php',
         // R14 b1 end
+        // R14 b2 (log of test schedule changes)
+        'GET admin/tes/riwayat-jadwal' => 'tests/Isolation/TesRiwayatIsolationTest.php',
+        // R14 b2 end
     ];
 }
