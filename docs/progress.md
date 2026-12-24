@@ -46,8 +46,8 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
 
 - **Stage R14 (Tes I: scheduling) done** on PR #115 (D-256…D-260), run in parallel with R16: rooms, calendar with
   holidays, sessions and "Buat Banyak Sesi", automatic scheduling as a queued job per school, Peserta Tes, one
-  applicant's seat with reasons, Riwayat Jadwal, Pengaturan Tes, the seat on the status page and the card. Next: R16
-  finishes, then R15 (attendance and scores).
+  applicant's seat with reasons, Riwayat Jadwal, Pengaturan Tes, the seat on the status page and the card. Next: R15
+  (attendance and scores).
 - **Stage R10 (public website + visit counting) done** on PR #110 (D-235…D-239), run in parallel with R9 and R11:
   site chrome, home, requirements, schedule, Q&A and guide pages in three languages, full SEO with sitemap, robots
   and a generated share image, visit counting without personal data (Valkey buffer, five-minute flush), Lighthouse

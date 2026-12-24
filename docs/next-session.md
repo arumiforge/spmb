@@ -20,8 +20,9 @@ components per academic year (`scores.components`), entry per applicant and per 
 summaries, and the score formula as a strategy class (`scores.formula.strategy`). Seat states change only through
 `Seats\SeatService`. Settings first (catalogue + §5). Scores never appear on public pages in this stage; income and
 other D-126 data never appear.
-Also: staff guide texts for the Tes and Nilai pages (R14 left this open; engine: R16 result), a readable name for the
-Tes models in Riwayat (`RecordKind`), and the small open points of R14 and R16 in docs/progress.md if they fit.
+Also: staff guide texts for the Tes and Nilai pages (R14 left this open; engine: R16 result), readable
+names in Riwayat for any newly audited model or event (`RecordKind`, `lang/*/Riwayat.php`; R14's are done), and the
+small open points of R14 and R16 in docs/progress.md if they fit.
 Done when: ported `tes.e2e` (attendance) and `nilai.e2e` scenarios green on `umum` and `demo`; permission tests for each
 screen; isolation cases for every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
 Then: progress, CHANGELOG, decisions, data dictionary, the R15 result block and the next prompt (R17, may run parallel
