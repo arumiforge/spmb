@@ -14,8 +14,8 @@
         "dev": "vite",
         "ssr": "node bootstrap/ssr/ssr.js",
         "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/Browser/tsconfig.json",
-        "lint:js": "eslint . && prettier --check .",
-        "format": "prettier --write . && eslint --fix .",
+        "lint:js": "oxlint && prettier --check .",
+        "format": "prettier --write . && oxlint --fix",
         "test:js": "vitest run",
         "test:browser": "playwright test -c tests/Browser/playwright.config.ts",
         "icons": "node scripts/icons.mjs"
@@ -24,10 +24,10 @@
         "@dnd-kit/core": "^6.3.1",
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
-        "@hookform/resolvers": "^7.0.24",
+        "@hookform/resolvers": "^7.0.26",
         "@inertiajs/core": "~3.12.0",
         "@inertiajs/react": "~3.12.0",
-        "@tanstack/react-table": "^9.3.3",
+        "@tanstack/react-table": "^9.3.7",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "html-to-pdfmake": "^3.0.0",
@@ -44,9 +44,8 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@eslint/js": "^10.0.1",
         "@fontsource/noto-sans-arabic": "^5.3.1",
-        "@laravel/vite-plugin-wayfinder": "^0.1.11",
+        "@laravel/vite-plugin-wayfinder": "^0.1.15",
         "@playwright/test": "1.66.1",
         "@tailwindcss/vite": "^4.3.5",
         "@testing-library/jest-dom": "^8.0.0",
@@ -55,24 +54,20 @@
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
-        "@vitejs/plugin-react": "^6.3.1",
+        "@vitejs/plugin-react": "^6.4.0",
         "concurrently": "^10.1.0",
-        "eslint": "^10.17.0",
-        "eslint-plugin-react-hooks": "^7.1.1",
-        "eslint-plugin-react-refresh": "^0.5.8",
-        "globals": "^17.15.0",
         "jsdom": "^31.3.0",
-        "laravel-vite-plugin": "^3.2.1",
+        "laravel-vite-plugin": "^3.2.2",
+        "oxlint": "^1.99.0",
         "prettier": "^3.10.3",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.5",
-        "tw-animate-css": "^1.4.0",
-        "typescript": "~6.0.3",
-        "typescript-eslint": "^8.76.0",
-        "vite": "^8.4.4",
+        "tw-animate-css": "^1.5.0",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.5",
         "vitest": "^5.1.2"
     },
     "optionalDependencies": {
-        "@laravel/multiplex": "^0.4.5"
+        "@laravel/multiplex": "^0.4.6"
     }
 }

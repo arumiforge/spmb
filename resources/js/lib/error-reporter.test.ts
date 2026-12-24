@@ -91,6 +91,6 @@ describe('error reporter', () => {
         const [url, init] = fetchMock.mock.calls[0] ?? [];
         expect(url).toBe('/errors');
         expect(init?.method).toBe('POST');
-        expect((init?.headers as Record<string, string>)['X-XSRF-TOKEN']).toBe('abc=');
+        expect((init?.headers as Record<string, string> | undefined)?.['X-XSRF-TOKEN']).toBe('abc=');
     });
 });

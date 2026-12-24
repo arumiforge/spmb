@@ -254,7 +254,7 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
-      - name: ESLint and Prettier
+      - name: Oxlint and Prettier
         run: pnpm run lint:js
 
       - name: Vitest

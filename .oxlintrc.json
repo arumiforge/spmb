@@ -1,0 +1,71 @@
+{
+    // Oxlint for the React + TypeScript sources and the browser tests (D-267). "correctness" covers most of ESLint's
+    // recommended sets and the React Compiler rules; the rules below complete them.
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["eslint", "typescript", "react", "oxc"],
+    "jsPlugins": ["./scripts/lint/spmb.mjs"],
+    "categories": { "correctness": "error" },
+    "env": { "browser": true, "es2024": true },
+    "options": { "reportUnusedDisableDirectives": "error" },
+    "rules": {
+        "no-array-constructor": "error",
+        "no-case-declarations": "error",
+        "no-empty": "error",
+        "no-fallthrough": "error",
+        "no-prototype-builtins": "error",
+        "no-regex-spaces": "error",
+        "no-unexpected-multiline": "error",
+        "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+        "no-useless-assignment": "error",
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+        "preserve-caught-error": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "react/exhaustive-deps": "warn",
+        "react/only-export-components": ["warn", { "allowConstantExport": true }],
+        "react/rules-of-hooks": "error",
+        "react/unsupported-syntax": "warn"
+    },
+    "overrides": [
+        {
+            "files": ["resources/js/**/*.{ts,tsx}", "app/Modules/**/*.{ts,tsx}"],
+            "rules": { "spmb/logical-classes": "error" }
+        },
+        {
+            "files": ["resources/js/components/ui/**/*.tsx"],
+            "rules": { "react/only-export-components": "off" }
+        },
+        {
+            // Playwright fixtures call `use()`, which is not a React hook (D-210).
+            "files": ["tests/Browser/**/*.ts"],
+            "env": { "node": true },
+            "rules": {
+                "react/rules-of-hooks": "off",
+                "react/exhaustive-deps": "off",
+                "react/only-export-components": "off"
+            }
+        }
+    ],
+    // Generated code (Wayfinder, laravel-data types, icons), build output and the Pro kits.
+    "ignorePatterns": [
+        "public",
+        "vendor",
+        "pro",
+        "build",
+        "bootstrap/ssr",
+        "resources/js/routes",
+        "resources/js/actions",
+        "resources/js/wayfinder",
+        "resources/js/types/generated.d.ts",
+        "resources/js/icons/icons.generated.tsx"
+    ]
+}
