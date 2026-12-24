@@ -124,9 +124,10 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Owner: merge PR #104 (R5). R1–R4, R6 and S2 are merged.
-3. Owner: merge PR #105 (R8). Then R9 ∥ R10 per `docs/next-session.md` (D-230…D-239). S1 and the first staging
-   deploy whenever the owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
+2. Owner: merge PR #115 (R14). R1–R13 and S2 are merged. If PR #114 (R16) merges first, the R14 branch needs `main`
+   merged in again before its own merge (and the other way round); both sides stay.
+3. R16 finishes on PR #114 and writes the R15 prompt in `docs/next-session.md`. S1 and the first staging deploy whenever
+   the owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
   actor are done in R5/R6): rename `ContohIntiModule`'s key
