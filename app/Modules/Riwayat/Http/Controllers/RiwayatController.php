@@ -29,7 +29,7 @@ final readonly class RiwayatController
 
         return Inertia::render('Riwayat/Index', [
             'entries' => fn (): array => $this->table->page($list),
-            'options' => fn (): array => $this->table->options(),
+            'options' => $this->table->options(...),
             'opened' => fn (): ?array => $opened === null ? null : $this->table->entry($opened, $seesApplicants),
             'title' => $title,
             'description' => Text::line('changes.description'),

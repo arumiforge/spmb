@@ -37,7 +37,7 @@ it('lists the steps of all registrations in plain words', function (): void {
     riwayatStep($this->siti, 'status', null, 'registered');
     riwayatStep($this->budi, 'class', 'Kelas Pendidikan Umum', 'Kelas Khusus', ['reason' => 'Permintaan orang tua', 'changed_by' => $this->admin->id]);
 
-    $this->actingAs($this->admin, 'web')->get(RIWAYAT_PENDAFTARAN_URL)->assertInertia(fn (AssertableInertia $page) => $page
+    $this->actingAs($this->admin, 'web')->get(RIWAYAT_PENDAFTARAN_URL)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->component('Riwayat/Pendaftaran')
         ->has('entries.data', 2)
         ->where('entries.data.0.name', 'Budi Riwayat')

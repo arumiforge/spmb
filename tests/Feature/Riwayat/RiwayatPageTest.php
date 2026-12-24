@@ -42,7 +42,7 @@ it('lists changes newest first with readable names', function (): void {
     $class = ClassType::factory()->create(['name' => 'Kelas Contoh']);
     $class->update(['name' => 'Kelas Contoh Baru', 'quota' => 40]);
 
-    $this->get(RIWAYAT_URL)->assertInertia(fn (AssertableInertia $page) => $page
+    $this->get(RIWAYAT_URL)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->component('Riwayat/Index')
         ->where('opened', null)
         ->where('entries.data.0.subject', 'Kelas Contoh Baru')

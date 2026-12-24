@@ -108,7 +108,7 @@ final readonly class AuditTable
         return [
             'id' => $row->id,
             'at' => $this->text->moment($row->created_at),
-            'actor' => self::actor($row),
+            'actor' => $this->actor($row),
             'event' => $row->event->value,
             'eventLabel' => self::eventLabel($row->event),
             'kind' => RecordKind::ofType($row->auditable_type)->label(),
@@ -131,7 +131,7 @@ final readonly class AuditTable
         return Text::line('events.'.$event->value);
     }
 
-    private static function actor(AuditLog $row): string
+    private function actor(AuditLog $row): string
     {
         if ($row->support_session_id !== null) {
             return Text::line('actors.support');

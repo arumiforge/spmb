@@ -134,7 +134,7 @@ final readonly class HistoryTable
         $deleted = $row->deleted_at !== null;
         $id = is_numeric($row->registration_id) ? (int) $row->registration_id : 0;
         $changedBy = is_numeric($row->changed_by) ? (int) $row->changed_by : null;
-        $document = $documents[self::documentCode($row)] ?? null;
+        $document = $documents[$this->documentCode($row)] ?? null;
 
         return [
             'id' => is_numeric($row->id) ? (int) $row->id : 0,
@@ -189,7 +189,7 @@ final readonly class HistoryTable
         return $seesApplicants ? $value : ProtectedFields::withoutLongNumbers($value);
     }
 
-    private static function documentCode(stdClass $row): string
+    private function documentCode(stdClass $row): string
     {
         return $row->area === 'berkas' ? explode(':', self::text($row->to_value ?? $row->from_value), 2)[0] : '';
     }
@@ -200,7 +200,7 @@ final readonly class HistoryTable
      */
     private function documentNames(array $rows): array
     {
-        $codes = array_values(array_unique(array_filter(array_map(self::documentCode(...), $rows))));
+        $codes = array_values(array_unique(array_filter(array_map($this->documentCode(...), $rows))));
 
         /** @var array<string, string> $names */
         $names = $codes === [] ? [] : DocumentType::query()->withTrashed()->whereIn('code', $codes)->pluck('name', 'code')->all();

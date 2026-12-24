@@ -27,7 +27,7 @@ final readonly class RegistrationHistoryController
 
         return Inertia::render('Riwayat/Pendaftaran', [
             'entries' => fn (): array => $this->table->page($list, $seesApplicants),
-            'options' => fn (): array => $this->table->options(),
+            'options' => $this->table->options(...),
             'title' => $title,
             'description' => Text::line('history.description'),
             'breadcrumbs' => [['label' => $title]],

@@ -37,7 +37,7 @@ final class ProtectedFields
 
     public static function isSecret(string $field): bool
     {
-        return preg_match(self::SECRET, $field) === 1 && ! in_array($field, ['password_change_required'], true);
+        return preg_match(self::SECRET, $field) === 1 && $field !== 'password_change_required';
     }
 
     public static function isIdentity(string $field): bool

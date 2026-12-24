@@ -170,7 +170,7 @@ final readonly class FieldChanges
      */
     private function lines(string $type, string $field, mixed $value): array
     {
-        if ($value === null || $value === '' || $value === []) {
+        if (in_array($value, [null, '', []], true)) {
             return [];
         }
 

@@ -75,15 +75,15 @@ final readonly class RecordNames
     {
         $keys = array_values(array_filter($keys, static fn (string $key): bool => preg_match('/^\d{1,18}$/', $key) === 1));
         $with = match ($type) {
-            Registration::class, Guardian::class => ['student' => self::withDeleted(...)],
-            StudentDocument::class => ['student' => self::withDeleted(...), 'documentType' => self::withDeleted(...)],
+            Registration::class, Guardian::class => ['student' => $this->withDeleted(...)],
+            StudentDocument::class => ['student' => $this->withDeleted(...), 'documentType' => $this->withDeleted(...)],
             default => [],
         };
 
         return $type::query()->withoutGlobalScope(SoftDeletingScope::class)->with($with)->whereKey($keys)->get();
     }
 
-    private static function withDeleted(mixed $relation): void
+    private function withDeleted(mixed $relation): void
     {
         if (is_object($relation) && method_exists($relation, 'withoutGlobalScope')) {
             $relation->withoutGlobalScope(SoftDeletingScope::class);
