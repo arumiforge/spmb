@@ -18,7 +18,7 @@ ARG PHP_VERSION=8.5
 # renovate: datasource=node-version depName=node versioning=node
 ARG NODE_VERSION=26
 # renovate: datasource=github-releases depName=php/frankenphp extractVersion=^v(?<version>.*)$
-ARG FRANKENPHP_VERSION=1.14.1
+ARG FRANKENPHP_VERSION=1.14.2
 
 # ---------------------------------------------------------------------------------------------------------------
 # base: FrankenPHP with the PHP extensions the app needs (shared by the vendor and the final stage).

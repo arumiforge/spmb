@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "88c35c424d27ce937e2f8bf6932ea9a9",
+    "content-hash": "6f6af750a81b61686a1a519efbd6058a",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -5393,21 +5393,21 @@
         },
         {
             "name": "spatie/laravel-data",
-            "version": "4.23.1",
+            "version": "4.24.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-data.git",
-                "reference": "23d0748b9712767ca4af795fa8a25dbc8c2492e0"
+                "reference": "7ed64823e05ed194149519327ca403e5e3578443"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/23d0748b9712767ca4af795fa8a25dbc8c2492e0",
-                "reference": "23d0748b9712767ca4af795fa8a25dbc8c2492e0",
+                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/7ed64823e05ed194149519327ca403e5e3578443",
+                "reference": "7ed64823e05ed194149519327ca403e5e3578443",
                 "shasum": ""
             },
             "require": {
-                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-                "php": "^8.1",
+                "illuminate/contracts": "^10.48.29|^11.44.1|^12.1.1|^13.0",
+                "php": "^8.2",
                 "phpdocumentor/reflection-common": "^2.2",
                 "phpdocumentor/reflection-docblock": "^5.3 || ^6.0",
                 "phpdocumentor/type-resolver": "^1.7 || ^2.0",
@@ -5421,12 +5421,13 @@
                 "livewire/livewire": "^3.0|^4.0",
                 "mockery/mockery": "^1.6",
                 "nesbot/carbon": "^2.63|^3.0",
-                "orchestra/testbench": "^8.37.0|^9.16|^10.9|^11.0",
-                "pestphp/pest": "^2.36|^3.8|^4.3",
-                "pestphp/pest-plugin-laravel": "^2.4|^3.0|^4.0",
-                "pestphp/pest-plugin-livewire": "^2.1|^3.0|^4.0",
+                "orchestra/testbench": "^8.37.0|^9.16|^10.9|^11.3",
+                "pestphp/pest": "^2.36|^3.8|^4.3|^5.3.5",
+                "pestphp/pest-plugin-laravel": "^2.4|^3.0|^4.0|^5.0.1",
+                "pestphp/pest-plugin-livewire": "^2.1|^3.0|^4.0|^5.0",
                 "phpbench/phpbench": "^1.2",
                 "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "^2.4",
                 "spatie/invade": "^1.0",
                 "spatie/laravel-typescript-transformer": "^2.5",
                 "spatie/pest-plugin-snapshots": "^2.1",
@@ -5465,7 +5466,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-data/issues",
-                "source": "https://github.com/spatie/laravel-data/tree/4.23.1"
+                "source": "https://github.com/spatie/laravel-data/tree/4.24.0"
             },
             "funding": [
                 {
@@ -5473,20 +5474,20 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-26T09:29:36+00:00"
+            "time": "2026-12-18T11:14:26+00:00"
         },
         {
             "name": "spatie/laravel-multitenancy",
-            "version": "4.3.2",
+            "version": "4.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-multitenancy.git",
-                "reference": "4e8c91a0788f5c86145ee36b94b911047de1ce90"
+                "reference": "9180f5021f37d63814186e0972848b4a0edf077a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-multitenancy/zipball/4e8c91a0788f5c86145ee36b94b911047de1ce90",
-                "reference": "4e8c91a0788f5c86145ee36b94b911047de1ce90",
+                "url": "https://api.github.com/repos/spatie/laravel-multitenancy/zipball/9180f5021f37d63814186e0972848b4a0edf077a",
+                "reference": "9180f5021f37d63814186e0972848b4a0edf077a",
                 "shasum": ""
             },
             "require": {
@@ -5543,7 +5544,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-multitenancy/issues",
-                "source": "https://github.com/spatie/laravel-multitenancy/tree/4.3.2"
+                "source": "https://github.com/spatie/laravel-multitenancy/tree/4.4.0"
             },
             "funding": [
                 {
@@ -5555,7 +5556,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T09:59:23+00:00"
+            "time": "2026-12-18T13:23:29+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
