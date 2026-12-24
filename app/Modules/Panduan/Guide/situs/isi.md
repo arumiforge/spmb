@@ -1,20 +1,39 @@
 ## Mengatur halaman depan
 
-Halaman depan adalah halaman pertama yang dilihat orang tua saat membuka website {nama_sekolah}.
+Halaman depan adalah halaman pertama yang dilihat orang tua saat membuka website {nama_sekolah}. Bagian paling atas
+(nama sekolah, foto besar, dan tombol daftar) selalu tampil. Di bawahnya ada beberapa bagian yang bisa diatur:
+gelombang pendaftaran, tanggal penting, cara mendaftar, suasana sekolah, dan tulisan sendiri.
 
 1. Di menu kiri, pilih [Beranda](route:situs-admin.beranda) di bagian Website.
-2. Ubah judul, kalimat sambutan, dan bagian lain yang tampil di halaman depan.
-3. Tekan tombol simpan, lalu buka website untuk melihat hasilnya.
+2. Pindahkan bagian dengan tombol panah atas dan bawah. Di komputer, bagian juga bisa diseret.
+3. Untuk menyembunyikan bagian, tekan tombol tiga titik di barisnya, lalu pilih **Sembunyikan**. Pilih **Tampilkan**
+   untuk memunculkannya lagi.
+4. Untuk mengganti judul, pilih **Ubah** di menu yang sama. Judul yang kosong memakai judul bawaan.
+5. Untuk menulis pengumuman atau cerita sekolah, tekan **Tambah tulisan sendiri**, lalu isi judul dan isinya.
+6. Tekan **Simpan halaman depan**, lalu tekan **Lihat website** untuk melihat hasilnya.
+
+Di bagian **Tampilan di hasil pencarian Google**, isi judul dan keterangan yang dibaca orang saat menemukan website
+sekolah lewat Google. Jika dikosongkan, nama sekolah dan keterangan bawaan yang dipakai.
+
+- Jika suatu bagian bertanda **Tampil** tetapi tidak ada di website, maka datanya belum ada. Misalnya, gelombang belum
+  dibuat atau foto sekolah baru satu.
+- Jika susunannya terlanjur berantakan, maka tekan **Kembalikan ke susunan awal**, lalu simpan.
 
 > **Tips:** Foto sampul dan warna sekolah diatur di menu **Tampilan**.
 
 ## Mengatur persyaratan dan jadwal
 
-1. Di menu kiri, pilih [Persyaratan dan jadwal](route:situs-admin.halaman) di bagian Website.
-2. Tulis persyaratan pendaftaran dan keterangan jadwal yang perlu diketahui orang tua.
-3. Tekan tombol simpan.
+Halaman Persyaratan dan halaman Jadwal masing-masing dimulai dengan satu kalimat pembuka. Kalimat itulah yang diatur di
+sini. Isi lainnya mengikuti Pengaturan, jadi cukup diatur di satu tempat.
 
-> **Catatan:** Tanggal buka dan tutup pendaftaran diambil dari **Gelombang pendaftaran**, jadi cukup diatur di satu tempat.
+1. Di menu kiri, pilih [Persyaratan dan jadwal](route:situs-admin.halaman) di bagian Website.
+2. Tulis kalimat pembuka untuk halaman Persyaratan, halaman Jadwal, atau keduanya.
+3. Tekan **Simpan kalimat pembuka**, lalu buka halamannya dengan tombol di bawah isian.
+
+- Jika kalimat pembuka dikosongkan, maka website memakai kalimat bawaan yang tertulis di atas isian.
+- Jika syarat kelas, daftar berkas, atau langkah mendaftar perlu diubah, maka ubah di **Kelas dan pernyataan**,
+  **Jenis berkas**, atau **Alur pendaftaran**.
+- Jika tanggal di halaman Jadwal perlu diubah, maka ubah di **Gelombang pendaftaran**.
 
 ## Mengatur tanya jawab
 
@@ -61,8 +80,21 @@ Popup adalah kotak pengumuman yang muncul di atas halaman depan website saat dib
 
 ## Mengatur menu dan kaki halaman
 
-Di bagian paling bawah setiap halaman website ada daftar tautan, misalnya ke halaman cek status dan tanya jawab.
+Menu ada di bagian atas website. Kaki halaman ada di bagian paling bawah setiap halaman, berisi daftar tautan dan
+tulisan penutup.
 
 1. Di menu kiri, pilih [Menu dan kaki halaman](route:situs-admin.footer) di bagian Website.
-2. Tambah tautan, isi tulisan dan alamatnya. Alamat bisa berupa halaman di website ini atau alamat lengkap yang diawali `https://`.
-3. Atur urutan tautan, lalu simpan.
+2. Di **Menu website**, centang halaman yang ingin ditampilkan di menu. Beranda selalu ada.
+3. Di **Tautan di kaki halaman**, tekan **Tambah tautan**. Isi tulisannya, lalu pilih halaman yang dibuka. Untuk
+   website lain, pilih **Alamat lain** dan tulis alamat lengkap yang diawali `https://`.
+4. Atur urutan tautan dengan tombol panah. Tombol tiga titik di tiap baris berisi **Ubah**, **Sembunyikan**, dan
+   **Hapus**.
+5. Tekan **Simpan menu dan kaki halaman**.
+
+- Jika sebuah halaman tidak dicentang, maka halaman itu hanya hilang dari menu. Halamannya tetap bisa dibuka lewat alamat
+  atau tautannya.
+- Jika sebuah halaman bertanda **Belum tampil**, maka pengunjung belum bisa membukanya. Halaman Tanya jawab tampil
+  setelah dinyalakan dan ada pertanyaan yang ditampilkan.
+- Jika daftar tautan kosong, maka website menampilkan tautan ke Tanya jawab dan Panduan pendaftaran, selama halamannya
+  tampil.
+- Jika tulisan penutup dikosongkan, maka website menampilkan tahun dan nama sekolah.
