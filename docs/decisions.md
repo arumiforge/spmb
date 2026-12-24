@@ -2335,6 +2335,8 @@ Decision:
   pages. ESLint's `no-octal` has no counterpart: TypeScript already refuses such numbers.
 - **Rector** brings its own Laravel rules since 2.9.5; the separate package goes.
 - **Playwright** may be newer than the cloud image's Chromium: the config then uses the preinstalled one (D-210).
+- **phpredis in the image** is compiled from its own source (`PHPREDIS_VERSION` in the `Dockerfile`, updated by
+  Renovate): the PHP 8.6 images have no `pecl` command any more, which install-php-extensions needs for it.
 - **PostgreSQL stays on 18** until 19.2 (D-201). It is the only hold: a new major needs every database moved.
 Staying current:
 - A hold rule in `renovate.json` needs a reason nothing else can solve and an end condition, and is listed under

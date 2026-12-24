@@ -32,8 +32,20 @@ SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_pgsql pgsql redis intl zip gd bcmath pcntl opcache exif \
+    && install-php-extensions pdo_pgsql pgsql intl zip gd bcmath pcntl opcache exif \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+# phpredis is not part of PHP, and the PHP 8.6 images no longer have the `pecl` command install-php-extensions needs
+# for it (D-267). Its source is compiled with the image's own tools instead.
+# renovate: datasource=packagist depName=phpredis/phpredis
+ARG PHPREDIS_VERSION=6.4.0
+RUN docker-php-source extract \
+    && mkdir -p /usr/src/php/ext/redis \
+    && curl -fsSL --retry 5 "https://pecl.php.net/get/redis-${PHPREDIS_VERSION}.tgz" \
+        | tar -xz --strip-components=1 -C /usr/src/php/ext/redis "redis-${PHPREDIS_VERSION}" \
+    && docker-php-ext-install -j"$(nproc)" redis \
+    && docker-php-source delete \
+    && php -r 'exit(phpversion("redis") === getenv("PHPREDIS_VERSION") ? 0 : 1);'
 
 COPY docker/php/spmb.ini "$PHP_INI_DIR/conf.d/zz-spmb.ini"
 
