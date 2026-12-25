@@ -6,6 +6,17 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R17 (announcements, selection results and scores for parents, D-273…D-276):
+  - Pengumuman at `/admin/pengumuman`: write a draft, look at the preview, approve it with a publish time or publish it
+    at once, and return it to a draft with a reason. An approved announcement appears by itself at its time.
+  - Public pages `/pengumuman` and `/pengumuman/<slug>` in three languages, in the menu, footer and sitemap only while
+    something is published. They never name an applicant.
+  - Hasil Seleksi at `/admin/hasil-seleksi`: decide, approve and put into an announcement for one child, chosen children
+    or everyone in the filter; open a result again with a reason. Total scores are advice for staff only.
+  - Pilihan hasil at `/pengaturan/hasil-seleksi`: the school's own outcomes, their order, and the note under each result.
+  - "Umumkan nilai" on the score approval page. Cek Status shows the announced result with class, note and next steps,
+    and the test scores if the school turns that on (off by default).
+  - Staff guides for the new pages, and the day of the results in the registration guide for parents.
 - Rewrite stage R15b (test scores, D-270…D-272):
   - Komponen Nilai at `/pengaturan/nilai`: components with a number range and weight or with choices, their order,
     and a switch; a component with values keeps its kind and range.
@@ -359,6 +370,10 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- The card check page failed in schools with more than one public language: the language links left out the address
+  parameters (R17).
+- Synchronising roles from two processes at the same moment ended in a duplicate key error; it now takes a database
+  lock (R17).
 - The card check page showed "undefined" instead of the school name in the header and footer (R15a).
 - The document status of a registration is worked out again right after the family uploads a file, on the status page
   or with the form; before, it changed only when staff touched a document.
