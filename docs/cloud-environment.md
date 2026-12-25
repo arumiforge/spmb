@@ -33,7 +33,7 @@ with the branch that makes it (D-174).
 3. **Start a new session** on the environment. The setup script runs only when a container is built fresh; a resumed
    session keeps its old container. When it finishes, the last line reads
    `==> SPMB setup done: php …, node …, postgresql …, Valkey …, frankenphp …`. Then:
-   - PHP 8.5, Node 26 with pnpm, PostgreSQL 18 (port 5432, user `spmb`/`spmb`), Valkey 9 (port 6379) and
+   - PHP 8.6, Node 26 with pnpm, PostgreSQL 18 (port 5432, user `spmb`/`spmb`), Valkey 9 (port 6379) and
      FrankenPHP are installed;
    - `.env` holds local values, dependencies are installed, the frontend is built and the demo schools exist
      (`php artisan spmb:install --demo`).

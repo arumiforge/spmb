@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -28,7 +28,7 @@ jobs:
         id: stack
         run: grep -E '^(PHP|NODE)_VERSION=[^[:space:]]+$' stack.env >> "$GITHUB_OUTPUT"
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ steps.stack.outputs.PHP_VERSION }}
           coverage: none
@@ -38,10 +38,10 @@ jobs:
         # Advisories fail the job; abandoned packages are only reported.
         run: composer audit --locked --abandoned=report
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         if: ${{ !cancelled() }}
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: ${{ !cancelled() }}
         with:
           node-version: ${{ steps.stack.outputs.NODE_VERSION }}

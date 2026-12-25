@@ -298,7 +298,7 @@ final readonly class RegistrationPresenter
     {
         $rows = RegistrationHistory::query()->where('registration_id', $registration->id)->orderByDesc('id')->get();
         $userIds = $rows->pluck('changed_by')->filter()->unique()->values()->all();
-        $users = User::query()->whereIn('id', $userIds)->pluck('name', 'id');
+        $users = User::query()->whereKey($userIds)->pluck('name', 'id');
         $documentNames = $this->documentNames($rows->where('area', 'berkas')->pluck('to_value')->all());
 
         return array_values($rows->map(fn (RegistrationHistory $row): array => [
@@ -395,7 +395,7 @@ final readonly class RegistrationPresenter
 
         return [
             'matches' => array_map(fn (DuplicateMatch $match): string => $this->line('duplicates.match.'.$match->value), $result->matches),
-            'registrations' => array_values(Registration::query()->with('student')->whereIn('id', $result->registrationIds)->orderBy('id')->get()
+            'registrations' => array_values(Registration::query()->with('student')->whereKey($result->registrationIds)->orderBy('id')->get()
                 ->map(static fn (Registration $other): array => [
                     'id' => $other->id,
                     'number' => $other->registration_number,

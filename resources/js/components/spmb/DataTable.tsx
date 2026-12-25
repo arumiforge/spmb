@@ -203,7 +203,7 @@ export function DataTable<TData extends RowData>({
         }, SEARCH_DELAY);
 
         return () => window.clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the typed text or the result changes
+        // oxlint-disable-next-line react/exhaustive-deps -- runs only when the typed text or the result changes
     }, [search, meta]);
 
     const sorting = useMemo<SortingState>(() => {

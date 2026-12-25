@@ -5,7 +5,7 @@
 # kept in step by Renovate (`# renovate:` comments, renovate.json).
 #
 #   docker buildx build \
-#     --build-arg PHP_VERSION=8.5 --build-arg NODE_VERSION=26 --build-arg FRANKENPHP_VERSION=1.14.1 -t spmb .
+#     --build-arg PHP_VERSION=8.6 --build-arg NODE_VERSION=26 --build-arg FRANKENPHP_VERSION=1.14.2 -t spmb .
 #
 # Runtime: `docker run -e APP_KEY=… -p 8000:8000 spmb` serves HTTP on :8000 (Cloudflare Tunnel terminates TLS, so
 # Caddy's automatic HTTPS stays off). The role is the command: web (default), horizon, scheduler, migrate
@@ -14,11 +14,11 @@
 # `--target ssr` builds the Node image for server-side rendering instead (`…:ssr-<sha12>`, port 13714, `/health`).
 
 # renovate: datasource=docker depName=php versioning=docker
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 # renovate: datasource=node-version depName=node versioning=node
 ARG NODE_VERSION=26
 # renovate: datasource=github-releases depName=php/frankenphp extractVersion=^v(?<version>.*)$
-ARG FRANKENPHP_VERSION=1.14.1
+ARG FRANKENPHP_VERSION=1.14.2
 
 # ---------------------------------------------------------------------------------------------------------------
 # base: FrankenPHP with the PHP extensions the app needs (shared by the vendor and the final stage).
@@ -27,13 +27,25 @@ FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION} AS base
 
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 
-# opcache is built into PHP 8.5; install-php-extensions skips what is already there.
+# opcache is built into PHP; install-php-extensions skips what is already there.
 # Debian security updates first: the base image tag can lag behind fixed packages (Trivy gate, D-179).
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_pgsql pgsql redis intl zip gd bcmath pcntl opcache exif \
+    && install-php-extensions pdo_pgsql pgsql intl zip gd bcmath pcntl opcache exif \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+# phpredis is not part of PHP, and the PHP 8.6 images no longer have the `pecl` command install-php-extensions needs
+# for it (D-267). Its source is compiled with the image's own tools instead.
+# renovate: datasource=packagist depName=phpredis/phpredis
+ARG PHPREDIS_VERSION=6.4.0
+RUN docker-php-source extract \
+    && mkdir -p /usr/src/php/ext/redis \
+    && curl -fsSL --retry 5 "https://pecl.php.net/get/redis-${PHPREDIS_VERSION}.tgz" \
+        | tar -xz --strip-components=1 -C /usr/src/php/ext/redis "redis-${PHPREDIS_VERSION}" \
+    && docker-php-ext-install -j"$(nproc)" redis \
+    && docker-php-source delete \
+    && php -r 'exit(phpversion("redis") === getenv("PHPREDIS_VERSION") ? 0 : 1);'
 
 COPY docker/php/spmb.ini "$PHP_INI_DIR/conf.d/zz-spmb.ini"
 

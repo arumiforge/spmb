@@ -1,11 +1,30 @@
 // Browser tests (D-210): Playwright Test against the app served by PHP on a fixed port with its own `spmb_browser_*`
 // databases and two demo schools on two hosts (tests/Browser/server.ts). Chromium only: passkey specs drive a
 // virtual authenticator through the Chrome DevTools Protocol. Run with `pnpm run test:browser` (docs/development.md).
-import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+import { chromium, defineConfig, devices } from '@playwright/test';
 
 import { PORT } from './support/env.ts';
 
 const CI = Boolean(process.env.CI);
+
+/**
+ * The browser to launch: BROWSER_CHROMIUM when set, else Playwright's own build (undefined). A cloud session has one
+ * preinstalled Chromium, linked as `chromium` in PLAYWRIGHT_BROWSERS_PATH; it is used when this Playwright version
+ * expects another build, so @playwright/test can be updated without waiting for the cloud image (D-267).
+ */
+function chromiumBinary(): string | undefined {
+    if (process.env.BROWSER_CHROMIUM) {
+        return process.env.BROWSER_CHROMIUM;
+    }
+    const preinstalled = path.join(process.env.PLAYWRIGHT_BROWSERS_PATH ?? '', 'chromium');
+
+    return path.isAbsolute(preinstalled) && existsSync(preinstalled) && !existsSync(chromium.executablePath())
+        ? preinstalled
+        : undefined;
+}
 
 export default defineConfig({
     testDir: './specs',
@@ -34,9 +53,7 @@ export default defineConfig({
             use: {
                 ...devices['Desktop Chrome'],
                 launchOptions: {
-                    // The pinned @playwright/test matches the Chromium build preinstalled in the cloud session
-                    // (PLAYWRIGHT_BROWSERS_PATH); BROWSER_CHROMIUM points to another binary when needed.
-                    executablePath: process.env.BROWSER_CHROMIUM || undefined,
+                    executablePath: chromiumBinary(),
                     // Every host of the install answers on the loopback address the server listens on.
                     args: ['--host-resolver-rules=MAP localhost 127.0.0.1, MAP *.localhost 127.0.0.1'],
                 },

@@ -1,9 +1,10 @@
 # Next session
 
-R1–R14 are merged; **R16 is done on PR #114** (`igi/sleepy-euler-z13896`, `main` with R14 already merged in) and waits
-for the owner's merge. Next: **R15**, prompt below, once #114 is merged. S1 (server pre-flight) and the first staging
-deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-D-266 is taken (daily security check); the next free number is D-267, reserved for R15 up to D-271.
+R1–R14 are merged; **R16 is done on PR #114** (`igi/sleepy-euler-z13896`, `main` with R14 and D-267 already merged in)
+and waits for the owner's merge. Next: **R15**, prompt below, once #114 is merged. S1 (server pre-flight) and the first
+staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+D-266 (daily security check) and D-267 (new versions) are taken; the next free number is D-268, reserved for R15 up to
+D-272.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
@@ -12,7 +13,7 @@ D-123, D-151, D-155, D-256…D-260; R14 and R16 results below; the attendance pa
 on the `react` branch).
 Base: origin/main (with PR #114 merged; if it is still open, stop and ask the owner). Own branch; push
 after the first commit, open the PR into main right away (ready for review), update it after each wave, never merge it.
-You own D-267…D-271, tenant migrations 2027_01_15_HHMMSS (each sub-agent its own hour), app/Modules/Tes (attendance and
+You own D-268…D-272, tenant migrations 2027_01_15_HHMMSS (each sub-agent its own hour), app/Modules/Tes (attendance and
 scores), its routes, permissions, lang/<locale>/{Tes,Nilai}*.php, tests and tests/Browser/specs/{tes,nilai}*.spec.ts.
 Scope: attendance per session (QR scanner on the random card token, never NIK/NISN; search by name or number; mark
 present, absent, undo; audited), attendance sheet PDF through the R4 renderer (`pdf.engine.attendance`), score

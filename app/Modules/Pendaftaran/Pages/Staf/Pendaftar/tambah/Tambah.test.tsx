@@ -207,7 +207,7 @@ describe('Pendaftaran/Staf/Pendaftar/Tambah', () => {
         await waitFor(() => expect(visit).toHaveBeenCalled());
         const [, options] = visit.mock.calls[0] ?? [];
         expect(options).toMatchObject({ method: 'post', forceFormData: true, data: { method: 'mandiri' } });
-        expect((options?.data as { files?: Record<number, File> }).files).toEqual({ 11: kk });
+        expect((options?.data as { files?: Record<number, File> } | undefined)?.files).toEqual({ 11: kk });
     });
 
     it('sends no files and no form data when nothing is attached', async () => {
