@@ -451,6 +451,7 @@ final class RouteCoverage
 
         // R15a a2 (daftar hadir, kartu)
         'GET admin/tes/sesi/{testSession}/daftar-hadir' => 'tests/Isolation/TesDaftarHadirIsolationTest.php',
+        'POST admin/tes/kartu/{token}/hadir' => 'tests/Isolation/TesDaftarHadirIsolationTest.php',
         // R15a a2 end
     ];
 }

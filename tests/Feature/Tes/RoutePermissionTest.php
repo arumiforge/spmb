@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
+use App\Modules\Kartu\Cards\CardTokenService;
 use App\Modules\Tes\Models\TestHoliday;
 use App\Modules\Tes\Models\TestRoom;
 use App\Modules\Tes\Models\TestSession;
@@ -26,7 +27,7 @@ const ATTEND_ROUTES = [
     'tes.jadwal-pendaftar.beri',
     'tes.jadwal-pendaftar.pindah',
     'tes.jadwal-pendaftar.keluarkan',
-    'tes.daftar-hadir',
+    'tes.daftar-hadir', 'tes.kartu.hadir',
 ];
 
 /**
@@ -54,6 +55,7 @@ function tesStatuses(object $test, SchoolRole $role): array
         'testHoliday' => TestHoliday::factory()->create()->id,
         'testSession' => TestSession::factory()->forYearOf($registration->wave)->create()->id,
         'registration' => $registration->id,
+        'token' => resolve(CardTokenService::class)->tokenFor($registration)->token,
     ];
 
     $statuses = [];
