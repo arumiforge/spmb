@@ -1,37 +1,92 @@
 # Next session
 
-R1–R14 are merged; **R16 is done on PR #114** (`igi/sleepy-euler-z13896`, `main` with R14 and D-267 already merged in)
-and waits for the owner's merge. Next: **R15**, prompt below, once #114 is merged. S1 (server pre-flight) and the first
-staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-D-266 (daily security check) and D-267 (new versions) are taken; the next free number is D-268, reserved for R15 up to
-D-272.
+R1–R14, R16 and S2 are merged. Next: **R15a** (attendance), prompt below, then **R15b** (scores), notes after it; R15 is
+split so that each session stays short. R17 and R18 follow R15b and may run in parallel. S1 (server pre-flight) and the
+first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+D-268 and D-269 are reserved for R15a, D-270…D-272 for R15b; the next free number is D-273.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R15 — Tes II and Nilai: attendance and scores (docs/rewrite-plan.md §13 row R15; D-059…D-064, D-121,
-D-123, D-151, D-155, D-256…D-260; R14 and R16 results below; the attendance part of `tes.e2e` and all of `nilai.e2e`
-on the `react` branch).
-Base: origin/main (with PR #114 merged; if it is still open, stop and ask the owner). Own branch; push
-after the first commit, open the PR into main right away (ready for review), update it after each wave, never merge it.
-You own D-268…D-272, tenant migrations 2027_01_15_HHMMSS (each sub-agent its own hour), app/Modules/Tes (attendance and
-scores), its routes, permissions, lang/<locale>/{Tes,Nilai}*.php, tests and tests/Browser/specs/{tes,nilai}*.spec.ts.
-Scope: attendance per session (QR scanner on the random card token, never NIK/NISN; search by name or number; mark
-present, absent, undo; audited), attendance sheet PDF through the R4 renderer (`pdf.engine.attendance`), score
-components per academic year (`scores.components`), entry per applicant and per session, approval and reopening,
-summaries, and the score formula as a strategy class (`scores.formula.strategy`). Seat states change only through
-`Seats\SeatService`. Settings first (catalogue + §5). Scores never appear on public pages in this stage; income and
-other D-126 data never appear.
-Also: staff guide texts for the Tes and Nilai pages (R14 left this open; engine: R16 result), readable
-names in Riwayat for any newly audited model or event (`RecordKind`, `lang/*/Riwayat.php`; R14's are done), and the
-small open points of R14 and R16 in docs/progress.md if they fit.
-Done when: ported `tes.e2e` (attendance) and `nilai.e2e` scenarios green on `umum` and `demo`; permission tests for each
-screen; isolation cases for every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R15 result block and the next prompt (R17, may run parallel
-with R18) in docs/next-session.md, commit as Arumi Studios (no AI attribution anywhere), merge origin/main, push,
-ci-wait; read back the PR body and tell the owner in Indonesian to remove the proxy footer by hand. Then stop.
-Rules: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files
-(`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200).
+Stage: rewrite R15a, attendance (Kehadiran Tes). R15 is split in two for shorter sessions (owner, 2026-12-25); scores
+are R15b, the next session. Do not build scores here.
+
+BASE. origin/main. If PR #125 (docs only, branch pw/sleepy-ride-zk2ytd) is not merged yet, merge that branch into yours.
+Own branch; push after the first commit, open a ready PR into main, update it after each wave, never merge it.
+You own D-268 and D-269, tenant migrations 2027_01_15_00…_02…, and in app/Modules/Tes the attendance files, plus
+lang/<locale>/TesKehadiran.php, tests and tests/Browser/specs/tes-kehadiran.spec.ts.
+
+READ ONLY THIS (keep tokens low). docs/next-session.md up to the R14 result, not the older results; D-061, D-064, D-151,
+D-152 and D-256…D-260 in docs/decisions.md (grep, not the whole file); skills spmb-module, spmb-ui and spmb-copy when
+you reach that work. Old code: `git show origin/react:<path>`: app/Modules/Tes/Services/Attendance.php,
+Libraries/AttendanceSheetPdf.php, Language/id/TesKehadiran.php, Pages/Kehadiran.tsx, Pages/KehadiranSesi.tsx,
+Pages/kehadiran/*, tests/e2e/tes.e2e.test.mjs (attendance part), tests/feature/TesKehadiran*Test.php and
+TesDaftarHadirTest.php.
+
+KNOWN FACTS (read in the code on 2026-12-25; no R15 application code exists yet)
+- test_assignments already has status, attended_at and recorded_by; AssignmentStatus and the registration's TestStatus
+  already have present, absent and finished. Only the new audit event needs a migration:
+  EnumCheck::replace('audit_logs', 'event', AuditEvent::class), as in 2027_01_14_010600.
+- Only App\Modules\Tes\Seats\SeatService changes a seat, so attendance goes there: record (present, absent, finished,
+  undo) and markRemainingAbsent. Its syncTestStatus refuses to go back to Scheduled from anything but Unscheduled, so
+  undo, and moving someone marked absent, need that changed. Models log through AuditLogger::school() on the registration.
+- Reuse: Kartu CardTokenService::resolve() (null for unknown or revoked tokens), Participants/ParticipantQuery (search
+  by number or name, never NIK/NISN), resources/js/components/spmb/QrScanner.tsx (qr-scanner is already installed),
+  PDF via PdfDocument + PdfManager (example app/Modules/Kartu/Cards/CardDocument.php), setting pdf.engine.attendance.
+- Permission tes.kehadiran exists and is granted to Admin Sekolah, Panitia and Petugas Tes. Menu: a MenuItem in
+  TesServiceProvider::menu(), group 'tes'; a new icon needs a line in resources/js/lib/menu-icons.ts.
+- /kartu/{token} is app/Modules/Kartu/Http/Controllers/PeriksaController.php; Kartu must keep working with Tes off.
+- tests/Feature/Tes/RoutePermissionTest.php collects tes.* routes; add the new ones to ATTEND_ROUTES.
+- Page props: use `abilities` and `actions`; never name a prop `can` or `urls`.
+
+SCOPE AND RULES
+1. Kehadiran Tes: sessions today, upcoming and past, and a search over all sessions. A session page: counts, roster in
+   seat order, camera scanner, a field for USB scanners and typed numbers.
+2. A scan or typed number only shows who it is, with the photo (read-only); staff then tap "Catat Hadir" (D-151). Number
+   matches anywhere from four characters, else by last digits. Revoked card, cancelled or deleted registration: refused.
+3. Someone from another session is moved here first, reason "Hadir di sesi lain", in the change log. A full session needs
+   tes.atur and an explicit tick; a move to an earlier date needs tes.atur.
+4. Undo returns to "Belum tes" on any day. "Tandai Sisanya Tidak Hadir" only after the session has ended. Every mark
+   writes one audit event per child (`test_attendance`, old and new value); the same status again changes nothing.
+5. Attendance sheet PDF per session. "Catat Hadir" on /kartu/<token> for signed-in staff with tes.kehadiran.
+6. Event label in lang/*/Riwayat.php; guide text for the Tes pages (guideSections() in TesServiceProvider, Markdown in
+   app/Modules/Panduan/Guide/) and app/Modules/Panduan/Guide/peran/petugas-tes.md, which still says these pages are
+   being prepared.
+Never show NIK, NISN, KK or income. No school names in code or tests.
+
+ORDER. Run bash .claude/cloud/setup.sh first if php -v is below stack.env. Coordinator: migration, audit event,
+SeatService methods with tests, routes and menu; commit. Then one wave of at most 2 `worker` agents in worktrees with
+disjoint files (docs/coordination.md): A = pages, scanner, search, photo; B = PDF, /kartu button, guides. Then browser spec.
+
+DONE WHEN. The attendance part of the old tes.e2e is green on `umum` and `demo` at 1280 and 360 px; permission test per
+route and an isolation case per route and job; composer test, composer test:isolation, composer lint and pnpm run build
+green; CI green (scripts/ci-wait.sh).
+THEN. Update progress, CHANGELOG, decisions and the data dictionary; put the R15a result and the R15b prompt (from the
+notes in docs/next-session.md) in docs/next-session.md; commit as Arumi Studios with no AI attribution anywhere, merge
+origin/main, push. Read back the PR body and tell the owner in Indonesian to remove the proxy footer by hand. Stop.
+LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
 ```
+
+## Notes for R15b (scores; after R15a is merged)
+
+Decisions D-121, D-123, D-155. Owns D-270…D-272, tenant migrations `2027_01_15_10…`–`_12…`, `lang/<locale>/Nilai*.php`,
+`tests/Browser/specs/nilai*.spec.ts`. Waves: groundwork (tables, services), then components + entry, and approval.
+- Permissions `nilai.input`, `nilai.setujui`, `nilai.atur` are in the registry and granted by role; the Tes provider does
+  not declare them yet. `scores.formula.strategy` is in the catalogue (`weighted_average` only); copy the strategy
+  pattern of `app/Modules/Pendaftaran/Numbering/RegistrationNumberStrategy.php`.
+- Tables on `react`: `test_components` (year, code, name, kind score or grade, min, max, weight, grade options, order,
+  active), `test_results` (one per registration and component; draft, approved, published; version),
+  `test_result_versions` (append-only), `test_summaries` (one per registration).
+- Rules: only children marked present or finished get values; only drafts change; one invalid value fails the whole save;
+  each change adds a version and each child one audit event; "Buka lagi" needs a reason (5–255 characters) and returns to
+  draft; a component with results keeps its kind and range and can only be switched off; a weight change recomputes the
+  year's summaries. Weighted total = Σ(score × weight) ÷ Σ(weight); the summary status is the least advanced component.
+- Scores never appear on a public page in this stage and never decide admission. Do not port the part of `nilai.e2e`
+  where parents see scores; test that they do not.
+- Old code on `react`: `app/Modules/Tes/{Services/Score*.php,Models/Test{Component,Result,Summary}*.php,Pages/Nilai*.tsx,
+  Pages/{nilai,persetujuan}/*,Language/id/TesNilai*.php}`, `tests/e2e/nilai.e2e.test.mjs`, `tests/feature/TesNilai*Test.php`,
+  `tests/database/TesScore*Test.php`.
+- New audited models need a `RecordKind` case and `lang/*/Riwayat.php` lines; add the Nilai guide text.
+- Done when: `nilai.e2e` scenarios green on `umum` and `demo`; the same checks as R15a.
 
 Results of the finished stages (APIs later stages use):
 
