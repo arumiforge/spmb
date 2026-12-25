@@ -50,10 +50,33 @@ export interface DocumentsArea {
     rows: DocumentRowProps[];
 }
 
-export interface PlaceholderArea {
+/** The announced result of this applicant (ApplicantResult, D-124); texts already in the page's language. */
+export interface StatusResult {
+    code: string;
+    label: string;
+    placed: boolean;
+    className: string | null;
+    /** The committee's note for this applicant. */
+    note: string | null;
+    /** The school's text under every result, e.g. how to re-register. */
+    nextNote: string | null;
+    announcement: { title: string; url: string; publishedOn: string };
+}
+
+/** The announced test scores (ApplicantScores); values only, never staff notes. */
+export interface StatusScores {
+    rows: { name: string; value: string }[];
+    total: string | null;
+    weighted: string | null;
+}
+
+/** Both are null until the school announces them, and while the module is off. */
+export interface AnnouncementsArea {
     key: 'announcements';
     title: string;
     empty: string;
+    result: StatusResult | null;
+    scores: StatusScores | null;
 }
 
 /** The applicant's test seat (StatusSchedule, D-062); texts already in the page's language. */
@@ -88,7 +111,7 @@ export interface CardArea {
     download: string;
 }
 
-export type StatusArea = ProgressArea | DocumentsArea | ScheduleArea | PlaceholderArea | CardArea;
+export type StatusArea = ProgressArea | DocumentsArea | ScheduleArea | AnnouncementsArea | CardArea;
 
 export interface SummaryRow {
     key: string;
@@ -126,3 +149,6 @@ export interface CorrectionPageProps {
     fields: CorrectionField[];
     actions: { save: string; back: string };
 }
+
+/** A line of the PendaftaranStatusData group with its built-in Indonesian text. */
+export type Text = (key: string, fallback: string) => string;

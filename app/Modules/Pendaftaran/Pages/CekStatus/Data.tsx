@@ -9,13 +9,17 @@ import { useT } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
 import { DocumentRow, type DocumentRowTexts } from './components/DocumentRow';
+import { Result } from './components/Result';
+import { Scores } from './components/Scores';
 import type {
+    AnnouncementsArea,
     CardArea,
     DocumentsArea,
     ProgressArea,
     ScheduleArea,
     StatusArea,
     StatusPageProps,
+    Text,
 } from './components/types';
 
 type PageProps = SharedProps & StatusPageProps;
@@ -51,8 +55,6 @@ const FALLBACK = {
     location: 'Tempat',
     instructions: 'Petunjuk',
 };
-
-type Text = (key: string, fallback: string) => string;
 
 const AREA_ICONS: Record<StatusArea['key'], IconName> = {
     progress: 'task-done-02',
@@ -189,9 +191,27 @@ function AreaBody({ area, locale, text }: { area: StatusArea; locale: string; te
             return <Schedule area={area} text={text} />;
         case 'card':
             return <CardBody area={area} />;
-        default:
-            return <p className="text-sm text-muted-foreground">{area.empty}</p>;
+        case 'announcements':
+            return <Announcements area={area} text={text} />;
     }
+}
+
+/** The announced result and test scores of this applicant; the empty text until the school announces something. */
+function Announcements({ area, text }: { area: AnnouncementsArea; text: Text }) {
+    if (!area.result && !area.scores) {
+        return (
+            <p className="text-sm text-muted-foreground" data-testid="cek-status-announcements-empty">
+                {area.empty}
+            </p>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-6">
+            {area.result && <Result result={area.result} text={text} />}
+            {area.scores && <Scores scores={area.scores} text={text} />}
+        </div>
+    );
 }
 
 function Progress({ area, text }: { area: ProgressArea; text: Text }) {
