@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 use Override;
 
 /**
- * Optional module Pengumuman (rewrite plan §13 R17; D-156, D-273…D-277): announcements with approval and a publish
+ * Optional module Pengumuman (rewrite plan §13 R17; D-156, D-273…D-276): announcements with approval and a publish
  * time, the public page /pengumuman, and selection results that an applicant sees on Cek Status through a visible
  * announcement. Every file in Routes/ is loaded inside the module group (`web`, `school`, `module:pengumuman`), so
  * each page group keeps its own route file.
@@ -27,7 +27,7 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
 {
     public const string KEY = 'pengumuman';
 
-    /** Writing announcements and reading the results list (also Panitia). */
+    /** Writing announcements and reading the results list; a role without the next permission only prepares. */
     public const string MANAGE = 'pengumuman.kelola';
 
     /** Approving and publishing, and everything that changes a result or an outcome (Admin Sekolah, Super Admin). */
