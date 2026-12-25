@@ -67,7 +67,13 @@ final readonly class FieldChanges
     ];
 
     /** Events on a registration whose values are those of its test seat, not of the registration itself. */
-    private const array SEAT_EVENTS = [AuditEvent::TestAllocated, AuditEvent::TestAssigned, AuditEvent::TestMoved, AuditEvent::TestRemoved];
+    private const array SEAT_EVENTS = [
+        AuditEvent::TestAllocated,
+        AuditEvent::TestAssigned,
+        AuditEvent::TestMoved,
+        AuditEvent::TestRemoved,
+        AuditEvent::TestAttendance,
+    ];
 
     private const array LANGUAGES = ['id', 'en', 'ar'];
 

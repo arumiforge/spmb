@@ -26,7 +26,7 @@ final class TesServiceProvider extends ModuleServiceProvider
     /** Rooms, calendar, sessions, generator, automatic scheduling and the settings (Admin Sekolah, Super Admin). */
     public const string MANAGE = 'tes.atur';
 
-    /** Participant list, scheduling history and one applicant's seat (also Panitia and Petugas Tes). */
+    /** Attendance, participant list, scheduling history and one applicant's seat (also Panitia and Petugas Tes). */
     public const string ATTEND = 'tes.kehadiran';
 
     /** The status page and the registration card read the applicant's seat through this contract (D-062, D-259). */
@@ -71,6 +71,7 @@ final class TesServiceProvider extends ModuleServiceProvider
     public function menu(): array
     {
         return [
+            new MenuItem('tes-kehadiran', 'Kehadiran Tes', route: 'tes.kehadiran', permission: self::ATTEND, icon: 'user-check', group: 'tes', order: 10),
             new MenuItem('tes-peserta', 'Peserta Tes', route: 'tes.peserta', permission: self::ATTEND, icon: 'user-multiple', group: 'tes', order: 20),
             new MenuItem('tes-penjadwalan', 'Penjadwalan', route: 'tes.penjadwalan', permission: self::MANAGE, icon: 'clipboard', group: 'tes', order: 30),
             new MenuItem('tes-sesi', 'Sesi Tes', route: 'tes.sesi', permission: self::MANAGE, icon: 'clock', group: 'tes', order: 40),

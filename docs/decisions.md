@@ -2437,3 +2437,20 @@ Staying current:
   It never merges, and leaves to the owner: new or replaced dependencies, hold rules, PostgreSQL majors and changes
   users would notice.
 - Every merge still waits for the owner and green CI.
+
+## D-268 — Attendance: how it is recorded (2026-12-25)
+Status: accepted. Stage R15a. Refines D-061, D-064, D-151 and D-152 for the rewrite.
+Decision:
+- Attendance is a state of the test seat, so only `SeatService` changes it: `record()` (present, absent, finished, and
+  "Belum tes" as undo) and `markRemainingAbsent()`. The registration's test status follows the seat, also backwards.
+- Every change writes one audit event `test_attendance` on the registration, with session, seat and status before and
+  after. The same status again changes nothing and writes nothing. The registration's own `updated` event is not written
+  as well: it would say the same thing twice.
+- The arrival time is set the first time someone is present (or finished) and stays when "present" becomes "finished";
+  absent and undo clear it. Undo works on any day.
+- "Tandai Sisanya Tidak Hadir" is refused until the session has ended in the school's time zone, and skips cancelled
+  and deleted registrations.
+- Someone who shows up at another session is seated there and recorded in one transaction, with the reason "Hadir di
+  sesi lain" in the schedule log. The seat rules of D-151 apply unchanged: a full session and a move to an earlier date
+  need `tes.atur`, a full session also an explicit tick. Someone already present or finished is not moved.
+- Someone marked absent may be moved to another session; their status then goes back to "Terjadwal".

@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252), test_allocated, test_assigned, test_moved, test_removed, sessions_generated (R14, tenant only, D-256, D-257) |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252), test_allocated, test_assigned, test_moved, test_removed, sessions_generated (R14, tenant only, D-256, D-257), test_attendance (R15a, tenant only, D-268) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |

@@ -14,6 +14,7 @@ use App\Modules\Tes\Models\TestAssignment;
 use App\Modules\Tes\Models\TestHoliday;
 use App\Modules\Tes\Models\TestScheduleChange;
 use App\Modules\Tes\Models\TestSession;
+use App\Platform\Audit\AuditEvent;
 use App\Platform\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,12 @@ use InvalidArgumentException;
  *   session and seat number only,
  * - `registrations.test_status` (scheduled / unscheduled) as an audited model change with a `registration_history`
  *   row (area `test_status`), the convention of other area statuses (Berkas `document_status`). A status already
- *   past "scheduled" (present, absent, finished) is left alone when a seat is given.
+ *   past "scheduled" (present, absent, finished) is left alone when a first seat is given; a move sets it back to
+ *   scheduled, because the attendance recorded for the old session is cleared.
+ *
+ * Attendance (R15a, D-061, D-268) is recorded here too, because it lives on the seat: record() and
+ * markRemainingAbsent(). Every mark or undo writes exactly one audit event `test_attendance` per applicant, with the
+ * seat before and after; the change of `test_status` it brings gets its history row but no second audit event.
  *
  * Permission rules stay with the callers: a full session only with `tes.atur` and an explicit tick (`$allowFull`,
  * D-151), a move to an earlier date only with `tes.atur` (isEarlier(), D-064). Refusals are ValidationExceptions on
@@ -82,7 +88,10 @@ final readonly class SeatService
 
             $this->logChange($locked, $kind, null, $target->id, $reason, $by);
             $this->audit->school($kind->auditEvent(), $locked->getMorphClass(), $locked->id, null, $this->snapshot($assignment));
-            $this->syncTestStatus($registration, $locked, TestStatus::Scheduled, $reason, $by);
+
+            if ($locked->test_status === TestStatus::Unscheduled) {
+                $this->syncTestStatus($registration, $locked, TestStatus::Scheduled, $reason, $by);
+            }
 
             return $assignment;
         });
@@ -147,6 +156,77 @@ final readonly class SeatService
         });
     }
 
+    /**
+     * Records attendance on the registration's seat: Present, Absent or Finished, or Pending to undo a mark ("Belum
+     * tes"). Present and Finished keep the time of arrival, Absent and the undo clear it. The same status again
+     * changes and logs nothing. Refused without a seat, for a cancelled or deleted registration, and when the seat is
+     * no longer in `$at` (the session the staff member is looking at).
+     *
+     * @return bool whether something changed
+     *
+     * @throws ValidationException
+     */
+    public function record(Registration $registration, AssignmentStatus $status, int $by, ?TestSession $at = null): bool
+    {
+        if ($status === AssignmentStatus::Rescheduled) {
+            throw new InvalidArgumentException('Only move() reschedules a seat.');
+        }
+
+        return DB::connection('tenant')->transaction(function () use ($registration, $status, $by, $at): bool {
+            $locked = $this->lockRegistration($registration);
+            $assignment = $this->currentSeat($locked);
+
+            if (! $assignment instanceof TestAssignment) {
+                $this->refuse('notPlaced');
+            }
+
+            if ($at instanceof TestSession && $assignment->session_id !== $at->id) {
+                $this->refuse('otherSession');
+            }
+
+            return $this->mark($registration, $locked, $assignment, $status, $by);
+        });
+    }
+
+    /**
+     * Marks everybody in the session without a recorded attendance as absent, one audit event each. Refused until the
+     * session has ended (school time). The seats are read again under their lock, so someone recorded present at the
+     * same moment keeps that mark.
+     *
+     * @return int how many were marked
+     *
+     * @throws ValidationException
+     */
+    public function markRemainingAbsent(TestSession $session, int $by): int
+    {
+        if (! $session->hasEnded()) {
+            $this->refuse('notEnded');
+        }
+
+        return DB::connection('tenant')->transaction(function () use ($session, $by): int {
+            $registrations = Registration::query()
+                ->whereNot('status', RegistrationStatus::Cancelled)
+                ->whereIn('id', TestAssignment::query()
+                    ->select('registration_id')
+                    ->where('session_id', $session->id)
+                    ->whereIn('status', [AssignmentStatus::Pending, AssignmentStatus::Rescheduled]))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+            $marked = 0;
+
+            foreach ($registrations as $registration) {
+                $assignment = $this->currentSeat($registration);
+
+                if ($assignment instanceof TestAssignment && $assignment->session_id === $session->id && $assignment->status->isUnrecorded()) {
+                    $marked += (int) $this->mark($registration, $registration, $assignment, AssignmentStatus::Absent, $by);
+                }
+            }
+
+            return $marked;
+        });
+    }
+
     /** The registration's current seat with its session, or null. */
     public function seatOf(Registration $registration): ?TestAssignment
     {
@@ -160,6 +240,28 @@ final readonly class SeatService
     public function isEarlier(TestAssignment $current, TestSession $to): bool
     {
         return $to->test_date->toDateString() < $current->session->test_date->toDateString();
+    }
+
+    /** Writes the attendance on the locked seat; false when it already says so. */
+    private function mark(Registration $caller, Registration $locked, TestAssignment $assignment, AssignmentStatus $status, int $by): bool
+    {
+        if ($assignment->status === $status || ($status === AssignmentStatus::Pending && $assignment->status->isUnrecorded())) {
+            return false;
+        }
+
+        $before = $this->snapshot($assignment);
+        $cameIn = $status === AssignmentStatus::Present || $status === AssignmentStatus::Finished;
+
+        $assignment->forceFill([
+            'status' => $status,
+            'attended_at' => $cameIn ? ($assignment->attended_at ?? now()) : null,
+            'recorded_by' => $status === AssignmentStatus::Pending ? null : $by,
+        ])->save();
+
+        $this->audit->school(AuditEvent::TestAttendance, $locked->getMorphClass(), $locked->id, $before, $this->snapshot($assignment));
+        $this->syncTestStatus($caller, $locked, $status->testStatus(), null, $by, audited: false);
+
+        return true;
     }
 
     private function lockRegistration(Registration $registration, bool $allowGone = false): Registration
@@ -268,11 +370,10 @@ final readonly class SeatService
     }
 
     /**
-     * Keeps `registrations.test_status` in step with the seat on the locked row (an audited save) and with the
-     * caller's instance, plus a history row when it changed. A seat given to someone already past "scheduled" leaves
-     * the status alone.
+     * Keeps `registrations.test_status` in step with the seat on the locked row and with the caller's instance, plus a
+     * history row when it changed. The save is audited, except for attendance, which writes its own event.
      */
-    private function syncTestStatus(Registration $caller, Registration $locked, TestStatus $status, ?string $reason, ?int $by): void
+    private function syncTestStatus(Registration $caller, Registration $locked, TestStatus $status, ?string $reason, ?int $by, bool $audited = true): void
     {
         $previous = $locked->test_status;
 
@@ -280,12 +381,8 @@ final readonly class SeatService
             return;
         }
 
-        if ($status === TestStatus::Scheduled && $previous !== TestStatus::Unscheduled) {
-            return;
-        }
-
         $locked->test_status = $status;
-        $locked->save();
+        $audited ? $locked->save() : $locked->saveQuietly();
 
         RegistrationHistory::query()->create([
             'registration_id' => $locked->id,

@@ -46,6 +46,7 @@ export const MENU_ICONS: Record<string, IconName> = {
     server: 'computer',
     shield: 'security-check',
     sparkles: 'sparkles',
+    'user-check': 'user-check-01',
     'user-multiple': 'user-multiple',
     'file-verified': 'file-verified',
     users: 'user-group',
