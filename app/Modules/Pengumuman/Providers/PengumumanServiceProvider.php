@@ -7,6 +7,8 @@ namespace App\Modules\Pengumuman\Providers;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusResult;
 use App\Modules\Pengumuman\Applicant\ApplicantResult;
 use App\Modules\Pengumuman\Console\PublishDueCommand;
+use App\Platform\Modules\Contracts\GuideSection;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -79,6 +81,23 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
         foreach ($files as $file) {
             require $file;
         }
+    }
+
+    #[Override]
+    public function menu(): array
+    {
+        return [
+            new MenuItem('pengumuman', 'Pengumuman', route: 'pengumuman.daftar', permission: self::MANAGE, icon: 'megaphone', group: 'pengumuman', order: 10),
+        ];
+    }
+
+    #[Override]
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263).
+        return [
+            new GuideSection('pengumuman', 'Pengumuman', 'pengumuman/pengumuman', order: 50, permission: self::MANAGE),
+        ];
     }
 
     #[Override]
