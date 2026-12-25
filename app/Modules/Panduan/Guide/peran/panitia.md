@@ -7,6 +7,7 @@ Sebagai Panitia di {nama_sekolah}, Anda melayani calon murid dan orang tua selam
 - Memperbaiki data pendaftar, memindah kelas atau gelombang, dan membatalkan pendaftaran bila diminta.
 - Memeriksa berkas yang diunggah calon murid dan mencatat berkas kertas yang diterima.
 - Mencetak kartu pendaftaran dan membuat kartu baru jika kartu hilang.
+- Mencatat kehadiran tes dan mengatur jadwal tes satu pendaftar, jika sekolah memakai fitur tes.
 
 > **Catatan:** Panitia adalah satu peran untuk semua pekerjaan di atas. Menu di dasbor menyesuaikan fitur yang sedang dinyalakan sekolah.
 
