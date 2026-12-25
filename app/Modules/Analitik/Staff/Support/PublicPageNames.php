@@ -29,6 +29,8 @@ final class PublicPageNames
         'cek-status.ubah' => 'statusEdit',
         'cek-status.kartu' => 'statusCard',
         'kartu.periksa' => 'cardCheck',
+        'pengumuman.publik' => 'announcements',
+        'pengumuman.publik.baca' => 'announcement',
     ];
 
     /** The page's name for staff, or null for a page that is not (or no longer) known. */

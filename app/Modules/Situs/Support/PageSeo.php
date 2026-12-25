@@ -29,14 +29,27 @@ use Illuminate\Routing\Route;
  * The page is known from its route name without the language prefix: the home page takes `site.seo.title` and
  * `site.seo.description` (Indonesian when not translated), other pages their texts in lang/<locale>/SitusSeo.php
  * (`pages.<key>`, e.g. `situs.persyaratan` → `persyaratan`, `pendaftaran.formulir` → `pendaftaran-formulir`), and a
- * page without texts there the school name and the general description.
+ * page without texts there the school name and the general description. A page about one record (an announcement)
+ * gives its own title and description with describe() before it renders.
  */
 final readonly class PageSeo
 {
     /** Open Graph locale per page language. */
     public const array OG_LOCALES = ['id' => 'id_ID', 'en' => 'en_US', 'ar' => 'ar_AR'];
 
+    /** Request attribute of describe(). */
+    private const string OWN = 'spmb.seo.own';
+
     public function __construct(private Request $request, private SchoolSettings $settings) {}
+
+    /**
+     * Title and description of a page that shows one public record, in place of the texts of SitusSeo. Kept on the
+     * request, so nothing stays behind between requests. Such a page may be listed by search engines.
+     */
+    public static function describe(Request $request, string $title, string $description): void
+    {
+        $request->attributes->set(self::OWN, ['title' => $title, 'description' => $description]);
+    }
 
     /**
      * The prop as plain data (camelCase keys, as SeoData declares them).
@@ -60,9 +73,11 @@ final readonly class PageSeo
             return $this->central($host, $locale, $school, $page);
         }
 
+        $own = $this->own();
         $title = $isHome ? ($this->translated('site.seo.title', $locale) ?? '') : SeoText::get('pages.'.self::key($page).'.title');
+        $title = $own['title'] ?? $title;
         $description = $isHome ? $this->translated('site.seo.description', $locale) : null;
-        $description ??= SeoText::get('pages.'.self::key($page).'.description', ['school' => $school]);
+        $description ??= $own['description'] ?? SeoText::get('pages.'.self::key($page).'.description', ['school' => $school]);
 
         if ($description === '') {
             $description = SeoText::get('pages.default.description', ['school' => $school]);
@@ -127,12 +142,25 @@ final readonly class PageSeo
     }
 
     /**
-     * Whether search engines may list this page: the sitemap pages and the registration form. Every other public page
+     * Whether search engines may list this page: the sitemap pages, the registration form and a page that
+     * described its own public record. Every other public page
      * (the finish page of the form, later the status pages) stays `noindex` (D-239).
      */
     private function listed(string $page): bool
     {
-        return $page === Navigation::REGISTER_ROUTE || in_array($page, resolve(SitePages::class)->names(), true);
+        return $page === Navigation::REGISTER_ROUTE || $this->own() !== null || in_array($page, resolve(SitePages::class)->names(), true);
+    }
+
+    /**
+     * @return array{title: string, description: string}|null
+     */
+    private function own(): ?array
+    {
+        $own = $this->request->attributes->get(self::OWN);
+
+        return is_array($own) && is_string($own['title'] ?? null) && is_string($own['description'] ?? null)
+            ? ['title' => $own['title'], 'description' => $own['description']]
+            : null;
     }
 
     /** Route name of the page without its language prefix (`en.situs.jadwal` → `situs.jadwal`). */
@@ -151,7 +179,8 @@ final readonly class PageSeo
      */
     private function alternates(SeoHost $host, string $page): array
     {
-        $paths = SitePages::localizedPaths($page);
+        $route = $this->request->route();
+        $paths = SitePages::localizedPaths($page, $route instanceof Route ? $route->originalParameters() : []);
 
         if (count($paths) < 2) {
             return [];

@@ -52,7 +52,7 @@ const EXPECTED_SETTING_KEYS = [
     'documents.types', 'documents.image_max_edge', 'documents.image_quality', 'documents.image_upload_limit_kb',
     'card.available_when', 'card.note', 'status_page.corrections_enabled', 'status_page.uploads_enabled',
     'tes.eligible_statuses', 'tes.require_complete_documents', 'tes.schedule_visible', 'tes.instructions',
-    'scores.components', 'scores.formula.strategy', 'selection.strategy', 'results.outcomes', 'interview.lists',
+    'scores.components', 'scores.formula.strategy', 'selection.strategy', 'results.outcomes', 'results.note', 'interview.lists',
     'reregistration.allow_done_with_open_installments',
     'payments.fee.strategy', 'payments.fees', 'payments.discounts', 'equipment.items', 'equipment.packages',
     // §5.3 school: messages, documents, site, assistant, security

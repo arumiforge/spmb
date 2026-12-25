@@ -105,6 +105,8 @@ return [
         'statusEdit' => 'Check status: change data',
         'statusCard' => 'Check status: registration card',
         'cardCheck' => 'Registration card check',
+        'announcements' => 'Announcements',
+        'announcement' => 'Announcement page',
     ],
     'how' => [
         'title' => 'How we count',

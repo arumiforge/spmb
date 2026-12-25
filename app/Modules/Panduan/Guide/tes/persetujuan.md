@@ -10,12 +10,24 @@ Petugas mengisi nilai sebagai draf. Anda memeriksanya, lalu menyetujui nilai yan
 
 Status nilainya berubah menjadi **Disetujui**. Setelah itu nilainya tidak bisa diubah, kecuali Anda membukanya lagi.
 
-> **Catatan:** Orang tua dan calon murid belum bisa melihat nilai, juga setelah disetujui. Nilai tes tidak menentukan diterima atau tidaknya calon murid.
+> **Catatan:** Orang tua belum bisa melihat nilai yang baru disetujui. Nilai tes hanya bahan pertimbangan; hasil seleksi ditetapkan oleh sekolah.
 
 - Jika sebuah sesi tidak tampil, maka pesertanya belum ada yang dicatat hadir.
 - Jika peserta tidak bisa dicentang, maka ia tidak punya draf nilai yang menunggu.
 - Jika nilai peserta belum lengkap, maka hanya nilai yang sudah diisi yang disetujui.
 - Jika ada nilai yang keliru, maka jangan centang pesertanya. Tekan **Buka Isi Nilai** untuk memperbaikinya, atau minta petugas memperbaikinya.
+
+## Mengumumkan nilai
+
+1. Buka sesinya di [Persetujuan Nilai](route:tes.nilai.persetujuan), lalu lihat bagian **Umumkan nilai** di bawah daftar peserta.
+2. Tekan **Umumkan … nilai**. Semua nilai yang sudah disetujui di sesi ini ikut diumumkan.
+3. Baca pesan yang muncul, lalu tekan **Umumkan**.
+
+Status nilainya berubah menjadi **Diumumkan**. Pesan itu juga menjelaskan apakah sekolah Anda menampilkan nilai kepada orang tua.
+
+- Jika sekolah menampilkan nilai, maka orang tua melihatnya di halaman Cek Status, di samping hasil seleksi yang sudah diumumkan. Semua nilai anak itu harus sudah diumumkan.
+- Jika sekolah tidak menampilkan nilai, maka orang tua hanya melihat hasil seleksi. Pilihan ini ada di Pengaturan, bagian Alur Pendaftaran.
+- Jika nilai yang diumumkan keliru, maka tekan **Buka lagi** pada peserta itu. Nilainya langsung tidak tampil lagi.
 
 ## Memahami jumlah dan rata-rata
 

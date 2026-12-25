@@ -105,6 +105,8 @@ return [
         'statusEdit' => 'Cek status: ubah data',
         'statusCard' => 'Cek status: kartu pendaftaran',
         'cardCheck' => 'Periksa kartu pendaftaran',
+        'announcements' => 'Pengumuman',
+        'announcement' => 'Pengumuman: halaman baca',
     ],
     'how' => [
         'title' => 'Cara menghitung',

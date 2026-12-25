@@ -51,7 +51,7 @@ const props = {
         },
         { key: 'documents', title: 'Berkas', empty: 'Tidak ada berkas.', rows: [row] },
         { key: 'schedule', title: 'Jadwal tes', empty: 'Belum dijadwalkan.', seat: null },
-        { key: 'announcements', title: 'Pengumuman', empty: 'Belum ada pengumuman.' },
+        { key: 'announcements', title: 'Pengumuman', empty: 'Belum ada pengumuman.', result: null, scores: null },
         {
             key: 'card',
             title: 'Kartu pendaftaran',
@@ -116,6 +116,30 @@ describe('Pendaftaran/CekStatus/Data', () => {
         expect(within(screen.getByTestId('cek-status-summary')).getByText('••••••••••••0001')).toBeInTheDocument();
         expect(screen.getByTestId('cek-status-document-note-7')).toHaveTextContent('Foto kurang jelas.');
         expect(screen.queryByTestId('cek-status-new-link')).not.toBeInTheDocument();
+    });
+
+    it('says nothing is announced yet, then shows the result with its scores', async () => {
+        const { unmount } = await show();
+        expect(screen.getByTestId('cek-status-announcements-empty')).toHaveTextContent('Belum ada pengumuman.');
+        expect(screen.queryByTestId('cek-status-result')).not.toBeInTheDocument();
+        unmount();
+
+        const result = {
+            code: 'diterima',
+            label: 'Diterima',
+            placed: true,
+            className: 'Reguler',
+            note: null,
+            nextNote: null,
+            announcement: { title: 'Hasil 1', url: '/pengumuman/hasil-1', publishedOn: '10 Maret 2027' },
+        };
+        const scores = { rows: [{ name: 'Hitung', value: '80' }], total: null, weighted: null };
+        await show('id', {
+            areas: props.areas.map((area) => (area.key === 'announcements' ? { ...area, result, scores } : area)),
+        });
+        expect(screen.getByTestId('cek-status-result-label')).toHaveTextContent('Diterima');
+        expect(screen.getByTestId('cek-status-scores')).toHaveTextContent('80');
+        expect(screen.queryByTestId('cek-status-announcements-empty')).not.toBeInTheDocument();
     });
 
     it('says the test is not scheduled yet while there is no seat', async () => {

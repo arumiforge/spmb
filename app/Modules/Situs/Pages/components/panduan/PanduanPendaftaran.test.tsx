@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { publicTranslations, siteChrome } from '@/components/public/fixtures';
@@ -14,6 +14,15 @@ const steps = Object.fromEntries(
 );
 
 const t = { ...publicTranslations, SitusPanduan: { title: 'Panduan pendaftaran', step: 'Langkah {n}', steps } };
+
+const none = {
+    requirementsUrl: null,
+    scheduleUrl: null,
+    registerUrl: null,
+    qnaUrl: null,
+    resultStatusUrl: null,
+    announcementsUrl: null,
+};
 
 function mount(guide: App.Modules.Situs.Data.PanduanPendaftaranData) {
     return renderPage(
@@ -33,7 +42,7 @@ describe('PanduanPendaftaran page', () => {
     });
 
     it('shows the numbered steps with links only to pages that exist', async () => {
-        await mount({ requirementsUrl: '/persyaratan', scheduleUrl: '/jadwal', registerUrl: null, qnaUrl: null });
+        await mount({ ...none, requirementsUrl: '/persyaratan', scheduleUrl: '/jadwal' });
 
         expect(screen.getByRole('heading', { level: 1, name: 'Panduan pendaftaran' })).toBeInTheDocument();
         expect(screen.getByTestId('guide-steps').querySelectorAll('li')).toHaveLength(7);
@@ -43,9 +52,22 @@ describe('PanduanPendaftaran page', () => {
     });
 
     it('links the form once registration exists', async () => {
-        await mount({ requirementsUrl: null, scheduleUrl: null, registerUrl: '/daftar', qnaUrl: '/tanya-jawab' });
+        await mount({ ...none, registerUrl: '/daftar', qnaUrl: '/tanya-jawab' });
 
         expect(screen.getByRole('link', { name: /Aksi form/ })).toHaveAttribute('href', '/daftar');
         expect(screen.queryByRole('link', { name: /Aksi requirements/ })).toBeNull();
+    });
+
+    it('explains the day of the results only while the school announces them here', async () => {
+        const { unmount } = await mount(none);
+        expect(screen.queryByTestId('guide-result-day')).toBeNull();
+        unmount();
+
+        await mount({ ...none, resultStatusUrl: '/cek-status', announcementsUrl: '/pengumuman' });
+        const day = within(screen.getByTestId('guide-result-day'));
+        expect(day.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+            '/cek-status',
+            '/pengumuman',
+        ]);
     });
 });

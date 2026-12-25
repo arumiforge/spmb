@@ -21,7 +21,11 @@ use App\Support\Enums\HasValues;
  * another session, taken away. `sessions_generated` records one run of the session generator (R14), logged once per
  * run with the counts instead of once per session. `test_attendance` records one attendance mark or its undo (R15a,
  * D-268), once per applicant. `score_entered` / `score_approved` / `score_reopened` record one save of an applicant's
- * test values, their approval and their reopening with the reason (R15b, D-155, D-272). The Tes events are listed together in TEST_EVENTS.
+ * test values, their approval and their reopening with the reason (R15b, D-155, D-272);
+ * `score_published` that they may be shown to the applicant (R17, D-273). The Tes events are listed together in TEST_EVENTS.
+ * `announcement_approved` / `announcement_returned` / `announcement_published` record the steps of an announcement
+ * (R17, D-156). `result_decided` / `result_approved` / `result_reopened` / `result_attached` / `result_published`
+ * record the steps of a selection result, once per applicant with the registration as the audited record.
  */
 enum AuditEvent: string
 {
@@ -49,6 +53,15 @@ enum AuditEvent: string
     case ScoreEntered = 'score_entered';
     case ScoreApproved = 'score_approved';
     case ScoreReopened = 'score_reopened';
+    case ScorePublished = 'score_published';
+    case AnnouncementApproved = 'announcement_approved';
+    case AnnouncementReturned = 'announcement_returned';
+    case AnnouncementPublished = 'announcement_published';
+    case ResultDecided = 'result_decided';
+    case ResultApproved = 'result_approved';
+    case ResultReopened = 'result_reopened';
+    case ResultAttached = 'result_attached';
+    case ResultPublished = 'result_published';
 
     /** The Tes module's events (R14, R15), for filters such as the scheduling history. */
     public const array TEST_EVENTS = [
@@ -61,5 +74,6 @@ enum AuditEvent: string
         self::ScoreEntered,
         self::ScoreApproved,
         self::ScoreReopened,
+        self::ScorePublished,
     ];
 }

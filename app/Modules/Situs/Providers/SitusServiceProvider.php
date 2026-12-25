@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Situs\Providers;
 
 use App\Http\Frontend\PublicRoute;
+use App\Modules\Situs\Contracts\AnnouncementPages;
+use App\Modules\Situs\Contracts\NoAnnouncementPages;
 use App\Modules\Situs\Contracts\NoVisitorCounts;
 use App\Modules\Situs\Contracts\VisitorCounts;
 use App\Modules\Situs\Support\PageSeo;
@@ -42,6 +44,8 @@ final class SitusServiceProvider extends ModuleServiceProvider
 
         // Analitik binds its own counts (AnalitikServiceProvider, D-236).
         $this->app->bindIf(VisitorCounts::class, NoVisitorCounts::class);
+        // Pengumuman answers whether its public page has something to show (PengumumanServiceProvider).
+        $this->app->bindIf(AnnouncementPages::class, NoAnnouncementPages::class);
 
         $this->registerSeoRoutes();
     }

@@ -6,8 +6,10 @@ namespace App\Modules\Tes\Providers;
 
 use App\Modules\Kartu\Contracts\CardAttendance;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusSchedule;
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusScores;
 use App\Modules\Pendaftaran\Models\Registration;
 use App\Modules\Tes\Applicant\ApplicantSchedule;
+use App\Modules\Tes\Applicant\ApplicantScores;
 use App\Modules\Tes\Card\StaffCardAttendance;
 use App\Modules\Tes\Observers\FreeSeatOnCancel;
 use App\Platform\Modules\Contracts\GuideSection;
@@ -44,8 +46,8 @@ final class TesServiceProvider extends ModuleServiceProvider
     public const string SCORE_COMPONENTS = 'nilai.atur';
 
     /**
-     * The status page and the registration card read the applicant's seat through StatusSchedule (D-062, D-259); the
-     * card check page shows staff the attendance through CardAttendance (D-151, D-268).
+     * The status page and the registration card read the applicant's seat through StatusSchedule (D-062, D-259) and
+     * the page the announced scores through StatusScores (D-273); the card check page shows staff the attendance through CardAttendance (D-151, D-268).
      */
     #[Override]
     public function register(): void
@@ -53,6 +55,7 @@ final class TesServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(StatusSchedule::class, ApplicantSchedule::class);
+        $this->app->bind(StatusScores::class, ApplicantScores::class);
         $this->app->bind(CardAttendance::class, StaffCardAttendance::class);
     }
 

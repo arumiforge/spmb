@@ -147,7 +147,7 @@ return [
             'title' => 'Pengumuman',
             'explanation' => 'Sekolah mengumumkan siapa yang diterima.',
             'options' => [
-                'show_scores' => 'Tampilkan nilai tes di pengumuman',
+                'show_scores' => 'Tampilkan nilai tes kepada orang tua di samping hasil seleksi',
             ],
         ],
         'reregistration' => [

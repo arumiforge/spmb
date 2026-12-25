@@ -3,6 +3,10 @@ import type { ScoreRow, ScoreStatus, ScoreValue } from './types';
 /** The values "Setujui" takes from this applicant. */
 export const draftsOf = (row: ScoreRow): ScoreValue[] => row.values.filter((value) => value.status === 'draft');
 
+/** Ids of every value "Umumkan nilai" takes: approved and not announced yet. */
+export const approvedOf = (rows: ScoreRow[]): number[] =>
+    rows.flatMap((row) => row.values.filter((value) => value.status === 'approved').map((value) => value.id));
+
 /** The values "Buka lagi" may take. */
 export const openable = (row: ScoreRow): ScoreValue[] => row.values.filter((value) => value.status !== 'draft');
 

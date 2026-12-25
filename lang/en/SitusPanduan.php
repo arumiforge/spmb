@@ -41,6 +41,17 @@ return [
             'text' => 'The results are announced on the scheduled date. If you are accepted, follow the re-registration steps from the admission team.',
         ],
     ],
+    'resultDay' => [
+        'title' => 'On the day of the results',
+        'intro' => 'Results are not written on the announcement page. Each family sees its own result on Check status.',
+        'open' => 'Open Check status. Enter the registration number and date of birth, or open your private link.',
+        'read' => 'Look at the Announcements part. It shows the selection result, the class if accepted, and any note from the committee.',
+        'next' => 'Follow the next steps written there, for example how to re-register.',
+        'keep' => 'Save or take a photo of that page. The registration card does not show the result.',
+        'notYet' => 'No result yet? It has not been announced. Please check again later, or contact the admission team.',
+        'status' => 'Open Check status',
+        'announcements' => 'See the announcements',
+    ],
     'documentsTitle' => 'Documents usually asked for',
     'documentsNote' => 'The full list may differ. See the requirements page for the documents this school asks for.',
     'documents' => [

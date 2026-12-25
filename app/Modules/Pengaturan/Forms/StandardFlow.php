@@ -66,6 +66,18 @@ final class StandardFlow
         return is_array($definition) && self::problems($definition) === [] ? self::normalise($definition) : self::definition();
     }
 
+    /** A yes/no option of a stage that is on (`announcement.show_scores`); false when the stage or option is missing. */
+    public static function option(string $stage, string $option, string $key = self::APPLICANT): bool
+    {
+        foreach (self::current($key)['stages'] as $entry) {
+            if ($entry['key'] === $stage) {
+                return $entry['enabled'] && ($entry['options'][$option] ?? false) === true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Whether a stage is switched on in the current school's flow.
      */

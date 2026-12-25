@@ -464,6 +464,24 @@ final class RouteCoverage
         'POST admin/tes/kehadiran/sesi/{testSession}/pindah' => 'tests/Isolation/TesKehadiranIsolationTest.php',
 
         // R15b Tes: scores (D-270…D-272).
+        'GET pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET en/pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET en/pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET ar/pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET ar/pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET admin/hasil-seleksi' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST admin/hasil-seleksi/tetapkan' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST admin/hasil-seleksi/setujui' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST admin/hasil-seleksi/buka' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST admin/hasil-seleksi/lampirkan' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'GET pengaturan/hasil-seleksi' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST pengaturan/hasil-seleksi/tambah' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST pengaturan/hasil-seleksi/urutkan' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST pengaturan/hasil-seleksi/catatan' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'PUT pengaturan/hasil-seleksi/{resultOutcome}' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'POST pengaturan/hasil-seleksi/{resultOutcome}/aktif' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
+        'DELETE pengaturan/hasil-seleksi/{resultOutcome}' => 'tests/Isolation/HasilSeleksiIsolationTest.php',
         'GET pengaturan/nilai' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
         'POST pengaturan/nilai/tambah' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
         'POST pengaturan/nilai/urutkan' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
@@ -477,8 +495,22 @@ final class RouteCoverage
         'GET admin/tes/nilai/persetujuan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         'GET admin/tes/nilai/persetujuan/sesi/{testSession}' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         'POST admin/tes/nilai/persetujuan/sesi/{testSession}/setujui' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
+        'POST admin/tes/nilai/persetujuan/sesi/{testSession}/umumkan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         'POST admin/tes/nilai/persetujuan/sesi/{testSession}/buka' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         'POST admin/tes/nilai/persetujuan/sesi/{testSession}/catatan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         // R15a a1 end
+
+        // R17 Pengumuman: staff pages of announcements.
+        'GET admin/pengumuman' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/tambah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/tambah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/pratinjau' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/{announcement}' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/{announcement}/ubah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/ubah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/hapus' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/setujui' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/terbitkan' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/kembalikan' => 'tests/Isolation/PengumumanStafIsolationTest.php',
     ];
 }

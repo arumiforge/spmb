@@ -17,8 +17,12 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R15b (scores) done** on PR #127 (D-270…D-272): score components, entry per session, approval with "Buka lagi",
-  totals by a formula strategy, version history and guides. Parents see no scores; publishing comes with R17.
+- **Stage R17 (announcements, results, scores for parents) done** on PR #128 (D-273…D-276): announcements with approval
+  and a publish time, the public page in three languages, selection results decided by staff and shown on Cek Status
+  through a visible announcement, outcomes as data of the school, and "Umumkan nilai" with a school option that shows
+  scores to parents (default off).
+- **Stage R15b (scores) done** and merged (PR #127; D-270…D-272): score components, entry per session, approval with
+  "Buka lagi", totals by a formula strategy, version history and guides.
 - **Stage R15a (attendance) done** and merged (PR #126; D-268, D-269): Kehadiran Tes and the session page with scanner,
   search, roster and photo; attendance sheet PDF; "Catat Hadir" on `/kartu/{token}`; Tes guides.
 - **Stage R12 (Kartu + applicant access) done** on PR #112 (D-245…D-249), run in parallel with R13: Cek Status
@@ -110,7 +114,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/confident-maxwell-fl5mup` | session R15b | Rewrite R15b: test scores (components, entry, approval), D-270…D-272 | PR #127 open |
+| `pw/amazing-goldberg-427bt6` | session R17 | Rewrite R17: announcements, results, publishing scores (D-273…D-276) | PR #128 open |
+| `pw/confident-maxwell-fl5mup` | session R15b | Rewrite R15b: test scores (components, entry, approval), D-270…D-272 | merged (PR #127) |
 | `pw/sleepy-fermi-os1skm` | session R15a | Rewrite R15a: attendance (Kehadiran Tes), D-268 and D-269; scores follow in R15b | merged (PR #126) |
 | `pw/sleepy-ride-zk2ytd` | session R15 | R15 claimed, code read, split into R15a (attendance) and R15b (scores); docs only, no application code | merged (PR #125) |
 | `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | merged (PR #114) |
@@ -137,9 +142,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. R1–R14, R15a, R16 and S2 are merged; R15b is PR #127. Owner: merge it, and try one scan with a real phone (see below).
-3. Then R17 (announcements and results) and R18 (Tanya Asisten) with the prompts in `docs/next-session.md`; they may run
-   in parallel. S1 and the first staging deploy whenever the owner can run the server commands; then on through
+2. R1–R16 and S2 are merged; R17 is PR #128. Owner: merge it, and try one scan with a real phone (see below).
+3. Then R18 (Tanya Asisten) with the prompt in `docs/next-session.md`; S1 and the first staging deploy whenever the owner
+   can run the server commands; then on through
    `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
@@ -207,10 +212,14 @@ One row per open branch. Do not work on a branch claimed here by another session
   automatic scheduling" on the list without a schedule reads all candidates of the year in one query, which grows with
   the school; a page number past the end of Peserta Tes shows the empty text; `composer test:affected` stops at Composer's
   300 s limit when everything is affected (set `COMPOSER_PROCESS_TIMEOUT=0`); dark mode was not looked at.
-- From R15b (open points, D-270…D-272): scores can be approved but not yet announced; "Diumumkan" (published) is only
-  set by the announcements (R17), which also decide what parents see; a new academic year starts without score
-  components, so somebody with `nilai.atur` sets them again; leaving the score sheet with unsaved values asks through the
-  browser's own dialog, not the shared one.
+- From R17 (open points, D-273…D-276): a school that saved its own website menu before this stage does not see
+  "Pengumuman" there until it ticks it at Menu dan kaki halaman; nothing is sent when a result becomes visible (R19 can
+  add an event for WhatsApp); only Admin Sekolah may open the announcement and result pages, so Panitia gets
+  `pengumuman.kelola` only if the owner wants that; the groups Tes and Pengumuman stand below Pengaturan in the side menu; the English and Arabic texts should be read by a reader of those
+  languages.
+- From R15b (open points, D-270…D-272): a new academic year starts without score components, so somebody with
+  `nilai.atur` sets them again; leaving the score sheet with unsaved values asks through the browser's own dialog, not
+  the shared one.
 - From R15a (open points, D-268, D-269): the camera scanner was tested without a real camera, so scan one card with a
   phone before the first test day; a child who turns up before their scheduled date needs someone with `tes.atur`; the
   photo code in `Tes\Attendance\CardPhoto` and `Kartu\Cards\CardDocument` could share one class; the buttons of the
@@ -266,6 +275,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-25 · session R17 · `pw/amazing-goldberg-427bt6` — rewrite stage R17: announcements, results and outcomes,
+  public pages, results and scores on Cek Status, "Umumkan nilai", guides, browser specs on `umum` and `demo`
+  (D-273…D-276; waves 0, a1–a3); also a lock for role synchronisation; PR #128; next: R18.
 - 2026-12-25 · session R15b · `pw/confident-maxwell-fl5mup` — rewrite stage R15b: score tables, components, entry,
   approval, totals, guides, privacy tests, browser spec on `umum` and `demo` (D-270…D-272; waves 0, a1–a2); PR #127;
   next: R17 and R18.
@@ -293,10 +305,6 @@ One row per open branch. Do not work on a branch claimed here by another session
   `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
   toasts and the status again, isolation coverage checked; merged R10 and fixed the R9/R10 wiring clash (`CountVisit`
   now through the HTTP kernel); full suites green; next: per `docs/next-session.md`.
-- 2026-12-19 · session R9 · `igi/vigilant-gauss-ij6dlk` — rewrite stage R9: plans pages, subscriptions with history
-  and manual actions, daily lifecycle with the open-wave hold, subscription gate, payment proofs and confirm/reject,
-  invoice/receipt numbers and PDFs, reminders and trial at provisioning, billing overview on the Platform Admin home,
-  browser spec (D-230…D-234; waves a1–a3, b1–b3, c1–c2); PR #109; next: per `docs/next-session.md` (written by R11).
 - 2026-12-19 · session R10 · `igi/relaxed-albattani-7ktxi5` — rewrite stage R10: site chrome, home, requirements,
   schedule, Q&A and guide pages, SEO (sitemap, robots, share image, hreflang), visit counting, performance and
   accessibility pass, Playwright specs on `demo` and `umum` (D-235…D-239; waves a1–a3, b1–b3); merged R11; PR #110;

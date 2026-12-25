@@ -25,6 +25,8 @@ return [
         'notDraft' => 'Nilai :component milik :name sudah disetujui sebelumnya. Muat ulang halaman ini lalu coba lagi.',
         'inactive' => 'Komponen :component sedang tidak dipakai, jadi nilai milik :name tidak bisa disetujui.',
         'noValue' => 'Nilai :component milik :name masih kosong, jadi belum bisa disetujui.',
+        'notApproved' => 'Nilai :component milik :name belum disetujui atau sudah diumumkan. Muat ulang halaman ini lalu coba lagi.',
+        'inactivePublish' => 'Komponen :component sedang tidak dipakai, jadi nilai milik :name tidak bisa diumumkan.',
         'notReopenable' => 'Nilai :component milik :name masih draf, jadi tidak perlu dibuka lagi.',
         'reason' => 'Tulis alasannya, :min sampai :max huruf.',
     ],

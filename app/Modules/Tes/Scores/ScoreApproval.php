@@ -18,8 +18,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Approves test values, opens them again and keeps the committee's note (`nilai.setujui`; D-123, D-155). All or
  * nothing: one value that cannot be approved or opened refuses the whole action. Every changed result gets a version,
- * every applicant one audit event (`score_approved`, `score_reopened`). Announcing values to parents comes with the
- * announcements (R17, D-271); a published value can already be opened again. Refusals are ValidationExceptions on
+ * every applicant one audit event (`score_approved`, `score_published`, `score_reopened`). A published value can be
+ * opened again, which hides it from the applicant at once. Refusals are ValidationExceptions on
  * `results`, `reason` or `recommendation` (lang `Nilai`). Holds no state (Octane).
  */
 final readonly class ScoreApproval
@@ -49,6 +49,30 @@ final readonly class ScoreApproval
             };
 
             $result->fill(['status' => ResultStatus::Approved, 'approved_by' => $by, 'approved_at' => now()]);
+        });
+    }
+
+    /**
+     * "Umumkan nilai": approved values may be shown to the applicant (D-273). They appear on Cek Status only next to a
+     * shown result and only when the school's flow says so (StatusScores decides).
+     *
+     * @param  list<int>  $resultIds
+     * @return int how many values were announced
+     *
+     * @throws ValidationException
+     */
+    public function publish(array $resultIds, int $by): int
+    {
+        return $this->change($resultIds, $by, null, AuditEvent::ScorePublished, function (TestResult $result): void {
+            $replace = ['component' => $result->component->name, 'name' => $result->registration->student->full_name];
+
+            match (true) {
+                $result->status !== ResultStatus::Approved => $this->refuse('results', 'notApproved', $replace),
+                ! $result->component->is_active => $this->refuse('results', 'inactivePublish', $replace),
+                default => null,
+            };
+
+            $result->fill(['status' => ResultStatus::Published, 'published_at' => now()]);
         });
     }
 

@@ -44,6 +44,17 @@ return [
             'text' => 'Hasil seleksi diumumkan sesuai jadwal. Jika diterima, ikuti petunjuk daftar ulang dari panitia.',
         ],
     ],
+    'resultDay' => [
+        'title' => 'Pada hari pengumuman hasil',
+        'intro' => 'Hasil seleksi tidak ditulis di halaman pengumuman. Setiap keluarga melihat hasilnya sendiri di Cek Status.',
+        'open' => 'Buka Cek Status. Masukkan nomor pendaftaran dan tanggal lahir, atau buka tautan pribadi Anda.',
+        'read' => 'Lihat bagian Pengumuman. Di sana ada hasil seleksi, kelas jika diterima, dan catatan dari panitia.',
+        'next' => 'Ikuti langkah berikutnya yang tertulis di sana, misalnya cara daftar ulang.',
+        'keep' => 'Simpan atau foto halaman itu. Kartu pendaftaran tidak memuat hasil seleksi.',
+        'notYet' => 'Hasil belum terlihat? Artinya hasil belum diumumkan. Silakan cek lagi nanti, atau hubungi panitia.',
+        'status' => 'Buka Cek Status',
+        'announcements' => 'Lihat pengumuman',
+    ],
     'documentsTitle' => 'Dokumen yang biasanya diminta',
     'documentsNote' => 'Daftar lengkapnya bisa berbeda. Lihat halaman persyaratan untuk dokumen yang diminta sekolah ini.',
     'documents' => [

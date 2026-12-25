@@ -17,6 +17,7 @@ use App\Modules\Panduan\Providers\PanduanServiceProvider;
 use App\Modules\Pendaftaran\Providers\PendaftaranServiceProvider;
 use App\Modules\Pengaturan\Providers\PengaturanServiceProvider;
 use App\Modules\Pengguna\Providers\PenggunaServiceProvider;
+use App\Modules\Pengumuman\Providers\PengumumanServiceProvider;
 use App\Modules\Profil\Providers\ProfilServiceProvider;
 use App\Modules\Referensi\Providers\ReferensiServiceProvider;
 use App\Modules\Riwayat\Providers\RiwayatServiceProvider;
@@ -66,6 +67,7 @@ return [
     KartuServiceProvider::class,
     // R14 Tes (D-256).
     TesServiceProvider::class,
+    PengumumanServiceProvider::class, // R17 (D-273)
     TurnstileServiceProvider::class,
     BillingServiceProvider::class, // R9 billing (D-230)
     // R16 Riwayat, Statistik and Panduan (D-261…D-263).

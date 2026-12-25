@@ -33,6 +33,10 @@ return [
             'title' => 'Panduan pendaftaran',
             'description' => 'Langkah mudah mendaftar sebagai murid baru di :school, dari menyiapkan dokumen sampai pengumuman.',
         ],
+        'pengumuman-publik' => [
+            'title' => 'Pengumuman',
+            'description' => 'Kabar terbaru dari panitia penerimaan murid baru :school.',
+        ],
         'pendaftaran-formulir' => [
             'title' => 'Formulir pendaftaran',
             'description' => 'Isi formulir pendaftaran murid baru di :school.',

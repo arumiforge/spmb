@@ -39,7 +39,7 @@ final readonly class SettingsCatalogue
         'registration.duplicate_scope' => 'fixed rule in code (D-045): duplicates are checked per academic year',
         'documents.types' => 'table document_types (R8)',
         'scores.components' => 'table score components per academic year (R8)',
-        'results.outcomes' => 'lookup table of outcomes (R8)',
+        'results.outcomes' => 'table result_outcomes (R17)',
         'interview.lists' => 'lookup tables of occupations, education levels and income bands (R9)',
         'payments.fees' => 'table fees (R9)',
         'payments.discounts' => 'table discounts (R9)',
@@ -80,7 +80,7 @@ final readonly class SettingsCatalogue
     public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
 
     /** Pages the website menu can show (`site.menu`, D-264); the home page is always there. Keys of Situs' Navigation. */
-    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'];
+    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan', 'pengumuman'];
 
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
@@ -284,6 +284,7 @@ final readonly class SettingsCatalogue
 
             $this->schoolSetting('scores.formula.strategy', SettingType::Choice, 'nilai.atur', 'weighted_average', choices: ['weighted_average'], label: 'Cara menghitung nilai akhir'),
             $this->schoolSetting('selection.strategy', SettingType::Choice, 'pengumuman.setujui', 'manual', choices: ['manual'], label: 'Cara menentukan hasil seleksi'),
+            $this->schoolSetting('results.note', SettingType::Translated, 'pengumuman.setujui', ['id' => 'Simpan halaman ini. Langkah berikutnya bagi yang diterima akan diumumkan oleh panitia.', 'en' => 'Please keep this page. The committee will announce the next steps for accepted applicants.', 'ar' => 'احتفظ بهذه الصفحة. ستعلن اللجنة الخطوات التالية للمقبولين.'], label: 'Pesan di bawah hasil seleksi'),
             $this->schoolSetting('reregistration.allow_done_with_open_installments', SettingType::Boolean, 'daftar-ulang.setujui', false, label: 'Daftar ulang selesai meski cicilan belum lunas'),
             $this->schoolSetting('payments.fee.strategy', SettingType::Choice, 'pembayaran.atur', 'per_class', choices: ['per_class'], label: 'Cara menentukan biaya'),
 

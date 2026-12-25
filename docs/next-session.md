@@ -1,59 +1,9 @@
 # Next session
 
-R1–R14, R15a, R16 and S2 are merged; R15b (scores) is PR #127. Next: **R17** (announcements and results) and **R18**
-(Tanya Asisten), prompts below; they may run in parallel, each in its own session. After both: R19 and R20. S1 (server
-pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
-Reserved: D-273…D-277 for R17, D-278…D-282 for R18; the next free number is D-283.
-
-Prompt for R17:
-
-```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R17, Pengumuman + Hasil Seleksi with the selection strategy, and publishing test scores.
-
-BASE. origin/main. If PR #127 (branch pw/confident-maxwell-fl5mup) is not merged yet, merge that branch into yours.
-Own branch; push after the first commit, open a ready PR into main, update it after each wave, never merge it.
-You own D-273…D-277, tenant migrations 2027_01_17_…, app/Modules/Pengumuman and its tests. R18 may run at the same time:
-leave app/Modules/Asisten alone and merge origin/main before the last push.
-
-READ ONLY THIS (keep tokens low). docs/next-session.md up to the R15b result; D-123, D-124, D-155, D-156 and D-270…D-272
-in docs/decisions.md (grep, not the whole file); announcements and admission_results in docs/data-dictionary.md; skills
-spmb-module, spmb-ui and spmb-copy when you reach that work. Old code: `git show origin/react:<path>`:
-docs/modules/pengumuman.md first, then app/Modules/Pengumuman/*, tests/feature/Pengumuman/*,
-tests/feature/CekStatusHasilTest.php, tests/e2e/{pengumuman,hasil-seleksi}.e2e.test.mjs.
-
-KNOWN FACTS (read in the code on 2026-12-25)
-- pengumuman.kelola and pengumuman.setujui are in the registry and granted by role. selection.strategy is in the
-  catalogue (`manual` only); copy the strategy pattern of app/Modules/Tes/Scores/ScoreFormula.php and its binding.
-- Outcomes are data of the school (plan §5 results.outcomes): codes in use are fixed, placed outcomes need a class.
-- Scores: test_results and test_summaries know the status `published`, nothing sets it yet (D-271).
-- A new audited model needs a RecordKind case and lang/*/Riwayat.php lines; a new audit event needs EnumCheck::replace(),
-  as in 2027_01_15_100400. A new public page needs a name in PublicPageNames and AnalitikAdmin.pages.
-- tests/Isolation/RouteCoverage.php lists the isolation case of every route and job.
-
-SCOPE AND RULES
-1. Announcements: draft, approve with a publish time, back to draft with a reason, publish now; only drafts are deleted;
-   slugs are unique and fixed once public. Public /pengumuman in three languages (SSR) never names a child.
-2. Visibility is one rule checked at query time: approved or published, and publish time passed. The hourly job only marks.
-3. Results: decide one or many as draft (outcome, class, note), approve, reopen with a reason, attach approved results to
-   a result announcement. A child sees a result only through a visible announcement it is attached to.
-4. Scores are advice for staff on the results page; no strategy may decide without staff in this stage.
-5. Decide (D-273) whether and where parents see scores: a school setting, default off. ScorePrivacyTest must stay green
-   with the default.
-6. Cards, card PDF and /kartu/<token> never show a result.
-7. Guides for both pages, and the applicant guide.
-Never show NIK, NISN, KK or income. No school names in code or tests.
-
-ORDER. Coordinator: tables, models, services with tests, routes and menu; commit. Then one wave of at most 3 `worker`
-agents in worktrees with disjoint files: announcements (staff), results (staff and settings), public pages with Cek Status.
-DONE WHEN. pengumuman.e2e and hasil-seleksi.e2e are ported and green on `umum` and `demo` at 1280 and 360 px; permission
-test and isolation case per route and job; composer test, composer test:isolation, composer lint and pnpm run build green
-(COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green (scripts/ci-wait.sh).
-THEN. Update progress, CHANGELOG, decisions, the data dictionary and docs/next-session.md (R17 result, next prompt);
-commit as Arumi Studios with no AI attribution anywhere, merge origin/main, push. Read back the PR body and tell the owner
-in Indonesian to remove the proxy footer by hand. Stop.
-LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
-```
+R1–R16 and S2 are merged; R17 (announcements, results, scores for parents) is PR #128. Next: **R18** (Tanya Asisten),
+prompt below. After it: R19 (Pesan) and R20 (Daftar Ulang + Wawancara); their prompts are written at the end of R18. S1
+(server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server
+commands. Reserved: D-278…D-282 for R18; the next free number is D-283 (D-277 was not used).
 
 Prompt for R18:
 
@@ -61,10 +11,10 @@ Prompt for R18:
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
 Stage: rewrite R18, Tanya Asisten: quick choices, Tanya Jawab first, AI last, with limits per plan.
 
-BASE. origin/main (needs nothing from R15b or R17). Own branch; push after the first commit, open a ready PR into main,
+BASE. origin/main (needs nothing from R17). Own branch; push after the first commit, open a ready PR into main,
 update it after each wave, never merge it. You own D-278…D-282, tenant and central migrations 2027_01_18_…,
-app/Modules/Asisten, the Platform Admin page for AI connections and their tests. R17 may run at the same time: leave
-app/Modules/Pengumuman alone and merge origin/main before the last push.
+app/Modules/Asisten, the Platform Admin page for AI connections and their tests. If PR #128 (R17) is not merged yet, leave
+app/Modules/Pengumuman alone; merge origin/main before the last push.
 
 READ ONLY THIS (keep tokens low). docs/next-session.md up to the R16 result; D-110, D-152, D-167 and D-168 in
 docs/decisions.md (grep, not the whole file); the asisten_* tables in docs/data-dictionary.md; skills spmb-module, spmb-ui
@@ -99,13 +49,32 @@ ORDER. Coordinator: tables, matcher, gateway, limits with tests, routes and menu
 DONE WHEN. Widget tests (Vitest and a browser spec on `umum` and `demo` at 1280 and 360 px, one in Arabic) green; AI
 mocked; limits enforced and tested; permission test and isolation case per route and job; composer test, composer
 test:isolation, composer lint and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green.
-THEN. As R17: progress, CHANGELOG, decisions, data dictionary, docs/next-session.md (R18 result, next prompt); commit as
+THEN. Update progress (also mark R17 as merged, PR #128), CHANGELOG, decisions, data dictionary, docs/next-session.md (R18
+result, prompts for R19 and R20); commit as
 Arumi Studios with no AI attribution anywhere, merge origin/main, push; read back the PR body and tell the owner in
 Indonesian to remove the proxy footer by hand. Stop.
 LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R17 result (PR #128, `pw/amazing-goldberg-427bt6`, D-273…D-276)** — for R18 onwards:
+- Module `pengumuman` (optional). `pengumuman.kelola` writes announcements and reads the results list;
+  `pengumuman.setujui` approves, publishes, changes results and outcomes. Both go to Admin Sekolah and Super Admin only.
+- Tenant tables `announcements`, `admission_results`, `result_outcomes` (data dictionary). Writers:
+  `Announcements\Announcements`, `Results\ResultDecisions` and `Results\ResultOutcomes`; nothing else changes these rows.
+- One visibility rule, checked in the query (`Announcement::visible()`): approved or published, and the publish time has
+  passed. `pengumuman:publish-due` runs hourly and only marks. R19 and R20 read what a parent may see through
+  `Pendaftaran\Applicant\Contracts\StatusResult`, never from the result's status alone.
+- Placed outcomes (`result_outcomes.is_placed`) are the list of accepted children for R20. No event is sent when a result
+  becomes visible; R19 adds one if it wants to send messages.
+- Selection strategy: `Pengumuman\Selection`, chosen by `selection.strategy`; it only suggests.
+- Scores: `ScoreApproval` announces them ("Umumkan nilai"). Parents see them only next to a visible result and only with
+  the flow option `announcement.show_scores` (default off).
+- Routes: `pengumuman.publik`, `pengumuman.publik.baca` (three languages), `pengumuman.*` (staff), `hasil-seleksi*`,
+  `pengaturan.hasil-seleksi*`, `tes.nilai.persetujuan.umumkan`.
+- Browser fixture `tests/Browser/Fixtures/PengumumanTayang.php`, specs `pengumuman.spec.ts` and `hasil-seleksi.spec.ts`.
+- Open points: see "From R17" in `docs/progress.md`.
 
 **R15b result (PR #127, `pw/confident-maxwell-fl5mup`, D-270…D-272)** — for R17 onwards:
 - `Tes\Scores\ScoreEntry` (save per session), `ScoreApproval` (approve, reopen, note) and `ScoreComponents` are the only
@@ -114,8 +83,8 @@ Results of the finished stages (APIs later stages use):
 - Strategy: `ScoreFormula` / `WeightedAverage`, chosen by `scores.formula.strategy`.
 - Staff routes: `pengaturan.tes.nilai.*` (`nilai.atur`), `tes.nilai`, `.sesi`, `.simpan`, `.riwayat` (`nilai.input`),
   `tes.nilai.persetujuan.*` (`nilai.setujui`). Panitia and Petugas Tes fill in; Admin Sekolah approves.
-- `published` exists but nothing sets it (D-271). `tests/Feature/Tes/Nilai/ScorePrivacyTest.php` keeps scores off every
-  page, link, card and PDF for parents.
+- `published` is set by "Umumkan nilai" since R17 (D-273). `tests/Feature/Tes/Nilai/ScorePrivacyTest.php` keeps scores off every
+  page, link, card and PDF for parents while the option is off.
 - Browser fixture `tests/Browser/Fixtures/TesNilai.php`, spec `tests/Browser/specs/nilai.spec.ts`.
 - No jobs. Open points: see "From R15b" in `docs/progress.md`.
 
