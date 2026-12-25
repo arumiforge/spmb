@@ -73,7 +73,7 @@ function PersonCard({
                     : 'flex flex-col gap-3 rounded-lg border bg-muted/40 p-4'
             }
         >
-            <div className="flex items-start justify-between gap-2">
+            <div className="relative flex items-start gap-3">
                 {shown.photo && (
                     <img
                         src={shown.photo}
@@ -82,14 +82,21 @@ function PersonCard({
                     />
                 )}
                 <div className="min-w-0 flex-1">
-                    <p className="text-lg leading-tight font-semibold break-words">{shown.name}</p>
-                    <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
+                    <p className="pe-8 text-base leading-tight font-semibold break-words sm:text-lg">{shown.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                        {details.map((detail, index) => (
+                            <span key={detail}>
+                                {index > 0 && ' · '}
+                                <span className="whitespace-nowrap">{detail}</span>
+                            </span>
+                        ))}
+                    </p>
                 </div>
                 <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-11"
+                    className="absolute -end-3 -top-3 size-11"
                     onClick={onClose}
                     aria-label={t('TesKehadiran.ui.close')}
                 >

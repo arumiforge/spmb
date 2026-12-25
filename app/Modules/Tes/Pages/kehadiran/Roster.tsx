@@ -171,7 +171,7 @@ export function Roster({ rows, counts, busy, highlight, onRecord }: RosterProps)
                                                 aria-pressed={current}
                                                 disabled={busy || current}
                                                 className={cn(
-                                                    'h-11 px-1 sm:px-2 2xl:px-3',
+                                                    'h-11 px-1 has-[>svg]:px-1 sm:has-[>svg]:px-2 2xl:has-[>svg]:px-3',
                                                     current && 'disabled:opacity-100',
                                                 )}
                                                 onClick={() => onRecord(row, action.status)}

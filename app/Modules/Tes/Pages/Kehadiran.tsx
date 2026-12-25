@@ -161,9 +161,13 @@ export default function Kehadiran() {
                                 sessions.upcoming.length > 0 || sessions.past.length === 0 ? 'upcoming' : 'past'
                             }
                         >
-                            <TabsList className="h-11!">
-                                <TabsTrigger value="upcoming">{t('TesKehadiran.ui.upcoming')}</TabsTrigger>
-                                <TabsTrigger value="past">{t('TesKehadiran.ui.past')}</TabsTrigger>
+                            <TabsList className="h-12!">
+                                <TabsTrigger value="upcoming" className="h-11">
+                                    {t('TesKehadiran.ui.upcoming')}
+                                </TabsTrigger>
+                                <TabsTrigger value="past" className="h-11">
+                                    {t('TesKehadiran.ui.past')}
+                                </TabsTrigger>
                             </TabsList>
                             <TabsContent value="upcoming" className="pt-4">
                                 <DayList sessions={sessions.upcoming} empty={t('TesKehadiran.ui.noUpcoming')} />
