@@ -33,7 +33,6 @@ export interface CardAttendance {
 export interface PeriksaProps {
     title: string;
     state: State;
-    school: string;
     /** Null when the card is unknown or replaced: the page says nothing about it. */
     card: CardDetails | null;
     /** The staff registration page, only for signed-in staff who may see registrations. */
@@ -116,7 +115,7 @@ export default function Periksa() {
                         <h1 className="text-2xl font-bold tracking-tight text-balance">{text(`${state}Title`)}</h1>
                     </span>
                     <p className="text-muted-foreground">
-                        {state === 'valid' ? text('validText', [school]) : text(`${state}Text`)}
+                        {state === 'valid' ? text('validText', [school.name]) : text(`${state}Text`)}
                     </p>
                 </div>
 

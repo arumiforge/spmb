@@ -350,6 +350,7 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
   and `docs/coordination.md` rewritten for the new stack; `docs/decisions.md` condensed to the decisions in force.
 
 ### Fixed
+- The card check page showed "undefined" instead of the school name in the header and footer (R15a).
 - The document status of a registration is worked out again right after the family uploads a file, on the status page
   or with the form; before, it changed only when staff touched a document.
 - Security updates: `league/commonmark` 2.11.2, `openspout/openspout` 5.16.2 (from 4.33) and

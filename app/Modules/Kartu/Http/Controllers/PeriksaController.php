@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Kartu\Http\Controllers;
 
-use App\Http\Frontend\SchoolBranding;
 use App\Models\User;
 use App\Modules\Kartu\Cards\CardTokenService;
 use App\Modules\Kartu\Contracts\CardAttendance;
@@ -46,7 +45,6 @@ final readonly class PeriksaController
         $response = Inertia::render('Kartu/Periksa', [
             'title' => __('KartuPeriksa.title'),
             'state' => $state,
-            'school' => SchoolBranding::current()->name(),
             'card' => $registration instanceof Registration ? $this->details($registration) : null,
             'staffUrl' => $registration instanceof Registration ? $this->staffUrl($request, $registration) : null,
             'attendance' => $card instanceof CardToken && $state === self::STATE_VALID ? $this->attendance($request, $card) : null,

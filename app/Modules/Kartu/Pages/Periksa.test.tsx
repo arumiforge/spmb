@@ -12,7 +12,6 @@ import Periksa, { type CardAttendance, type PeriksaProps } from './Periksa';
 const valid: PeriksaProps = {
     title: 'Pemeriksaan Kartu',
     state: 'valid',
-    school: 'Sekolah Contoh',
     card: { number: 'PMB-2027-0001', name: 'Budi Santoso', classType: 'Reguler', wave: 'Gelombang 1' },
     staffUrl: null,
     attendance: null,
@@ -53,6 +52,7 @@ describe('Kartu/Periksa', () => {
         expect(screen.getByText('Budi Santoso')).toBeInTheDocument();
         expect(screen.getByText('Reguler')).toBeInTheDocument();
         expect(screen.getByText('Gelombang 1')).toBeInTheDocument();
+        expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
         expect(screen.queryByTestId('kartu-periksa-staf')).not.toBeInTheDocument();
         expect(screen.queryByTestId('kartu-periksa-kehadiran')).not.toBeInTheDocument();
     });
