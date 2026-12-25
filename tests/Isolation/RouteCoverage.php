@@ -448,5 +448,15 @@ final class RouteCoverage
         'POST admin/pendaftar/{registration}/tes/pindah' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
         'POST admin/pendaftar/{registration}/tes/keluarkan' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
         // R14 b3 end
+        // R15a a1 (Kehadiran Tes)
+        'GET admin/tes/kehadiran' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'POST admin/tes/kehadiran/cari' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'GET admin/tes/kehadiran/sesi/{testSession}' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'POST admin/tes/kehadiran/sesi/{testSession}/pindai' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'GET admin/tes/kehadiran/sesi/{testSession}/foto/{registration}' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'POST admin/tes/kehadiran/sesi/{testSession}/catat' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'POST admin/tes/kehadiran/sesi/{testSession}/sisa' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        'POST admin/tes/kehadiran/sesi/{testSession}/pindah' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+        // R15a a1 end
     ];
 }
