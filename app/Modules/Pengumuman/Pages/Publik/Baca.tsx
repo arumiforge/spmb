@@ -58,7 +58,10 @@ export default function Baca() {
                                     'Hasil setiap pendaftar hanya tampil di halaman Cek Status. Siapkan nomor pendaftaran dan tanggal lahir.',
                                 )}
                             </p>
-                            <Button asChild className="shrink-0 self-start sm:self-auto">
+                            <Button
+                                asChild
+                                className="h-auto min-h-11 max-w-full self-start text-center whitespace-normal sm:shrink-0 sm:self-auto"
+                            >
                                 <a href={article.checkStatusUrl}>
                                     <Icon name="search" />
                                     {t.or('PengumumanPublik.checkStatus', 'Lihat hasil di Cek Status')}
