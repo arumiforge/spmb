@@ -147,7 +147,7 @@ return [
             'title' => 'Announcement',
             'explanation' => 'The school announces who is accepted.',
             'options' => [
-                'show_scores' => 'Show the test scores in the announcement',
+                'show_scores' => 'Show test scores to parents next to the selection result',
             ],
         ],
         'reregistration' => [

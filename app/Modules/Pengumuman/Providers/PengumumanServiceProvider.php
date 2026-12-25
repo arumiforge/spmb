@@ -7,6 +7,8 @@ namespace App\Modules\Pengumuman\Providers;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusResult;
 use App\Modules\Pengumuman\Applicant\ApplicantResult;
 use App\Modules\Pengumuman\Console\PublishDueCommand;
+use App\Platform\Modules\Contracts\GuideSection;
+use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -66,6 +68,24 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
         return [
             self::MANAGE => $registry->label(self::MANAGE),
             self::APPROVE => $registry->label(self::APPROVE),
+        ];
+    }
+
+    #[Override]
+    public function menu(): array
+    {
+        return [
+            new MenuItem('hasil-seleksi', 'Hasil Seleksi', route: 'hasil-seleksi', permission: self::MANAGE, icon: 'list-checks', group: 'pengumuman', order: 20),
+            new MenuItem('pengaturan-hasil-seleksi', 'Hasil Seleksi', route: 'pengaturan.hasil-seleksi', permission: self::APPROVE, icon: 'settings', group: 'pengaturan', order: 30),
+        ];
+    }
+
+    #[Override]
+    public function guideSections(): array
+    {
+        return [
+            new GuideSection('pengaturan-hasil-seleksi', 'Mengatur pilihan hasil seleksi', 'pengumuman/pengaturan-hasil', order: 16, permission: self::APPROVE),
+            new GuideSection('hasil-seleksi', 'Menetapkan hasil seleksi', 'pengumuman/hasil-seleksi', order: 51, permission: self::MANAGE),
         ];
     }
 
