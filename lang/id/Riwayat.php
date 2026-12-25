@@ -94,6 +94,9 @@ return [
         'test_removed' => 'Tempat tes dibatalkan',
         'sessions_generated' => 'Banyak sesi tes dibuat',
         'test_attendance' => 'Kehadiran tes dicatat',
+        'score_entered' => 'Nilai tes diisi',
+        'score_approved' => 'Nilai tes disetujui',
+        'score_reopened' => 'Nilai tes dibuka lagi',
     ],
 
     'kinds' => [
@@ -115,6 +118,7 @@ return [
         'ruang-tes' => 'Ruang tes',
         'sesi-tes' => 'Sesi tes',
         'libur-tes' => 'Hari libur tes',
+        'komponen-nilai' => 'Komponen nilai',
         'kabar' => 'Kabar terbaru',
         'tanya-jawab' => 'Tanya jawab',
         'lainnya' => 'Data lain',
@@ -132,6 +136,9 @@ return [
         ],
         'orang-tua' => [
             'name' => 'Nama',
+        ],
+        'komponen-nilai' => [
+            'kind' => 'Bentuk nilai',
         ],
     ],
 
@@ -324,6 +331,14 @@ return [
         'ends_at' => 'Jam selesai',
         'capacity' => 'Jumlah kursi',
         'location' => 'Lokasi',
+        'min_score' => 'Nilai terendah',
+        'max_score' => 'Nilai tertinggi',
+        'weight' => 'Bobot',
+        'grade_options' => 'Pilihan nilai',
+        'scores' => 'Nilai',
+        'score_note' => 'Catatan nilai',
+        'score_reason' => 'Alasan dibuka lagi',
+        'recommendation' => 'Catatan panitia',
         'date' => 'Tanggal',
         'version' => 'Versi',
         'is_required' => 'Wajib',

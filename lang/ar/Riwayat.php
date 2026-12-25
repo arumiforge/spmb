@@ -93,6 +93,9 @@ return [
         'test_removed' => 'أُلغي مقعد الاختبار',
         'sessions_generated' => 'أُنشئت جلسات اختبار كثيرة',
         'test_attendance' => 'سُجّل حضور الاختبار',
+        'score_entered' => 'أُدخلت درجات الاختبار',
+        'score_approved' => 'اعتُمدت درجات الاختبار',
+        'score_reopened' => 'أُعيد فتح درجات الاختبار',
     ],
 
     'kinds' => [
@@ -114,6 +117,7 @@ return [
         'ruang-tes' => 'قاعة الاختبار',
         'sesi-tes' => 'جلسة الاختبار',
         'libur-tes' => 'يوم عطلة الاختبار',
+        'komponen-nilai' => 'مكوّن الدرجات',
         'kabar' => 'آخر الأخبار',
         'tanya-jawab' => 'أسئلة وأجوبة',
         'lainnya' => 'بيانات أخرى',
@@ -131,6 +135,9 @@ return [
         ],
         'orang-tua' => [
             'name' => 'الاسم',
+        ],
+        'komponen-nilai' => [
+            'kind' => 'شكل الدرجة',
         ],
     ],
 
@@ -323,6 +330,14 @@ return [
         'ends_at' => 'وقت الانتهاء',
         'capacity' => 'عدد المقاعد',
         'location' => 'المكان',
+        'min_score' => 'أدنى درجة',
+        'max_score' => 'أعلى درجة',
+        'weight' => 'الوزن',
+        'grade_options' => 'خيارات التقدير',
+        'scores' => 'الدرجات',
+        'score_note' => 'ملاحظة الدرجات',
+        'score_reason' => 'سبب إعادة الفتح',
+        'recommendation' => 'ملاحظة اللجنة',
         'date' => 'التاريخ',
         'version' => 'الإصدار',
         'is_required' => 'إلزامي',

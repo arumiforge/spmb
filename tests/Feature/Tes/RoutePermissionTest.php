@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
 use App\Modules\Kartu\Cards\CardTokenService;
+use App\Modules\Tes\Models\TestComponent;
 use App\Modules\Tes\Models\TestHoliday;
+use App\Modules\Tes\Models\TestResult;
 use App\Modules\Tes\Models\TestRoom;
 use App\Modules\Tes\Models\TestSession;
 use App\Platform\Modules\ModuleManager;
@@ -15,9 +17,9 @@ use Tests\Support\Applicants;
 use Tests\Support\StaffAccounts;
 
 /*
- * Permissions of every Tes route (R14), forms and buttons included: `tes.atur` plans, `tes.kehadiran` reads the lists
+ * Permissions of every Tes route (R14, R15), forms and buttons included: `tes.atur` plans, `tes.kehadiran` reads the lists
  * and changes one seat (D-061). The routes come from the router, so a new one is checked without touching this file;
- * only the split below names routes, and it names the ones open to `tes.kehadiran`.
+ * only the split below names routes, and it names the ones open to `tes.kehadiran` and `nilai.input`.
  */
 
 const ATTEND_ROUTES = [
@@ -36,6 +38,14 @@ const ATTEND_ROUTES = [
     'tes.kehadiran.catat',
     'tes.kehadiran.sisa',
     'tes.kehadiran.pindah',
+];
+
+/** Open to `nilai.input`, which the same two roles hold; components and approval stay closed to them (D-155). */
+const SCORE_ENTRY_ROUTES = [
+    'tes.nilai',
+    'tes.nilai.sesi',
+    'tes.nilai.simpan',
+    'tes.nilai.riwayat',
 ];
 
 /**
@@ -58,7 +68,10 @@ function tesStatuses(object $test, SchoolRole $role): array
 {
     $user = StaffAccounts::make($role);
     $registration = Applicants::registration();
+    $component = TestComponent::factory()->forYear($registration->academic_year_id)->create();
     $ids = [
+        'testComponent' => $component->id,
+        'testResult' => TestResult::factory()->for($registration)->for($component, 'component')->create()->id,
         'testRoom' => TestRoom::factory()->create()->id,
         'testHoliday' => TestHoliday::factory()->create()->id,
         'testSession' => TestSession::factory()->forYearOf($registration->wave)->create()->id,
@@ -80,14 +93,14 @@ beforeEach(function (): void {
     school('a');
 });
 
-it('knows the routes open to staff who record attendance', function (): void {
-    expect(array_keys(tesRoutes()))->toContain(...ATTEND_ROUTES)
-        ->and(count(tesRoutes()))->toBeGreaterThan(count(ATTEND_ROUTES));
+it('knows the routes open to staff who record attendance and enter scores', function (): void {
+    expect(array_keys(tesRoutes()))->toContain(...ATTEND_ROUTES, ...SCORE_ENTRY_ROUTES)
+        ->and(count(tesRoutes()))->toBeGreaterThan(count(ATTEND_ROUTES) + count(SCORE_ENTRY_ROUTES));
 });
 
-it('refuses every planning route to staff who record attendance only', function (SchoolRole $role): void {
+it('refuses every other route to staff who record attendance and enter scores', function (SchoolRole $role): void {
     foreach (tesStatuses($this, $role) as $name => $status) {
-        in_array($name, ATTEND_ROUTES, true)
+        in_array($name, [...ATTEND_ROUTES, ...SCORE_ENTRY_ROUTES], true)
             ? expect($status)->not->toBe(403, $name)
             : expect($status)->toBe(403, $name);
     }

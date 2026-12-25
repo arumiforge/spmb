@@ -470,6 +470,8 @@ declare namespace App {
         namespace Tes {
             namespace Enums {
                 export type AssignmentStatus = 'pending' | 'present' | 'absent' | 'rescheduled' | 'finished';
+                export type ComponentKind = 'score' | 'grade';
+                export type ResultStatus = 'draft' | 'approved' | 'published';
                 export type ScheduleChangeKind = 'allocated' | 'assigned' | 'moved' | 'removed';
             }
         }

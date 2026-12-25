@@ -1,68 +1,123 @@
 # Next session
 
-R1–R14, R16 and S2 are merged; R15a (attendance) is PR #126. Next: **R15b** (scores), prompt below. R17 and R18 follow
-R15b and may run in parallel. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run
-whenever the owner can run the server commands. D-270…D-272 are reserved for R15b; the next free number is D-273.
+R1–R14, R15a, R16 and S2 are merged; R15b (scores) is PR #127. Next: **R17** (announcements and results) and **R18**
+(Tanya Asisten), prompts below; they may run in parallel, each in its own session. After both: R19 and R20. S1 (server
+pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+Reserved: D-273…D-277 for R17, D-278…D-282 for R18; the next free number is D-283.
+
+Prompt for R17:
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R15b, test scores (Nilai): components, entry, approval. Attendance (R15a) is done.
+Stage: rewrite R17, Pengumuman + Hasil Seleksi with the selection strategy, and publishing test scores.
 
-BASE. origin/main. If PR #126 (branch pw/sleepy-fermi-os1skm) is not merged yet, merge that branch into yours.
+BASE. origin/main. If PR #127 (branch pw/confident-maxwell-fl5mup) is not merged yet, merge that branch into yours.
 Own branch; push after the first commit, open a ready PR into main, update it after each wave, never merge it.
-You own D-270…D-272, tenant migrations 2027_01_15_10…_12…, and in app/Modules/Tes the score files, plus
-lang/<locale>/Nilai*.php, tests and tests/Browser/specs/nilai*.spec.ts.
+You own D-273…D-277, tenant migrations 2027_01_17_…, app/Modules/Pengumuman and its tests. R18 may run at the same time:
+leave app/Modules/Asisten alone and merge origin/main before the last push.
 
-READ ONLY THIS (keep tokens low). docs/next-session.md up to the R15a result, not the older results; D-121, D-123, D-155
-and D-268 in docs/decisions.md (grep, not the whole file); skills spmb-module, spmb-ui and spmb-copy when you reach that
-work. Old code: `git show origin/react:<path>`: docs/modules/tes-nilai.md first, then
-app/Modules/Tes/{Services/Score*.php,Models/Test{Component,Result,ResultVersion,Summary}Model.php,Pages/Nilai*.tsx,
-Pages/{nilai,persetujuan}/*,Language/id/TesNilai*.php,Guide/*/40-nilai.md}, tests/e2e/nilai.e2e.test.mjs,
-tests/feature/TesNilai*Test.php, tests/database/TesScore*Test.php.
+READ ONLY THIS (keep tokens low). docs/next-session.md up to the R15b result; D-123, D-124, D-155, D-156 and D-270…D-272
+in docs/decisions.md (grep, not the whole file); announcements and admission_results in docs/data-dictionary.md; skills
+spmb-module, spmb-ui and spmb-copy when you reach that work. Old code: `git show origin/react:<path>`:
+docs/modules/pengumuman.md first, then app/Modules/Pengumuman/*, tests/feature/Pengumuman/*,
+tests/feature/CekStatusHasilTest.php, tests/e2e/{pengumuman,hasil-seleksi}.e2e.test.mjs.
 
 KNOWN FACTS (read in the code on 2026-12-25)
-- Permissions nilai.input, nilai.setujui and nilai.atur are in the registry and granted by role; TesServiceProvider does
-  not declare them yet. scores.formula.strategy is in the catalogue (`weighted_average` only); copy the strategy pattern
-  of app/Modules/Pendaftaran/Numbering/RegistrationNumberStrategy.php.
-- Tables on react: test_components (year, code, name, kind score or grade, min, max, weight, grade options, order,
-  active), test_results (one per registration and component; draft, approved, published; version), test_result_versions
-  (append-only), test_summaries (one per registration).
-- Attendance is the seat's status (test_assignments.status, App\Modules\Tes\Enums\AssignmentStatus). Only SeatService
-  changes it; lock the registration first, then the seat, as it does.
-- A new audited model needs a RecordKind case and lang/*/Riwayat.php lines; a new audit event needs
-  EnumCheck::replace(), as in 2027_01_15_000100. A new menu icon needs a line in resources/js/lib/menu-icons.ts.
-- tests/Feature/Tes/RoutePermissionTest.php checks every tes.* route: the score routes need their own permissions there.
-  tests/Isolation/RouteCoverage.php lists the isolation case of every route.
-- Page props: use `abilities` and `actions`; never name a prop `can` or `urls`.
+- pengumuman.kelola and pengumuman.setujui are in the registry and granted by role. selection.strategy is in the
+  catalogue (`manual` only); copy the strategy pattern of app/Modules/Tes/Scores/ScoreFormula.php and its binding.
+- Outcomes are data of the school (plan §5 results.outcomes): codes in use are fixed, placed outcomes need a class.
+- Scores: test_results and test_summaries know the status `published`, nothing sets it yet (D-271).
+- A new audited model needs a RecordKind case and lang/*/Riwayat.php lines; a new audit event needs EnumCheck::replace(),
+  as in 2027_01_15_100400. A new public page needs a name in PublicPageNames and AnalitikAdmin.pages.
+- tests/Isolation/RouteCoverage.php lists the isolation case of every route and job.
 
 SCOPE AND RULES
-1. Components (nilai.atur): a component with results keeps its kind and range and can only be switched off; a weight
-   change recomputes the summaries of the year.
-2. Entry per session (nilai.input): only children marked present or finished get values; only drafts change; one invalid
-   value fails the whole save. Each change adds a version, each child one audit event.
-3. Approval (nilai.setujui): "Buka lagi" needs a reason (5–255 characters) and returns to draft.
-4. Weighted total = sum(score × weight) ÷ sum(weight); the summary status is the least advanced component.
-5. Undoing the attendance of a child who has scores: decide it (D-270) and test it.
-6. Scores never appear on a public page and never decide admission in this stage. Do not port the part of nilai.e2e
-   where parents see scores; test that they do not (Cek Status, /tautan, /kartu, card PDF).
-7. Guide text for the score pages (guideSections() in TesServiceProvider) and peran/petugas-tes.md, which still says
-   that the score page is being prepared.
+1. Announcements: draft, approve with a publish time, back to draft with a reason, publish now; only drafts are deleted;
+   slugs are unique and fixed once public. Public /pengumuman in three languages (SSR) never names a child.
+2. Visibility is one rule checked at query time: approved or published, and publish time passed. The hourly job only marks.
+3. Results: decide one or many as draft (outcome, class, note), approve, reopen with a reason, attach approved results to
+   a result announcement. A child sees a result only through a visible announcement it is attached to.
+4. Scores are advice for staff on the results page; no strategy may decide without staff in this stage.
+5. Decide (D-273) whether and where parents see scores: a school setting, default off. ScorePrivacyTest must stay green
+   with the default.
+6. Cards, card PDF and /kartu/<token> never show a result.
+7. Guides for both pages, and the applicant guide.
 Never show NIK, NISN, KK or income. No school names in code or tests.
 
-ORDER. Run bash .claude/cloud/setup.sh first if php -v is below stack.env. Coordinator: tables, models, strategy, services
-with tests, routes and menu; commit. Then one wave of at most 2 `worker` agents in worktrees with disjoint files
-(docs/coordination.md): A = components and entry; B = approval and guides. Then the browser spec.
+ORDER. Coordinator: tables, models, services with tests, routes and menu; commit. Then one wave of at most 3 `worker`
+agents in worktrees with disjoint files: announcements (staff), results (staff and settings), public pages with Cek Status.
+DONE WHEN. pengumuman.e2e and hasil-seleksi.e2e are ported and green on `umum` and `demo` at 1280 and 360 px; permission
+test and isolation case per route and job; composer test, composer test:isolation, composer lint and pnpm run build green
+(COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green (scripts/ci-wait.sh).
+THEN. Update progress, CHANGELOG, decisions, the data dictionary and docs/next-session.md (R17 result, next prompt);
+commit as Arumi Studios with no AI attribution anywhere, merge origin/main, push. Read back the PR body and tell the owner
+in Indonesian to remove the proxy footer by hand. Stop.
+LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
+```
 
-DONE WHEN. The scenarios of nilai.e2e (without the parents' part) are green on `umum` and `demo` at 1280 and 360 px;
-permission test per route and an isolation case per route and job; composer test, composer test:isolation, composer lint
-and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green (scripts/ci-wait.sh).
-THEN. Update progress, CHANGELOG, decisions and the data dictionary; put the R15b result and the prompts for R17 and R18
-(docs/rewrite-plan.md §13) in docs/next-session.md; commit as Arumi Studios with no AI attribution anywhere, merge
-origin/main, push. Read back the PR body and tell the owner in Indonesian to remove the proxy footer by hand. Stop.
+Prompt for R18:
+
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: rewrite R18, Tanya Asisten: quick choices, Tanya Jawab first, AI last, with limits per plan.
+
+BASE. origin/main (needs nothing from R15b or R17). Own branch; push after the first commit, open a ready PR into main,
+update it after each wave, never merge it. You own D-278…D-282, tenant and central migrations 2027_01_18_…,
+app/Modules/Asisten, the Platform Admin page for AI connections and their tests. R17 may run at the same time: leave
+app/Modules/Pengumuman alone and merge origin/main before the last push.
+
+READ ONLY THIS (keep tokens low). docs/next-session.md up to the R16 result; D-110, D-152, D-167 and D-168 in
+docs/decisions.md (grep, not the whole file); the asisten_* tables in docs/data-dictionary.md; skills spmb-module, spmb-ui
+and spmb-copy when you reach that work. Old code: `git show origin/react:<path>`: docs/modules/asisten.md first, then
+app/Modules/Asisten/*, app/Config/Asisten.php, tests/feature/Asisten*Test.php, tests/unit/AsistenTextTest.php,
+tests/_support/Asisten/*.
+
+KNOWN FACTS (read in the code on 2026-12-25)
+- asisten.atur and asisten.ai are in the registry. In the catalogue: asisten.{widget_enabled,greeting,quick_choices,
+  picture,ai_enabled} per school; platform.ai.providers (secret) and platform.ai.enabled for the platform.
+- The plan limit is PlanLimitKey::AiAnswersPerDay with its refusal text; read it through PlanLimits.
+- Prism is not in composer.json yet: check its licence (MIT expected) and its support for Laravel 13, then add it with a
+  row in THIRD_PARTY_NOTICES.md. If downloads are blocked: php scripts/composer-seed-github.php (D-177).
+- Published questions come from the Situs module; the applicant guide from Panduan. Nothing of the applicant may reach the AI.
+- tests/Isolation/RouteCoverage.php lists the isolation case of every route and job.
+
+SCOPE AND RULES
+1. Widget (default off) on public and applicant pages: quick choices, then the Tanya Jawab search, then AI, then WhatsApp
+   of the committee. It says it is automatic, asks for no NIK and starts no session on a page view.
+2. AI answers only from the school's own public content and refuses other topics. Long numbers and e-mail addresses are
+   masked in the browser and again on the server before matching, sending or storing.
+3. Connections and encrypted keys belong to the platform; keys never reach the browser. Failover: a failing connection
+   rests 5 minutes. Keep that state per platform, usage and question log per school.
+4. Limits count AI answers only: 10 per visitor and the plan's number per school per day, plus a per-minute throttle.
+   Quick choices and the search keep working when a limit is reached.
+5. Staff pages: widget settings with sortable choices (keyboard too), question log with counts, retention job per school.
+6. Guides for Admin Sekolah; technical words only on Platform Admin pages. Widget texts in Indonesian, English, Arabic.
+No test calls a real AI service. No school names in code or tests.
+
+ORDER. Coordinator: tables, matcher, gateway, limits with tests, routes and menu; commit. Then one wave of at most 3
+`worker` agents in worktrees with disjoint files: widget, staff pages, platform page.
+DONE WHEN. Widget tests (Vitest and a browser spec on `umum` and `demo` at 1280 and 360 px, one in Arabic) green; AI
+mocked; limits enforced and tested; permission test and isolation case per route and job; composer test, composer
+test:isolation, composer lint and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green.
+THEN. As R17: progress, CHANGELOG, decisions, data dictionary, docs/next-session.md (R18 result, next prompt); commit as
+Arumi Studios with no AI attribution anywhere, merge origin/main, push; read back the PR body and tell the owner in
+Indonesian to remove the proxy footer by hand. Stop.
 LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R15b result (PR #127, `pw/confident-maxwell-fl5mup`, D-270…D-272)** — for R17 onwards:
+- `Tes\Scores\ScoreEntry` (save per session), `ScoreApproval` (approve, reopen, note) and `ScoreComponents` are the only
+  writers; `ScoreSummaries` recomputes `test_summaries` (`refreshYear()` for a whole year). Read a child's total and status
+  from `TestSummary` by registration. Locks: `ScoreLocks` (academic year first, then registrations by id).
+- Strategy: `ScoreFormula` / `WeightedAverage`, chosen by `scores.formula.strategy`.
+- Staff routes: `pengaturan.tes.nilai.*` (`nilai.atur`), `tes.nilai`, `.sesi`, `.simpan`, `.riwayat` (`nilai.input`),
+  `tes.nilai.persetujuan.*` (`nilai.setujui`). Panitia and Petugas Tes fill in; Admin Sekolah approves.
+- `published` exists but nothing sets it (D-271). `tests/Feature/Tes/Nilai/ScorePrivacyTest.php` keeps scores off every
+  page, link, card and PDF for parents.
+- Browser fixture `tests/Browser/Fixtures/TesNilai.php`, spec `tests/Browser/specs/nilai.spec.ts`.
+- No jobs. Open points: see "From R15b" in `docs/progress.md`.
 
 **R15a result (PR #126, `pw/sleepy-fermi-os1skm`, D-268, D-269)** — for R15b onwards:
 - `Seats\SeatService::record($registration, AssignmentStatus, $userId)` and `markRemainingAbsent()` are the only writers of

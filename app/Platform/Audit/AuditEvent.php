@@ -20,7 +20,8 @@ use App\Support\Enums\HasValues;
  * D-064), with the registration as the audited record: placed by the automatic allocation, placed by staff, moved to
  * another session, taken away. `sessions_generated` records one run of the session generator (R14), logged once per
  * run with the counts instead of once per session. `test_attendance` records one attendance mark or its undo (R15a,
- * D-268), once per applicant. The Tes events are listed together in TEST_EVENTS.
+ * D-268), once per applicant. `score_entered` / `score_approved` / `score_reopened` record one save of an applicant's
+ * test values, their approval and their reopening with the reason (R15b, D-155, D-272). The Tes events are listed together in TEST_EVENTS.
  */
 enum AuditEvent: string
 {
@@ -45,8 +46,11 @@ enum AuditEvent: string
     case TestRemoved = 'test_removed';
     case SessionsGenerated = 'sessions_generated';
     case TestAttendance = 'test_attendance';
+    case ScoreEntered = 'score_entered';
+    case ScoreApproved = 'score_approved';
+    case ScoreReopened = 'score_reopened';
 
-    /** The Tes module's events (R14, R15a), for filters such as the scheduling history. */
+    /** The Tes module's events (R14, R15), for filters such as the scheduling history. */
     public const array TEST_EVENTS = [
         self::TestAllocated,
         self::TestAssigned,
@@ -54,5 +58,8 @@ enum AuditEvent: string
         self::TestRemoved,
         self::SessionsGenerated,
         self::TestAttendance,
+        self::ScoreEntered,
+        self::ScoreApproved,
+        self::ScoreReopened,
     ];
 }

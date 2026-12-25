@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Auth\Roles\SchoolRole;
 use App\Modules\Tes\Models\TestAssignment;
+use App\Modules\Tes\Models\TestComponent;
 use App\Modules\Tes\Models\TestHoliday;
+use App\Modules\Tes\Models\TestResult;
+use App\Modules\Tes\Models\TestResultVersion;
 use App\Modules\Tes\Models\TestRoom;
 use App\Modules\Tes\Models\TestSession;
+use App\Platform\Audit\Exceptions\AppendOnlyViolation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Applicants;
+use Tests\Support\StaffAccounts;
 
 /*
  * The Tes tables (R14, data dictionary C.6): the database guards behind SeatService and the pages — status and kind
@@ -64,4 +70,50 @@ it('keeps sessions with seats and rooms with sessions', function (): void {
     $registration->forceDelete();
 
     expect(TestAssignment::query()->count())->toBe(0);
+});
+
+it('checks the shape of components and the value and status of results', function (): void {
+    $registration = Applicants::registration();
+    $component = TestComponent::factory()->forYear($registration->academic_year_id)->create();
+    $db = DB::connection('tenant');
+    $row = ['academic_year_id' => $registration->academic_year_id, 'name' => 'Contoh', 'sort_order' => 1];
+
+    foreach ([
+        ['code' => 'a', 'kind' => 'score', 'min_score' => 10, 'max_score' => 10],
+        ['code' => 'b', 'kind' => 'score', 'min_score' => 0, 'max_score' => 10, 'weight' => 0],
+        ['code' => 'c', 'kind' => 'score', 'min_score' => 0, 'max_score' => 10, 'grade_options' => '["A","B"]'],
+        ['code' => 'd', 'kind' => 'grade'],
+        ['code' => 'e', 'kind' => 'grade', 'grade_options' => '["A","B"]', 'weight' => 1],
+        ['code' => 'f', 'kind' => 'lain'],
+        ['code' => $component->code, 'kind' => 'score', 'min_score' => 0, 'max_score' => 10],
+    ] as $wrong) {
+        expect(fn () => $db->table('test_components')->insert($row + $wrong))->toThrow(QueryException::class);
+    }
+
+    $result = ['registration_id' => $registration->id, 'component_id' => $component->id];
+
+    foreach ([
+        ['score' => 80, 'grade' => 'A'],
+        ['score' => null, 'status' => 'approved', 'approved_at' => now()],
+        ['score' => 80, 'status' => 'lain'],
+        ['score' => 80, 'version' => 0],
+    ] as $wrong) {
+        expect(fn () => $db->table('test_results')->insert($result + $wrong))->toThrow(QueryException::class);
+    }
+
+    TestResult::factory()->for($registration)->for($component, 'component')->create();
+    expect(fn () => TestResult::factory()->for($registration)->for($component, 'component')->create())->toThrow(QueryException::class)
+        ->and(fn () => $component->delete())->toThrow(QueryException::class);
+});
+
+it('never changes a version of a result', function (): void {
+    $registration = Applicants::registration();
+    $staff = StaffAccounts::make(SchoolRole::AdminSekolah);
+    $result = TestResult::factory()->for($registration)->for(TestComponent::factory()->forYear($registration->academic_year_id), 'component')->create();
+    TestResultVersion::record($result, $staff->id);
+    $version = TestResultVersion::query()->sole();
+
+    expect(fn () => $version->forceFill(['score' => '1'])->save())->toThrow(AppendOnlyViolation::class)
+        ->and(fn () => $version->delete())->toThrow(AppendOnlyViolation::class)
+        ->and(fn () => TestResultVersion::query()->update(['score' => 1]))->toThrow(AppendOnlyViolation::class);
 });

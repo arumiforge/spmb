@@ -6,6 +6,15 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R15b (test scores, D-270…D-272):
+  - Komponen Nilai at `/pengaturan/nilai`: components with a number range and weight or with choices, their order,
+    and a switch; a component with values keeps its kind and range.
+  - Isi Nilai at `/admin/tes/nilai`: values and a note per child of a session, for children who came; saved as a draft,
+    all or nothing, with the history of each value.
+  - Persetujuan Nilai at `/admin/tes/nilai/persetujuan`: approve one or many children, open values again with a reason,
+    and a recommendation. Totals follow the weights; parents see no scores yet.
+  - Attendance cannot be undone while a child has scores.
+  - Staff guides for the three pages.
 - Rewrite stage R15a (attendance on the test day, D-268, D-269):
   - Kehadiran Tes at `/admin/tes/kehadiran`: sessions today, upcoming and past, and a search for a child over all
     sessions.

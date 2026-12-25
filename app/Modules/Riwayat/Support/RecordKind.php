@@ -20,6 +20,7 @@ use App\Modules\Pengaturan\Models\RegistrationWave;
 use App\Modules\Referensi\Models\OriginSchoolLocal;
 use App\Modules\Situs\Models\SiteNewsItem;
 use App\Modules\Situs\Models\SiteQnaItem;
+use App\Modules\Tes\Models\TestComponent;
 use App\Modules\Tes\Models\TestHoliday;
 use App\Modules\Tes\Models\TestRoom;
 use App\Modules\Tes\Models\TestSession;
@@ -49,6 +50,7 @@ enum RecordKind: string
     case TestRoom = 'ruang-tes';
     case TestSession = 'sesi-tes';
     case TestHoliday = 'libur-tes';
+    case TestComponent = 'komponen-nilai';
     case News = 'kabar';
     case Question = 'tanya-jawab';
     case Other = 'lainnya';
@@ -77,6 +79,7 @@ enum RecordKind: string
             self::TestRoom => TestRoom::class,
             self::TestSession => TestSession::class,
             self::TestHoliday => TestHoliday::class,
+            self::TestComponent => TestComponent::class,
             self::News => SiteNewsItem::class,
             self::Question => SiteQnaItem::class,
             self::Other => null,

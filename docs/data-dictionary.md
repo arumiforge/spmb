@@ -619,7 +619,7 @@ stored as "diubah", income never (D-126, D-161). `AppendOnly::revoke('audit_logs
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint | no | identity (`GENERATED ALWAYS`) | primary key |
-| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252), test_allocated, test_assigned, test_moved, test_removed, sessions_generated (R14, tenant only, D-256, D-257), test_attendance (R15a, tenant only, D-268) |
+| event | text | no | | CHECK `audit_logs_event_check`: created, updated, deleted, restored, force_deleted, setting_changed, imported, card_issued, card_revoked, card_printed (the card events since R12, tenant only), exported (R13, D-252), test_allocated, test_assigned, test_moved, test_removed, sessions_generated (R14, tenant only, D-256, D-257), test_attendance (R15a, tenant only, D-268), score_entered, score_approved, score_reopened (R15b, tenant only, D-272) |
 | auditable_type | text | no | | |
 | auditable_id | text | yes | | |
 | old_values, new_values | jsonb | yes | | |
@@ -1075,7 +1075,7 @@ logs one audit event on the registration instead of generic row changes.
 
 Indexes: (registration_id, id), (created_at).
 
-#### `test_components` (S) — planned (R15)
+#### `test_components` (S)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1086,11 +1086,15 @@ Indexes: (registration_id, id), (created_at).
 | kind | text | no | `score` | CHECK: score, grade |
 | min_score, max_score | numeric(6,2) | yes | | for score |
 | weight | numeric(5,2) | yes | | NULL = not in the weighted total |
-| grade_options | jsonb | yes | | for grade: ["A","B","C"] |
+| grade_options | jsonb | yes | | for grade: ["A","B","C"], 2–10 choices of at most 30 characters |
 | sort_order | smallint | no | 0 | |
 | is_active | boolean | no | true | |
+| created_at, updated_at | timestamptz | yes | | |
 
-#### `test_results` (T) — planned (R15)
+CHECK `test_components_shape_check` (a score has a range and no options, a grade has options and no range or weight) and
+`test_components_weight_check` (weight > 0). Audited (D-272).
+
+#### `test_results` (T)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1105,8 +1109,12 @@ Indexes: (registration_id, id), (created_at).
 | version | smallint | no | 1 | |
 | entered_by, approved_by | bigint | yes | | → users, SET NULL |
 | approved_at, published_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
 
-#### `test_result_versions` (C, append-only) — planned (R15)
+CHECK: not both score and grade; approved and published values name when they were approved; version >= 1. Indexes:
+(component_id), (session_id, status). A row with neither score nor grade is an emptied draft and counts nowhere (D-270).
+
+#### `test_result_versions` (C, append-only)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1119,8 +1127,9 @@ Indexes: (registration_id, id), (created_at).
 | note | text | yes | | |
 | reason | text | yes | | why an approved or published value was reopened |
 | changed_by | bigint | yes | | → users, SET NULL |
+| created_at | timestamptz | no | now() | |
 
-#### `test_summaries` (T) — planned (R15)
+#### `test_summaries` (T)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1131,6 +1140,9 @@ Indexes: (registration_id, id), (created_at).
 | recommendation | text | yes | | committee note; never decides admission alone |
 | status | text | no | `draft` | CHECK: draft, approved, published |
 | published_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
+
+Derived from `test_results` (D-272), except `recommendation`.
 
 #### `announcements` (S) — planned (R17)
 

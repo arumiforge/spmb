@@ -462,6 +462,23 @@ final class RouteCoverage
         'POST admin/tes/kehadiran/sesi/{testSession}/catat' => 'tests/Isolation/TesKehadiranIsolationTest.php',
         'POST admin/tes/kehadiran/sesi/{testSession}/sisa' => 'tests/Isolation/TesKehadiranIsolationTest.php',
         'POST admin/tes/kehadiran/sesi/{testSession}/pindah' => 'tests/Isolation/TesKehadiranIsolationTest.php',
+
+        // R15b Tes: scores (D-270…D-272).
+        'GET pengaturan/nilai' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'POST pengaturan/nilai/tambah' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'POST pengaturan/nilai/urutkan' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'PUT pengaturan/nilai/{testComponent}' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'POST pengaturan/nilai/{testComponent}/aktif' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'DELETE pengaturan/nilai/{testComponent}' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
+        'GET admin/tes/nilai' => 'tests/Isolation/TesNilaiIsiIsolationTest.php',
+        'GET admin/tes/nilai/sesi/{testSession}' => 'tests/Isolation/TesNilaiIsiIsolationTest.php',
+        'POST admin/tes/nilai/sesi/{testSession}/simpan' => 'tests/Isolation/TesNilaiIsiIsolationTest.php',
+        'GET admin/tes/nilai/riwayat/{testResult}' => 'tests/Isolation/TesNilaiIsiIsolationTest.php',
+        'GET admin/tes/nilai/persetujuan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
+        'GET admin/tes/nilai/persetujuan/sesi/{testSession}' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
+        'POST admin/tes/nilai/persetujuan/sesi/{testSession}/setujui' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
+        'POST admin/tes/nilai/persetujuan/sesi/{testSession}/buka' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
+        'POST admin/tes/nilai/persetujuan/sesi/{testSession}/catatan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         // R15a a1 end
     ];
 }

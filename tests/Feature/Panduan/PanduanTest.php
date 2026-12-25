@@ -118,11 +118,12 @@ it('shows the test guides to the roles that do the work, and only while the test
     $sections = fn (SchoolRole $role): array => panduanSections(StaffAccounts::make($role), $role);
 
     foreach ([SchoolRole::PetugasTes, SchoolRole::Panitia] as $role) {
-        expect($sections($role))->toContain('tes-kehadiran', 'tes-peserta')->not->toContain('tes-jadwal', 'tes-pengaturan');
+        expect($sections($role))->toContain('tes-kehadiran', 'tes-peserta', 'tes-nilai')
+            ->not->toContain('tes-jadwal', 'tes-pengaturan', 'tes-komponen', 'tes-persetujuan');
     }
 
-    expect($sections(SchoolRole::AdminSekolah))->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan')
-        ->and($sections(SchoolRole::Bendahara))->not->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan');
+    expect($sections(SchoolRole::AdminSekolah))->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan', 'tes-komponen', 'tes-nilai', 'tes-persetujuan')
+        ->and($sections(SchoolRole::Bendahara))->not->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan', 'tes-komponen', 'tes-nilai', 'tes-persetujuan');
 
     resolve(ModuleManager::class)->disable('tes');
 
@@ -135,6 +136,29 @@ it('finds how to record attendance for a Petugas Tes', function (): void {
 
     expect(array_column(panduanSearch($user, 'pemindai USB'), 'title'))->toContain('Mencatat peserta yang datang')
         ->and(array_column(panduanSearch($user, 'Tandai Sisanya'), 'title'))->toContain('Menandai peserta yang tidak datang');
+});
+
+it('links the score guides only to pages the reader can open', function (SchoolRole $role): void {
+    resolve(ModuleManager::class)->enable('tes');
+    $user = StaffAccounts::make($role);
+    $props = $this->actingAs($user, 'web')->get('http://a.test/admin/panduan/'.$role->value)->assertOk()->viewData('page')['props'];
+    school('a');
+    $scores = array_filter($props['sections'], static fn (array $section): bool => in_array($section['key'], ['tes-komponen', 'tes-nilai', 'tes-persetujuan'], true));
+    $html = implode('', array_column(array_merge(...array_column($scores, 'parts')), 'html'));
+    preg_match_all('#href="(/[^"]*)"#', $html, $links);
+
+    expect($links[1])->not->toBeEmpty()->and($html)->not->toContain('route:');
+
+    foreach (array_unique($links[1]) as $link) {
+        $this->get('http://a.test'.$link)->assertOk();
+    }
+})->with([SchoolRole::PetugasTes, SchoolRole::Panitia, SchoolRole::AdminSekolah]);
+
+it('finds how to enter and approve test scores', function (): void {
+    resolve(ModuleManager::class)->enable('tes');
+
+    expect(array_column(panduanSearch(StaffAccounts::make(SchoolRole::PetugasTes), 'simpan draf'), 'title'))->toContain('Mengisi nilai')
+        ->and(array_column(panduanSearch(StaffAccounts::make(SchoolRole::AdminSekolah), 'catatan panitia'), 'title'))->toContain('Menulis catatan panitia');
 });
 
 it('reads the guide of a role as that role, also for Super Admin', function (): void {
