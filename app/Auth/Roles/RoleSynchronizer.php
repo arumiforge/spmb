@@ -46,6 +46,9 @@ final readonly class RoleSynchronizer
         }
 
         DB::connection('tenant')->transaction(function (): void {
+            // One synchronisation at a time per school database: two at once would add the same role permission twice.
+            DB::connection('tenant')->select('select pg_advisory_xact_lock(hashtext(?))', ['spmb.roles']);
+
             foreach ($this->registry->keys() as $key) {
                 Permission::query()->firstOrCreate(['name' => $key, 'guard_name' => self::GUARD]);
             }

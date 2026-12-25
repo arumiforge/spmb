@@ -152,7 +152,10 @@ for (const preset of ['umum', 'demo'] as const) {
             const inMenu = page.locator('header').getByRole('link', { name: 'Persyaratan', exact: true });
 
             await open(page, target, '/admin/situs/footer');
-            await expect(page.getByText('Belum tampil', { exact: true })).toBeVisible();
+            // Other closed pages (Pengumuman without announcements) carry the same mark.
+            await expect(
+                page.locator('label', { hasText: 'Tanya jawab' }).getByText('Belum tampil', { exact: true }),
+            ).toBeVisible();
             await page.getByRole('checkbox', { name: 'Persyaratan' }).click();
             await saveFooter(page);
 
