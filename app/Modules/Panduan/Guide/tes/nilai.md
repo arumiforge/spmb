@@ -36,7 +36,7 @@ Angka boleh memakai koma, misalnya 87,5. Batas angkanya tertulis di setiap kolom
 
 ## Melihat riwayat nilai
 
-Tekan **Riwayat** di dekat nilai. Anda bisa melihat nilai sebelumnya, siapa yang mengubah, dan kapan.
+Tekan tombol bergambar jam di sebelah nilai. Anda bisa melihat nilai sebelumnya, siapa yang mengubah, dan kapan.
 
 ## Mengubah nilai yang sudah disetujui
 
