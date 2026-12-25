@@ -23,5 +23,6 @@ Jika kartu hilang atau dipakai orang lain, buat kartu baru. Kartu lama langsung 
 2. Ketuk tautan yang muncul. Halaman pemeriksaan kartu terbuka.
 3. Cocokkan nomor pendaftaran dan nama di layar dengan kartu dan orangnya.
 
+- Jika sekolah memakai fitur tes dan Anda boleh mencatat kehadiran, maka tombol **Catat Hadir** juga ada di halaman itu.
 - Jika kartu dinyatakan tidak berlaku, maka minta calon murid menunjukkan kartu terbaru.
 - Jika kode QR tidak terbaca, maka cari nama atau nomor pendaftaran di **Data Pendaftar**.
