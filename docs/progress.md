@@ -106,7 +106,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/sleepy-ride-zk2ytd` | session R15 | Rewrite R15: Tes II + Nilai, attendance and scores (D-268…D-272) | in progress |
+| `pw/sleepy-ride-zk2ytd` | session R15 | R15 claimed, code read, split into R15a (attendance) and R15b (scores); docs only, no application code | PR #125, ready to merge |
 | `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | merged (PR #114) |
 | `igi/inspiring-lamport-rfkfjj` | session R14 | Rewrite R14: Tes I scheduling (D-256…D-260), parallel with R16 | merged (#115) |
 | `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | merged (PR #113) |
@@ -132,8 +132,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
 2. R1–R14, R16 and S2 are merged.
-3. Then R15 with the prompt in `docs/next-session.md`. S1 and the first staging deploy whenever the owner can run the
-   server commands; then on through `docs/rewrite-plan.md` §13.
+3. Then R15a (attendance) with the prompt in `docs/next-session.md`, then R15b (scores, notes in the same file). S1 and
+   the first staging deploy whenever the owner can run the server commands; then on through `docs/rewrite-plan.md` §13.
 
 - From R2 (open points, D-184…D-187; the `PlatformUser` actor, `EngineSettings` binding, `X-Request-Id` and guest
   actor are done in R5/R6): rename `ContohIntiModule`'s key
@@ -252,6 +252,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-25 · session R15 · `pw/sleepy-ride-zk2ytd` — read the code for R15 and split it into R15a (attendance) and
+  R15b (scores) to keep sessions short (owner); docs only, no application code; PR #125; next: R15a.
 - 2026-12-24 · session R16 · `igi/sleepy-euler-z13896` — rewrite stage R16 finished (started 2026-12-19): Situs admin,
   Riwayat, Statistik, visitor page, staff guides, new `site.*` settings on the public pages (D-261…D-265; waves b1–b3,
   c1); PR #114; next: R15.
@@ -288,7 +290,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   registration number, document types, form builder, flows, technical settings, PDF engines and feature switches;
   setup checklist on the dashboard; preset sections, `umum`/`demo` filled, client preset reproduces its
   `setup.json` (D-224…D-228; waves a1–a3, b1–b3, c1–c2); R9 ∥ R10 prompts; PR #105; next: R9 ∥ R10.
-- 2026-12-18 · session R7 · `igi/epic-gates-d42tsx` — rewrite stage R7: Sekolah pages and retryable provisioning
-  engine, Domain page with Cloudflare behind an interface and status checks, Kondisi server, Horizon, Sentry with
-  scrubbing and `POST /errors`, platform settings page, portal front page (three languages) and Platform Admin home,
-  browser test that provisions a school (D-219…D-223; waves 1–2); PR #106; next: R8 finish, then R9 ∥ R10.
