@@ -1147,7 +1147,8 @@ Decision:
 - **Weekly report session**: a scheduled Claude cloud session every Monday 05:37 WIB (after the Renovate run at 03:17
   WIB) reads the open Renovate PRs, their release notes and CI, and reports to the owner: what is new, what SPMB
   could adopt (new features, deprecations, upgrade guides), what breaks, and which PRs are ready to merge. It only
-  reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session.
+  reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session. (D-267: it may
+  also prepare one adjustment PR, never merge.)
 
 ## D-203 — Server page and setup checklists in the multi-school system (2026-12-18)
 Status: accepted (owner, 2026-12-18; R6-2, R6-3). Changes the school-side server page of the previous system (D-112).
@@ -2343,6 +2344,9 @@ Staying current:
   "Watch" in `docs/progress.md`. When a tool blocks an update for long, replace the tool instead.
 - A new PHP minor is its own Renovate PR. `stack.env` drives every CI job and the image, so the whole suite runs on the
   new version before the merge. A session then raises `php` in `composer.json`, which gives Rector the new rules.
-- An update that turns CI red gets a normal session that adapts the code in that PR. It is not closed or left waiting,
-  and no test is skipped for it.
+- An update that turns CI red gets a session that adapts the code in a PR of its own, which replaces the Renovate PR
+  (Renovate overwrites changes on its own branches). It is not left waiting, and no test is skipped for it.
+- The Monday session of D-202 may prepare that PR itself (owner, 2026-12-25): one per session, security updates first.
+  It never merges, and leaves to the owner: new or replaced dependencies, hold rules, PostgreSQL majors and changes
+  users would notice.
 - Every merge still waits for the owner and green CI.
