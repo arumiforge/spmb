@@ -2471,3 +2471,35 @@ Decision:
   that session's page. Someone already present or finished is left as they are, so an old page cannot undo "finished".
 - The attendance sheet (`tes.daftar-hadir`, PDF type `attendance`, engine setting `pdf.engine.attendance`) lists the
   session in seat order with the seat number that staff see on the screen. The file name holds the day and room only.
+
+## D-270 — Attendance stays while an applicant has scores (2026-12-25)
+Status: accepted. Stage R15b. Refines D-155 and D-268 for the rewrite.
+Decision:
+- A value needs a seat recorded present or finished. As long as an applicant has any value, their seat cannot go back to
+  "pending" or "absent"; switching between present and finished stays free. The rule lives in `SeatService::mark()`, so it
+  holds for the session page, the scanned card and "the rest was absent". Moving or removing a recorded seat was already
+  refused.
+- The way out is explicit: empty the draft values on Isi Nilai, or open approved values again first. An emptied draft does
+  not count as a value. Deleting values silently together with the mark was rejected: a wrong tap would lose work.
+
+## D-271 — Scores are not published yet (2026-12-25)
+Status: accepted. Stage R15b. Refines D-155.
+Decision:
+- This stage has draft and approved only. "Umumkan" comes with the announcements (R17), which decide what parents see and
+  when. The status `published` stays in the schema, the totals and "Buka lagi", so R17 adds an action, not a migration.
+- Until then no page, link, card or PDF for parents holds a component, value, note or total, and scores change no
+  registration status (`tests/Feature/Tes/Nilai/ScorePrivacyTest.php`).
+
+## D-272 — Score totals and history (2026-12-25)
+Status: accepted. Stage R15b. Refines D-123 and D-155.
+Decision:
+- Totals come from a `ScoreFormula` strategy chosen by `scores.formula.strategy`. The only one now is the weighted
+  average: sum(score × weight) ÷ sum(weight) over the components with a value and a weight. A choice never counts.
+- `test_summaries` is derived. It is computed again after every entry, approval and reopening, and for the whole year when
+  a component is added, deleted, switched, or gets another kind or weight. It is not audited itself; its status is that of
+  the least advanced value.
+- Each change of a value adds a version (`test_result_versions`, append-only). The audit log gets one event per applicant
+  and save (`score_entered`, `score_approved`, `score_reopened`) with fixed keys, not one per box. Components are audited
+  as settings are (record kind `komponen-nilai`).
+- A save is all or nothing. Lock order: the academic year (shared by entry and approval, held alone by a component
+  change), registrations by id, seats, results by id. A weight change can therefore never miss a value saved meanwhile.
