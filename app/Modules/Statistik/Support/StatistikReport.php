@@ -152,7 +152,7 @@ final readonly class StatistikReport
             .self::NOT_FILLED."' else '".self::TYPED."' end)",
         );
         $ids = array_values(array_filter(array_map(static fn (int|string $key): string => (string) $key, array_keys($counts)), ctype_digit(...)));
-        $names = $ids === [] ? [] : ReferenceSchool::query()->whereIn('id', $ids)->pluck('name', 'id')->all();
+        $names = $ids === [] ? [] : ReferenceSchool::query()->whereKey($ids)->pluck('name', 'id')->all();
         $rows = [];
         $typed = $counts[self::TYPED] ?? 0;
 
@@ -192,7 +192,7 @@ final readonly class StatistikReport
             array_map(static fn (int|string $code): string => (string) $code, array_keys($counts)),
             static fn (string $code): bool => $code !== self::NOT_FILLED,
         ));
-        $names = $codes === [] ? [] : Region::query()->whereIn('code', $codes)->pluck('name', 'code')->all();
+        $names = $codes === [] ? [] : Region::query()->whereKey($codes)->pluck('name', 'code')->all();
         $rows = [];
         $unknown = 0;
 
