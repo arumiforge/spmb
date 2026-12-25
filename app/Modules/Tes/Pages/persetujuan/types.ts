@@ -67,7 +67,9 @@ export interface NilaiPersetujuanSesiProps {
     breadcrumbs: Crumb[];
     components: ScoreComponent[];
     rows: ScoreRow[];
+    /** Whether the school shows announced values to parents next to the selection result (D-273). */
+    parentsSeeScores: boolean;
     limits: { reasonMin: number; textMax: number };
     abilities: { enter: boolean };
-    actions: { approve: string; reopen: string; note: string; entry: string };
+    actions: { approve: string; publish: string; reopen: string; note: string; entry: string };
 }

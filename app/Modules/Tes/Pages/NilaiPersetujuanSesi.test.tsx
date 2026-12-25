@@ -7,6 +7,7 @@ import '@/components/spmb/test-dom';
 import { renderPage, sharedProps } from '@/test/inertia';
 
 import NilaiPersetujuanSesi from './NilaiPersetujuanSesi';
+import { approvedOf } from './persetujuan/scores';
 import { sessionProps } from './persetujuan/test-fixtures';
 import type { NilaiPersetujuanSesiProps } from './persetujuan/types';
 
@@ -44,7 +45,7 @@ afterEach(() => {
 });
 
 describe('Tes/NilaiPersetujuanSesi', () => {
-    it('shows the values to read, without a way to announce them', async () => {
+    it('shows the values to read, without fields to change them', async () => {
         await show();
         expect(screen.getByText(`${UI}.about`)).toBeInTheDocument();
         const table = screen.getByRole('table', { name: `${UI}.roster` });
@@ -53,7 +54,6 @@ describe('Tes/NilaiPersetujuanSesi', () => {
         expect(within(table).getByText('Perlu didampingi')).toBeInTheDocument();
         expect(within(table).getAllByText(`${UI}.empty`)).toHaveLength(2);
         expect(within(table).queryByRole('textbox')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /umumkan/i })).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: `${UI}.toEntry` })).toHaveAttribute('href', actions.entry);
     });
 
@@ -75,6 +75,32 @@ describe('Tes/NilaiPersetujuanSesi', () => {
         await user.click(await screen.findByRole('button', { name: `${UI}.approveConfirm` }));
         await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
         expect(post.mock.calls[0]?.slice(0, 2)).toEqual([actions.approve, { results: [21] }]);
+    });
+
+    it.each([
+        [true, 'publishParents'],
+        [false, 'publishHidden'],
+    ])('announces every approved value and says whether parents see scores (%s)', async (parentsSeeScores, text) => {
+        const user = userEvent.setup();
+        await show({ parentsSeeScores });
+        await user.click(screen.getByTestId('nilai-umumkan'));
+        const dialog = await screen.findByRole('alertdialog');
+        expect(dialog).toHaveTextContent(`${UI}.${text}`);
+        expect(post).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole('button', { name: `${UI}.publishConfirm` }));
+        await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+        const results = approvedOf(sessionProps().rows);
+        expect(results.length).toBeGreaterThan(0);
+        expect(post.mock.calls[0]?.slice(0, 2)).toEqual([actions.publish, { results }]);
+    });
+
+    it('has nothing to announce while no value is approved', async () => {
+        const rows = sessionProps().rows.map((row) => ({
+            ...row,
+            values: row.values.filter((value) => value.status !== 'approved'),
+        }));
+        await show({ rows });
+        expect(screen.queryByTestId('nilai-umumkan')?.hasAttribute('disabled') ?? true).toBe(true);
     });
 
     it('opens chosen values again only with a reason, and shows what the server refuses', async () => {

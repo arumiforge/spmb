@@ -17,6 +17,7 @@ use App\Platform\Modules\ModuleManager;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\Applicants;
+use Tests\Support\Results;
 use Tests\Support\Scores;
 use Tests\Support\StaffAccounts;
 
@@ -223,3 +224,36 @@ it('is only for those who approve values', function (SchoolRole $role): void {
     school('a');
     expect(array_unique(pnStatuses()))->toBe(['draft']);
 })->with([SchoolRole::PetugasTes, SchoolRole::Panitia]);
+
+it('announces the approved values of the session, and says whether parents see them', function (): void {
+    $ids = ($this->ids)();
+    $service = resolve(ScoreApproval::class);
+    $service->approve([$ids[0], $ids[1]], $this->admin->id);
+
+    // A draft in the list stops the whole announcement.
+    $refused = StaffAccounts::flash(pnPost('umumkan', ['results' => $ids]));
+    expect($refused)->toHaveKey('error')
+        ->and(pnStatuses())->toBe(['approved', 'approved', 'draft']);
+
+    expect(StaffAccounts::flash(pnPost('umumkan', ['results' => [$ids[0], $ids[1]]])))->toBe(['success' => '2 nilai diumumkan.'])
+        ->and(pnStatuses())->toBe(['published', 'published', 'draft']);
+
+    foreach ([false, true] as $shown) {
+        Results::showScores($shown);
+        School::forgetCurrent();
+        $page = $this->actingAs($this->admin, 'web')->get($this->url)->assertOk();
+        expect($page->inertiaProps('parentsSeeScores'))->toBe($shown)
+            ->and($page->inertiaProps('rows.0.values.0.status'))->toBe('published');
+        school('a');
+    }
+});
+
+it('refuses to announce values of another session', function (): void {
+    [$other, $registration] = pnOtherSession($this->budi, $this->admin->id);
+    Scores::enter($other, $registration, [$this->math->id => '70'], $this->admin->id);
+    $foreign = Scores::result($registration, $this->math);
+    resolve(ScoreApproval::class)->approve([$foreign->id], $this->admin->id);
+
+    expect(StaffAccounts::flash(pnPost('umumkan', ['results' => [$foreign->id]])))->toBe(['error' => trans('NilaiPersetujuan.errors.notInSession')])
+        ->and($foreign->refresh()->status->value)->toBe('approved');
+});

@@ -53,11 +53,12 @@ it('keeps each school\'s score approval to itself', function (): void {
     // B's session does not exist on A's host.
     $this->get($b)->assertNotFound();
     $this->post($b.'/setujui', ['results' => [$resultA->id]])->assertNotFound();
+    $this->post($b.'/umumkan', ['results' => [$resultA->id]])->assertNotFound();
     $this->post($b.'/buka', ['results' => [$resultA->id], 'reason' => 'Angka keliru'])->assertNotFound();
     $this->post($b.'/catatan', ['registration' => $registrationA->id, 'recommendation' => 'Bagus'])->assertNotFound();
 
     // B's values and applicant do not exist in A's session; nothing of A changes either.
-    foreach (['setujui' => [], 'buka' => ['reason' => 'Angka keliru']] as $action => $data) {
+    foreach (['setujui' => [], 'umumkan' => [], 'buka' => ['reason' => 'Angka keliru']] as $action => $data) {
         $response = $this->post("{$a}/{$action}", ['results' => [$resultA->id, $resultB->id]] + $data);
         expect(StaffAccounts::flash($response))->toBe(['error' => trans('NilaiPersetujuan.errors.notInSession')]);
     }

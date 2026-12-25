@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tes\Http\Controllers\Nilai;
 
 use App\Models\User;
+use App\Modules\Pengaturan\Forms\StandardFlow;
 use App\Modules\Pengaturan\Http\Support\Copy;
 use App\Modules\Tes\Models\TestAssignment;
 use App\Modules\Tes\Models\TestComponent;
@@ -47,10 +48,13 @@ final readonly class PersetujuanNilaiSesiPresenter
                 'weight' => $component->weight === null ? null : Decimal::plain($component->weight),
             ])->values()->all(),
             'rows' => $this->rows($session, array_values($components->map(static fn (TestComponent $component): int => $component->id)->all())),
+            // The school's choice in Alur Pendaftaran (D-273); the dialog of "Umumkan nilai" says it.
+            'parentsSeeScores' => StandardFlow::option('announcement', 'show_scores'),
             'limits' => ['reasonMin' => ScoreApproval::REASON_MIN, 'textMax' => ScoreApproval::TEXT_MAX],
             'abilities' => ['enter' => $staff->can(TesServiceProvider::SCORE_ENTRY)],
             'actions' => [
                 'approve' => $action('setujui'),
+                'publish' => $action('umumkan'),
                 'reopen' => $action('buka'),
                 'note' => $action('catatan'),
                 'entry' => route('tes.nilai.sesi', $session, absolute: false),
