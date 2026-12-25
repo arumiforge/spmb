@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
  * `nilai.atur`. Like the other settings pages it lives under `/pengaturan`. The rules are in
  * App\Modules\Tes\Scores\ScoreComponents.
  */
-Route::middleware(['auth:web', 'can:'.TesServiceProvider::SCORE_COMPONENTS, 'lang:PengaturanPendaftaran,NilaiKomponen'])
+Route::middleware(['auth:web', 'can:'.TesServiceProvider::SCORE_COMPONENTS, 'lang:NilaiKomponen'])
     ->prefix('pengaturan/nilai')
     ->whereNumber('testComponent')
     ->group(static function (): void {
