@@ -223,10 +223,19 @@ for (const preset of ['umum', 'demo'] as const) {
             await expect(mark(page, day.first, 'Hadir')).toHaveAttribute('aria-pressed', 'true');
 
             const sheet = await page.getByRole('link', { name: 'Cetak Daftar Hadir' }).getAttribute('href');
-            const response = await page.request.get(new URL(sheet ?? '', page.url()).href);
-            expect(response.status()).toBe(200);
-            expect(response.headers()['content-type']).toContain('application/pdf');
-            expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+            // Fetched by the page itself: only the browser resolves *.localhost names.
+            const file = await page.evaluate(async (href) => {
+                const response = await fetch(href);
+
+                return {
+                    status: response.status,
+                    type: response.headers.get('content-type'),
+                    start: (await response.text()).slice(0, 5),
+                };
+            }, sheet ?? '');
+            expect(file.status).toBe(200);
+            expect(file.type).toContain('application/pdf');
+            expect(file.start).toBe('%PDF-');
         });
 
         test('Panitia records attendance but may not change the plan', async ({ page }) => {
