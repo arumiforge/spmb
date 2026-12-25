@@ -12,6 +12,7 @@ use App\Modules\Tes\Enums\AssignmentStatus;
 use App\Modules\Tes\Enums\ScheduleChangeKind;
 use App\Modules\Tes\Models\TestAssignment;
 use App\Modules\Tes\Models\TestHoliday;
+use App\Modules\Tes\Models\TestResult;
 use App\Modules\Tes\Models\TestScheduleChange;
 use App\Modules\Tes\Models\TestSession;
 use App\Platform\Audit\AuditEvent;
@@ -37,6 +38,8 @@ use InvalidArgumentException;
  * Attendance (R15a, D-061, D-268) is recorded here too, because it lives on the seat: record() and
  * markRemainingAbsent(). Every mark or undo writes exactly one audit event `test_attendance` per applicant, with the
  * seat before and after; the change of `test_status` it brings gets its history row but no second audit event.
+ * Someone with a test value stays present or finished until the values are emptied (D-270); the score services lock the
+ * registration first too, so a value and an undo never cross.
  *
  * Permission rules stay with the callers: a full session only with `tes.atur` and an explicit tick (`$allowFull`,
  * D-151), a move to an earlier date only with `tes.atur` (isEarlier(), D-064). Refusals are ValidationExceptions on
@@ -251,6 +254,10 @@ final readonly class SeatService
 
         $before = $this->snapshot($assignment);
         $cameIn = $status === AssignmentStatus::Present || $status === AssignmentStatus::Finished;
+
+        if (! $cameIn && TestResult::query()->where('registration_id', $locked->id)->withValue()->exists()) {
+            $this->refuse('hasScores');
+        }
 
         $assignment->forceFill([
             'status' => $status,

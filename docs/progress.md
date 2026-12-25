@@ -108,7 +108,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/sleepy-fermi-os1skm` | session R15a | Rewrite R15a: attendance (Kehadiran Tes), D-268 and D-269; scores follow in R15b | PR #126, ready for review |
+| `pw/confident-maxwell-fl5mup` | session R15b | Rewrite R15b: test scores (components, entry, approval), D-270…D-272 | in progress |
+| `pw/sleepy-fermi-os1skm` | session R15a | Rewrite R15a: attendance (Kehadiran Tes), D-268 and D-269; scores follow in R15b | merged (PR #126) |
 | `pw/sleepy-ride-zk2ytd` | session R15 | R15 claimed, code read, split into R15a (attendance) and R15b (scores); docs only, no application code | merged (PR #125) |
 | `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | merged (PR #114) |
 | `igi/inspiring-lamport-rfkfjj` | session R14 | Rewrite R14: Tes I scheduling (D-256…D-260), parallel with R16 | merged (#115) |

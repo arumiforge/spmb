@@ -15,6 +15,7 @@ return [
         'notPlaced' => 'Pendaftar ini belum punya jadwal tes.',
         'sameSession' => 'Pendaftar sudah berada di sesi ini. Pilih sesi lain.',
         'notMovable' => 'Pendaftar ini sudah tercatat :status, jadi jadwalnya tidak bisa diubah. Batalkan dulu catatan kehadirannya bila memang salah catat.',
+        'hasScores' => 'Peserta ini sudah punya nilai tes, jadi catatan hadirnya tidak bisa dibatalkan. Kosongkan dulu nilainya di Isi Nilai. Nilai yang sudah disetujui perlu dibuka lagi oleh Admin Sekolah.',
         'sessionMissing' => 'Sesi tes tidak ditemukan. Mungkin sudah dihapus.',
         'sessionInactive' => 'Sesi ini sedang tidak menerima peserta baru. Pilih sesi lain atau aktifkan sesi ini dulu.',
         'sessionFull' => 'Sesi ini sudah penuh. Pilih sesi lain, atau centang "Tetap masukkan walau sesi penuh".',

@@ -93,6 +93,9 @@ return [
         'test_removed' => 'Test seat taken back',
         'sessions_generated' => 'Many test sessions made',
         'test_attendance' => 'Test attendance recorded',
+        'score_entered' => 'Test scores entered',
+        'score_approved' => 'Test scores approved',
+        'score_reopened' => 'Test scores reopened',
     ],
 
     'kinds' => [
@@ -114,6 +117,7 @@ return [
         'ruang-tes' => 'Test room',
         'sesi-tes' => 'Test session',
         'libur-tes' => 'Test holiday',
+        'komponen-nilai' => 'Score component',
         'kabar' => 'Latest news',
         'tanya-jawab' => 'Questions and answers',
         'lainnya' => 'Other data',
@@ -131,6 +135,9 @@ return [
         ],
         'orang-tua' => [
             'name' => 'Name',
+        ],
+        'komponen-nilai' => [
+            'kind' => 'Kind of score',
         ],
     ],
 
@@ -323,6 +330,14 @@ return [
         'ends_at' => 'End time',
         'capacity' => 'Number of seats',
         'location' => 'Location',
+        'min_score' => 'Lowest score',
+        'max_score' => 'Highest score',
+        'weight' => 'Weight',
+        'grade_options' => 'Grade choices',
+        'scores' => 'Scores',
+        'score_note' => 'Score note',
+        'score_reason' => 'Reason for reopening',
+        'recommendation' => 'Committee note',
         'date' => 'Date',
         'version' => 'Version',
         'is_required' => 'Required',
