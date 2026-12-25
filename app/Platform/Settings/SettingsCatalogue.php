@@ -284,7 +284,7 @@ final readonly class SettingsCatalogue
 
             $this->schoolSetting('scores.formula.strategy', SettingType::Choice, 'nilai.atur', 'weighted_average', choices: ['weighted_average'], label: 'Cara menghitung nilai akhir'),
             $this->schoolSetting('selection.strategy', SettingType::Choice, 'pengumuman.setujui', 'manual', choices: ['manual'], label: 'Cara menentukan hasil seleksi'),
-            $this->schoolSetting('results.note', SettingType::Translated, 'pengumuman.setujui', ['id' => 'Simpan halaman ini. Informasi daftar ulang akan diumumkan oleh panitia.', 'en' => 'Please keep this page. The committee will announce how to re-register.', 'ar' => 'احتفظ بهذه الصفحة. ستعلن اللجنة طريقة إعادة التسجيل.'], label: 'Pesan di bawah hasil seleksi'),
+            $this->schoolSetting('results.note', SettingType::Translated, 'pengumuman.setujui', ['id' => 'Simpan halaman ini. Langkah berikutnya bagi yang diterima akan diumumkan oleh panitia.', 'en' => 'Please keep this page. The committee will announce the next steps for accepted applicants.', 'ar' => 'احتفظ بهذه الصفحة. ستعلن اللجنة الخطوات التالية للمقبولين.'], label: 'Pesan di bawah hasil seleksi'),
             $this->schoolSetting('reregistration.allow_done_with_open_installments', SettingType::Boolean, 'daftar-ulang.setujui', false, label: 'Daftar ulang selesai meski cicilan belum lunas'),
             $this->schoolSetting('payments.fee.strategy', SettingType::Choice, 'pembayaran.atur', 'per_class', choices: ['per_class'], label: 'Cara menentukan biaya'),
 

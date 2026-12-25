@@ -252,7 +252,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `scores.formula.strategy` | `weighted_average` | `nilai.atur` | D-169 layer 4 |
 | `selection.strategy` | `manual` (staff decide, scores as advice) | `pengumuman.setujui` | D-123, D-169 |
 | `results.outcomes` (table) | diterima, cadangan, tidak_diterima ("Belum diterima"); placed outcomes need a class | `pengumuman.setujui` | D-156 |
-| `results.note` | "Simpan halaman ini. Informasi daftar ulang akan diumumkan oleh panitia." (id/en/ar) | `pengumuman.setujui` | D-124, D-274 |
+| `results.note` | "Simpan halaman ini. Langkah berikutnya bagi yang diterima akan diumumkan oleh panitia." (id/en/ar) | `pengumuman.setujui` | D-124, D-274 |
 | `reregistration.allow_done_with_open_installments` | false | `daftar-ulang.setujui` | D-127 |
 | `interview.lists` (occupations, education levels, income bands) (table) | Dapodik lists | `pengaturan.pendaftaran` | D-126, D-161 |
 | `payments.fees`, `payments.discounts` (tables), `payments.fee.strategy` | none, none, `per_class` | Bendahara (`pembayaran.atur`) | D-128, D-169 |
