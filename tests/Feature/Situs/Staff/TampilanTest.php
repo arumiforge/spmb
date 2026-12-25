@@ -60,7 +60,7 @@ function linkInput(string $label, string $url, bool $active = true, string $en =
 function footerInput(array $overrides = []): array
 {
     return [
-        'menu' => ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'],
+        'menu' => ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan', 'pengumuman'],
         'links' => [],
         'text' => threeTexts(''),
         ...$overrides,
@@ -315,7 +315,7 @@ it('keeps only the home page in the menu when no page is ticked, and every page 
 it('marks a page visitors cannot open yet', function (): void {
     situsAdmin($this)->get(TAMPILAN.'footer')->assertInertia(fn ($page) => $page
         ->where('pages', fn ($pages): bool => collect($pages)->pluck('open', 'key')->all() === [
-            'persyaratan' => true, 'jadwal' => true, 'tanya-jawab' => false, 'panduan' => true,
+            'persyaratan' => true, 'jadwal' => true, 'tanya-jawab' => false, 'panduan' => true, 'pengumuman' => false,
         ]));
 });
 

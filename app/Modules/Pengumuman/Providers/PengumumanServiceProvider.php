@@ -7,6 +7,8 @@ namespace App\Modules\Pengumuman\Providers;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusResult;
 use App\Modules\Pengumuman\Applicant\ApplicantResult;
 use App\Modules\Pengumuman\Console\PublishDueCommand;
+use App\Modules\Pengumuman\Publik\VisibleAnnouncements;
+use App\Modules\Situs\Contracts\AnnouncementPages;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -34,13 +36,14 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
 
     public const string PUBLIC_DETAIL = 'pengumuman.publik.baca';
 
-    /** Cek Status reads the applicant's result through StatusResult. */
+    /** Cek Status reads the applicant's result through StatusResult; the public menu and sitemap ask AnnouncementPages. */
     #[Override]
     public function register(): void
     {
         parent::register();
 
         $this->app->bind(StatusResult::class, ApplicantResult::class);
+        $this->app->bind(AnnouncementPages::class, VisibleAnnouncements::class);
     }
 
     public function boot(): void

@@ -5,6 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout';
 import { useT } from '@/lib/i18n';
 
 import { GuideAside } from './components/panduan/GuideAside';
+import { GuideResultDay } from './components/panduan/GuideResultDay';
 import { type GuideStep, GuideSteps } from './components/panduan/GuideSteps';
 
 type Props = PublicPageProps<{ guide: App.Modules.Situs.Data.PanduanPendaftaranData }>;
@@ -36,12 +37,20 @@ export default function PanduanPendaftaran() {
                     <p className="text-lg text-muted-foreground">{t('SitusPanduan.intro')}</p>
                 </header>
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-                    <section aria-labelledby="guide-steps-title" className="flex flex-col gap-4">
-                        <h2 id="guide-steps-title" className="text-xl font-semibold tracking-tight">
-                            {t('SitusPanduan.stepsTitle')}
-                        </h2>
-                        <GuideSteps steps={steps} />
-                    </section>
+                    <div className="flex min-w-0 flex-col gap-10">
+                        <section aria-labelledby="guide-steps-title" className="flex flex-col gap-4">
+                            <h2 id="guide-steps-title" className="text-xl font-semibold tracking-tight">
+                                {t('SitusPanduan.stepsTitle')}
+                            </h2>
+                            <GuideSteps steps={steps} />
+                        </section>
+                        {guide.resultStatusUrl && (
+                            <GuideResultDay
+                                statusUrl={guide.resultStatusUrl}
+                                announcementsUrl={guide.announcementsUrl}
+                            />
+                        )}
+                    </div>
                     <GuideAside requirementsUrl={guide.requirementsUrl} qnaUrl={guide.qnaUrl} />
                 </div>
             </div>

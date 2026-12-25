@@ -29,6 +29,10 @@ return [
             'title' => 'Registration guide',
             'description' => 'Simple steps to register as a new student at :school, from preparing documents to the announcement.',
         ],
+        'pengumuman-publik' => [
+            'title' => 'Announcements',
+            'description' => 'The latest news from the admission team of :school.',
+        ],
         'pendaftaran-formulir' => [
             'title' => 'Registration form',
             'description' => 'Fill in the new student registration form of :school.',

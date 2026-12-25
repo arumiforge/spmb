@@ -6,6 +6,7 @@ namespace App\Modules\Situs\Support\Seo;
 
 use App\Http\Frontend\Locales;
 use App\Http\Frontend\PublicRoute;
+use App\Modules\Situs\Contracts\AnnouncementPages;
 use App\Modules\Situs\Providers\SitusServiceProvider;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Settings\Contracts\SchoolSettings;
@@ -13,15 +14,15 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The public pages of the current school that search engines may list (sitemap.xml, D-149, D-235): the home page,
- * and the Situs pages while Situs is on (questions and answers only while `site.qna.enabled` is on). A page counts
- * only when its route exists, so a page of a later stage appears by itself once it is registered.
+ * and the Situs pages while Situs is on (questions and answers only while `site.qna.enabled` is on),
+ * and the announcements while one is visible. A page counts only when its route exists, so a page of a later stage appears by itself once it is registered.
  */
 final readonly class SitePages
 {
     /** Situs pages in menu order (D-235). */
     public const array SITUS = ['situs.persyaratan', 'situs.jadwal', 'situs.tanya-jawab', 'situs.panduan'];
 
-    public function __construct(private ModuleManager $modules, private SchoolSettings $settings) {}
+    public function __construct(private ModuleManager $modules, private SchoolSettings $settings, private AnnouncementPages $announcements) {}
 
     /**
      * Base route names (no language prefix) of the listed pages.
@@ -40,6 +41,10 @@ final readonly class SitePages
 
                 $names[] = $name;
             }
+        }
+
+        if ($this->announcements->open()) {
+            $names[] = AnnouncementPages::LIST;
         }
 
         return array_values(array_filter($names, static fn (string $name): bool => Route::has($name)));

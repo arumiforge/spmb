@@ -6,6 +6,7 @@ namespace App\Modules\Situs\Staff\Http\Controllers;
 
 use App\Modules\Pengaturan\Http\Support\Copy;
 use App\Modules\Pengaturan\Http\Support\SettingsForm;
+use App\Modules\Situs\Contracts\AnnouncementPages;
 use App\Modules\Situs\Staff\Actions\SaveFooter;
 use App\Modules\Situs\Staff\Support\Crumbs;
 use App\Modules\Situs\Staff\Support\FooterRows;
@@ -28,6 +29,7 @@ final readonly class FooterController
         'situs.jadwal' => 'Situs.nav.schedule',
         'situs.tanya-jawab' => 'Situs.nav.qna',
         'situs.panduan' => 'Situs.nav.guide',
+        AnnouncementPages::LIST => 'Situs.nav.announcements',
     ];
 
     public function __construct(private SettingsForm $form, private Navigation $navigation) {}
