@@ -38,6 +38,7 @@ final readonly class KomponenNilaiPresenter
             'limits' => [
                 'name' => ScoreComponents::NAME_MAX,
                 'code' => ScoreComponents::CODE_MAX,
+                'option' => ScoreComponents::OPTION_MAX,
                 'optionsMin' => ScoreComponents::OPTIONS_MIN,
                 'optionsMax' => ScoreComponents::OPTIONS_MAX,
             ],

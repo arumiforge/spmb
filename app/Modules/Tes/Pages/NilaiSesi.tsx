@@ -193,7 +193,7 @@ export default function NilaiSesi() {
                     </div>
 
                     {canType ? (
-                        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-t bg-background px-1 py-3">
+                        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-3 border-t bg-background px-1 py-3">
                             <p role="status" className="text-sm font-medium">
                                 {hint ||
                                     (count > 0 ? t('NilaiIsi.ui.unsaved', { n: count }) : t('NilaiIsi.ui.allSaved'))}
@@ -201,7 +201,7 @@ export default function NilaiSesi() {
                             <Button
                                 type="button"
                                 size="lg"
-                                className="h-11 max-sm:w-full"
+                                className="h-11 max-sm:w-full sm:order-first"
                                 disabled={saving}
                                 onClick={save}
                             >

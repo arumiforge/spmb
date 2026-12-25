@@ -30,6 +30,7 @@ export interface ComponentRow {
 export interface ComponentLimits {
     name: number;
     code: number;
+    option: number;
     optionsMin: number;
     optionsMax: number;
 }

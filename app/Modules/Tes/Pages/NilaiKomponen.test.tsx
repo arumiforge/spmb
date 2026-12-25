@@ -22,7 +22,7 @@ const props = (overrides: Partial<NilaiKomponenProps> = {}): NilaiKomponenProps 
         componentRow(),
         componentRow({ id: 2, name: 'Baca tulis', kind: 'grade', options: ['A', 'B'], weight: '', used: true }),
     ],
-    limits: { name: 80, code: 30, optionsMin: 2, optionsMax: 10 },
+    limits: { name: 80, code: 30, option: 10, optionsMin: 2, optionsMax: 10 },
     actions: { store: '/pengaturan/nilai/tambah?tahun=3', reorder: '/pengaturan/nilai/urutkan?tahun=3' },
     ...overrides,
 });

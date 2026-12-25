@@ -63,7 +63,7 @@ function useBoxes({ rows, components, edits, errors, noteMax, onType, onGoTo }: 
                         placeholder={t('NilaiIsi.ui.notePlaceholder')}
                         maxLength={noteMax}
                         autoComplete="off"
-                        className="h-11 text-base md:h-10"
+                        className="h-11 scroll-mt-20 scroll-mb-36 text-base md:h-10"
                         onChange={(event) => onType(box, event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -124,14 +124,14 @@ export function ScoreTable(props: ScoreRowsProps) {
     const boxes = useBoxes(props);
 
     return (
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden rounded-lg border [&>[data-slot=table-container]]:scroll-ps-56">
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead scope="col" className="w-12">
                             {t('NilaiIsi.ui.seat')}
                         </TableHead>
-                        <TableHead scope="col" className="min-w-48">
+                        <TableHead scope="col" className="sticky start-0 z-[1] w-56 min-w-56 bg-background">
                             {t('NilaiIsi.ui.participant')}
                         </TableHead>
                         {components.map((component) => (
@@ -151,7 +151,10 @@ export function ScoreTable(props: ScoreRowsProps) {
                     {rows.map((row, index) => (
                         <TableRow key={row.id} className="align-top">
                             <TableCell className="py-3 align-top tabular-nums">{row.seat}</TableCell>
-                            <TableHead scope="row" className="h-auto py-3 align-top whitespace-normal">
+                            <TableHead
+                                scope="row"
+                                className="sticky start-0 z-[1] h-auto bg-background py-3 align-top whitespace-normal"
+                            >
                                 <Person row={row} error={errors[row.id]} />
                             </TableHead>
                             {components.map((component, column) => (

@@ -55,7 +55,7 @@ export function ScoreCell({ box, row, component, cell, editable, value, error, o
                         {...field}
                         onChange={(event) => onType(event.target.value)}
                         className={cn(
-                            'h-11 w-full min-w-20 rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none md:h-10',
+                            'h-11 w-full min-w-20 scroll-mt-20 scroll-mb-36 rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none md:h-10',
                             'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
                             'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
                         )}
@@ -78,7 +78,7 @@ export function ScoreCell({ box, row, component, cell, editable, value, error, o
                         autoComplete="off"
                         enterKeyHint="next"
                         maxLength={20}
-                        className="h-11 min-w-20 text-base tabular-nums md:h-10"
+                        className="h-11 min-w-20 scroll-mt-20 scroll-mb-36 text-base tabular-nums md:h-10"
                     />
                 ) : (
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">

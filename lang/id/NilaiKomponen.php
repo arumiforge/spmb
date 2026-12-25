@@ -64,7 +64,7 @@ return [
             'weight' => 'Bobot (tidak wajib)',
             'weightHelp' => 'Isi bila komponen ini ikut dihitung di nilai rata-rata. Bobot 2 dihitung dua kali lebih besar daripada bobot 1.',
             'options' => 'Pilihan nilai',
-            'optionsHelp' => 'Tulis {min} sampai {max} pilihan, pisahkan dengan koma. Contoh: A, B, C.',
+            'optionsHelp' => 'Tulis {min} sampai {max} pilihan dan pisahkan dengan koma, misalnya A, B, C. Setiap pilihan paling banyak {length} huruf.',
         ],
     ],
 ];

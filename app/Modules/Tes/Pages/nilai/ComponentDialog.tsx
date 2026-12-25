@@ -165,6 +165,7 @@ export function ComponentDialog({ open, onOpenChange, component, limits, storeUr
                             description={t('NilaiKomponen.ui.form.optionsHelp', {
                                 min: limits.optionsMin,
                                 max: limits.optionsMax,
+                                length: limits.option,
                             })}
                             autoComplete="off"
                             required
