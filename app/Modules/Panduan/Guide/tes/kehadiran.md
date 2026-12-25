@@ -70,6 +70,8 @@ Setiap peserta di **Daftar Peserta** punya tombol sendiri.
 
 > **Tips:** Salah catat bisa diperbaiki kapan saja, juga setelah hari tes lewat.
 
+- Jika peserta sudah punya nilai tes, maka catatannya tidak bisa dibatalkan atau diubah menjadi **Tidak hadir**. Kosongkan dulu nilai drafnya di **Isi Nilai**. Jika nilainya sudah disetujui, minta Admin Sekolah membukanya lagi.
+
 ## Menandai peserta yang tidak datang
 
 1. Tunggu sampai jam sesi selesai.
