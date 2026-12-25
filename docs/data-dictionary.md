@@ -1086,7 +1086,7 @@ Indexes: (registration_id, id), (created_at).
 | kind | text | no | `score` | CHECK: score, grade |
 | min_score, max_score | numeric(6,2) | yes | | for score |
 | weight | numeric(5,2) | yes | | NULL = not in the weighted total |
-| grade_options | jsonb | yes | | for grade: ["A","B","C"] |
+| grade_options | jsonb | yes | | for grade: ["A","B","C"], 2–10 choices of at most 30 characters |
 | sort_order | smallint | no | 0 | |
 | is_active | boolean | no | true | |
 | created_at, updated_at | timestamptz | yes | | |

@@ -2495,6 +2495,7 @@ Status: accepted. Stage R15b. Refines D-123 and D-155.
 Decision:
 - Totals come from a `ScoreFormula` strategy chosen by `scores.formula.strategy`. The only one now is the weighted
   average: sum(score × weight) ÷ sum(weight) over the components with a value and a weight. A choice never counts.
+- A choice (`grade_options`) has at most 30 characters, so "Sangat baik" fits; a component has 2 to 10 choices.
 - `test_summaries` is derived. It is computed again after every entry, approval and reopening, and for the whole year when
   a component is added, deleted, switched, or gets another kind or weight. It is not audited itself; its status is that of
   the least advanced value.
