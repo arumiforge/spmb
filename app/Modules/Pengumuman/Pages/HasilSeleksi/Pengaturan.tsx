@@ -192,7 +192,7 @@ function OutcomeItem({
                             key={locale}
                             lang={locale}
                             dir="auto"
-                            className="text-sm wrap-anywhere text-muted-foreground"
+                            className="w-fit text-sm wrap-anywhere text-muted-foreground"
                         >
                             {text}
                         </p>

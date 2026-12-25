@@ -11,7 +11,7 @@ declare(strict_types=1);
 return [
     'title' => 'Hasil Seleksi',
     'crumb' => 'Pengumuman',
-    'subtitle' => 'Tetapkan hasil seleksi pendaftar tahun ajaran :year, setujui, lalu masukkan ke pengumuman hasil.',
+    'subtitle' => 'Tetapkan hasil seleksi pendaftar, setujui, lalu masukkan ke pengumuman hasil. Daftar ini untuk :year.',
     'noYear' => 'Belum ada tahun ajaran yang aktif. Atur tahun ajaran di Pengaturan.',
     'tooMany' => 'Paling banyak :max pendaftar sekaligus. Persempit filter, misalnya per kelas atau per gelombang.',
 
