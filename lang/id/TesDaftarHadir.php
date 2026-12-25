@@ -16,7 +16,7 @@ return [
     ],
     'waveAll' => 'Semua gelombang',
     'columns' => [
-        'seat' => 'No.',
+        'seat' => 'Kursi',
         'number' => 'No. Pendaftaran',
         'name' => 'Nama Peserta',
         'gender' => 'L/P',

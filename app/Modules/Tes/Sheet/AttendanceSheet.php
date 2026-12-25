@@ -27,7 +27,7 @@ use Illuminate\Support\Str;
  * supervisor. Cancelled and deleted registrations are left out; a session without participants still gives a sheet.
  * It never shows NIK, NISN, KK or anything about income (D-126, D-161). Reading only: printing changes nothing.
  *
- * @phpstan-type SheetRow array{seat: int, number: string, name: string, gender: string, classType: string, note: string}
+ * @phpstan-type SheetRow array{position: int, seat: int|null, number: string, name: string, gender: string, classType: string, note: string}
  */
 final readonly class AttendanceSheet
 {
@@ -97,7 +97,7 @@ final readonly class AttendanceSheet
     }
 
     /**
-     * The participants in seat order, numbered as they stand on the paper.
+     * The participants in seat order, with the seat number staff see on the screen (gaps stay gaps).
      *
      * @return list<SheetRow>
      */
@@ -121,7 +121,8 @@ final readonly class AttendanceSheet
     private function row(TestAssignment $seat, Registration $registration, int $position): array
     {
         return [
-            'seat' => $position,
+            'position' => $position,
+            'seat' => $seat->seat_number,
             'number' => $registration->registration_number,
             'name' => $registration->student->full_name,
             'gender' => $registration->student->gender->value,

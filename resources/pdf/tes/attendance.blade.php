@@ -34,22 +34,22 @@
 @else
 <table class="grid small" style="width: 99.6%">
     <tr>
-        <th class="center" style="width: 6%">{{ $t('columns.seat') }}</th>
+        <th class="center" style="width: 8%">{{ $t('columns.seat') }}</th>
         <th style="width: 17%">{{ $t('columns.number') }}</th>
         <th style="width: 28%">{{ $t('columns.name') }}</th>
         <th class="center" style="width: 6%">{{ $t('columns.gender') }}</th>
         <th style="width: 13%">{{ $t('columns.classType') }}</th>
-        <th style="width: 19%">{{ $t('columns.signature') }}</th>
+        <th style="width: 17%">{{ $t('columns.signature') }}</th>
         <th style="width: 11%">{{ $t('columns.note') }}</th>
     </tr>
     @foreach ($rows as $row)
     <tr>
-        <td class="center">{{ $row['seat'] }}</td>
+        <td class="center">{{ $row['seat'] ?? '–' }}</td>
         <td>{{ $row['number'] }}</td>
         <td>{{ $row['name'] }}</td>
         <td class="center">{{ $row['gender'] }}</td>
         <td>{{ $row['classType'] }}</td>
-        <td class="{{ $row['seat'] % 2 === 0 ? 'center' : '' }}">{{ $row['seat'] }}.<br>&nbsp;</td>
+        <td class="{{ $row['position'] % 2 === 0 ? 'center' : '' }}">{{ $row['seat'] ?? '–' }}.<br>&nbsp;</td>
         <td>{{ $row['note'] }}</td>
     </tr>
     @endforeach

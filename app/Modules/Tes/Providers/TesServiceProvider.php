@@ -19,9 +19,9 @@ use Override;
 /**
  * Optional module Tes (rewrite plan §13 R14/R15; D-059…D-064, D-151, D-256): rooms, the test calendar with holidays,
  * sessions and the session generator, automatic scheduling, one applicant's seat (also on the status page and the
- * card), the participant list and the scheduling history. The attendance sheet and
- * "Catat Hadir" on a scanned card are here since R15a. Every file in Routes/
- * is loaded inside the module group (`web`, `school`, `module:tes`), so each page group keeps its own route file.
+ * card), the participant list, the scheduling history and, since R15a, attendance with its sheet and "Catat Hadir" on a
+ * scanned card. Every file in Routes/ is loaded inside the module group (`web`, `school`, `module:tes`), so each page
+ * group keeps its own route file.
  */
 final class TesServiceProvider extends ModuleServiceProvider
 {

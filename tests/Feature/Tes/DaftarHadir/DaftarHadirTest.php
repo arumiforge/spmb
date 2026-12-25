@@ -71,6 +71,16 @@ beforeEach(function (): void {
     schoolSetting('a', 'school.identity.address', 'Jalan Contoh 1, Kota Contoh');
 });
 
+it('numbers the participants with the seat number of the screen', function (): void {
+    $session = sheetSession(sheetStudents(3));
+    TestAssignment::query()->orderBy('seat_number')->firstOrFail()->update(['seat_number' => 9]);
+
+    $rows = array_merge(...resolve(AttendanceSheet::class)->build($session)->data['pages']);
+
+    expect(array_column($rows, 'position'))->toBe(range(1, count($rows)))
+        ->and(array_column($rows, 'seat'))->toBe(TestAssignment::query()->orderBy('seat_number')->pluck('seat_number')->all());
+});
+
 it('lists the participants in seat order with the session facts and the totals', function (): void {
     $session = sheetSession(sheetStudents(3));
     $seats = TestAssignment::query()->orderBy('seat_number')->get();
