@@ -2504,3 +2504,43 @@ Decision:
   as settings are (record kind `komponen-nilai`).
 - A save is all or nothing. Lock order: the academic year (shared by entry and approval, held alone by a component
   change), registrations by id, seats, results by id. A weight change can therefore never miss a value saved meanwhile.
+
+## D-273 — Parents see scores only next to a result, and only when the school allows it (2026-12-25)
+Status: accepted. Stage R17. Refines D-155 and D-271.
+Decision:
+- The switch is the option `show_scores` of the "announcement" stage in the admission flow, default off. It is not a second
+  setting: what parents see at a stage already belongs to the flow.
+- Scores appear on Cek Status only, under a visible selection result. All active components must be announced
+  ("Umumkan nilai", `nilai.setujui`); half a set of scores is never shown. A cancelled registration shows none.
+- Committee notes and recommendations are never sent to the page. Cards, the card PDF and `/kartu/{token}` hold no result
+  and no score.
+- Announcing a value does not send anything to parents by itself. With the switch off it only changes what staff see.
+
+## D-274 — Outcomes are a table of the school (2026-12-25)
+Status: accepted. Stage R17. Refines D-156 and D-169.
+Decision:
+- `result_outcomes` holds code, label per language, `is_placed`, order and an active switch. The migration adds the default
+  rows (Diterima, Cadangan, Belum diterima) for new and existing schools; code never tests for a code, only for `is_placed`.
+- An outcome in use keeps its code and `is_placed`, and is switched off instead of deleted. A switched-off outcome stays on
+  results that have it and cannot be chosen again.
+- A placed outcome needs a class; without a choice the child's own class counts. Other outcomes hold no class.
+- `results.note` is one translated text for the next step, shown under every result.
+
+## D-275 — A selection strategy only suggests (2026-12-25)
+Status: accepted. Stage R17. Refines D-156.
+Decision:
+- `selection.strategy` picks a `SelectionStrategy`, which returns suggestions (outcome and reason) per registration. The
+  only one now is `manual`, which suggests nothing.
+- A strategy writes nothing. A result exists only after staff decide it, and a family sees it only after someone with
+  `pengumuman.setujui` approved it. Scores on the results page are advice.
+
+## D-276 — One visibility rule, and what editing does to a public announcement (2026-12-25)
+Status: accepted. Stage R17. Refines D-156.
+Decision:
+- Visible = approved or published, and the publish time has passed. It is asked at query time everywhere (public pages,
+  menu, sitemap, Cek Status). The hourly command `pengumuman:publish-due` only marks rows and fills
+  `registrations.result_status`, so a late or failed run hides nothing and shows nothing early.
+- Editing or returning an approved or public announcement makes it a draft again; its results go back to "approved", stay
+  attached and disappear from Cek Status until it is approved again. The slug stays fixed once it was public.
+- Only drafts are deleted; their results are detached, not deleted. The kind cannot change while results are attached.
+- Lock order: announcement, registrations by id, results. Result events are logged on the registration.

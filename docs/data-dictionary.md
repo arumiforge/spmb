@@ -1144,7 +1144,21 @@ CHECK: not both score and grade; approved and published values name when they we
 
 Derived from `test_results` (D-272), except `recommendation`.
 
-#### `announcements` (S) — planned (R17)
+#### `result_outcomes` (S) — D-274
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | |
+| code | varchar(30) | no | | unique; fixed once used |
+| label | jsonb | no | | `{id,en,ar}` |
+| is_placed | boolean | no | false | the child is placed in a class; fixed once used |
+| sort_order | smallint | no | 0 | |
+| is_active | boolean | no | true | off = cannot be chosen, stays on existing results |
+| created_at, updated_at | timestamptz | yes | | |
+
+The migration adds the default rows (diterima, cadangan, tidak_diterima).
+
+#### `announcements` (S) — D-276
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -1152,31 +1166,31 @@ Derived from `test_results` (D-272), except `recommendation`.
 | academic_year_id | bigint | no | | → academic_years, RESTRICT |
 | wave_id | bigint | yes | | → registration_waves, SET NULL |
 | kind | text | no | `general` | CHECK: general, result |
-| slug | varchar(120) | no | | unique; Indonesian |
-| title, title_en, title_ar | text | no / yes | | |
-| body, body_en, body_ar | text | no / yes | | Markdown |
-| audience | jsonb | yes | | result announcements: filter (wave, class, session, ids) |
+| slug | varchar(120) | no | | unique; Indonesian; fixed once public |
+| title | jsonb | no | | `{id,en,ar}` |
+| body | jsonb | no | | `{id,en,ar}`, Markdown |
 | status | text | no | `draft` | CHECK: draft, approved, published |
 | approved_by | bigint | yes | | → users, SET NULL |
 | approved_at | timestamptz | yes | | |
 | publish_at | timestamptz | yes | | visible from this time when approved |
 | published_at | timestamptz | yes | | set by the publish command |
 | created_by | bigint | yes | | → users, SET NULL |
+| created_at, updated_at, deleted_at | timestamptz | yes | | only drafts are deleted |
 
-#### `admission_results` (T) — planned (R17)
+#### `admission_results` (T)
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
 | registration_id | bigint | no | | → registrations, CASCADE; unique |
-| announcement_id | bigint | yes | | → announcements, SET NULL |
-| outcome | text | no | | code from the outcomes list (e.g. diterima, cadangan, tidak_diterima) |
-| class_type_id | bigint | yes | | → class_types, SET NULL; class placed in |
+| announcement_id | bigint | yes | | → announcements, SET NULL; the child sees the result only through it |
+| outcome_id | bigint | no | | → result_outcomes, RESTRICT |
+| class_type_id | bigint | yes | | → class_types, RESTRICT; only for placed outcomes |
 | note | text | yes | | shown to the applicant |
 | status | text | no | `draft` | CHECK: draft, approved, published |
-| publish_at | timestamptz | yes | | copied from the announcement when attached |
 | decided_by, approved_by | bigint | yes | | → users, SET NULL |
 | approved_at, published_at | timestamptz | yes | | |
+| created_at, updated_at | timestamptz | yes | | |
 
 ### C.7 Re-registration and interview — planned (R20), D-126, D-127
 
