@@ -22,7 +22,7 @@ final readonly class ScoreComponents
 
     public const int CODE_MAX = 30;
 
-    public const int OPTION_MAX = 10;
+    public const int OPTION_MAX = 30;
 
     public const int OPTIONS_MIN = 2;
 

@@ -73,8 +73,16 @@ it('refuses wrong fields and stores nothing', function (array $changes, string $
     'weight too large' => [['weight' => '1000'], 'weight'],
     'one choice' => [['kind' => 'grade', 'grade_options' => 'A'], 'grade_options'],
     'double choice' => [['kind' => 'grade', 'grade_options' => 'A,a'], 'grade_options'],
-    'long choice' => [['kind' => 'grade', 'grade_options' => ['A', 'Sangat baik']], 'grade_options'],
+    'long choice' => [['kind' => 'grade', 'grade_options' => ['A', str_repeat('b', 31)]], 'grade_options'],
 ]);
+
+it('takes choices of two words', function (): void {
+    $year = AcademicYear::factory()->current()->create();
+
+    $component = resolve(ScoreComponents::class)->create($year->id, componentInput(['kind' => 'grade', 'grade_options' => 'Sangat baik, Baik, Perlu dibimbing']));
+
+    expect($component->grade_options)->toBe(['Sangat baik', 'Baik', 'Perlu dibimbing']);
+});
 
 it('allows the same code in another year', function (): void {
     $service = resolve(ScoreComponents::class);
