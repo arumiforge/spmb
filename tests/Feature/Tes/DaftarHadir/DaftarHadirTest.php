@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
+use App\Models\User;
 use App\Modules\Pendaftaran\Enums\Gender;
 use App\Modules\Pendaftaran\Enums\RegistrationStatus;
 use App\Modules\Tes\Enums\AssignmentStatus;
@@ -161,7 +162,7 @@ it('is only for staff who record attendance', function (?SchoolRole $role, int $
     $user = $role instanceof SchoolRole ? StaffAccounts::make($role) : null;
     School::forgetCurrent();
 
-    if ($user !== null) {
+    if ($user instanceof User) {
         $this->actingAs($user, 'web');
     }
 
