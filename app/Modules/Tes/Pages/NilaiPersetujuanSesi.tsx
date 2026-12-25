@@ -13,7 +13,7 @@ import type { SharedProps } from '@/types';
 
 import { ReopenDialog } from './persetujuan/ReopenDialog';
 import { ScoreRoster } from './persetujuan/ScoreRoster';
-import { countStatuses, draftsOf, filterRows } from './persetujuan/scores';
+import { approvedOf, countStatuses, draftsOf, filterRows } from './persetujuan/scores';
 import { TextDialog } from './persetujuan/TextDialog';
 import type { NilaiPersetujuanSesiProps } from './persetujuan/types';
 
@@ -21,11 +21,13 @@ const UI = 'NilaiPersetujuan.ui';
 
 /**
  * Approval of the values of one session (/admin/tes/nilai/persetujuan/sesi/<id>): the values to read, "Setujui" for
- * the drafts of the ticked applicants, "Buka lagi" with a reason, and the committee's note. Announcing comes with the
- * announcements (D-271), so there is no such button.
+ * the drafts of the ticked applicants, "Umumkan nilai" for every approved value of the session, "Buka lagi" with a
+ * reason, and the committee's note. Whether parents see announced scores is the school's choice (D-273).
  */
 export default function NilaiPersetujuanSesi() {
-    const { components, rows, limits, abilities, actions } = usePage<SharedProps & NilaiPersetujuanSesiProps>().props;
+    const { components, rows, limits, abilities, actions, parentsSeeScores } = usePage<
+        SharedProps & NilaiPersetujuanSesiProps
+    >().props;
     const t = useT();
     const { confirm, dialog } = useConfirm();
     const [busy, setBusy] = useState(false);
@@ -40,6 +42,8 @@ export default function NilaiPersetujuanSesi() {
     const chosen = new Set(targets.map((row) => row.id));
     const drafts = targets.flatMap(draftsOf);
     const counts = countStatuses(rows);
+    const announceable = approvedOf(rows);
+    const parentsText = t(`${UI}.${parentsSeeScores ? 'publishParents' : 'publishHidden'}`);
     const shown = open === null ? undefined : rows.find((row) => row.id === open.id);
 
     const post = (url: string, data: Record<string, string | number | number[]>, onSuccess: () => void) => {
@@ -77,6 +81,15 @@ export default function NilaiPersetujuanSesi() {
             confirmLabel: t(`${UI}.approveConfirm`),
         });
         if (ok) post(actions.approve, { results: drafts.map((value) => value.id) }, () => setTicked(new Set()));
+    };
+
+    const publish = async () => {
+        const ok = await confirm({
+            title: t(`${UI}.publishConfirmTitle`, { count: announceable.length }),
+            description: `${parentsText} ${t(`${UI}.publishConfirmText`)}`,
+            confirmLabel: t(`${UI}.publishConfirm`),
+        });
+        if (ok) post(actions.publish, { results: announceable }, () => undefined);
     };
 
     const close = () => {
@@ -194,6 +207,36 @@ export default function NilaiPersetujuanSesi() {
                     )}
                 </CardContent>
             </Card>
+
+            {counts.approved + counts.published > 0 && (
+                <Card className="gap-4">
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>{t(`${UI}.publishTitle`)}</h2>
+                        </CardTitle>
+                        <CardDescription>{parentsText}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm" aria-live="polite">
+                            {announceable.length > 0
+                                ? t(`${UI}.publishReady`, { count: announceable.length })
+                                : t(`${UI}.publishNone`)}
+                        </p>
+                        <Button
+                            type="button"
+                            className="h-11"
+                            data-testid="nilai-umumkan"
+                            disabled={busy || announceable.length === 0}
+                            onClick={publish}
+                        >
+                            <Icon name="megaphone-01" />
+                            {announceable.length > 0
+                                ? t(`${UI}.publishCount`, { count: announceable.length })
+                                : t(`${UI}.publish`)}
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
 
             {abilities.enter && (
                 <Button asChild variant="outline" className="h-11 w-full sm:w-auto sm:self-start">

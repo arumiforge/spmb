@@ -84,10 +84,12 @@ export const sessionProps = (overrides: Partial<NilaiPersetujuanSesiProps> = {})
         }),
         row({ id: 4, number: 'SPMB-2027-0004', name: 'Eko Contoh', seat: null, attendance: 'pending' }),
     ],
+    parentsSeeScores: false,
     limits: { reasonMin: 5, textMax: 255 },
     abilities: { enter: true },
     actions: {
         approve: `${URL}/sesi/1/setujui`,
+        publish: `${URL}/sesi/1/umumkan`,
         reopen: `${URL}/sesi/1/buka`,
         note: `${URL}/sesi/1/catatan`,
         entry: '/admin/tes/nilai/sesi/1',

@@ -75,6 +75,27 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
     }
 
     #[Override]
+    public function menu(): array
+    {
+        return [
+            new MenuItem('pengumuman', 'Pengumuman', route: 'pengumuman.daftar', permission: self::MANAGE, icon: 'megaphone', group: 'pengumuman', order: 10),
+            new MenuItem('hasil-seleksi', 'Hasil Seleksi', route: 'hasil-seleksi', permission: self::MANAGE, icon: 'list-checks', group: 'pengumuman', order: 20),
+            new MenuItem('pengaturan-hasil-seleksi', 'Hasil Seleksi', route: 'pengaturan.hasil-seleksi', permission: self::APPROVE, icon: 'settings', group: 'pengaturan', order: 30),
+        ];
+    }
+
+    #[Override]
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263).
+        return [
+            new GuideSection('pengaturan-hasil-seleksi', 'Mengatur pilihan hasil seleksi', 'pengumuman/pengaturan-hasil', order: 16, permission: self::APPROVE),
+            new GuideSection('pengumuman', 'Pengumuman', 'pengumuman/pengumuman', order: 50, permission: self::MANAGE),
+            new GuideSection('hasil-seleksi', 'Menetapkan hasil seleksi', 'pengumuman/hasil-seleksi', order: 51, permission: self::MANAGE),
+        ];
+    }
+
+    #[Override]
     public function routes(): void
     {
         $files = glob(__DIR__.'/../Routes/*.php');
@@ -84,23 +105,6 @@ final class PengumumanServiceProvider extends ModuleServiceProvider
         foreach ($files as $file) {
             require $file;
         }
-    }
-
-    #[Override]
-    public function menu(): array
-    {
-        return [
-            new MenuItem('pengumuman', 'Pengumuman', route: 'pengumuman.daftar', permission: self::MANAGE, icon: 'megaphone', group: 'pengumuman', order: 10),
-        ];
-    }
-
-    #[Override]
-    public function guideSections(): array
-    {
-        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263).
-        return [
-            new GuideSection('pengumuman', 'Pengumuman', 'pengumuman/pengumuman', order: 50, permission: self::MANAGE),
-        ];
     }
 
     #[Override]

@@ -47,6 +47,15 @@ final readonly class PersetujuanNilaiSesiController
         });
     }
 
+    public function publish(Request $request, TestSession $testSession): RedirectResponse
+    {
+        return $this->attempt($testSession, function () use ($request, $testSession): string {
+            $count = $this->approval->publish($this->resultIds($request, $testSession), $this->staff($request)->id);
+
+            return Copy::get('NilaiPersetujuan.published', ['count' => $count]);
+        });
+    }
+
     public function reopen(Request $request, TestSession $testSession): RedirectResponse
     {
         return $this->attempt($testSession, function () use ($request, $testSession): string {
