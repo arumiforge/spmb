@@ -219,6 +219,34 @@ declare namespace App {
             }
         }
         namespace Pengumuman {
+            namespace Data {
+                export type AnnouncementArticleData = {
+                    title: string;
+                    html: string;
+                    date: string;
+                    isoDate: string;
+                    isResult: boolean;
+                    listUrl: string;
+                    checkStatusUrl: string | null;
+                };
+                export type AnnouncementItemData = {
+                    slug: string;
+                    title: string;
+                    excerpt: string;
+                    date: string;
+                    isoDate: string;
+                    isResult: boolean;
+                    url: string;
+                };
+                export type AnnouncementListData = {
+                    items: App.Modules.Pengumuman.Data.AnnouncementItemData[];
+                    page: number;
+                    lastPage: number;
+                    previousUrl: string | null;
+                    nextUrl: string | null;
+                    checkStatusUrl: string | null;
+                };
+            }
             namespace Enums {
                 export type AnnouncementKind = 'general' | 'result';
                 export type PublicationStatus = 'draft' | 'approved' | 'published';
@@ -341,6 +369,8 @@ declare namespace App {
                     scheduleUrl: string | null;
                     registerUrl: string | null;
                     qnaUrl: string | null;
+                    resultStatusUrl: string | null;
+                    announcementsUrl: string | null;
                 };
                 export type PersyaratanClassData = {
                     code: number;

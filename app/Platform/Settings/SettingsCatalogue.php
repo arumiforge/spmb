@@ -80,7 +80,7 @@ final readonly class SettingsCatalogue
     public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
 
     /** Pages the website menu can show (`site.menu`, D-264); the home page is always there. Keys of Situs' Navigation. */
-    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'];
+    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan', 'pengumuman'];
 
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];

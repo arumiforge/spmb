@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
+use App\Modules\Kartu\Cards\CardDocument;
 use App\Modules\Kartu\Cards\CardTokenService;
 use App\Modules\Kartu\Models\CardToken;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusCard;
 use App\Modules\Pendaftaran\Applicant\Session\ApplicantSession;
 use App\Modules\Pendaftaran\Enums\RegistrationStatus;
 use App\Modules\Pendaftaran\Models\Registration;
+use App\Modules\Pengaturan\Models\ClassType;
+use App\Modules\Tes\Models\TestResult;
+use App\Modules\Tes\Scores\ScoreApproval;
+use App\Pdf\PdfHtml;
 use App\Platform\Audit\Models\AuditLog;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Settings\Contracts\SchoolSettings;
@@ -18,6 +23,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Multitenancy\Events\MadeTenantCurrentEvent;
 use Tests\Feature\Pdf\Support\FakePdfDriver;
 use Tests\Support\Applicants;
+use Tests\Support\Results;
+use Tests\Support\Scores;
 use Tests\Support\StaffAccounts;
 
 /*
@@ -117,6 +124,41 @@ it('shows the check page for a valid, a cancelled and an unknown card', function
 
     $this->get('http://a.test/kartu/'.$token)->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('state', 'cancelled'));
+});
+
+it('never shows a result, its class, its note or a score on the card, its PDF or the check page', function (): void {
+    $by = StaffAccounts::make(SchoolRole::AdminSekolah)->id;
+    [$session, [$registration]] = Scores::session(1, $by);
+    $part = Scores::component($session, 'Bagian Tes Rahasia');
+    Scores::enter($session, $registration, [$part->id => '73,25'], $by);
+    $ids = array_values(TestResult::query()->pluck('id')->all());
+    resolve(ScoreApproval::class)->approve($ids, $by);
+    resolve(ScoreApproval::class)->publish($ids, $by);
+
+    resolve(ModuleManager::class)->enable('pengumuman');
+    Results::outcomes();
+    Results::showScores();
+    $placedIn = ClassType::factory()->create(['name' => 'Kelas Hasil Rahasia']);
+    Results::published($registration)->update(['note' => 'Catatan Hasil Rahasia', 'class_type_id' => $placedIn->id]);
+    Results::outcome('diterima')->update(['label' => ['id' => 'Label Hasil Rahasia']]);
+
+    $card = resolve(CardTokenService::class)->tokenFor($registration);
+    $document = resolve(CardDocument::class)->build($registration, $card);
+    $texts = [
+        (string) json_encode($document->data, JSON_UNESCAPED_UNICODE),
+        resolve(PdfHtml::class)->render($document),
+    ];
+    kartuApplicant($registration);
+    School::forgetCurrent();
+    $texts[] = (string) $this->withoutVite()->get('http://a.test/kartu/'.$card->token)->assertOk()->getContent();
+    $status = (string) $this->get('http://a.test/cek-status/data')->assertOk()->getContent();
+
+    // The result and the score really are announced: Cek Status shows them.
+    expect($status)->toContain('Label Hasil Rahasia')->toContain('Kelas Hasil Rahasia')->toContain('Catatan Hasil Rahasia')->toContain('73,25');
+
+    foreach ($texts as $text) {
+        expect($text)->not->toContain('Hasil Rahasia')->not->toContain('Tes Rahasia')->not->toContain('73,25')->not->toContain('diterima');
+    }
 });
 
 it('treats a renewed card as unknown', function (): void {

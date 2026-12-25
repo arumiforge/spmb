@@ -10,6 +10,7 @@ return [
         'schedule' => 'المواعيد',
         'qna' => 'أسئلة وأجوبة',
         'guide' => 'الدليل',
+        'announcements' => 'الإعلانات',
         'register' => 'سجّل',
     ],
     'popup' => [

@@ -6,6 +6,7 @@ namespace App\Modules\Situs\Support\Chrome;
 
 use App\Http\Frontend\Locales;
 use App\Http\Frontend\PublicRoute;
+use App\Modules\Situs\Contracts\AnnouncementPages;
 use App\Modules\Situs\Models\SiteQnaItem;
 use App\Modules\Situs\Providers\SitusServiceProvider;
 use App\Platform\Modules\ModuleManager;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The public menu and the "Daftar" button (D-235): home always, the Situs pages only while Situs is on and their
- * route exists, questions and answers only while `site.qna.enabled` is on and at least one question is published.
+ * route exists, questions and answers only while `site.qna.enabled` is on and at least one question is published,
+ * announcements only while Pengumuman is on and one is visible.
  * URLs in the page language; `active` marks the page being shown. `site.menu` (D-264) only chooses what the menu
  * shows: a page left out of it stays reachable, in the sitemap and in the links of other pages.
  */
@@ -28,6 +30,7 @@ final readonly class Navigation
         'situs.jadwal' => ['nav.schedule', 'calendar-03', true],
         'situs.tanya-jawab' => ['nav.qna', 'message-question', true],
         'situs.panduan' => ['nav.guide', 'book-open-01', true],
+        AnnouncementPages::LIST => ['nav.announcements', 'megaphone-01', false],
     ];
 
     /** Route name => its key in the `site.menu` setting. */
@@ -36,6 +39,7 @@ final readonly class Navigation
         'situs.jadwal' => 'jadwal',
         'situs.tanya-jawab' => 'tanya-jawab',
         'situs.panduan' => 'panduan',
+        AnnouncementPages::LIST => 'pengumuman',
     ];
 
     /** R11's public form; the button shows only once that route exists. */
@@ -45,6 +49,7 @@ final readonly class Navigation
         private ModuleManager $modules,
         private SettingReader $settings,
         private Request $request,
+        private AnnouncementPages $announcements,
     ) {}
 
     /**
@@ -83,7 +88,7 @@ final readonly class Navigation
         foreach (self::PAGES as $route => [$label, $icon, $module]) {
             $name = PublicRoute::name($route, $locale);
 
-            if (($module && ! $situs) || ! Route::has($name) || ($route === 'situs.tanya-jawab' && ! $this->hasQuestions())) {
+            if (($module && ! $situs) || ! Route::has($name) || ! $this->hasContent($route)) {
                 continue;
             }
 
@@ -123,9 +128,14 @@ final readonly class Navigation
         return $route instanceof RoutingRoute && is_string($route->getName()) ? PublicRoute::baseName($route->getName()) : null;
     }
 
-    private function hasQuestions(): bool
+    /** Pages that only show while there is something to read on them. */
+    private function hasContent(string $route): bool
     {
-        return $this->settings->flag('site.qna.enabled') && SiteQnaItem::query()->published()->exists();
+        return match ($route) {
+            'situs.tanya-jawab' => $this->settings->flag('site.qna.enabled') && SiteQnaItem::query()->published()->exists(),
+            AnnouncementPages::LIST => $this->announcements->open(),
+            default => true,
+        };
     }
 
     private function label(string $key): string

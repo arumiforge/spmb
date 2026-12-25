@@ -4,13 +4,27 @@ declare(strict_types=1);
 
 namespace App\Modules\Pengumuman\Http\Controllers\Publik;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Pengumuman\Models\Announcement;
+use App\Modules\Pengumuman\Publik\AnnouncementPresenter;
+use App\Modules\Situs\Support\PageSeo;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
-/** Placeholder of the base commit; the public pages come with wave a3 of R17. */
-final class PengumumanDetailController extends Controller
+/**
+ * One public announcement (`pengumuman.publik.baca`, /pengumuman/<slug>). 404 while it is a draft, waits for its
+ * publish time or was deleted, so its address tells nothing beforehand.
+ */
+final class PengumumanDetailController
 {
-    public function __invoke(): never
+    public function __invoke(Request $request, string $slug, AnnouncementPresenter $presenter): Response
     {
-        abort(404);
+        $announcement = Announcement::query()->visible()->where('slug', $slug)->firstOrFail();
+
+        PageSeo::describe($request, $presenter->title($announcement), $presenter->excerpt($announcement));
+
+        return Inertia::render('Pengumuman/Publik/Baca', [
+            'article' => $presenter->article($announcement),
+        ]);
     }
 }

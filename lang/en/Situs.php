@@ -10,6 +10,7 @@ return [
         'schedule' => 'Schedule',
         'qna' => 'Questions',
         'guide' => 'Guide',
+        'announcements' => 'Announcements',
         'register' => 'Register',
     ],
     'popup' => [

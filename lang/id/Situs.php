@@ -14,6 +14,7 @@ return [
         'schedule' => 'Jadwal',
         'qna' => 'Tanya jawab',
         'guide' => 'Panduan',
+        'announcements' => 'Pengumuman',
         'register' => 'Daftar',
     ],
     'popup' => [

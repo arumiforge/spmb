@@ -29,6 +29,10 @@ return [
             'title' => 'دليل التسجيل',
             'description' => 'خطوات سهلة للتسجيل طالبًا جديدًا في :school، من تجهيز الوثائق حتى إعلان النتائج.',
         ],
+        'pengumuman-publik' => [
+            'title' => 'الإعلانات',
+            'description' => 'آخر أخبار لجنة القبول في :school.',
+        ],
         'pendaftaran-formulir' => [
             'title' => 'استمارة التسجيل',
             'description' => 'املأ استمارة تسجيل الطلاب الجدد في :school.',
