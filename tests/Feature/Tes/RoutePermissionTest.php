@@ -26,6 +26,7 @@ const ATTEND_ROUTES = [
     'tes.jadwal-pendaftar.beri',
     'tes.jadwal-pendaftar.pindah',
     'tes.jadwal-pendaftar.keluarkan',
+    'tes.daftar-hadir',
 ];
 
 /**

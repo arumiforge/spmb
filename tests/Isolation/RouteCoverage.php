@@ -448,5 +448,9 @@ final class RouteCoverage
         'POST admin/pendaftar/{registration}/tes/pindah' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
         'POST admin/pendaftar/{registration}/tes/keluarkan' => 'tests/Isolation/TesJadwalPendaftarIsolationTest.php',
         // R14 b3 end
+
+        // R15a a2 (daftar hadir, kartu)
+        'GET admin/tes/sesi/{testSession}/daftar-hadir' => 'tests/Isolation/TesDaftarHadirIsolationTest.php',
+        // R15a a2 end
     ];
 }
