@@ -486,5 +486,18 @@ final class RouteCoverage
         'POST admin/tes/nilai/persetujuan/sesi/{testSession}/buka' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         'POST admin/tes/nilai/persetujuan/sesi/{testSession}/catatan' => 'tests/Isolation/TesNilaiPersetujuanIsolationTest.php',
         // R15a a1 end
+
+        // R17 Pengumuman: staff pages of announcements.
+        'GET admin/pengumuman' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/tambah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/tambah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/pratinjau' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/{announcement}' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'GET admin/pengumuman/{announcement}/ubah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/ubah' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/hapus' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/setujui' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/terbitkan' => 'tests/Isolation/PengumumanStafIsolationTest.php',
+        'POST admin/pengumuman/{announcement}/kembalikan' => 'tests/Isolation/PengumumanStafIsolationTest.php',
     ];
 }
