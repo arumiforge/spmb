@@ -93,6 +93,7 @@ return [
         'test_moved' => 'Jadwal tes dipindah',
         'test_removed' => 'Tempat tes dibatalkan',
         'sessions_generated' => 'Banyak sesi tes dibuat',
+        'test_attendance' => 'Kehadiran tes dicatat',
     ],
 
     'kinds' => [

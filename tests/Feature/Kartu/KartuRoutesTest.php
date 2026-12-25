@@ -93,6 +93,8 @@ it('shows the check page for a valid, a cancelled and an unknown card', function
         ->assertInertia(fn (Assert $page): Assert => $page->component('Kartu/Periksa')
             ->where('state', 'valid')
             ->where('card.name', 'Nama Uji Periksa')
+            // The shared school of the layout: a page prop of that name would hide it.
+            ->has('school.name')
             ->where('staffUrl', null));
     expect((string) $valid->headers->get('Cache-Control'))->toContain('no-store')
         ->and($valid->headers->get('X-Robots-Tag'))->toContain('noindex');

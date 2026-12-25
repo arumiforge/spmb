@@ -92,6 +92,7 @@ return [
         'test_moved' => 'نُقل موعد الاختبار',
         'test_removed' => 'أُلغي مقعد الاختبار',
         'sessions_generated' => 'أُنشئت جلسات اختبار كثيرة',
+        'test_attendance' => 'سُجّل حضور الاختبار',
     ],
 
     'kinds' => [

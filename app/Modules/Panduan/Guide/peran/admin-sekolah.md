@@ -7,6 +7,7 @@ Sebagai Admin Sekolah di {nama_sekolah}, Anda menyiapkan pendaftaran dan mengatu
 - Menambah akun petugas dan memberi satu peran atau lebih sesuai tugasnya.
 - Membuat kata sandi baru untuk petugas yang lupa kata sandi, dan menonaktifkan akun petugas yang sudah tidak bertugas.
 - Mengelola data pendaftar dan memeriksa berkas.
+- Menyiapkan ruang, sesi, dan jadwal tes, serta mencatat kehadirannya, jika sekolah memakai fitur tes.
 - Mengatur isi website: halaman depan, persyaratan dan jadwal, tanya jawab, berita singkat, popup, dan menu di bagian bawah.
 - Melihat statistik pendaftar, jumlah pengunjung website, dan riwayat perubahan.
 

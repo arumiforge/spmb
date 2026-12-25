@@ -92,6 +92,7 @@ return [
         'test_moved' => 'Test schedule moved',
         'test_removed' => 'Test seat taken back',
         'sessions_generated' => 'Many test sessions made',
+        'test_attendance' => 'Test attendance recorded',
     ],
 
     'kinds' => [

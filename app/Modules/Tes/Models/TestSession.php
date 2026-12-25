@@ -122,6 +122,19 @@ final class TestSession extends Model implements Auditable
         return $this->test_date->toDateString() < now(resolve(SchoolTime::class)->zone())->toDateString();
     }
 
+    /** Whether the session's end time has passed in the school's time zone. */
+    public function hasEnded(): bool
+    {
+        return $this->test_date->toDateString().' '.$this->ends_at <= now(resolve(SchoolTime::class)->zone())->format('Y-m-d H:i');
+    }
+
+    /** Whether the test is going on now, in the school's time zone. */
+    public function isRunning(): bool
+    {
+        return ! $this->hasEnded()
+            && $this->test_date->toDateString().' '.$this->starts_at <= now(resolve(SchoolTime::class)->zone())->format('Y-m-d H:i');
+    }
+
     /** Whether the session is for the wave (sessions without a wave are for every wave). */
     public function isForWave(?int $waveId): bool
     {

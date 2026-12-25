@@ -113,6 +113,30 @@ it('shows a section only to a role with its permission', function (): void {
         ->not->toContain('pendaftar-ubah', 'berkas-periksa', 'kartu-cetak');
 });
 
+it('shows the test guides to the roles that do the work, and only while the test module is on', function (): void {
+    resolve(ModuleManager::class)->enable('tes');
+    $sections = fn (SchoolRole $role): array => panduanSections(StaffAccounts::make($role), $role);
+
+    foreach ([SchoolRole::PetugasTes, SchoolRole::Panitia] as $role) {
+        expect($sections($role))->toContain('tes-kehadiran', 'tes-peserta')->not->toContain('tes-jadwal', 'tes-pengaturan');
+    }
+
+    expect($sections(SchoolRole::AdminSekolah))->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan')
+        ->and($sections(SchoolRole::Bendahara))->not->toContain('tes-kehadiran', 'tes-peserta', 'tes-jadwal', 'tes-pengaturan');
+
+    resolve(ModuleManager::class)->disable('tes');
+
+    expect($sections(SchoolRole::PetugasTes))->not->toContain('tes-kehadiran', 'tes-peserta');
+});
+
+it('finds how to record attendance for a Petugas Tes', function (): void {
+    resolve(ModuleManager::class)->enable('tes');
+    $user = StaffAccounts::make(SchoolRole::PetugasTes);
+
+    expect(array_column(panduanSearch($user, 'pemindai USB'), 'title'))->toContain('Mencatat peserta yang datang')
+        ->and(array_column(panduanSearch($user, 'Tandai Sisanya'), 'title'))->toContain('Menandai peserta yang tidak datang');
+});
+
 it('reads the guide of a role as that role, also for Super Admin', function (): void {
     $super = StaffAccounts::make(SchoolRole::SuperAdmin);
 
