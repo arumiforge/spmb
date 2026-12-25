@@ -6,6 +6,15 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R15a (attendance on the test day, D-268, D-269):
+  - Kehadiran Tes at `/admin/tes/kehadiran`: sessions today, upcoming and past, and a search for a child over all
+    sessions.
+  - Session page: counts, roster in seat order with present, absent, finished and undo, camera scanner, and one field
+    for USB scanners and typed numbers. A scan only shows who it is, with the photo; "Catat Hadir" records it.
+  - Someone who turns up at another session can be seated there and recorded in one step; after the session has ended the
+    rest can be marked absent at once. Every mark is in the change log.
+  - Attendance sheet PDF per session, and "Catat Hadir" on the card check page for signed-in staff.
+  - Staff guides for the test pages and an updated guide for Petugas Tes.
 - Rewrite stage R16 (Situs admin, Riwayat, Statistik, Analitik admin, Panduan, D-261…D-265):
   - Situs admin pages Tanya jawab, Berita singkat and Popup under `/admin/situs`: questions by topic, news with dates and
     a readable state, and a popup with picture, dates, frequency and preview (D-264).
