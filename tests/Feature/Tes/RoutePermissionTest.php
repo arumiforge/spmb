@@ -28,6 +28,14 @@ const ATTEND_ROUTES = [
     'tes.jadwal-pendaftar.pindah',
     'tes.jadwal-pendaftar.keluarkan',
     'tes.daftar-hadir', 'tes.kartu.hadir',
+    'tes.kehadiran',
+    'tes.kehadiran.cari',
+    'tes.kehadiran.sesi',
+    'tes.kehadiran.pindai',
+    'tes.kehadiran.foto',
+    'tes.kehadiran.catat',
+    'tes.kehadiran.sisa',
+    'tes.kehadiran.pindah',
 ];
 
 /**
