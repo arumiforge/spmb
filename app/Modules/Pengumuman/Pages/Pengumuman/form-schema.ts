@@ -14,7 +14,7 @@ export const EVERY_WAVE = 'semua';
 export function announcementSchema(t: TFunction, locales: LocaleCode[], limits: FormulirProps['limits']) {
     const text = (locale: LocaleCode, max: number, required: string) => {
         const field = z.string().refine((value) => [...value.trim()].length <= max, {
-            message: t('Pengumuman.errors.tooLong', { max }),
+            message: t('Pengumuman.form.tooLong', { max }),
         });
 
         return locale === 'id' ? field.refine((value) => value.trim() !== '', { message: t(required) }) : field;
@@ -22,8 +22,8 @@ export function announcementSchema(t: TFunction, locales: LocaleCode[], limits: 
     const texts = (max: number, required: string) =>
         z.object({
             id: text('id', max, required),
-            en: locales.includes('en') ? text('en', max, required).optional() : z.undefined(),
-            ar: locales.includes('ar') ? text('ar', max, required).optional() : z.undefined(),
+            en: locales.includes('en') ? text('en', max, required).optional() : z.undefined().optional(),
+            ar: locales.includes('ar') ? text('ar', max, required).optional() : z.undefined().optional(),
         });
 
     return z.object({

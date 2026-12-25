@@ -180,7 +180,7 @@ it('keeps the kind of an announcement that already has results', function (): vo
 
 it('approves for a chosen time, or at once when that time has passed', function (): void {
     [$later, $now, $broken] = Announcement::factory()->forYear($this->year->id)->count(3)->create();
-    $approve = fn (Announcement $announcement, string $at) => announcementCall($this->admin, 'POST', "/{$announcement->id}/setujui", ['publish_at' => $at]);
+    $approve = fn (Announcement $announcement, string $at): TestResponse => announcementCall($this->admin, 'POST', "/{$announcement->id}/setujui", ['publish_at' => $at]);
     $local = static fn ($time): string => (string) resolve(SchoolTime::class)->local($time);
 
     expect(StaffAccounts::flash($approve($later, $local(now()->addDays(2)))))->toHaveKey('success')
