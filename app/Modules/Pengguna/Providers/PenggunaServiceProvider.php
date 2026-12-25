@@ -61,10 +61,10 @@ final class PenggunaServiceProvider extends ModuleServiceProvider
 
     public function guideSections(): array
     {
-        // R7 (Panduan) writes the pages; the keys are reserved here.
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
         return [
-            new GuideSection('pengguna', 'Mengelola pengguna', 'pengguna', ['super-admin', 'admin-sekolah'], order: 20),
-            new GuideSection('keamanan', 'Verifikasi dua langkah', 'keamanan', ['super-admin'], order: 30),
+            new GuideSection('pengguna', 'Mengelola pengguna', 'pengguna', ['super-admin', 'admin-sekolah'], order: 20, permission: 'pengguna.view'),
+            new GuideSection('keamanan', 'Verifikasi dua langkah', 'keamanan', ['super-admin'], order: 30, permission: 'sistem.keamanan'),
         ];
     }
 

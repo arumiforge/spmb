@@ -10,13 +10,13 @@ use Carbon\CarbonImmutable;
 
 /**
  * The news ticker under the header (D-103, D-235): the active messages of `site_news_items` whose date window
- * contains today in the school's time zone, in the page language (Indonesian when not translated). Null while
- * `site.ticker.enabled` is off or nothing is showing.
+ * contains today in the school's time zone, in the page language (Indonesian when not translated), each shown for
+ * `site.ticker.interval_seconds` (D-264). Null while `site.ticker.enabled` is off or nothing is showing.
  */
 final readonly class Ticker
 {
-    /** Milliseconds per message (D-103: default 5 s). */
-    public const int INTERVAL = 5000;
+    /** Seconds per message when the setting is empty (D-103). */
+    private const int DEFAULT_SECONDS = 5;
 
     public function __construct(private SettingReader $settings, private SchoolTime $time) {}
 
@@ -46,6 +46,9 @@ final readonly class Ticker
             $items[] = ['text' => $text, 'url' => $external || $internal ? $url : null, 'external' => $external];
         }
 
-        return $items === [] ? null : ['interval' => self::INTERVAL, 'items' => $items];
+        return $items === [] ? null : [
+            'interval' => $this->settings->number('site.ticker.interval_seconds', self::DEFAULT_SECONDS) * 1000,
+            'items' => $items,
+        ];
     }
 }

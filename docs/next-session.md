@@ -1,76 +1,56 @@
 # Next session
 
-R1–R13 are merged. **R14 and R16 run as two parallel coordinator sessions**: R14 is done on PR #115
-(`igi/inspiring-lamport-rfkfjj`, result below; its prompt stays here only until R16 finishes), R16 is still working on
-PR #114 (`igi/sleepy-euler-z13896`). Next: **R15** (Tes II: attendance and scores) once #115 is merged; R16 writes its
-prompt here. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
-can run the server commands.
-Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; D-266 (daily security check) and D-267 (new versions)
-are taken, so the next free number is D-268.
-Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
-session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
-scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
-/ the settings catalogue (R14 `tes.*` keys, R16 `site.*`/`analytics.*`/`guide.*` keys only),
-`tests/Isolation/RouteCoverage.php` (one `// R14` and one `// R16` block), `bootstrap/providers.php` (one line each),
-the permission registry (both may add entries, each in its own block; R14 merges second if both touch the same
-lines), generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents
-under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short
-Indonesian (D-200). The last of R14/R16 to finish writes the next prompts here (plan §13: R15 onwards, R15 may run
-parallel with R16 if R16 is still open) with D-numbers from D-268, and removes both prompts.
+R1–R14 are merged; **R16 is done on PR #114** (`igi/sleepy-euler-z13896`, `main` with R14 and D-267 already merged in)
+and waits for the owner's merge. Next: **R15**, prompt below, once #114 is merged. S1 (server pre-flight) and the first
+staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server commands.
+D-266 (daily security check) and D-267 (new versions) are taken; the next free number is D-268, reserved for R15 up to
+D-272.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R14 — Tes I: scheduling (docs/rewrite-plan.md §13 row R14; D-059…D-064, D-121, D-151, D-155; R11 and
-R13 results below; the scheduling part of the previous `tes.e2e` on the `react` branch).
-Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
-right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R16. You own D-256…D-260, tenant migrations 2027_01_14_HHMMSS (each sub-agent its own hour), and:
-app/Modules/Tes/** (new optional module `tes`, scheduling only; leave attendance and scores to R15), its routes
-under the admin prefix, permission registry entries for these screens, lang/<locale>/Tes*.php, tests and
-tests/Browser/specs/tes*.spec.ts. Read, do not rewrite, R11/R13 code (registrations, staff detail page); a needed
-change there (e.g. a "Jadwal tes" area on the staff detail page through a contract) is a small, separate commit
-named in the PR text. Do not edit app/Modules/{Situs,Analitik,Riwayat,Statistik,Panduan} (R16).
-Scope: rooms (capacity), test calendar and holidays, sessions (date, time, room, seats), the session generator,
-automatic scheduling of applicants into sessions (D-059/D-060: by wave and order, never past capacity, idempotent,
-re-run safe, queued job per school), manual move of one applicant's seat, participant lists, scheduling history
-(audited), and the applicant's own seat exposed through a contract the R12 status page can read (schedule area).
-Settings first (catalogue + §5). Income and other D-126 data never appear.
-Done when: ported tes.e2e scheduling scenarios green on `umum` and `demo`; scheduling tests (capacity, holidays,
-re-run, two schools); permission tests for each screen; isolation cases for every new route and job; composer test,
-test:isolation, lint, pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R14 result block in docs/next-session.md, commit as Arumi
-Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
-Indonesian to remove the proxy footer by hand. Then stop.
-```
-
-```text
-Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R16 — Situs admin, Riwayat, Statistik, Analitik admin, Panduan per role (docs/rewrite-plan.md §13 row
-R16; D-009/D-053/D-106, D-097, D-103/D-104, D-111, D-149, D-152, D-163, D-205, D-235…D-239; R10 and R13 results
-below; the previous `situs-admin`, `referensi-riwayat` and `statistik-panduan` e2e on the `react` branch).
-Base: origin/main (with PR #113 merged). Own branch; push after the first commit, open the PR into main
-right away (ready for review), update it after each wave, never merge it.
-PARALLEL RUN with R14. You own D-261…D-265, tenant migrations 2027_01_16_HHMMSS (each sub-agent its own hour), and:
-app/Modules/Situs/Staff/** (admin side of the public site), app/Modules/{Riwayat,Statistik,Panduan}/**,
-app/Modules/Analitik/Staff/**, their routes under the admin prefix, permission registry entries for these screens,
-lang/<locale>/{SitusAdmin,Riwayat,Statistik,AnalitikAdmin,Panduan}*.php, tests and
-tests/Browser/specs/{situs-admin,riwayat,statistik,panduan}*.spec.ts. Read, do not rewrite, R10's public Situs code;
-a needed change there is a small, separate commit named in the PR text. Do not edit app/Modules/Tes (R14).
-Scope: Situs admin (home content, requirements, schedule text, Q&A, ticker "Berita singkat" and popup with frequency
-and preview, footer text, menu), Riwayat (registration history across registrations, filters, from R13's
-registration_history), Statistik (counts by wave, class, origin school, region; no personal data, D-111), Analitik
-admin pages on AnalyticsDay/AnalyticsBreakdown (D-236/D-238), Panduan per role inside the dashboard with in-page
-search (D-097, D-163, D-205: reuse the old guide text). Settings first (catalogue + §5). Never show income or D-126
-data in any list or chart.
-Done when: ported situs-admin, referensi-riwayat and statistik-panduan scenarios green on `umum` and `demo`;
-permission tests for each screen; isolation cases for every new route and job; composer test, test:isolation, lint,
-pnpm build green; CI green.
-Then: progress, CHANGELOG, decisions, data dictionary, the R16 result block in docs/next-session.md, commit as Arumi
-Studios (no AI attribution anywhere), merge origin/main, push, ci-wait; read back the PR body and tell the owner in
-Indonesian to remove the proxy footer by hand. Then stop.
+Stage: rewrite R15 — Tes II and Nilai: attendance and scores (docs/rewrite-plan.md §13 row R15; D-059…D-064, D-121,
+D-123, D-151, D-155, D-256…D-260; R14 and R16 results below; the attendance part of `tes.e2e` and all of `nilai.e2e`
+on the `react` branch).
+Base: origin/main (with PR #114 merged; if it is still open, stop and ask the owner). Own branch; push
+after the first commit, open the PR into main right away (ready for review), update it after each wave, never merge it.
+You own D-268…D-272, tenant migrations 2027_01_15_HHMMSS (each sub-agent its own hour), app/Modules/Tes (attendance and
+scores), its routes, permissions, lang/<locale>/{Tes,Nilai}*.php, tests and tests/Browser/specs/{tes,nilai}*.spec.ts.
+Scope: attendance per session (QR scanner on the random card token, never NIK/NISN; search by name or number; mark
+present, absent, undo; audited), attendance sheet PDF through the R4 renderer (`pdf.engine.attendance`), score
+components per academic year (`scores.components`), entry per applicant and per session, approval and reopening,
+summaries, and the score formula as a strategy class (`scores.formula.strategy`). Seat states change only through
+`Seats\SeatService`. Settings first (catalogue + §5). Scores never appear on public pages in this stage; income and
+other D-126 data never appear.
+Also: staff guide texts for the Tes and Nilai pages (R14 left this open; engine: R16 result), readable
+names in Riwayat for any newly audited model or event (`RecordKind`, `lang/*/Riwayat.php`; R14's are done), and the
+small open points of R14 and R16 in docs/progress.md if they fit.
+Done when: ported `tes.e2e` (attendance) and `nilai.e2e` scenarios green on `umum` and `demo`; permission tests for each
+screen; isolation cases for every new route and job; composer test, test:isolation, lint, pnpm build green; CI green.
+Then: progress, CHANGELOG, decisions, data dictionary, the R15 result block and the next prompt (R17, may run parallel
+with R18) in docs/next-session.md, commit as Arumi Studios (no AI attribution anywhere), merge origin/main, push,
+ci-wait; read back the PR body and tell the owner in Indonesian to remove the proxy footer by hand. Then stop.
+Rules: coordinator under 200K tokens, `worker` sub-agents under 150K, waves of at most 3 with disjoint files
+(`docs/coordination.md`), chat replies to the owner in short Indonesian (D-200).
 ```
 
 Results of the finished stages (APIs later stages use):
+
+**R16 result (PR #114, `igi/sleepy-euler-z13896`, D-261…D-265)** — for R15 onwards:
+- Staff routes: `situs-admin.*` (`/admin/situs/…`, `situs.kelola`; lists in `Staff/Routes/daftar.php`, texts and footer
+  in `Staff/Routes/tampilan.php`), `riwayat` and `riwayat.pendaftaran` (`audit.view`), `statistik` (`laporan.view`) and
+  `statistik.unduh` (`laporan.export`), `pengunjung` (`analitik.view`) and `pengunjung.pengaturan` (`situs.kelola` as
+  well), `panduan` and `panduan.peran` (any staff member, own roles only).
+- Guides: a module returns its texts from `Module::guideSections()` and keeps the Markdown under
+  `app/Modules/Panduan/Guide/`; `[text](route:<name>)` becomes a link once that route exists. A new page brings its
+  guide text in the same change.
+- Riwayat: a newly audited model shows as "Data lain" until it gets a case in `app/Modules/Riwayat/Support/RecordKind.php`
+  and label lines in `lang/*/Riwayat.php`.
+- A new public page needs a name in `PublicPageNames` and `AnalitikAdmin.pages` (a test enforces it).
+- Reusable: `BarsChart` from `@modules/Statistik`; `FormDialog`, `SiteSettingsCard` and `OpenSiteButton` in
+  `app/Modules/Situs/Pages/Staff/components/`; `Staff/Support/PopupImage` as the model for a staff picture upload.
+- Menu: the sidebar marks only the closest entry (`SharedProps::menu()`); a new icon name also needs a line in
+  `resources/js/lib/menu-icons.ts`.
+- No tenant migrations. Open points: see "From R16" in `docs/progress.md`.
 
 **R14 result (PR #115, `igi/inspiring-lamport-rfkfjj`, D-256…D-260)** — for R15 onwards:
 - Module `tes` (optional). Permissions `tes.atur` (Admin Sekolah, Super Admin) and `tes.kehadiran` (also Panitia and
@@ -88,7 +68,7 @@ Results of the finished stages (APIs later stages use):
   `tes.eligible_statuses`, `tes.require_complete_documents`, `tes.schedule_visible`, `tes.instructions`.
 - `tests/Feature/Tes/RoutePermissionTest.php` checks every Tes route from the router: list a new `tes.kehadiran` route
   in `ATTEND_ROUTES`. Browser spec `tests/Browser/specs/tes.spec.ts` (`umum` and `demo`).
-- Open: Tes staff guide (needs R16's guide engine), see progress.
+- Open: Tes staff guide (R16's guide engine is there now), see progress.
 
 **R13 result (PR #113, `igi/friendly-brahmagupta-6b535o`, D-250…D-255)** — for R14 onwards:
 - Staff routes (admin prefix, `auth`): `pendaftar` (Data Pendaftar, filters incl. `berkas=pending`, phone cards, quiet

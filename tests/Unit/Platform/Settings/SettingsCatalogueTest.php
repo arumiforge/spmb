@@ -64,6 +64,8 @@ const EXPECTED_SETTING_KEYS = [
     'site.ticker.enabled', 'site.ticker.items', 'site.popup.enabled', 'site.popup.title', 'site.popup.body',
     'site.popup.image', 'site.popup.link_url', 'site.footer_links', 'site.qna.enabled', 'site.qna.items',
     'site.home_sections', 'site.seo.title', 'site.seo.description',
+    'site.ticker.interval_seconds', 'site.popup.frequency', 'site.popup.button_label', 'site.popup.starts_at',
+    'site.popup.ends_at', 'site.footer_text', 'site.requirements.intro', 'site.schedule.intro', 'site.menu', // R16
     'asisten.widget_enabled', 'asisten.greeting', 'asisten.quick_choices', 'asisten.picture', 'asisten.ai_enabled',
     'analytics.footer_counter',
     'security.two_factor_required_roles', 'support.access.enabled', 'support.access.until',

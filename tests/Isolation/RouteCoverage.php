@@ -362,6 +362,54 @@ final class RouteCoverage
         'GET admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         'POST admin/pendaftar/tambah' => 'tests/Isolation/PendaftaranStaffBackupIsolationTest.php',
         // end R13
+        // R16 Situs admin, Riwayat, Statistik, Analitik admin, Panduan (app/Modules/{Situs/Staff,Riwayat,Statistik,Analitik/Staff,Panduan}).
+        // R16 a1 (Situs admin)
+        'GET admin/situs/berita-singkat' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/berita-singkat' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/pengaturan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/urutan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/berita-singkat/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/berita-singkat/{item}/aktif' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/popup' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/popup' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/popup/gambar' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/popup/gambar' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/tanya-jawab' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'POST admin/situs/tanya-jawab' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/pengaturan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'GET admin/situs/tanya-jawab/tambah' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/topik' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/urutan' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'DELETE admin/situs/tanya-jawab/{item}' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        'PUT admin/situs/tanya-jawab/{item}/tampil' => 'tests/Isolation/SitusAdminDaftarIsolationTest.php',
+        // R16 a1 end
+        // R16 c1 (Situs tampilan)
+        'GET admin/situs/beranda' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/beranda' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'GET admin/situs/halaman' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/halaman' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'GET admin/situs/footer' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        'PUT admin/situs/footer' => 'tests/Isolation/SitusAdminTampilanIsolationTest.php',
+        // R16 c1 end
+        // R16 a2 (Statistik)
+        'GET admin/statistik' => 'tests/Isolation/StatistikIsolationTest.php',
+        'GET admin/statistik/unduh/{bagian}' => 'tests/Isolation/StatistikIsolationTest.php',
+        // R16 a2 end
+        // R16 a3 (Panduan)
+        'GET admin/panduan' => 'tests/Isolation/PanduanIsolationTest.php',
+        'GET admin/panduan/{peran}' => 'tests/Isolation/PanduanIsolationTest.php',
+        // R16 a3 end
+        // R16 b1 (Riwayat)
+        'GET admin/riwayat' => 'tests/Isolation/RiwayatIsolationTest.php',
+        'GET admin/riwayat/pendaftaran' => 'tests/Isolation/RiwayatIsolationTest.php',
+        // R16 b1 end
+        // R16 b2 (Analitik admin)
+        'GET admin/pengunjung' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
+        'PUT admin/pengunjung/pengaturan' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
+        // R16 b2 end
+        // end R16
         // R14 a2 (Pengaturan Tes)
         'GET pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',
         'PUT pengaturan/tes' => 'tests/Isolation/TesPengaturanIsolationTest.php',

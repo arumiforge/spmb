@@ -9,18 +9,18 @@ use App\Http\Frontend\Locales;
 /**
  * The "Tautan" column of the footer (D-105) from `site.footer_links`: a list of
  * `{label, label_en?, label_ar?, url, active?}`, edited in R16. Entries of the wrong shape, hidden ones, unsafe
- * addresses and links to pages that are not in the menu (switched off) are left out; at most twelve. Without a
- * stored list the footer links the questions and answers and the guide for applicants while they are in the menu.
+ * addresses and links to pages that are switched off are left out; at most twelve. Without a stored list the footer
+ * links the questions and answers and the guide for applicants while they are on, also when the menu leaves them out.
  */
 final readonly class FooterLinks
 {
     public const int MAX = 12;
 
-    /** Menu pages the footer links by default, in this order. */
+    /** Pages the footer links by default, in this order. */
     private const array DEFAULTS = ['situs.tanya-jawab', 'situs.panduan'];
 
     /** Paths (without language prefix) of the Situs pages, so a stored link to a switched-off page hides. */
-    private const array PAGE_PATHS = [
+    public const array PAGE_PATHS = [
         '/persyaratan' => 'situs.persyaratan',
         '/jadwal' => 'situs.jadwal',
         '/tanya-jawab' => 'situs.tanya-jawab',
@@ -30,12 +30,12 @@ final readonly class FooterLinks
     public function __construct(private SettingReader $settings) {}
 
     /**
-     * @param  list<array{label: string, url: string, icon: string, active: bool, route: string}>  $nav
+     * @param  list<array{label: string, url: string, icon: string, active: bool, route: string}>  $pages  Navigation::pages()
      * @return list<array{label: string, href: string, external: bool}>
      */
-    public function visible(array $nav): array
+    public function visible(array $pages): array
     {
-        $menu = array_column($nav, null, 'route');
+        $menu = array_column($pages, null, 'route');
         $stored = $this->settings->raw('site.footer_links');
 
         if (! is_array($stored) || $stored === []) {
@@ -85,14 +85,26 @@ final readonly class FooterLinks
             return null;
         }
 
-        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
-        $route = self::PAGE_PATHS[$path] ?? null;
+        $page = self::pagePath($url);
+        $route = $page === null ? null : self::PAGE_PATHS[$page];
 
         if ($route !== null) {
             return isset($menu[$route]) ? ['label' => $label, 'href' => $menu[$route]['url'], 'external' => false] : null;
         }
 
         return ['label' => $label, 'href' => $url, 'external' => false];
+    }
+
+    /** The Situs page an address of the site points to (a key of PAGE_PATHS), or null for any other address. */
+    public static function pagePath(string $url): ?string
+    {
+        if (! str_starts_with($url, '/')) {
+            return null;
+        }
+
+        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        return isset(self::PAGE_PATHS[$path]) ? $path : null;
     }
 
     /**

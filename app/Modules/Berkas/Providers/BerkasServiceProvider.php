@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Berkas\Providers;
 
 use App\Modules\Berkas\Console\PruneCommand;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -82,5 +83,13 @@ final class BerkasServiceProvider extends ModuleServiceProvider
                 require $path;
             }
         }
+    }
+
+    public function guideSections(): array
+    {
+        // Pages live in app/Modules/Panduan/Guide/<page>.md (D-263); a permission hides a section from a role without it.
+        return [
+            new GuideSection('berkas-periksa', 'Periksa berkas', 'berkas/periksa', order: 45, permission: 'pendaftar.verifikasi'),
+        ];
     }
 }

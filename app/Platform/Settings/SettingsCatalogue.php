@@ -73,6 +73,15 @@ final readonly class SettingsCatalogue
     /** Engines that render on the server, in the default fallback order (`pdf.fallback`, D-194). */
     public const array PDF_SERVER_ENGINES = ['gotenberg', 'mpdf'];
 
+    /** A link on the website: a full web address or a page of the site itself (`/jadwal`), never `//host` (D-264). */
+    public const string SITE_LINK_PATTERN = '#^(https?://[^\s/$.?\#][^\s]*|/(?!/)[^\s\\\\]*)$#i';
+
+    /** How often the website popup shows to one visitor (`site.popup.frequency`, D-264): once per version, once a day, every visit. */
+    public const array POPUP_FREQUENCIES = ['once', 'daily', 'always'];
+
+    /** Pages the website menu can show (`site.menu`, D-264); the home page is always there. Keys of Situs' Navigation. */
+    public const array SITE_MENU_PAGES = ['persyaratan', 'jadwal', 'tanya-jawab', 'panduan'];
+
     /** Documents with their own engine setting (`pdf.engine.<document>`). */
     public const array PDF_DOCUMENTS = ['card', 'attendance', 'proof', 'receipt', 'invoice', 'report'];
 
@@ -315,7 +324,7 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('asisten.picture', SettingType::String, 'asisten.atur', label: 'Gambar Tanya Asisten'),
             $this->schoolSetting('asisten.ai_enabled', SettingType::Boolean, 'asisten.ai', false, label: 'Jawaban AI Tanya Asisten'),
 
-            $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'analitik.view', true, label: 'Penghitung pengunjung di kaki halaman'),
+            $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'situs.kelola', true, label: 'Penghitung pengunjung di kaki halaman'),
 
             $this->schoolSetting('security.two_factor_required_roles', SettingType::List, 'sistem.keamanan', ['super-admin'], label: 'Peran yang wajib verifikasi dua langkah'),
             $this->schoolSetting('support.access.enabled', SettingType::Boolean, 'sistem.keamanan', false, label: 'Akses bantuan tim Arumi Studios'),
@@ -339,12 +348,22 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('site.popup.title', SettingType::Translated, $site, label: 'Judul jendela pengumuman'),
             $this->schoolSetting('site.popup.body', SettingType::Translated, $site, label: 'Isi jendela pengumuman'),
             $this->schoolSetting('site.popup.image', SettingType::String, $site, label: 'Gambar jendela pengumuman'),
-            $this->schoolSetting('site.popup.link_url', SettingType::Url, $site, label: 'Tautan jendela pengumuman'),
+            $this->schoolSetting('site.popup.link_url', SettingType::String, $site, rules: ['max:2048', 'regex:'.self::SITE_LINK_PATTERN], label: 'Tautan jendela pengumuman'),
             $this->schoolSetting('site.footer_links', SettingType::Json, $site, [], label: 'Tautan di kaki halaman'),
             $this->schoolSetting('site.qna.enabled', SettingType::Boolean, $site, false, label: 'Tanya jawab tampil'),
             $this->schoolSetting('site.home_sections', SettingType::Json, $site, [], label: 'Bagian halaman depan'),
             $this->schoolSetting('site.seo.title', SettingType::Translated, $site, label: 'Judul untuk mesin pencari'),
             $this->schoolSetting('site.seo.description', SettingType::Translated, $site, label: 'Deskripsi untuk mesin pencari'),
+            // R16 admin pages (D-264).
+            $this->schoolSetting('site.ticker.interval_seconds', SettingType::Integer, $site, 5, rules: ['min:3', 'max:30'], label: 'Jeda antarberita singkat (detik)'),
+            $this->schoolSetting('site.popup.frequency', SettingType::Choice, $site, 'once', choices: self::POPUP_FREQUENCIES, label: 'Seberapa sering jendela pengumuman tampil'),
+            $this->schoolSetting('site.popup.button_label', SettingType::Translated, $site, label: 'Tulisan tombol jendela pengumuman'),
+            $this->schoolSetting('site.popup.starts_at', SettingType::DateTime, $site, label: 'Jendela pengumuman tampil mulai'),
+            $this->schoolSetting('site.popup.ends_at', SettingType::DateTime, $site, label: 'Jendela pengumuman tampil sampai'),
+            $this->schoolSetting('site.footer_text', SettingType::Translated, $site, label: 'Teks di kaki halaman'),
+            $this->schoolSetting('site.requirements.intro', SettingType::Translated, $site, label: 'Pengantar halaman persyaratan'),
+            $this->schoolSetting('site.schedule.intro', SettingType::Translated, $site, label: 'Pengantar halaman jadwal'),
+            $this->schoolSetting('site.menu', SettingType::List, $site, self::SITE_MENU_PAGES, choices: self::SITE_MENU_PAGES, label: 'Halaman di menu situs'),
         ];
     }
 

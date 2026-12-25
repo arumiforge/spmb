@@ -7,6 +7,7 @@ namespace App\Modules\Situs\Support\Chrome;
 use App\Http\Frontend\Locales;
 use App\Platform\Settings\Contracts\SchoolSettings;
 use App\Support\Casts\Translations;
+use Carbon\CarbonImmutable;
 
 /**
  * Typed, defensive reads of the school settings the site chrome uses: a stored value of the wrong shape counts as
@@ -27,6 +28,22 @@ final readonly class SettingReader
     public function flag(string $key): bool
     {
         return $this->settings->get($key) === true;
+    }
+
+    /** A whole number of at least $min, else the fallback. */
+    public function number(string $key, int $fallback, int $min = 1): int
+    {
+        $value = $this->settings->get($key);
+
+        return is_int($value) && $value >= $min ? $value : $fallback;
+    }
+
+    /** A Date or DateTime setting, null when empty. */
+    public function moment(string $key): ?CarbonImmutable
+    {
+        $value = $this->settings->get($key);
+
+        return $value instanceof CarbonImmutable ? $value : null;
     }
 
     /** A Translated setting in the current language, falling back to Indonesian; '' when empty. */

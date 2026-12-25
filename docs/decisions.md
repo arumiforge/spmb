@@ -1913,7 +1913,8 @@ Decision:
 - Popup: home page only (D-104), shown once per version (`version` = crc32 of the stored title, body, image and
   link; remembered in `localStorage`, no cookie). The body is Markdown turned into HTML with raw HTML stripped and
   unsafe links blocked, then limited to an allowlist of tags. `frequency` is always `once` and the ticker interval is
-  5000 ms (D-103): neither has a setting. The admin preview (`?popup=pratinjau`) is R16.
+  5000 ms (D-103): neither has a setting. The admin preview (`?popup=pratinjau`) is R16. (Changed by
+  D-264: both have a setting.)
 - Footer links (`site.footer_links`): a list of `{label, href, external}`; internal links start with a single `/`,
   external links are http(s); links to a Situs page missing from the menu are hidden and Situs links follow the
   visitor's language. Empty: Tanya jawab and Panduan, when the menu shows them.
@@ -2298,6 +2299,92 @@ Decision:
 - A seat marked present or finished cannot be moved or removed, and a cancelled registration is read only.
 - Riwayat Jadwal is read only. Changes of sessions or registrations deleted later stay readable and are marked so; a
   change without a staff member is shown as done by the system.
+
+## D-261 — Riwayat: read only, protected fields removed on the server (2026-12-24)
+Status: accepted. Stage R16. Refines D-126 and D-161.
+Decision:
+- `/admin/riwayat` (every audited change) and `/admin/riwayat/pendaftaran` (registration history of all applicants) need
+  `audit.view`. No edit, delete or export.
+- Fields covered by D-126 and D-161 (income and other interview data) are removed before the response, without a sign that
+  they changed. Secrets and encrypted fields show "disembunyikan". NIK, NISN and KK are never readable here, because the
+  audit log does not store them; long numbers in free text are masked for readers without `pendaftar.view`.
+- Applicant names and registration numbers show with `audit.view`; the link to the applicant needs `pendaftar.view`.
+- Search finds records by name or number, never by stored old or new values.
+- Values are shown as readable text, never raw JSON. A type or field without a label gets a neutral Indonesian text,
+  never a class or column name. A new audited model adds a case to `Riwayat/Support/RecordKind.php` and its labels.
+- The sidebar marks only the closest menu entry as current (`SharedProps::menu()`).
+
+## D-262 — Statistik: counts only, small groups hidden (2026-12-19)
+Status: accepted. Stage R16. Refines D-111 and D-152.
+Decision:
+- `/admin/statistik` (optional module `statistik`, permission `laporan.view`) counts one academic year's registrations
+  (`?tahun=`, otherwise the current year) by wave, class, status, origin school and home region, with summary tiles. It
+  uses the query of Data Pendaftar, so deleted registrations never count. No names, numbers, income or other D-126
+  data.
+- A group of one or two shows as "< 3", on the page and in the CSV; the real number never leaves the server. Zero stays
+  zero. Hidden groups come last in name order. Totals stay exact, so when only one group is hidden, staff with
+  `laporan.view` can still work it out from the total; accepted, because it is a count without personal data.
+- CSV per breakdown with `laporan.export`, built inside the request (one row per group).
+
+## D-263 — Staff guides per role inside the dashboard (2026-12-19)
+Status: accepted. Stage R16. Refines D-097, D-163 and D-205.
+Decision:
+- `/admin/panduan` (core module `panduan`) lists the reader's own guides with a search over every guide they may read
+  (`?cari=`); `/admin/panduan/<peran>` shows one role's guide. No permission: staff read the guides of their own roles,
+  Super Admin reads all, another role's guide answers 404.
+- A guide is the intro `Guide/peran/<role>.md` plus the guide sections of the modules that are on
+  (`Module::guideSections()`), limited to the role and, when a section names a permission, to its holders. Texts are
+  Markdown files in the repository, the same for every school; `{nama_sekolah}` and `{nama_singkat_sekolah}` are filled in.
+- Raw HTML in a guide file is stripped and unsafe links are dropped. `[text](route:<name>)` links to a named route and
+  becomes plain text while that route does not exist. A new page brings its guide text in the same change.
+
+## D-264 — Situs admin and the settings behind it (2026-12-24)
+Status: accepted. Stage R16. Refines D-009, D-053, D-103, D-104; changes D-237 (popup frequency and ticker interval now
+have settings).
+Decision:
+- Pages under `/admin/situs` for `situs.kelola`: Beranda, Persyaratan dan jadwal, Tanya jawab, Berita singkat, Popup,
+  Menu dan kaki halaman. Every change is audited through the settings store or the model.
+- Ticker: `site.ticker.interval_seconds` (3–30, default 5).
+- Popup: `site.popup.frequency` (`once` per version, `daily`, `always`), `site.popup.starts_at`/`ends_at` (both ends
+  included, empty = no limit) and `site.popup.button_label` (part of the version). `site.popup.link_url` may be a full
+  web address or a page of the site itself (`/jadwal`), never `//host`.
+- Preview: `/?popup=pratinjau` shows the stored popup even when it is off or outside its dates, only to signed-in staff
+  with `situs.kelola`; anyone else gets the normal page.
+- `site.menu` decides which pages the menu shows (the home page always does). A page left out stays open, in the sitemap
+  and in links; to close a page, switch its feature off.
+- Popup rules: the end is after the start; switching it on needs a title, text or picture; a button text needs a link.
+  Times are entered in school time and stored in UTC. The picture is saved as soon as it is chosen (at most 5 MB); the
+  preview shows the last saved popup.
+- Questions are grouped by topic; topics and the questions in a topic can be reordered. A topic is text on each
+  question, compared without regard to capitals; renaming it changes all its questions and joins a topic that already
+  has that name.
+- News: at most 160 characters, link rule as for the popup, both dates included in the school's time zone; shown to staff
+  as tampil, dijadwalkan, sudah lewat or disembunyikan.
+- Indonesian text is required once English or Arabic is filled in.
+- `site.footer_text`, `site.requirements.intro` and `site.schedule.intro` are plain text per language with the usual
+  Indonesian fallback; an empty intro shows the standard sentence.
+- Beranda edits `site.home_sections` (order, shown or hidden, own title; a section of school data once, free texts may
+  repeat and need a body; 12 at most) and `site.seo.*`. The hero is always first and always shown.
+- Persyaratan dan jadwal edits only the two intros; the rest of those pages comes from Pengaturan and the page links
+  there.
+- Menu dan kaki halaman edits `site.menu`, `site.footer_links` and `site.footer_text`. A link to a page that visitors
+  cannot open yet stays stored and is hidden on the website; without links the default ones show; 12 links at
+  most.
+
+## D-265 — Visitor statistics page for staff (2026-12-24)
+Status: accepted. Stage R16. Refines D-106, D-149 and D-236.
+Decision:
+- `/admin/pengunjung` (`analitik.view`) reads only the daily totals and breakdowns; no personal data is stored or shown.
+  It shows tiles, a daily chart with a table, and breakdowns by page, origin, device and language.
+- The range is in the address (`rentang=7|30|90|tahun|pilih`, with `dari` and `sampai`): 30 days by default, at most 366
+  days, in the school's time zone. "Tahun ini" is the calendar year, not the academic year. An invalid own range shows a
+  message and the last 30 days.
+- Visitors over a range are the sum of daily visitors (the hash changes every day), and the page says so.
+- The comparison with the previous period shows only when counting had already started on its first day and that period
+  has visits.
+- `analytics.footer_counter` is changed on this page and needs `situs.kelola` as well, because it changes the public
+  site; the catalogue now names that permission.
+Open: the dashboard card of D-106 is not built, and breakdown rows have no retention period yet.
 
 ## D-266 — Daily security check, and new versions wait one day (2026-12-24)
 Status: accepted (owner, 2026-12-24). Changes D-173, D-179 and D-202 (Renovate weekly). D-256…D-265 are reserved for

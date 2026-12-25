@@ -6,6 +6,21 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R16 (Situs admin, Riwayat, Statistik, Analitik admin, Panduan, D-261…D-265):
+  - Situs admin pages Tanya jawab, Berita singkat and Popup under `/admin/situs`: questions by topic, news with dates and
+    a readable state, and a popup with picture, dates, frequency and preview (D-264).
+  - Situs admin pages Beranda (order, visibility and titles of the home page sections, own texts, search result text),
+    Persyaratan dan jadwal (opening texts) and Menu dan kaki halaman (menu choice, footer links and text) (D-264).
+  - Riwayat perubahan (`/admin/riwayat`) and Riwayat pendaftaran (`/admin/riwayat/pendaftaran`): read-only lists with
+    search, filters and readable before/after values; income and other D-126 data never appear (D-261).
+  - Statistik at `/admin/statistik`: registrations of one academic year by wave, class, status, origin school and
+    region, with a CSV per breakdown; groups of one or two show as "< 3" and no personal data is sent (D-262).
+  - Staff guides per role at `/admin/panduan` with a search, built from the guide texts of the modules that are on
+    (D-263).
+  - Visitor statistics for staff at `/admin/pengunjung`: 7, 30 or 90 days, this year or chosen dates, compared with
+    the previous period, by page, origin, device and language; the footer counter switch needs `situs.kelola` (D-265).
+  - New website settings: ticker speed, popup dates, frequency and button text, footer text, menu choice and the
+    introductions of the requirements and schedule pages; staff can preview the popup before it is on (D-264).
 - Rewrite stage R9 (central panel II, D-230…D-234): central subscriptions (one per school, with a full history of
   every change, its reason and its actor), invoices, payments, payment proofs, reminders and a central number
   counter; `PlanLimits` now reads the school's subscription plan.

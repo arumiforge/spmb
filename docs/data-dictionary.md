@@ -1478,7 +1478,7 @@ Written in the same transaction as the hand-over, with the variant row locked (`
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| topic, topic_en, topic_ar | text | no / yes | | English and Arabic fall back to Indonesian when empty |
+| topic, topic_en, topic_ar | text | no / yes | | English and Arabic fall back to Indonesian when empty; the staff page groups by topic without regard to capitals (at most 80 characters, D-264) |
 | question, question_en, question_ar | text | no / yes | | |
 | answer, answer_en, answer_ar | text | no / yes | | plain text; blank lines separate paragraphs |
 | sort_order | integer | no | 0 | |
@@ -1492,7 +1492,7 @@ Index: partial (sort_order, id) WHERE is_published AND deleted_at IS NULL. The p
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigserial | no | | |
-| text, text_en, text_ar | text | no / yes | | at most 200 characters (check) |
+| text, text_en, text_ar | text | no / yes | | at most 200 characters (check); the staff page allows 160 (D-264) |
 | url | text | yes | | optional link |
 | starts_on, ends_on | date | yes | | shown from/until, school time zone; check ends_on ≥ starts_on |
 | sort_order | integer | no | 0 | |
@@ -1503,7 +1503,8 @@ Index: partial (sort_order, id) WHERE is_published AND deleted_at IS NULL. The p
 
 Totals only, never a person: no IP, browser string, cookie or hash is stored. The daily-salted visitor hashes live
 only in Valkey (`<schoolId>:analitik:` keys) and expire. `FlushVisits` adds the buffered counts every five minutes
-(additive upserts); `date` is the day in the school time zone.
+(additive upserts); `date` is the day in the school time zone. Read by `/admin/pengunjung` (D-265); no retention
+period for breakdown rows yet.
 
 | Table | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

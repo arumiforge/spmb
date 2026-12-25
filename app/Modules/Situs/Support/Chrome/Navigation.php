@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Route;
 /**
  * The public menu and the "Daftar" button (D-235): home always, the Situs pages only while Situs is on and their
  * route exists, questions and answers only while `site.qna.enabled` is on and at least one question is published.
- * URLs in the page language; `active` marks the page being shown.
+ * URLs in the page language; `active` marks the page being shown. `site.menu` (D-264) only chooses what the menu
+ * shows: a page left out of it stays reachable, in the sitemap and in the links of other pages.
  */
 final readonly class Navigation
 {
@@ -29,6 +30,14 @@ final readonly class Navigation
         'situs.panduan' => ['nav.guide', 'book-open-01', true],
     ];
 
+    /** Route name => its key in the `site.menu` setting. */
+    public const array MENU_KEYS = [
+        'situs.persyaratan' => 'persyaratan',
+        'situs.jadwal' => 'jadwal',
+        'situs.tanya-jawab' => 'tanya-jawab',
+        'situs.panduan' => 'panduan',
+    ];
+
     /** R11's public form; the button shows only once that route exists. */
     public const string REGISTER_ROUTE = 'pendaftaran.formulir';
 
@@ -39,9 +48,32 @@ final readonly class Navigation
     ) {}
 
     /**
+     * The pages of the menu: those of pages() the school keeps in `site.menu`, and always the home page.
+     *
+     * @param  list<array{label: string, url: string, icon: string, active: bool, route: string}>  $pages
      * @return list<array{label: string, url: string, icon: string, active: bool, route: string}>
      */
-    public function items(): array
+    public function menu(array $pages): array
+    {
+        $chosen = $this->settings->raw('site.menu');
+
+        if (! is_array($chosen)) {
+            return $pages;
+        }
+
+        return array_values(array_filter($pages, static function (array $page) use ($chosen): bool {
+            $key = self::MENU_KEYS[$page['route']] ?? null;
+
+            return $key === null || in_array($key, $chosen, true);
+        }));
+    }
+
+    /**
+     * Every public page a visitor can open now, in or out of the menu.
+     *
+     * @return list<array{label: string, url: string, icon: string, active: bool, route: string}>
+     */
+    public function pages(): array
     {
         $locale = Locales::current();
         $current = $this->currentRoute();

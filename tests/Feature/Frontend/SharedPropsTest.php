@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\Roles\SchoolRole;
 use App\Central\Models\School;
 use App\Http\Data\SharedPropsData;
 use App\Platform\Modules\ModuleManager;
@@ -9,6 +10,7 @@ use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Settings\SettingsCatalogue;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffAccounts;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -46,7 +48,7 @@ it('shares the school, no user for a visitor, and urls from named routes', funct
             ->where('school.tagline', '')
             ->where('school.primaryColor', SettingsCatalogue::DEFAULT_BRAND_COLOR)
             ->where('urls.home', '/')
-            ->where('urls.guide', '/panduan')
+            ->where('urls.guide', '/panduan-pendaftaran')
             ->where('urls.login', '/masuk')
             ->where('urls.logout', '/keluar')
             ->etc());
@@ -74,6 +76,28 @@ it('shares the school\'s identity and branding settings', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('school.tagline', 'Learning with joy')->etc());
 });
+
+it('links the guide to the staff guides once signed in', function (): void {
+    school('a');
+
+    $this->actingAs(StaffAccounts::make(SchoolRole::Panitia), 'web')
+        ->get('http://a.test/admin/panduan')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('urls.guide', '/admin/panduan')->etc());
+});
+
+it('marks only the closest menu entry as the current page', function (string $path, string $label): void {
+    school('a');
+
+    $menu = $this->actingAs(StaffAccounts::make(SchoolRole::AdminSekolah), 'web')->get('http://a.test'.$path)->assertOk()->inertiaProps('menu');
+    $active = collect($menu)->pluck('items')->flatten(1)->where('active', true)->pluck('label')->all();
+
+    expect($active)->toBe([$label]);
+})->with([
+    'an entry' => ['/admin/riwayat', 'Riwayat perubahan'],
+    'an entry below another one' => ['/admin/riwayat/pendaftaran', 'Riwayat pendaftaran'],
+    'a page without its own entry' => ['/admin/panduan/admin-sekolah', 'Panduan'],
+]);
 
 it('turns an uploaded logo into its school URL and passes on only http(s) and root-relative logo URLs', function (string $stored, ?string $shared): void {
     schoolSetting('a', 'school.branding.logo_square', $stored);

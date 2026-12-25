@@ -325,6 +325,7 @@ declare namespace App {
                 };
                 export type JadwalData = {
                     academicYear: string | null;
+                    intro: string | null;
                     waves: App.Modules.Situs.Data.WaveData[];
                     zone: string;
                     links: App.Modules.Situs.Data.WaveLinksData;
@@ -342,6 +343,7 @@ declare namespace App {
                     statements: App.Modules.Situs.Data.PersyaratanStatementData[];
                 };
                 export type PersyaratanData = {
+                    intro: string | null;
                     classes: App.Modules.Situs.Data.PersyaratanClassData[];
                     statements: App.Modules.Situs.Data.PersyaratanStatementData[];
                     documents: App.Modules.Situs.Data.PersyaratanDocumentData[];
@@ -429,6 +431,40 @@ declare namespace App {
                     state: 'past' | 'current' | 'upcoming' | 'unscheduled';
                     pending: boolean;
                 };
+                namespace Staff {
+                    export type SiteNewsItemData = {
+                        id: number;
+                        text: string;
+                        textEn: string | null;
+                        textAr: string | null;
+                        url: string | null;
+                        startsOn: string | null;
+                        endsOn: string | null;
+                        isActive: boolean;
+                        state: App.Modules.Situs.Enums.NewsState;
+                    };
+                    export type SiteQnaItemData = {
+                        id: number;
+                        topic: string;
+                        topicEn: string | null;
+                        topicAr: string | null;
+                        question: string;
+                        questionEn: string | null;
+                        questionAr: string | null;
+                        answer: string;
+                        answerEn: string | null;
+                        answerAr: string | null;
+                        isPublished: boolean;
+                    };
+                }
+            }
+            namespace Enums {
+                export type NewsState = 'showing' | 'scheduled' | 'past' | 'hidden';
+            }
+        }
+        namespace Statistik {
+            namespace Enums {
+                export type Breakdown = 'gelombang' | 'kelas' | 'status' | 'sekolah-asal' | 'wilayah';
             }
         }
         namespace Tes {
