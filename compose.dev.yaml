@@ -16,9 +16,9 @@ services:
     build:
       context: .
       args:
-        PHP_VERSION: ${PHP_VERSION:-8.5}
+        PHP_VERSION: ${PHP_VERSION:-8.6}
         NODE_VERSION: ${NODE_VERSION:-26}
-        FRANKENPHP_VERSION: ${FRANKENPHP_VERSION:-1.14.1}
+        FRANKENPHP_VERSION: ${FRANKENPHP_VERSION:-1.14.2}
     image: spmb:dev
     env_file:
       - path: .env
@@ -87,7 +87,7 @@ services:
 
   # PDF engine (Chromium), D-170. Reached only from the app; published for local tests (PDF_GOTENBERG_URL).
   gotenberg:
-    image: gotenberg/gotenberg:${GOTENBERG_VERSION:-9.15.0}
+    image: gotenberg/gotenberg:${GOTENBERG_VERSION:-9.16.0}
     command: ["gotenberg", "--api-timeout=60s", "--chromium-auto-start=true", "--libreoffice-auto-start=false"]
     ports:
       - "127.0.0.1:${FORWARD_GOTENBERG_PORT:-3000}:3000"

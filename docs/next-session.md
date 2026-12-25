@@ -5,8 +5,8 @@ R1–R13 are merged. **R14 and R16 run as two parallel coordinator sessions**: R
 PR #114 (`igi/sleepy-euler-z13896`). Next: **R15** (Tes II: attendance and scores) once #115 is merged; R16 writes its
 prompt here. S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner
 can run the server commands.
-Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; D-266 is taken (daily security check), so the next free number is
-D-267.
+Free D-numbers: R14 D-256…D-260, R16 D-261…D-265; D-266 (daily security check) and D-267 (new versions)
+are taken, so the next free number is D-268.
 Shared docs (progress, CHANGELOG, decisions, this file): merge `origin/main` before the last push and keep every
 session's lines. Lock files: never hand-merge; after merging `origin/main`, regenerate (`php
 scripts/composer-seed-github.php`, `composer update --lock`, `pnpm install`). Shared code: `config/spmb-settings.php`
@@ -16,7 +16,7 @@ the permission registry (both may add entries, each in its own block; R14 merges
 lines), generated types (regenerate after merging). Every session: coordinator under 200K tokens, `worker` sub-agents
 under 150K, waves of at most 3 with disjoint files (`docs/coordination.md`), chat replies to the owner in short
 Indonesian (D-200). The last of R14/R16 to finish writes the next prompts here (plan §13: R15 onwards, R15 may run
-parallel with R16 if R16 is still open) with D-numbers from D-267, and removes both prompts.
+parallel with R16 if R16 is still open) with D-numbers from D-268, and removes both prompts.
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.

@@ -40,8 +40,8 @@ else.
 | bacon/bacon-qr-code, dasprid/enum (QR codes: two-step verification setup, registration card) | BSD-2-Clause |
 | openspout/openspout (Excel and CSV export of Data Pendaftar, D-252) | MIT |
 
-Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector,
-driftingly/rector-laravel, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
+Development-only Composer packages (Pest 5 and its plugins, PHPUnit, Larastan/PHPStan, Rector with its
+bundled Laravel rules, Pint, Collision, Mockery, Faker, Pail) are MIT or BSD-3-Clause and are not deployed
 (`composer install --no-dev`).
 
 ## Frontend (pnpm)
@@ -61,7 +61,7 @@ components and never published.
 | vite, rolldown, laravel-vite-plugin, @laravel/vite-plugin-wayfinder, @vitejs/plugin-react, @laravel/multiplex, concurrently | MIT | Build tools |
 | tailwindcss, @tailwindcss/vite, @tailwindcss/oxide, tw-animate-css, prettier-plugin-tailwindcss | MIT | CSS build |
 | lightningcss | MPL-2.0 | CSS build tool used by Tailwind; not modified, not shipped |
-| typescript, eslint, typescript-eslint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
+| typescript, oxlint, prettier, vitest, jsdom, @testing-library/* | Apache-2.0, MIT | Development only |
 | @playwright/test, playwright, playwright-core (fsevents optional, MIT) | Apache-2.0 | Development only: browser tests (D-210) |
 | pdfmake, html-to-pdfmake | MIT | Browser PDF engine (D-170); bundled into the PDF page script |
 | pdfjs-dist | Apache-2.0 | PDF.js viewer (view only, D-170) |

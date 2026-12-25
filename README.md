@@ -13,14 +13,14 @@ Being built stage by stage ([`docs/rewrite-plan.md`](docs/rewrite-plan.md) §13)
 
 ## Stack
 
-Laravel 13 · PHP 8.5 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one database per school) · Valkey 9 ·
-Horizon · React 19 + TypeScript 6 + Inertia 3 (SSR on Node 26) · Vite 8 · Tailwind v4 · shadcn studio · Hugeicons ·
+Laravel 13 · PHP 8.6 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one database per school) · Valkey 9 ·
+Horizon · React 19 + TypeScript 7 + Inertia 3 (SSR on Node 26) · Vite 8 · Tailwind v4 · shadcn studio · Hugeicons ·
 Pest, Larastan, Pint, Rector. Versions: [`stack.env`](stack.env). Docker Compose per environment behind Cloudflare
 Tunnel; images are built in CI and pulled from GHCR.
 
 ## Requirements
 
-- Docker with Compose, **or** natively: PHP 8.5 (pgsql, redis, intl, gd, zip, bcmath, pcntl), PostgreSQL 18,
+- Docker with Compose, **or** natively: PHP 8.6 (pgsql, redis, intl, gd, zip, bcmath, pcntl), PostgreSQL 18,
   Valkey 9, Composer 2, Node 26 and pnpm (through Corepack; the version is pinned in `package.json`).
 
 ## Quick start (native)

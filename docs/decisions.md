@@ -607,7 +607,8 @@ accepted, they come to school with the card and the original documents.
 ## D-164 — Rewrite on Laravel 13 with FrankenPHP, PostgreSQL 18 and Valkey; no deadline (2026-12-17)
 Status: accepted (owner, 2026-12-17; interview round 4, R4-1…R4-3, R4-15). Supersedes D-001, D-002, D-006, D-007,
 D-016, D-030, D-069, D-113 (MySQL tuning, test runner), D-132 (the CodeIgniter 4 backend and in-house adapter), D-134
-(deadline) and D-140; changes D-017 (mPDF approved). Keeps D-135, D-136, D-137, D-138 and D-114.
+(deadline) and D-140; changes D-017 (mPDF approved). Keeps D-135, D-136, D-137, D-138 and D-114. Changed by D-267
+(PHP 8.6, TypeScript 7, Oxlint).
 Context: The CodeIgniter 4 + React/Inertia overhaul reached stage 15 on `react` (PRs #64–#85). The owner decided a
 total rewrite on a new stack so SPMB can serve many schools from one application (D-165). Nothing goes live until
 the whole system is finished and tested; no data is moved from the old system.
@@ -1126,6 +1127,7 @@ Decision:
 
 ## D-201 — PHP 8.6 and PostgreSQL 19 only once stable (2026-12-18)
 Status: accepted (owner, 2026-12-18). Refines D-164 (PHP 8.6 "later by a decision", PostgreSQL 19 "after 19.2").
+The PHP part is changed by D-267 (PHP 8.6 now); the PostgreSQL part stays.
 Decision:
 - The stack moves to **PHP 8.6** once PHP 8.6.2 is released and the FrankenPHP image has a `php8.6` tag, provided the
   non-blocking PHP 8.6 CI job is green; it moves to **PostgreSQL 19** once 19.2 is released.
@@ -1145,7 +1147,8 @@ Decision:
 - **Weekly report session**: a scheduled Claude cloud session every Monday 05:37 WIB (after the Renovate run at 03:17
   WIB) reads the open Renovate PRs, their release notes and CI, and reports to the owner: what is new, what SPMB
   could adopt (new features, deprecations, upgrade guides), what breaks, and which PRs are ready to merge. It only
-  reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session.
+  reports: no pushes, merges, comments or issues. Adjustments it finds become work for a normal session. (D-267: it may
+  also prepare one adjustment PR, never merge.)
 
 ## D-203 — Server page and setup checklists in the multi-school system (2026-12-18)
 Status: accepted (owner, 2026-12-18; R6-2, R6-3). Changes the school-side server page of the previous system (D-112).
@@ -2317,3 +2320,33 @@ Decision:
   package younger than a day, CI stays red until that package is a day old; then re-run the failed jobs.
 - A red daily audit without a Renovate PR (an indirect package) needs a normal session: update the package within its
   allowed range, or its parent, and open a PR. Every fix still waits for the owner's merge and deploy.
+
+## D-267 — PHP 8.6, TypeScript 7 and Oxlint now; staying current is the rule (2026-12-24)
+Status: accepted (owner, 2026-12-24). Changes D-164 (PHP 8.5, TypeScript 6, ESLint) and the PHP part of D-201; refines
+D-173, D-202, D-210 and D-266.
+Context: Four hold rules kept PHP, Rector, TypeScript and PostgreSQL back. Two of them waited for another project to
+catch up (typescript-eslint, rector-laravel), so old versions could stay for months. The owner wants no outdated
+dependencies, and a code base that follows new versions and stays compatible.
+Decision:
+- **PHP 8.6 now**, without waiting for 8.6.2: `stack.env`, the image, CI and `composer.json` (`^8.6`). The
+  `test-php-next` job and `PHP_NEXT_VERSION` go.
+- **TypeScript 7 and Oxlint**: Oxlint does not need the TypeScript compiler's API, which stopped ESLint. ESLint, its
+  plugins and `eslint.config.js` go. `.oxlintrc.json` keeps the rules that were active (including the React Compiler
+  rules); the RTL rule of D-109 is a small plugin in `scripts/lint/spmb.mjs` and now covers every module file, not only
+  pages. ESLint's `no-octal` has no counterpart: TypeScript already refuses such numbers.
+- **Rector** brings its own Laravel rules since 2.9.5; the separate package goes.
+- **Playwright** may be newer than the cloud image's Chromium: the config then uses the preinstalled one (D-210).
+- **phpredis in the image** is compiled from its own source (`PHPREDIS_VERSION` in the `Dockerfile`, updated by
+  Renovate): the PHP 8.6 images have no `pecl` command any more, which install-php-extensions needs for it.
+- **PostgreSQL stays on 18** until 19.2 (D-201). It is the only hold: a new major needs every database moved.
+Staying current:
+- A hold rule in `renovate.json` needs a reason nothing else can solve and an end condition, and is listed under
+  "Watch" in `docs/progress.md`. When a tool blocks an update for long, replace the tool instead.
+- A new PHP minor is its own Renovate PR. `stack.env` drives every CI job and the image, so the whole suite runs on the
+  new version before the merge. A session then raises `php` in `composer.json`, which gives Rector the new rules.
+- An update that turns CI red gets a session that adapts the code in a PR of its own, which replaces the Renovate PR
+  (Renovate overwrites changes on its own branches). It is not left waiting, and no test is skipped for it.
+- The Monday session of D-202 may prepare that PR itself (owner, 2026-12-25): one per session, security updates first.
+  It never merges, and leaves to the owner: new or replaced dependencies, hold rules, PostgreSQL majors and changes
+  users would notice.
+- Every merge still waits for the owner and green CI.

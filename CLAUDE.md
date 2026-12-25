@@ -50,8 +50,8 @@ from one application (`portalspmb.com`). First school: SMP NU Al Ma'ruf Kudus. *
   `docs/next-session.md`, manifests and lock files, `stack.env`, `.github/`, `.claude/`, the permission registry).
 
 ## Stack (D-164; versions in `stack.env`)
-Laravel 13 · PHP 8.5 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one DB per school) · Valkey 9 ·
-Horizon · Node 26 (SSR) · React 19 + TypeScript 6 + Inertia 3 · Vite 8 · Tailwind v4 · shadcn studio + Hugeicons
+Laravel 13 · PHP 8.6 · FrankenPHP + Octane · PostgreSQL 18 (central, reference, one DB per school) · Valkey 9 ·
+Horizon · Node 26 (SSR) · React 19 + TypeScript 7 + Inertia 3 · Vite 8 · Tailwind v4 · shadcn studio + Hugeicons
 Pro adapted from `pro/` (never publish Pro source; repository stays private) · Pest, Larastan, Pint, Vitest,
 Playwright · **pnpm only, never npm** (version pinned in `package.json` `packageManager`, D-175). Docker Compose per
 environment behind Cloudflare Tunnel; the image is built in CI (Node Alpine + pnpm stage, FrankenPHP final stage) and

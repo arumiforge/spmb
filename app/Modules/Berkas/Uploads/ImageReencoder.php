@@ -39,7 +39,7 @@ final class ImageReencoder
 
         $image = $this->scale($image, max(1, $maxEdge));
 
-        return $this->encode($image, $extension, max(1, min(100, $quality)));
+        return $this->encode($image, $extension, clamp($quality, 1, 100));
     }
 
     private function orient(GdImage $image, string $path): GdImage

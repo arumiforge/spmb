@@ -141,7 +141,7 @@ final class OriginSchoolRequest extends FormRequest
             array_map(fn (string $field): string => $this->string($field)->toString(), array_keys(self::REGION_FIELDS)),
             static fn (string $code): bool => $code !== '',
         );
-        $found = Region::query()->whereIn('code', $codes)->get()->keyBy('code');
+        $found = Region::query()->whereKey($codes)->get()->keyBy('code');
         $parent = null;
 
         foreach (self::REGION_FIELDS as $field => $level) {

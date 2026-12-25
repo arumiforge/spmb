@@ -17,7 +17,7 @@ export DEBIAN_FRONTEND=noninteractive
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 # Versions: stack.env is the single source; the defaults only cover branches older than the file.
-PHP_VERSION=8.5 NODE_VERSION=26 POSTGRES_VERSION=18 VALKEY_VERSION=9.2.2 FRANKENPHP_VERSION=1.14.1
+PHP_VERSION=8.6 NODE_VERSION=26 POSTGRES_VERSION=18 VALKEY_VERSION=9.2.2 FRANKENPHP_VERSION=1.14.2
 if [ -f "$repo/stack.env" ]; then
   set -a
   # shellcheck disable=SC1091

@@ -6,7 +6,7 @@ How to run SPMB on your machine, test it and check the code. Versions come from 
 
 Either Docker with Compose, or natively:
 
-- PHP 8.5 with `pgsql`, `redis`, `intl`, `gd`, `zip`, `bcmath`, `pcntl`, `mbstring`, `xml`, `curl`;
+- PHP 8.6 with `pgsql`, `redis`, `intl`, `gd`, `zip`, `bcmath`, `pcntl`, `mbstring`, `xml`, `curl`;
 - PostgreSQL 18, Valkey 9, Composer 2;
 - Node 26 and pnpm. Run `corepack enable` once: Corepack then uses the pnpm version pinned in `package.json`
   (`packageManager`). Never use npm or yarn; the lock file is `pnpm-lock.yaml`.
@@ -173,10 +173,9 @@ Playwright starts `tests/Browser/server.ts`, which resets the browser databases 
   (`pnpm exec playwright show-trace <file>`); the server's log is `storage/logs/browser-server.log`. Locally the trace
   of a failed test is kept; CI records traces only when it retries a failed test and uploads them only on failure.
   `BROWSER_TRACE=on` records every test.
-- **Cloud session**: Chromium is preinstalled (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`) and `@playwright/test` is
-  pinned to the matching version; never run `playwright install` there. Start PostgreSQL and Valkey first
-  (`spmb-services`). When Playwright is updated, the cloud image's browsers must match, or set `BROWSER_CHROMIUM` to a
-  Chromium binary.
+- **Cloud session**: Chromium is preinstalled (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`) and the
+  Playwright config uses it even when `@playwright/test` expects a newer build (D-267); never run `playwright install`
+  there. Start PostgreSQL and Valkey first (`spmb-services`). `BROWSER_CHROMIUM` names another Chromium binary.
 - **CI**: the `browser` job installs the matching Chromium headless shell, builds the client and runs the specs.
 
 ## Lint and fix

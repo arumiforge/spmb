@@ -153,7 +153,7 @@ final readonly class DocumentQueue
     private function perPageOptions(): array
     {
         $size = $this->settings->get('staff.list_page_size', 25);
-        $size = is_numeric($size) ? max(10, min(100, (int) $size)) : 25;
+        $size = is_numeric($size) ? clamp((int) $size, 10, 100) : 25;
 
         return array_values(array_unique([$size, ...array_filter([25, 50, 100], static fn (int $option): bool => $option > $size)]));
     }

@@ -458,7 +458,7 @@ describe('Formulir: review and send', () => {
 
         await waitFor(() => expect(visit).toHaveBeenCalledWith('/daftar/selesai'));
         const sent = fetchMock.mock.calls.find(([url]) => url === '/daftar/kirim');
-        expect(JSON.parse(String((sent?.[1] as RequestInit).body))).toEqual({
+        expect(JSON.parse(String((sent?.[1] as RequestInit | undefined)?.body))).toEqual({
             turnstile: FAKE_TURNSTILE_TOKEN,
             statements: ['benar', 'aturan'],
         });
@@ -522,7 +522,7 @@ describe('Formulir: review and send', () => {
 
         await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url === '/daftar/kirim')).toBe(true));
         const sent = fetchMock.mock.calls.find(([url]) => url === '/daftar/kirim');
-        expect(JSON.parse(String((sent?.[1] as RequestInit).body))).toEqual({
+        expect(JSON.parse(String((sent?.[1] as RequestInit | undefined)?.body))).toEqual({
             turnstile: '',
             statements: [],
             confirm: true,

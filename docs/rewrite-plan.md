@@ -18,13 +18,13 @@ runtime versions; `composer.lock` and `pnpm-lock.yaml` hold the rest; Renovate k
 | Part | Version (2026-12-17) | Licence | Note |
 | --- | --- | --- | --- |
 | Laravel framework | 13.48 | MIT | PHP ^8.3 |
-| PHP | 8.5.13 (8.6.0 as a non-blocking CI job) | PHP-3.01 | `stack.env` `PHP_VERSION`, `PHP_NEXT_VERSION` |
-| FrankenPHP / laravel/octane | 1.14.1 / 2.28 | MIT | worker mode; Caddy auto-HTTPS off |
+| PHP | 8.6 (D-267) | PHP-3.01 | `stack.env` `PHP_VERSION` |
+| FrankenPHP / laravel/octane | 1.14.2 / 2.28 | MIT | worker mode; Caddy auto-HTTPS off |
 | PostgreSQL | 18.7 (19.0 GA 2026-11-19; move after 19.2) | PostgreSQL | |
 | Valkey | 9.2.2 | BSD-3-Clause | Ubuntu 24.04 packages only 7.2; tarball or `valkey/valkey` image |
 | laravel/horizon | 5.52 | MIT | |
 | Node | 26.15 LTS (LTS since 2026-10-28) | MIT | SSR server, build |
-| React / TypeScript | 19.3 / 6.0.3 (7.0 exists; typescript-eslint supports < 6.1) | MIT / Apache-2.0 | stay on 6 |
+| React / TypeScript | 19.3 / 7.1 (D-267) | MIT / Apache-2.0 | |
 | inertia-laravel / @inertiajs/react | 3.8 / 3.11 | MIT | SSR for public pages |
 | Vite / Tailwind CSS | 8.4 / 4.3 | MIT | laravel-vite-plugin 3.2 |
 | laravel/wayfinder | 0.1.23 (pre-1.0) | MIT | pinned to minor, wrapped |
@@ -39,7 +39,7 @@ runtime versions; `composer.lock` and `pnpm-lock.yaml` hold the rest; Renovate k
 | pdfmake / html-to-pdfmake | 0.3.16 / 3.0 | MIT | browser PDF engine (D-170) |
 | pdfjs-dist | 6.5 | Apache-2.0 | viewing only |
 | Pest / Larastan / Pint / Rector | 5.4 / 3.16 / 1.33 / 2.9 | MIT | |
-| ESLint / Prettier / Vitest / Playwright Test | 10.17 / 3.10 / 5.1 / 1.63.0 (pinned to the cloud image's Chromium, D-210) | MIT, Apache-2.0 | |
+| Oxlint / Prettier / Vitest / Playwright Test | 1.99 / 3.10 / 5.1 / 1.66 (D-210, D-267) | MIT, Apache-2.0 | |
 | pgBackRest | 2.60 | MIT | WAL to R2 (D-165) |
 | Trivy / Renovate | 0.77 / 45.x | Apache-2.0 / AGPL-3.0 (CI tool only) | D-173 |
 
@@ -407,7 +407,7 @@ reuses it (R20) is merged, the owner deletes the `react` branch and the old sess
 - **Isolation (tenant leak) suite** `tests/Isolation`: runs in every CI run (§9.3).
 - **Browser**: Playwright Test (`tests/Browser/specs`, D-210) against a demo install with two demo schools on two hosts;
   scenarios ported from `react`'s e2e files. A 360 px phone pass per public page (`ponsel-360`).
-- **Vitest** for components, hooks and kits; **typecheck**, ESLint, Prettier.
+- **Vitest** for components, hooks and kits; **typecheck**, Oxlint, Prettier.
 - **Static**: Larastan max level, Pint, Rector (dry run in CI).
 - **PDF**: each template renders with every engine; a text check of the output (pdftotext) for key fields.
 
@@ -440,8 +440,7 @@ support grant gets nothing from any school route.
 
 GitHub Actions: `postgres:18` service (command `-c fsync=off -c synchronous_commit=off -c full_page_writes=off`,
 tmpfs), `valkey/valkey:9.2` service, PHP from `stack.env` via setup-php, Node from `stack.env`. Jobs: lint (Pint,
-Larastan, Rector dry run, ESLint, Prettier, typecheck), test (Pest parallel + isolation), test-php-next (PHP 8.6,
-`continue-on-error: true`), js (Vitest, build incl. SSR), browser (Playwright Test on a built app, D-210), audit (composer
+Larastan, Rector dry run, Oxlint, Prettier, typecheck), test (Pest parallel + isolation), js (Vitest, build incl. SSR), browser (Playwright Test on a built app, D-210), audit (composer
 audit, pnpm audit --prod), image (build the Docker image, Trivy scan high/critical fail, push to GHCR on `main`
 only), commit policy.
 
@@ -451,7 +450,7 @@ only), commit policy.
 
 | Service | Image | Limits (production start values) | Health |
 | --- | --- | --- | --- |
-| `web` | `ghcr.io/arumiforge/spmb:<sha12>` (FrankenPHP + Octane, PHP 8.5) | no CPU limit, 2 GB | `/up`; `/kesehatan` (D-215) |
+| `web` | `ghcr.io/arumiforge/spmb:<sha12>` (FrankenPHP + Octane, PHP 8.6) | no CPU limit, 2 GB | `/up`; `/kesehatan` (D-215) |
 | `horizon` | same image, `php artisan horizon` (`queue:work` until Horizon is installed) | 1 CPU, 1 GB | process check |
 | `scheduler` | same image, `php artisan schedule:work` | 0.5 CPU, 512 MB | process check |
 | `migrate` | same image, one-off on deploy (central, reference, every school) | — | — |
@@ -511,7 +510,7 @@ containers; secrets in `app.env`; monitoring through SIGRAK's ops panels (D-198)
   guide and records a decision when behaviour changes.
 - Gates in CI (§9.4): composer audit and pnpm audit (high/critical fail), Trivy (high/critical fail, `.trivyignore`
   with a reason and an expiry date per entry), Larastan max, tests, isolation suite, commit policy.
-- PHP 8.6 job stays non-blocking until a decision moves the stack.
+- A new PHP minor is its own Renovate PR ("PHP runtime"), and every CI job runs on it before the merge (D-267).
 
 ## 12. Risks
 

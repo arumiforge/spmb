@@ -256,7 +256,7 @@ final readonly class ShareImage
      */
     private function channel(string $hex): int
     {
-        return ctype_xdigit($hex) ? max(0, min(255, intval($hex, 16))) : 0;
+        return ctype_xdigit($hex) ? clamp(intval($hex, 16), 0, 255) : 0;
     }
 
     /**
