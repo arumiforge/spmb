@@ -191,7 +191,7 @@ export function ScoreRoster(props: ScoreRosterProps) {
                         <TableHead className="w-12">{t(`${UI}.seat`)}</TableHead>
                         <TableHead>{t(`${UI}.person`)}</TableHead>
                         {components.map((component) => (
-                            <TableHead key={component.id} className="h-auto min-w-24 py-2 whitespace-normal">
+                            <TableHead key={component.id} className="h-auto min-w-20 py-2 whitespace-normal">
                                 {component.name}
                                 {component.weight !== null && (
                                     <span className="block text-xs font-normal whitespace-nowrap text-muted-foreground">
@@ -201,7 +201,7 @@ export function ScoreRoster(props: ScoreRosterProps) {
                             </TableHead>
                         ))}
                         {(['total', 'weighted'] as const).map((key) => (
-                            <TableHead key={key} className="h-auto min-w-28 py-2 whitespace-normal">
+                            <TableHead key={key} className="h-auto min-w-24 py-2 whitespace-normal">
                                 {t(`${UI}.${key}`)}
                                 <span className="block text-xs font-normal text-muted-foreground">
                                     {t(`${UI}.${key}Help`)}
@@ -221,7 +221,7 @@ export function ScoreRoster(props: ScoreRosterProps) {
                         >
                             <TableCell className="ps-4 align-top">{select(row)}</TableCell>
                             <TableCell className="align-top tabular-nums">{row.seat ?? '–'}</TableCell>
-                            <TableCell className="min-w-44 align-top whitespace-normal">
+                            <TableCell className="min-w-36 align-top whitespace-normal">
                                 <div className="flex flex-col items-start gap-1">
                                     <span className="font-medium wrap-anywhere">{row.name}</span>
                                     <span className="text-xs text-muted-foreground">{facts(row)}</span>
@@ -237,7 +237,7 @@ export function ScoreRoster(props: ScoreRosterProps) {
                             <TableCell className="align-top text-base font-medium tabular-nums">
                                 {row.weighted ?? '–'}
                             </TableCell>
-                            <TableCell className="min-w-56 pe-4 align-top">
+                            <TableCell className="min-w-48 pe-4 align-top whitespace-normal">
                                 <div className="flex flex-col gap-3">
                                     <Notes row={row} />
                                     <RowActions row={row} {...props} />
