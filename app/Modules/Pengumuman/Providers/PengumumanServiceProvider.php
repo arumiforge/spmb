@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Pengumuman\Providers;
+
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusResult;
+use App\Modules\Pengumuman\Applicant\ApplicantResult;
+use App\Modules\Pengumuman\Console\PublishDueCommand;
+use App\Platform\Modules\ModuleServiceProvider;
+use App\Platform\Permissions\PermissionRegistry;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Route;
+use Override;
+
+/**
+ * Optional module Pengumuman (rewrite plan §13 R17; D-156, D-273…D-277): announcements with approval and a publish
+ * time, the public page /pengumuman, and selection results that an applicant sees on Cek Status through a visible
+ * announcement. Every file in Routes/ is loaded inside the module group (`web`, `school`, `module:pengumuman`), so
+ * each page group keeps its own route file.
+ */
+final class PengumumanServiceProvider extends ModuleServiceProvider
+{
+    public const string KEY = 'pengumuman';
+
+    /** Writing announcements and reading the results list (also Panitia). */
+    public const string MANAGE = 'pengumuman.kelola';
+
+    /** Approving and publishing, and everything that changes a result or an outcome (Admin Sekolah, Super Admin). */
+    public const string APPROVE = 'pengumuman.setujui';
+
+    /** Base route names of the public pages (PublicRoute adds `en.` and `ar.`). */
+    public const string PUBLIC_LIST = 'pengumuman.publik';
+
+    public const string PUBLIC_DETAIL = 'pengumuman.publik.baca';
+
+    /** Cek Status reads the applicant's result through StatusResult. */
+    #[Override]
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(StatusResult::class, ApplicantResult::class);
+    }
+
+    public function boot(): void
+    {
+        $this->commands([PublishDueCommand::class]);
+    }
+
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    public function label(): string
+    {
+        return 'Pengumuman';
+    }
+
+    #[Override]
+    public function permissions(): array
+    {
+        $registry = resolve(PermissionRegistry::class);
+
+        return [
+            self::MANAGE => $registry->label(self::MANAGE),
+            self::APPROVE => $registry->label(self::APPROVE),
+        ];
+    }
+
+    #[Override]
+    public function routes(): void
+    {
+        $files = glob(__DIR__.'/../Routes/*.php');
+        $files = $files === false ? [] : $files;
+        sort($files);
+
+        foreach ($files as $file) {
+            require $file;
+        }
+    }
+
+    #[Override]
+    public function schedule(Schedule $schedule): void
+    {
+        $schedule->command(PublishDueCommand::class)->name('pengumuman-publish-due')->hourly()->onOneServer()->withoutOverlapping();
+    }
+}

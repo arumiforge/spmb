@@ -218,6 +218,12 @@ declare namespace App {
                 export type WaveStatus = 'not_open' | 'open' | 'closed' | 'finished';
             }
         }
+        namespace Pengumuman {
+            namespace Enums {
+                export type AnnouncementKind = 'general' | 'result';
+                export type PublicationStatus = 'draft' | 'approved' | 'published';
+            }
+        }
         namespace Referensi {
             namespace Data {
                 export type OptionData = {

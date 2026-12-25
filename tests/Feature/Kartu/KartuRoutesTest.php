@@ -84,6 +84,15 @@ it('asks for the access link when there is no applicant session', function (): v
     $this->get('http://a.test/cek-status/kartu')->assertRedirect();
 });
 
+it('shows the check page in a school with more than one language', function (): void {
+    $token = resolve(CardTokenService::class)->tokenFor(Applicants::registration())->token;
+    schoolSetting('a', 'school.languages', ['id', 'en']);
+    School::forgetCurrent();
+
+    $this->get('http://a.test/kartu/'.$token)->assertOk();
+    $this->get('http://a.test/en/kartu/'.$token)->assertOk();
+});
+
 it('shows the check page for a valid, a cancelled and an unknown card', function (): void {
     $registration = Applicants::registration(['full_name' => 'Nama Uji Periksa']);
     $token = resolve(CardTokenService::class)->tokenFor($registration)->token;

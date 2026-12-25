@@ -151,7 +151,8 @@ final readonly class PageSeo
      */
     private function alternates(SeoHost $host, string $page): array
     {
-        $paths = SitePages::localizedPaths($page);
+        $route = $this->request->route();
+        $paths = SitePages::localizedPaths($page, $route instanceof Route ? $route->originalParameters() : []);
 
         if (count($paths) < 2) {
             return [];

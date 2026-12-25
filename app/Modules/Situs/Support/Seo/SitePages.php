@@ -48,9 +48,10 @@ final readonly class SitePages
     /**
      * The page in each of the school's languages: language code => root-relative path.
      *
+     * @param  array<array-key, mixed>  $parameters  route parameters of a page such as /pengumuman/{slug}
      * @return array<string, string>
      */
-    public static function localizedPaths(string $name): array
+    public static function localizedPaths(string $name, array $parameters = []): array
     {
         $paths = [];
 
@@ -58,7 +59,7 @@ final readonly class SitePages
             $route = PublicRoute::name($name, $locale);
 
             if (Route::has($route)) {
-                $paths[$locale] = route($route, [], false);
+                $paths[$locale] = route($route, $parameters, false);
             }
         }
 

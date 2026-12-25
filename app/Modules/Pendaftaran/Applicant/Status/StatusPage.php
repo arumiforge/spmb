@@ -7,7 +7,9 @@ namespace App\Modules\Pendaftaran\Applicant\Status;
 use App\Modules\Berkas\Enums\StudentDocumentStatus;
 use App\Modules\Berkas\Models\StudentDocument;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusCard;
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusResult;
 use App\Modules\Pendaftaran\Applicant\Contracts\StatusSchedule;
+use App\Modules\Pendaftaran\Applicant\Contracts\StatusScores;
 use App\Modules\Pendaftaran\Applicant\Corrections\Corrections;
 use App\Modules\Pendaftaran\Applicant\Uploads\UploadableDocuments;
 use App\Modules\Pendaftaran\Enums\GuardianRelation;
@@ -25,8 +27,9 @@ use Carbon\CarbonInterface;
 /**
  * The props of the applicant's status page (D-246), areas in a fixed order: progress, documents still to send,
  * schedule (when the flow has a test stage; the seat comes from StatusSchedule when the Tes module binds it, D-062),
- * announcements (when the flow has that stage; empty until R15), the card (when the Kartu module binds StatusCard), then a summary of the applicant's own data. Identity numbers are masked to their last four
- * digits; income, occupation and education never appear (D-126, D-161). Only the registration of the applicant
+ * announcements (when the flow has that stage: the applicant's result from StatusResult and, next to a result, the
+ * announced scores from StatusScores, D-273), the card (when the Kartu module binds StatusCard), then a summary of the
+ * applicant's own data. Identity numbers are masked to their last four digits; income, occupation and education never appear (D-126, D-161). Only the registration of the applicant
  * session is read.
  */
 final readonly class StatusPage
@@ -79,7 +82,7 @@ final readonly class StatusPage
         }
 
         if (StandardFlow::enabled('announcement')) {
-            $areas[] = ['key' => 'announcements', 'title' => trans(self::LANG.'.areas.announcements.title'), 'empty' => trans(self::LANG.'.areas.announcements.empty')];
+            $areas[] = $this->announcements($registration);
         }
 
         $card = $this->card($registration);
@@ -204,6 +207,36 @@ final readonly class StatusPage
             'title' => trans(self::LANG.'.areas.schedule.title'),
             'empty' => trans(self::LANG.'.areas.schedule.empty'),
             'seat' => $seat,
+        ];
+    }
+
+    /**
+     * The applicant's result while the school shows it (StatusResult decides), and the announced scores only next to
+     * a shown result (D-273). Without a result the area says the same for everybody.
+     *
+     * @return array<string, mixed>
+     */
+    private function announcements(Registration $registration): array
+    {
+        $result = null;
+        $scores = null;
+
+        if (app()->bound(StatusResult::class)) {
+            $reader = resolve(StatusResult::class);
+            $result = $reader instanceof StatusResult ? $reader->forApplicant($registration) : null;
+        }
+
+        if ($result !== null && app()->bound(StatusScores::class)) {
+            $reader = resolve(StatusScores::class);
+            $scores = $reader instanceof StatusScores ? $reader->forApplicant($registration) : null;
+        }
+
+        return [
+            'key' => 'announcements',
+            'title' => trans(self::LANG.'.areas.announcements.title'),
+            'empty' => trans(self::LANG.'.areas.announcements.empty'),
+            'result' => $result,
+            'scores' => $scores,
         ];
     }
 

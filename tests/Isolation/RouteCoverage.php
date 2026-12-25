@@ -464,6 +464,12 @@ final class RouteCoverage
         'POST admin/tes/kehadiran/sesi/{testSession}/pindah' => 'tests/Isolation/TesKehadiranIsolationTest.php',
 
         // R15b Tes: scores (D-270…D-272).
+        'GET pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET en/pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET en/pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET ar/pengumuman' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
+        'GET ar/pengumuman/{slug}' => 'tests/Isolation/PengumumanPublikIsolationTest.php',
         'GET pengaturan/nilai' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
         'POST pengaturan/nilai/tambah' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',
         'POST pengaturan/nilai/urutkan' => 'tests/Isolation/TesNilaiKomponenIsolationTest.php',

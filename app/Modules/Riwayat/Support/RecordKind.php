@@ -17,6 +17,8 @@ use App\Modules\Pengaturan\Models\DocumentType;
 use App\Modules\Pengaturan\Models\Flow;
 use App\Modules\Pengaturan\Models\FormDefinition;
 use App\Modules\Pengaturan\Models\RegistrationWave;
+use App\Modules\Pengumuman\Models\Announcement;
+use App\Modules\Pengumuman\Models\ResultOutcome;
 use App\Modules\Referensi\Models\OriginSchoolLocal;
 use App\Modules\Situs\Models\SiteNewsItem;
 use App\Modules\Situs\Models\SiteQnaItem;
@@ -51,6 +53,8 @@ enum RecordKind: string
     case TestSession = 'sesi-tes';
     case TestHoliday = 'libur-tes';
     case TestComponent = 'komponen-nilai';
+    case Announcement = 'pengumuman';
+    case ResultOutcome = 'hasil-seleksi';
     case News = 'kabar';
     case Question = 'tanya-jawab';
     case Other = 'lainnya';
@@ -80,6 +84,8 @@ enum RecordKind: string
             self::TestSession => TestSession::class,
             self::TestHoliday => TestHoliday::class,
             self::TestComponent => TestComponent::class,
+            self::Announcement => Announcement::class,
+            self::ResultOutcome => ResultOutcome::class,
             self::News => SiteNewsItem::class,
             self::Question => SiteQnaItem::class,
             self::Other => null,
