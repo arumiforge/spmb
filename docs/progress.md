@@ -106,7 +106,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | PR open (#114) |
+| `pw/sleepy-ride-zk2ytd` | session R15 | Rewrite R15: Tes II + Nilai, attendance and scores (D-268…D-272) | in progress |
+| `igi/sleepy-euler-z13896` | session R16 | Rewrite R16: Situs admin, Riwayat, Statistik, Analitik admin, Panduan (D-261…D-265), parallel with R14 | merged (PR #114) |
 | `igi/inspiring-lamport-rfkfjj` | session R14 | Rewrite R14: Tes I scheduling (D-256…D-260), parallel with R16 | merged (#115) |
 | `igi/friendly-brahmagupta-6b535o` | session R13 | Rewrite R13: staff registrations + Berkas (D-250…D-255), parallel with R12 | merged (PR #113) |
 | `igi/kind-franklin-jpplut` | session R12 | Rewrite R12: Kartu + applicant access (D-245…D-249), parallel with R13 | merged (PR #112) |
@@ -130,7 +131,7 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. Owner: merge PR #114 (R16; `main` with R14 is already merged into it). R1–R14 and S2 are merged.
+2. R1–R14, R16 and S2 are merged.
 3. Then R15 with the prompt in `docs/next-session.md`. S1 and the first staging deploy whenever the owner can run the
    server commands; then on through `docs/rewrite-plan.md` §13.
 
