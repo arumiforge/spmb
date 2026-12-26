@@ -1,0 +1,46 @@
+import { Icon } from '@/icons/Icon';
+import { useT } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+
+import type { AiState } from './admin-types';
+
+/** In plain words: whether AI answers work now, what the plan allows per day and how much is used today. */
+export function AiStatus({ ai, enabled }: { ai: AiState; enabled: boolean }) {
+    const t = useT();
+    const usedUp = ai.limit !== null && ai.used >= ai.limit;
+    const works = ai.limit !== 0 && ai.ready;
+
+    const lines =
+        ai.limit === 0
+            ? [t('AsistenAdmin.ai.notInPlan')]
+            : [
+                  t(
+                      !ai.ready
+                          ? 'AsistenAdmin.ai.notReady'
+                          : enabled
+                            ? 'AsistenAdmin.ai.ready'
+                            : 'AsistenAdmin.ai.readyOff',
+                  ),
+                  ai.limit === null ? t('AsistenAdmin.ai.unlimited') : t('AsistenAdmin.ai.limit', [ai.limit]),
+                  t('AsistenAdmin.ai.used', [ai.used]),
+                  ...(usedUp ? [t('AsistenAdmin.ai.usedUp')] : []),
+              ];
+
+    return (
+        <div
+            data-testid="asisten-ai-status"
+            className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm"
+        >
+            <Icon
+                name={works ? 'sparkles' : 'information-circle'}
+                className={cn('mt-0.5 size-5 shrink-0', works ? 'text-primary' : 'text-muted-foreground')}
+                aria-hidden
+            />
+            <div className="flex min-w-0 flex-col gap-1">
+                {lines.map((line) => (
+                    <p key={line}>{line}</p>
+                ))}
+            </div>
+        </div>
+    );
+}
