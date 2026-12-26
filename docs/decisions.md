@@ -2544,3 +2544,50 @@ Decision:
   attached and disappear from Cek Status until it is approved again. The slug stays fixed once it was public.
 - Only drafts are deleted; their results are detached, not deleted. The kind cannot change while results are attached.
 - Lock order: announcement, registrations by id, results. Result events are logged on the registration.
+
+## D-278 — AI connections are a central table, asked in turn (2026-12-26)
+Status: accepted. Stage R18. Refines D-110 and D-168.
+Decision:
+- Connections live in the central table `ai_connections` (one row each, `api_key` encrypted). It replaces the planned JSON
+  setting `platform.ai.providers`; the switch `platform.ai.enabled` stays. Only a Platform Admin manages them (`/koneksi-ai`).
+- `App\Central\Ai\AiGateway` is the only way to an AI service: round robin over active connections, a failing one rests 5
+  minutes, at most 25 seconds for one question. State is per platform.
+- Prism (`prism-php/prism`, MIT) is used only behind the interface `AiConnector`, so tests bind a fake and never call a real
+  service.
+- A key never leaves the server: it is never a page prop, it is removed from error texts, and the audit log does not hold it.
+- A new service or base address needs the key typed again. A base address must be https and public; the host is looked up
+  before each request, internal addresses are refused and the request is fixed to the checked address.
+
+## D-279 — Limits count AI answers only (2026-12-26)
+Status: accepted. Stage R18. Refines D-110 and D-168.
+Decision:
+- Per school and day: the plan's `plan.ai_answers_per_day`. Per visitor and day: `asisten.visitor_daily_limit` (default 10).
+  A place is reserved in one statement before the call and given back when no answer came.
+- Quick choices and the Tanya Jawab search are never counted and go on when a limit is reached.
+- Per minute and address: 6 questions and 30 quick choices, for all kinds, against floods.
+- A visitor is a hash of address and browser with a secret and the date, so it cannot be followed to the next day.
+
+## D-280 — What the AI may know (2026-12-26)
+Status: accepted. Stage R18. Refines D-110.
+Decision:
+- The AI gets only text that is already public on the school's website, plus fixed rules: answer from this text only,
+  refuse other topics, ask for no personal data, promise nothing about results. When it does not know, the visitor is sent
+  to the committee.
+- Long numbers and e-mail addresses are masked in the browser and again on the server before anything is matched, sent or
+  stored. No applicant data is ever added.
+
+## D-281 — The widget endpoints have no session (2026-12-26)
+Status: accepted. Stage R18. Refines D-110 and D-170.
+Decision:
+- The two public endpoints run without session, cookie and CSRF token, and refuse requests that a browser marks as coming from
+  another site. They change nothing except the question log and the counters.
+- The last six AI messages of a chat (masked) stay in the school's cache for 60 minutes under a random id made by the server;
+  the browser cannot send its own history. The browser keeps the chat in memory only.
+
+## D-282 — Quick choices and the question log (2026-12-26)
+Status: accepted. Stage R18. Refines D-110 and D-152.
+Decision:
+- At most 8 quick choices: a page of the website, a fixed answer, or WhatsApp of the committee. An empty setting means the
+  built-in list, made from the pages that exist now. Sorting sends the exact full list and writes one audit entry.
+- The question log holds the masked text, language and how it was answered; no address, no visitor key, no link to an
+  applicant. It is deleted after `asisten.retention_days` (default 180) by one job per school each night.

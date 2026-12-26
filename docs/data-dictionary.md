@@ -1543,40 +1543,47 @@ period for breakdown rows yet.
 | | value | text | no | | page path, referrer host, device type or language; 1–191 characters (check) |
 | | views | integer | no | 0 | check ≥ 0 |
 
-#### `asisten_providers`, `asisten_questions`, `asisten_usage` — planned (R18)
+#### `asisten_questions` (C, append-only), `asisten_usage` — R18, Tanya Asisten (D-279, D-282)
 
-AI providers move to platform level in R18 (limits per plan), so `asisten_providers` may live in the central
-database; R18 decides and updates this section.
+`asisten_questions` is the question log: masked text, no address and no visitor key; rows are deleted after
+`asisten.retention_days`. `asisten_usage` counts AI answers per day: one row per visitor hash and one row `_site` for the
+whole school. The AI connections are central (`ai_connections`, below).
 
 | Table | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
-| asisten_providers (T) | id | bigserial | no | | |
-| | name | text | no | | |
-| | base_url | text | no | | |
-| | model | text | no | | |
-| | api_key | text | yes | | **encrypted** |
-| | key_hint | varchar(8) | yes | | last characters, for display |
-| | timeout_seconds | smallint | no | 20 | |
-| | max_tokens | smallint | no | 400 | |
-| | temperature | numeric(3,2) | no | 0.30 | |
-| | is_active | boolean | no | true | |
-| | sort_order | integer | no | 0 | |
-| | used_seq | bigint | no | 0 | round-robin counter |
-| | last_used_at, rested_until, last_error_at | timestamptz | yes | | |
-| | last_error | text | yes | | |
 | asisten_questions (C) | id | bigserial | no | | |
-| | question | text | no | | |
-| | question_key | text | no | | normalised; index with answered_by |
-| | locale | text | no | `id` | CHECK: id, en, ar |
-| | answered_by | text | no | | |
-| | site_question_id | bigint | yes | | → site_questions, SET NULL |
-| | choice_label | text | yes | | |
-| | provider_id | bigint | yes | | no FK if providers are central |
-| | provider_name | text | yes | | snapshot |
+| | question | text | no | | masked before storing |
+| | question_key | varchar(191) | no | | normalised; index with answered_by |
+| | locale | varchar(5) | no | `id` | CHECK: id, en, ar |
+| | answered_by | varchar(20) | no | | CHECK: `AnswerKind` |
+| | site_qna_item_id | bigint | yes | | → site_qna_items, SET NULL |
+| | choice_id | varchar(40) | yes | | id of the quick choice |
+| | connection_name | varchar(80) | yes | | snapshot of the AI connection's name |
 | | tokens_in, tokens_out | integer | yes | | |
+| | created_at | timestamptz | no | now | index |
 | asisten_usage | date | date | no | | primary key with visitor |
-| | visitor | varchar(32) | no | | |
-| | ai_count | integer | no | 0 | |
+| | visitor | varchar(32) | no | | daily hash, or `_site` |
+| | ai_count | integer | no | 0 | CHECK: not negative |
+
+#### `ai_connections` (central) — R18, AI services shared by all schools (D-278)
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| id | bigserial | no | | |
+| name | varchar(80) | no | | unique |
+| provider | varchar(30) | no | | CHECK: `AiProvider` |
+| base_url | text | yes | | CHECK: starts with `https://` |
+| model | varchar(120) | no | | |
+| api_key | text | yes | | **encrypted**, never shown again |
+| timeout_seconds | smallint | no | 15 | CHECK: 5–30 |
+| max_tokens | smallint | no | 500 | CHECK: 50–4000 |
+| temperature | numeric(3,2) | yes | | |
+| is_active | boolean | no | true | |
+| sort_order | integer | no | 0 | |
+| used_seq | bigint | no | 0 | round robin |
+| last_used_at, rested_until, last_error_at | timestamptz | yes | | |
+| last_error | varchar(300) | yes | | without the key |
+| created_at, updated_at | timestamptz | yes | | |
 
 ### Tables of the previous app that are not kept
 
