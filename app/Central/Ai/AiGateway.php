@@ -7,7 +7,6 @@ namespace App\Central\Ai;
 use App\Central\Ai\Models\AiConnection;
 use App\Platform\Settings\Contracts\PlatformSettings;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -61,7 +60,7 @@ final readonly class AiGateway
                 $this->state($connection, [
                     'rested_until' => now()->addMinutes(self::REST_MINUTES),
                     'last_error_at' => now(),
-                    'last_error' => self::describe($exception, $connection),
+                    'last_error' => AiErrorText::of($exception, $connection),
                 ]);
             }
         }
@@ -77,20 +76,8 @@ final readonly class AiGateway
 
             return null;
         } catch (Throwable $exception) {
-            return self::describe($exception, $connection);
+            return AiErrorText::of($exception, $connection);
         }
-    }
-
-    private static function describe(Throwable $exception, AiConnection $connection): string
-    {
-        $text = $exception->getMessage();
-        $key = $connection->api_key ?? '';
-
-        if ($key !== '') {
-            $text = str_replace([$key, rawurlencode($key)], '***', $text);
-        }
-
-        return Str::limit((string) preg_replace('/\s+/u', ' ', trim($text)), 290);
     }
 
     private function touch(AiConnection $connection): void
