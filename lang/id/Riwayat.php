@@ -136,6 +136,9 @@ return [
     ],
 
     'kindFields' => [
+        'pengaturan' => [
+            'kind' => 'Saat ditekan',
+        ],
         'sesi-tes' => [
             'label' => 'Nama sesi',
         ],
@@ -234,6 +237,13 @@ return [
         'steps' => 'Langkah mendaftar',
         'photos' => 'Foto',
         'text' => 'Tulisan',
+        'page' => 'Buka halaman',
+        'answer' => 'Tampilkan jawaban',
+        'whatsapp' => 'Buka WhatsApp panitia',
+        'panduan-pendaftaran' => 'Panduan pendaftaran',
+        'daftar' => 'Formulir pendaftaran',
+        'cek-status' => 'Cek status',
+        'pengumuman' => 'Pengumuman',
     ],
 
     'fields' => [
@@ -407,5 +417,6 @@ return [
         'title' => 'Judul',
         'body' => 'Isi',
         'label' => 'Tulisan',
+        'page' => 'Halaman',
     ],
 ];

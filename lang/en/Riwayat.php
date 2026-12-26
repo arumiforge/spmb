@@ -135,6 +135,9 @@ return [
     ],
 
     'kindFields' => [
+        'pengaturan' => [
+            'kind' => 'When pressed',
+        ],
         'sesi-tes' => [
             'label' => 'Session name',
         ],
@@ -233,6 +236,13 @@ return [
         'steps' => 'Steps',
         'photos' => 'Photos',
         'text' => 'Text',
+        'page' => 'Open a page',
+        'answer' => 'Show an answer',
+        'whatsapp' => 'Open the admission team\'s WhatsApp',
+        'panduan-pendaftaran' => 'Registration guide',
+        'daftar' => 'Registration form',
+        'cek-status' => 'Check status',
+        'pengumuman' => 'Announcements',
     ],
 
     'fields' => [
@@ -406,5 +416,6 @@ return [
         'title' => 'Title',
         'body' => 'Text',
         'label' => 'Label',
+        'page' => 'Page',
     ],
 ];
