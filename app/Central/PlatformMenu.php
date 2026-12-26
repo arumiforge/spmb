@@ -31,6 +31,8 @@ final class PlatformMenu
         ['server', '/kondisi-server', 'platform.server', 'server'],
         ['queues', '/horizon', 'horizon.index', 'chart-line'],
         ['settings', '/pengaturan-platform', 'platform.pengaturan', 'settings'],
+        // Tanya Asisten (D-278)
+        ['ai', '/koneksi-ai', 'platform.ai.index', 'message-circle-question-mark'],
         ['admins', '/admin-platform', 'platform.admin.index', 'users'],
         ['support', '/akses-dukungan', 'platform.dukungan', 'key'],
         ['reference', '/referensi', 'platform.referensi.index', 'book'],

@@ -155,6 +155,7 @@ it('splits translated values, lists and settings into plain lines', function (st
     'staff' => [User::class, '1', ['roles' => ['admin-sekolah'], 'method' => 'kata_sandi', 'interview_access' => 'view'], ['Tugas' => 'Admin Sekolah', 'Cara masuk' => 'Kata sandi', 'Akses wawancara' => 'Boleh melihat hasil wawancara']],
     'a choice' => ['setting', 'school.timezone', ['school.timezone' => 'Asia/Jakarta'], ['Zona waktu' => 'WIB (Jakarta)']],
     'a list' => ['setting', 'site.menu', ['site.menu' => ['jadwal', 'panduan']], ['Halaman di menu situs' => 'Jadwal | Panduan']],
+    'quick choices' => ['setting', 'asisten.quick_choices', ['asisten.quick_choices' => [['id' => 'bawaan-jadwal', 'kind' => 'page', 'label' => ['id' => 'Lihat jadwal', 'en' => null, 'ar' => null], 'page' => 'jadwal', 'answer' => null]]], ['Pilihan cepat Tanya Asisten' => 'Saat ditekan: Buka halaman · Halaman: Jadwal · Tulisan: Indonesia: Lihat jadwal']],
     'nested data' => ['setting', 'site.footer_links', ['site.footer_links' => [['label' => ['id' => 'Peta', 'en' => 'Map'], 'url' => 'https://contoh.test']]], ['Tautan di kaki halaman' => 'Alamat tautan: https://contoh.test · Tulisan: Inggris: Map, Indonesia: Peta']],
 ]);
 

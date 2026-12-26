@@ -1,62 +1,117 @@
 # Next session
 
-R1–R16 and S2 are merged; R17 (announcements, results, scores for parents) is PR #128. Next: **R18** (Tanya Asisten),
-prompt below. After it: R19 (Pesan) and R20 (Daftar Ulang + Wawancara); their prompts are written at the end of R18. S1
-(server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server
-commands. Reserved: D-278…D-282 for R18; the next free number is D-283 (D-277 was not used).
+R1–R17 and S2 are merged; R18 (Tanya Asisten) is PR #129. Next: **R19** (Pesan WhatsApp) and **R20** (Daftar Ulang +
+Wawancara). Both start from `main`; run them one after the other, or in parallel with the reserved numbers and files below.
+S1 (server pre-flight) and the first staging deploy (`docs/deployment.md` §4) can run whenever the owner can run the server
+commands. Reserved: D-283…D-287 for R19, D-288…D-292 for R20; the next free number is D-293.
 
-Prompt for R18:
+Prompt for R19:
 
 ```text
 Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
-Stage: rewrite R18, Tanya Asisten: quick choices, Tanya Jawab first, AI last, with limits per plan.
+Stage: rewrite R19, Pesan WhatsApp: templates, drivers, queue, send-outs, automatic messages, webhook, plan limit.
 
-BASE. origin/main (needs nothing from R17). Own branch; push after the first commit, open a ready PR into main,
-update it after each wave, never merge it. You own D-278…D-282, tenant and central migrations 2027_01_18_…,
-app/Modules/Asisten, the Platform Admin page for AI connections and their tests. If PR #128 (R17) is not merged yet, leave
-app/Modules/Pengumuman alone; merge origin/main before the last push.
+BASE. origin/main (needs nothing from R18). Own branch; push after the first commit, open a ready PR into main, update it
+after each wave, never merge it. You own D-283…D-287, tenant migrations 2027_01_19_…, app/Modules/Pesan and its tests.
+If R20 runs at the same time, leave app/Modules/DaftarUlang alone. Merge origin/main before the last push.
 
-READ ONLY THIS (keep tokens low). docs/next-session.md up to the R16 result; D-110, D-152, D-167 and D-168 in
-docs/decisions.md (grep, not the whole file); the asisten_* tables in docs/data-dictionary.md; skills spmb-module, spmb-ui
-and spmb-copy when you reach that work. Old code: `git show origin/react:<path>`: docs/modules/asisten.md first, then
-app/Modules/Asisten/*, app/Config/Asisten.php, tests/feature/Asisten*Test.php, tests/unit/AsistenTextTest.php,
-tests/_support/Asisten/*.
+READ ONLY THIS (keep tokens low). docs/next-session.md up to the R17 result; D-125, D-157…D-159 in docs/decisions.md (grep);
+data dictionary C.10; skills spmb-module, spmb-ui, spmb-copy when you reach that work. Old code:
+`git show origin/react:<path>`: docs/modules/pesan.md first, then app/Modules/Pesan/*, tests/**/Pesan/*,
+tests/e2e/pesan.e2e.test.mjs.
 
-KNOWN FACTS (read in the code on 2026-12-25)
-- asisten.atur and asisten.ai are in the registry. In the catalogue: asisten.{widget_enabled,greeting,quick_choices,
-  picture,ai_enabled} per school; platform.ai.providers (secret) and platform.ai.enabled for the platform.
-- The plan limit is PlanLimitKey::AiAnswersPerDay with its refusal text; read it through PlanLimits.
-- Prism is not in composer.json yet: check its licence (MIT expected) and its support for Laravel 13, then add it with a
-  row in THIRD_PARTY_NOTICES.md. If downloads are blocked: php scripts/composer-seed-github.php (D-177).
-- Published questions come from the Situs module; the applicant guide from Panduan. Nothing of the applicant may reach the AI.
-- tests/Isolation/RouteCoverage.php lists the isolation case of every route and job.
+KNOWN FACTS (read in the code on 2026-12-26)
+- pesan.kirim and pesan.atur are in the registry; the service page also needs sistem.modul. The catalogue has no pesan
+  settings yet: add driver, token (secret), device, webhook secret, batch size, pause and attempts with default and scope.
+- The plan limit is PlanLimitKey::WhatsappPerMonth; read it through PlanLimits. Count reserved and sent messages like
+  Asisten\Support\UsageLimiter does (reserve in one statement, give back when nothing was sent).
+- app/Central/Billing/Notifications/WhatsApp is the platform's own sender for subscription reminders; do not mix the two.
+- What a parent may see of a result comes from Pendaftaran\Applicant\Contracts\StatusResult. Pengumuman sends no event when
+  a result becomes visible: visibility is asked at query time, so a due check or an event is your decision to record.
+- Encrypted keys, write-only fields and error scrubbing: App\Central\Ai is the model. RouteCoverage lists every route and job.
 
 SCOPE AND RULES
-1. Widget (default off) on public and applicant pages: quick choices, then the Tanya Jawab search, then AI, then WhatsApp
-   of the committee. It says it is automatic, asks for no NIK and starts no session on a page view.
-2. AI answers only from the school's own public content and refuses other topics. Long numbers and e-mail addresses are
-   masked in the browser and again on the server before matching, sending or storing.
-3. Connections and encrypted keys belong to the platform; keys never reach the browser. Failover: a failing connection
-   rests 5 minutes. Keep that state per platform, usage and question log per school.
-4. Limits count AI answers only: 10 per visitor and the plan's number per school per day, plus a per-minute throttle.
-   Quick choices and the search keep working when a limit is reached.
-5. Staff pages: widget settings with sortable choices (keyboard too), question log with counts, retention job per school.
-6. Guides for Admin Sekolah; technical words only on Platform Admin pages. Widget texts in Indonesian, English, Arabic.
-No test calls a real AI service. No school names in code or tests.
-
-ORDER. Coordinator: tables, matcher, gateway, limits with tests, routes and menu; commit. Then one wave of at most 3
-`worker` agents in worktrees with disjoint files: widget, staff pages, platform page.
-DONE WHEN. Widget tests (Vitest and a browser spec on `umum` and `demo` at 1280 and 360 px, one in Arabic) green; AI
-mocked; limits enforced and tested; permission test and isolation case per route and job; composer test, composer
-test:isolation, composer lint and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green.
-THEN. Update progress (also mark R17 as merged, PR #128), CHANGELOG, decisions, data dictionary, docs/next-session.md (R18
-result, prompts for R19 and R20); commit as
+1. Drivers behind one interface: none (ready-message buttons "Buka WhatsApp"), fake, Fonnte. Tests use mocked HTTP only; no
+   session calls the real Fonnte.
+2. Horizon jobs per school with pace, retries (1, 5, 15, 60 minutes) and one unique key per message, so nothing is sent twice.
+3. Templates with a closed list of placeholders; no income, occupation, interview, NIK/NISN or payment data (D-126).
+4. Kirim Pesan (recipients, preview, now or later), Riwayat Pesan (counts, resend, cancel), tab "Pesan" on the registration.
+5. Automatic: registration received, result visible. An error never stops the registration or the announcement.
+6. Webhook with a random secret per school, no session; a status moves forward only.
+7. Guides for Admin Sekolah and Panitia. Texts of messages in the language of the registration where the school has it.
+ORDER. Coordinator: tables, drivers, queue, limit, webhook with tests, routes and menu; commit. Then one wave of at most 3
+workers: templates + service page, Kirim Pesan + Riwayat Pesan, registration tab + automatic messages.
+DONE WHEN. Ported pesan.e2e as a Playwright spec on `umum` and `demo` at 1280 and 360 px; permission test and isolation case
+per route and job; composer test, test:isolation, lint and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a
+time); CI green.
+THEN. Progress (mark R18 merged, PR #129), CHANGELOG, decisions, data dictionary, docs/next-session.md (R19 result); commit as
 Arumi Studios with no AI attribution anywhere, merge origin/main, push; read back the PR body and tell the owner in
 Indonesian to remove the proxy footer by hand. Stop.
 LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
 ```
 
+Prompt for R20:
+
+```text
+Lanjutkan SPMB. Jalankan skill spmb-session, lalu kerjakan tahap ini saja. You are the COORDINATOR of this stage.
+Stage: rewrite R20, Daftar Ulang and Wawancara: who may re-register, workspace, paper originals, interview, proof, list.
+
+BASE. origin/main (needs nothing from R18 or R19). Own branch; push after the first commit, open a ready PR into main, update
+it after each wave, never merge it. You own D-288…D-292, tenant migrations 2027_01_20_…, app/Modules/DaftarUlang and its tests.
+If R19 runs at the same time, leave app/Modules/Pesan alone. Merge origin/main before the last push.
+
+READ ONLY THIS (keep tokens low). docs/next-session.md up to the R17 result; D-126, D-127, D-160…D-163 in docs/decisions.md
+(grep); data dictionary C.7 and the income rules near its top; skills spmb-module, spmb-ui, spmb-copy when you reach that work.
+Old code: `git show origin/react:<path>`: docs/modules/daftar-ulang.md first, then app/Modules/DaftarUlang/*,
+tests/**/DaftarUlang*, tests/feature/DashboardDaftarUlangTest.php, tests/e2e/daftar-ulang.e2e.test.mjs.
+
+KNOWN FACTS (read in the code on 2026-12-26)
+- daftar-ulang.{proses,view,setujui} and wawancara.{view,edit} are in the registry; wawancara.* is given per user, in no role.
+- registrations already has reregistration_status and interview_status; waves have reregistration dates.
+- Accepted children: a visible result whose outcome has is_placed (Announcement::visible(), result_outcomes). Never test for
+  an outcome's code.
+- reregistration.allow_done_with_open_installments is in the catalogue for R21 (payments); leave it.
+- PDFs go through App\Pdf\Contracts\PdfRenderer; a card, link or number is resolved by Tes\Attendance\AttendeeLookup.
+- RouteCoverage lists the isolation case of every route and job. Page props: `abilities` and `actions`, never `can` or `urls`.
+
+SCOPE AND RULES
+1. Lookup by number or card QR, then a workspace with tabs as an extension point (R21 payments and R22 equipment add theirs).
+2. Start, confirm, withdraw, cancel, reopen with reasons; open conditions need daftar-ulang.setujui and a reason. One service
+   changes the statuses, with the lock order of R17 (academic year, registrations by id, then the rest).
+3. Paper originals per document type: received, returned, undone, note.
+4. Interview: occupation, education, income as amount or band, never both. Income is encrypted, only in interview_guardians,
+   only for wawancara.*; never in lists, exports, dashboard, proof, props of other users or audit values (D-126, D-161).
+5. Proof PDF with its own number; Data Daftar Ulang with XLSX; dashboard card; status on Cek Status.
+6. Lists of occupations, education levels and income bands. Guides per role and one section for parents.
+ORDER. Coordinator: tables, eligibility, status service, income rules with tests, routes and menu; commit. Then one wave of at
+most 3 workers: lookup + workspace + originals, interview + lists, proof + data + dashboard + Cek Status.
+DONE WHEN. Ported daftar-ulang.e2e as a Playwright spec on `umum` and `demo` at 1280 and 360 px; income leak test over every
+page, export, PDF and audit entry green; permission test and isolation case per route and job; composer test, test:isolation,
+lint and pnpm run build green (COMPOSER_PROCESS_TIMEOUT=0, one suite at a time); CI green.
+THEN. Progress, CHANGELOG, decisions, data dictionary, docs/next-session.md (R20 result, prompt for R21; the owner may then
+delete the `react` branch, plan §8, once R19 is merged too); commit as Arumi Studios with no AI attribution anywhere, merge
+origin/main, push; read back the PR body and tell the owner in Indonesian to remove the proxy footer by hand. Stop.
+LIMITS. Coordinator under 200K tokens, each sub-agent under 150K. Chat replies to the owner in short, plain Indonesian.
+```
+
 Results of the finished stages (APIs later stages use):
+
+**R18 result (PR #129, `pw/elegant-cannon-k6m9h5`, D-278…D-282)** — for R19 onwards:
+- Module `asisten` (optional; widget and AI default off). `asisten.atur` for the pages, `asisten.ai` for the AI switch.
+- `App\Central\Ai\AiGateway` (`available()`, `ask()`, `test()`) is the only way to an AI service; Prism sits behind
+  `AiConnector`. Tests use `tests/Feature/Asisten/FakeAiConnector.php`; no test calls a real service.
+- Answers: `Asisten\Answers\Assistant` (Tanya Jawab search, then AI), `Knowledge` (public texts only), `TextNormaliser`
+  (masking). `Support\UsageLimiter` reserves before the call and gives back on failure: the model for R19's message limit.
+- Public endpoints `asisten.tanya` and `asisten.pilihan` have no session (`Http\WidgetRequest`); shared prop `asisten`.
+- Job `PruneQuestions` runs per school each night.
+- Staff pages `asisten` and `asisten.pertanyaan` (`Asisten/Staff`): `Support\ChoiceList` (sortable list in one setting),
+  `Support\QuestionLog` (totals, most asked, newest), `Support\AssistantPicture` (`branding/asisten-*`).
+- Platform page Koneksi AI (`App\Central\Ai\Http`): `AiBaseUrl` refuses internal addresses and `PrismConnector` pins the
+  checked address; `AiErrorText` masks keys. The model for other outbound services with a stored key (R19).
+- Widget: `resources/js/components/public/AsistenWidget.tsx`, the chat loads on the first tap; `asisten/mask.ts` must stay
+  in step with `TextNormaliser::maskPersonalData()`.
+- Riwayat: nested values may use `kindFields.<kind>.<key>` labels.
+- Browser fixtures `AsistenSite.php`, `AsistenAdmin.php`; specs `asisten`, `asisten-admin`, `platform-koneksi-ai`.
 
 **R17 result (PR #128, `pw/amazing-goldberg-427bt6`, D-273…D-276)** — for R18 onwards:
 - Module `pengumuman` (optional). `pengumuman.kelola` writes announcements and reads the results list;

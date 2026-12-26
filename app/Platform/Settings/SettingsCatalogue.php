@@ -172,7 +172,6 @@ final readonly class SettingsCatalogue
             $this->platformSetting('platform.support.max_grant_days', SettingType::Integer, 7, rules: ['min:1', 'max:90'], label: 'Batas lama akses bantuan (hari)'),
             $this->platformSetting('platform.support.handover_seconds', SettingType::Integer, 60, rules: ['min:10', 'max:600'], label: 'Masa berlaku tautan masuk bantuan (detik)'),
 
-            $this->platformSetting('platform.ai.providers', SettingType::Json, [], secret: true, label: 'Koneksi AI'),
             $this->platformSetting('platform.ai.enabled', SettingType::Boolean, false, env: 'AI_ENABLED', label: 'AI dinyalakan'),
 
             $this->platformSetting('platform.mail.mailer', SettingType::String, 'smtp', env: 'MAIL_MAILER', label: 'Layanan pengirim email'),
@@ -324,6 +323,8 @@ final readonly class SettingsCatalogue
             $this->schoolSetting('asisten.quick_choices', SettingType::Json, 'asisten.atur', [], label: 'Pilihan cepat Tanya Asisten'),
             $this->schoolSetting('asisten.picture', SettingType::String, 'asisten.atur', label: 'Gambar Tanya Asisten'),
             $this->schoolSetting('asisten.ai_enabled', SettingType::Boolean, 'asisten.ai', false, label: 'Jawaban AI Tanya Asisten'),
+            $this->schoolSetting('asisten.visitor_daily_limit', SettingType::Integer, 'asisten.atur', 10, rules: ['min:1', 'max:100'], label: 'Jawaban AI untuk satu pengunjung per hari'),
+            $this->schoolSetting('asisten.retention_days', SettingType::Integer, 'asisten.atur', 180, rules: ['min:7', 'max:730'], label: 'Lama menyimpan pertanyaan pengunjung (hari)'),
 
             $this->schoolSetting('analytics.footer_counter', SettingType::Boolean, 'situs.kelola', true, label: 'Penghitung pengunjung di kaki halaman'),
 

@@ -186,8 +186,7 @@ Defaults below are the "Umum" preset; the "SMP NU Al Ma'ruf" preset differences 
 | `platform.subscription.proof_max_kb` | 5120 | largest payment proof a school may upload, image or PDF (D-233) |
 | `platform.support.max_grant_days` | 7 | D-167 |
 | `platform.support.handover_seconds` | 60 | signed link lifetime |
-| `platform.ai.providers` | [] | Prism connections (driver, model, key encrypted, order), failover rest 5 min (D-110) |
-| `platform.ai.enabled` | false | env `AI_ENABLED=false` wins |
+| `platform.ai.enabled` | false | env `AI_ENABLED=false` wins; the connections are the table `ai_connections` (D-278) |
 | `platform.mail.{mailer,scheme,host,port,username,password,from_address,from_name}` | env `MAIL_*` (mailer smtp, port 587) | F-005; password encrypted |
 | `platform.whatsapp.{driver,fonnte_token,device}` | none | platform's own Fonnte device for subscription reminders; token encrypted |
 | `platform.cloudflare.{token,account_id,tunnel_id}` | env `CLOUDFLARE_*`; token env only | D-166 |
@@ -264,6 +263,7 @@ Rows of `plan_limits` keyed by `App\Platform\Plans\PlanLimitKey` (D-185); a miss
 | `pdf.fallback` (server engines only, within `plan.pdf_engines`) | [gotenberg, mpdf] | Super Admin (`sistem.pengaturan`) | D-194 |
 | `site.ticker.enabled` (messages: table `site_news_items`), `site.popup.{enabled,title,body,image,link_url}`, `site.footer_links`, `site.qna.enabled` (items: table `site_qna_items`), `site.home_sections` (shape in D-237), `site.seo.{title,description}` | off / defaults | `situs.kelola` | D-103…D-105, D-072, D-235, D-237 |
 | `asisten.{widget_enabled,greeting,quick_choices,picture}`; `asisten.ai_enabled` (within plan) | off | `asisten.atur`; AI: `asisten.ai` | D-110 |
+| `asisten.visitor_daily_limit` (1–100, AI answers), `asisten.retention_days` (7–730) | 10, 180 | `asisten.atur` | D-279 |
 | `site.ticker.interval_seconds` (3–30), `site.popup.{frequency,button_label,starts_at,ends_at}` (frequency once / daily / always), `site.footer_text`, `site.requirements.intro`, `site.schedule.intro`, `site.menu` (pages shown: persyaratan, jadwal, tanya-jawab, panduan) | 5, once, empty, all pages | `situs.kelola` | D-264 |
 | `analytics.footer_counter` | true | `situs.kelola` | D-106, D-265 |
 | `security.two_factor_required_roles` | [Super Admin] | `sistem.keamanan` | D-022 |

@@ -27,7 +27,7 @@ return [
         ],
         'ai' => [
             'title' => 'AI',
-            'description' => 'Koneksi Prism ke penyedia AI, dipakai berurutan. Variabel AI_ENABLED di server menang.',
+            'description' => 'Sakelar AI untuk semua sekolah. Penyedia dan API key diatur di menu Koneksi AI. Variabel AI_ENABLED di server menang.',
         ],
         'mail' => [
             'title' => 'Email',
@@ -70,9 +70,6 @@ return [
         ],
         'subscription' => [
             'reminder_days' => 'Pisahkan dengan koma, contoh: 30, 14, 7, 3, 1.',
-        ],
-        'ai' => [
-            'providers' => 'Format JSON, contoh: [{"driver": "anthropic", "model": "…", "key": "…"}]. Urutan daftar = urutan cadangan.',
         ],
         'whatsapp' => [
             'device' => 'Nomor WhatsApp yang tersambung ke Fonnte.',

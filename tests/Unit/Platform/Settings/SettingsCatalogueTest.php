@@ -22,7 +22,7 @@ const EXPECTED_SETTING_KEYS = [
     'platform.subscription.hold_during_open_wave',
     'platform.subscription.invoice_due_days', 'platform.subscription.proof_max_kb',
     'platform.support.max_grant_days', 'platform.support.handover_seconds',
-    'platform.ai.providers', 'platform.ai.enabled',
+    'platform.ai.enabled',
     'platform.mail.mailer', 'platform.mail.scheme', 'platform.mail.host', 'platform.mail.port',
     'platform.mail.username', 'platform.mail.password', 'platform.mail.from_address', 'platform.mail.from_name',
     'platform.whatsapp.driver', 'platform.whatsapp.fonnte_token', 'platform.whatsapp.device',
@@ -67,6 +67,7 @@ const EXPECTED_SETTING_KEYS = [
     'site.ticker.interval_seconds', 'site.popup.frequency', 'site.popup.button_label', 'site.popup.starts_at',
     'site.popup.ends_at', 'site.footer_text', 'site.requirements.intro', 'site.schedule.intro', 'site.menu', // R16
     'asisten.widget_enabled', 'asisten.greeting', 'asisten.quick_choices', 'asisten.picture', 'asisten.ai_enabled',
+    'asisten.visitor_daily_limit', 'asisten.retention_days', // R18
     'analytics.footer_counter',
     'security.two_factor_required_roles', 'support.access.enabled', 'support.access.until',
 ];
@@ -172,7 +173,7 @@ it('marks secret settings', function (): void {
     $catalogue = new SettingsCatalogue;
 
     foreach (['platform.mail.password', 'platform.storage.secret_access_key', 'platform.turnstile.secret_key',
-        'platform.cloudflare.token', 'platform.ai.providers', 'messages.fonnte_token', 'messages.webhook_secret'] as $key) {
+        'platform.cloudflare.token', 'messages.fonnte_token', 'messages.webhook_secret'] as $key) {
         expect($catalogue->get($key)->isSecret())->toBeTrue($key);
     }
 

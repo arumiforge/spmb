@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { type ComponentType, Suspense, type ReactNode, useEffect, useState } from 'react';
 
+import { AsistenWidget } from '@/components/public/AsistenWidget';
 import { defaultChrome } from '@/components/public/default-chrome';
 import { HomePopup } from '@/components/public/HomePopup';
 import { LanguageSuggestion } from '@/components/public/LanguageSuggestion';
@@ -15,7 +16,7 @@ import { useDocumentLanguage } from '@/lib/locale';
 
 /**
  * Shell of the public website (D-137, D-142): top bar, sticky navbar (a sheet menu below lg), the offer to
- * continue in a remembered language, the news ticker, the page, the footer and the home popup. Rendered on the
+ * continue in a remembered language, the news ticker, the page, Tanya Asisten (optional `asisten` prop), the footer and the home popup. Rendered on the
  * server for SSR pages, so it reads only props during render (no window or localStorage outside effects).
  * The chrome comes from the `chrome` argument (a page with its own menu, like the portal's front page), else the
  * optional `site` prop, else defaultChrome(); labels from the App and Publik language groups. Direction: `dir` on <html> (root view, then useDocumentLanguage), and on the wrapper for SSR.
@@ -50,6 +51,7 @@ export default function PublicLayout({ children, chrome }: { children: ReactNode
             <main id="main" className="flex-1">
                 <Suspense>{children}</Suspense>
             </main>
+            {page.props.asisten && <AsistenWidget asisten={page.props.asisten} />}
             <Suspense>
                 <SiteFooter site={site} />
             </Suspense>

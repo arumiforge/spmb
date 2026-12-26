@@ -14,6 +14,7 @@ else.
 | --- | --- |
 | laravel/framework, laravel/octane, laravel/pennant, laravel/tinker, laravel/prompts, laravel/serializable-closure | MIT |
 | laravel/laravel (application skeleton: `app/`, `bootstrap/`, `config/`, `public/index.php`, `artisan`) | MIT |
+| prism-php/prism | MIT |
 | spatie/laravel-multitenancy, spatie/laravel-package-tools | MIT |
 | brick/math, nesbot/carbon, carbonphp/carbon-doctrine-types, ramsey/uuid, ramsey/collection | MIT |
 | guzzlehttp/guzzle, guzzlehttp/promises, guzzlehttp/psr7, guzzlehttp/uri-template | MIT |

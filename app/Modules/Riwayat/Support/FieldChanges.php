@@ -237,7 +237,7 @@ final readonly class FieldChanges
                 continue;
             }
 
-            $name = $translated ? Text::line('languages.'.$key) : (Text::find('fields.'.$key) ?? Text::line('unknownField'));
+            $name = $translated ? Text::line('languages.'.$key) : (Text::find('kindFields.'.RecordKind::ofType($type)->value.'.'.$key) ?? Text::find('fields.'.$key) ?? Text::line('unknownField'));
             $lines[] = $name.': '.implode(', ', $inner);
         }
 

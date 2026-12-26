@@ -67,6 +67,20 @@ declare namespace App {
                 export type BreakdownDimension = 'page' | 'referrer' | 'device' | 'language';
             }
         }
+        namespace Asisten {
+            namespace Enums {
+                export type AnswerKind = 'choice' | 'qna' | 'ai' | 'ai_unknown' | 'none' | 'limit' | 'error';
+                export type ChoiceKind = 'page' | 'answer' | 'whatsapp';
+                export type ChoicePage =
+                    | 'panduan-pendaftaran'
+                    | 'persyaratan'
+                    | 'jadwal'
+                    | 'tanya-jawab'
+                    | 'daftar'
+                    | 'cek-status'
+                    | 'pengumuman';
+            }
+        }
         namespace Berkas {
             namespace Enums {
                 export type StudentDocumentStatus = 'belum' | 'diunggah' | 'diterima' | 'ditolak' | 'perlu_diperbaiki';

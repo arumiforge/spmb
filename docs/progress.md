@@ -17,7 +17,10 @@ No deadline: nothing goes live until the whole system is finished and tested (D-
   switch tasks and template provisioning (`spmb:install --demo`, `spmb:school:create`, `spmb:school:migrate`);
   Pest parallel on template databases + isolation suite (47 tests); Larastan max, Pint, Rector; CI with image build,
   Trivy and GHCR publish; Renovate; Dockerfile + `compose.dev.yaml`; Laravel-only cloud setup with pnpm (D-175…D-179).
-- **Stage R17 (announcements, results, scores for parents) done** on PR #128 (D-273…D-276): announcements with approval
+- **Stage R18 (Tanya Asisten) done** on PR #129 (D-278…D-282): widget in three languages on public and applicant pages
+  (quick choices, Tanya Jawab search, AI last, then WhatsApp), limits per visitor and plan that count AI answers only,
+  staff pages with sortable choices and the question log, and the Platform Admin page Koneksi AI with failover.
+- **Stage R17 (announcements, results, scores for parents) done** and merged (PR #128; D-273…D-276): announcements with approval
   and a publish time, the public page in three languages, selection results decided by staff and shown on Cek Status
   through a visible announcement, outcomes as data of the school, and "Umumkan nilai" with a school option that shows
   scores to parents (default off).
@@ -114,7 +117,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 | Branch | Session label | Task | Status |
 | --- | --- | --- | --- |
-| `pw/amazing-goldberg-427bt6` | session R17 | Rewrite R17: announcements, results, publishing scores (D-273…D-276) | PR #128 open |
+| `pw/elegant-cannon-k6m9h5` | session R18 | Rewrite R18: Tanya Asisten and Koneksi AI (D-278…D-282) | PR #129 open |
+| `pw/amazing-goldberg-427bt6` | session R17 | Rewrite R17: announcements, results, publishing scores (D-273…D-276) | merged (PR #128) |
 | `pw/confident-maxwell-fl5mup` | session R15b | Rewrite R15b: test scores (components, entry, approval), D-270…D-272 | merged (PR #127) |
 | `pw/sleepy-fermi-os1skm` | session R15a | Rewrite R15a: attendance (Kehadiran Tes), D-268 and D-269; scores follow in R15b | merged (PR #126) |
 | `pw/sleepy-ride-zk2ytd` | session R15 | R15 claimed, code read, split into R15a (attendance) and R15b (scores); docs only, no application code | merged (PR #125) |
@@ -142,8 +146,8 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 1. Owner: add the repository secret `RENOVATE_TOKEN` if it is not there yet (fine-grained PAT of `arumiforge`,
    `arumiforge/spmb` only, Contents + Pull requests + Workflows read/write).
-2. R1–R16 and S2 are merged; R17 is PR #128. Owner: merge it, and try one scan with a real phone (see below).
-3. Then R18 (Tanya Asisten) with the prompt in `docs/next-session.md`; S1 and the first staging deploy whenever the owner
+2. R1–R17 and S2 are merged; R18 is PR #129. Owner: merge it, and try one scan with a real phone (see below).
+3. Then R19 (Pesan) and R20 (Daftar Ulang + Wawancara) with the prompts in `docs/next-session.md`; S1 and the first staging deploy whenever the owner
    can run the server commands; then on through
    `docs/rewrite-plan.md` §13.
 
@@ -212,6 +216,10 @@ One row per open branch. Do not work on a branch claimed here by another session
   automatic scheduling" on the list without a schedule reads all candidates of the year in one query, which grows with
   the school; a page number past the end of Peserta Tes shows the empty text; `composer test:affected` stops at Composer's
   300 s limit when everything is affected (set `COMPOSER_PROCESS_TIMEOUT=0`); dark mode was not looked at.
+- From R18 (open points, D-278…D-282): no real AI service was called, so test one real connection on staging after the
+  owner adds a key at Koneksi AI; the header menu reloads the page, so an open chat is lost there; the Tanya Jawab form
+  cannot be prefilled from the question log (copy button and new tab instead); the last quick choice cannot be deleted
+  (an empty list means the built-in one); a base address written as an IPv6 literal is refused.
 - From R17 (open points, D-273…D-276): a school that saved its own website menu before this stage does not see
   "Pengumuman" there until it ticks it at Menu dan kaki halaman; nothing is sent when a result becomes visible (R19 can
   add an event for WhatsApp); only Admin Sekolah may open the announcement and result pages, so Panitia gets
@@ -275,6 +283,9 @@ One row per open branch. Do not work on a branch claimed here by another session
 
 ## Session log (newest first, keep the last 10)
 
+- 2026-12-26 · session R18 · `pw/elegant-cannon-k6m9h5` — rewrite stage R18: AI gateway, matcher, masking, limits,
+  widget in three languages, staff pages, Koneksi AI, guides, browser specs on `umum` and `demo` (D-278…D-282; core and
+  one wave a1–a3); PR #129; next: R19 and R20.
 - 2026-12-25 · session R17 · `pw/amazing-goldberg-427bt6` — rewrite stage R17: announcements, results and outcomes,
   public pages, results and scores on Cek Status, "Umumkan nilai", guides, browser specs on `umum` and `demo`
   (D-273…D-276; waves 0, a1–a3); also a lock for role synchronisation; PR #128; next: R18.
@@ -305,7 +316,3 @@ One row per open branch. Do not work on a branch claimed here by another session
   `School::execute()` (flash messages), a confirmed payment ends the trial (D-231 note), browser spec checks the
   toasts and the status again, isolation coverage checked; merged R10 and fixed the R9/R10 wiring clash (`CountVisit`
   now through the HTTP kernel); full suites green; next: per `docs/next-session.md`.
-- 2026-12-19 · session R10 · `igi/relaxed-albattani-7ktxi5` — rewrite stage R10: site chrome, home, requirements,
-  schedule, Q&A and guide pages, SEO (sitemap, robots, share image, hreflang), visit counting, performance and
-  accessibility pass, Playwright specs on `demo` and `umum` (D-235…D-239; waves a1–a3, b1–b3); merged R11; PR #110;
-  next: R12 ∥ R13.

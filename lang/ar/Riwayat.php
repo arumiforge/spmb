@@ -135,6 +135,9 @@ return [
     ],
 
     'kindFields' => [
+        'pengaturan' => [
+            'kind' => 'عند الضغط',
+        ],
         'sesi-tes' => [
             'label' => 'اسم الجلسة',
         ],
@@ -233,6 +236,13 @@ return [
         'steps' => 'الخطوات',
         'photos' => 'الصور',
         'text' => 'نص',
+        'page' => 'فتح صفحة',
+        'answer' => 'عرض إجابة',
+        'whatsapp' => 'فتح واتساب لجنة القبول',
+        'panduan-pendaftaran' => 'دليل التسجيل',
+        'daftar' => 'استمارة التسجيل',
+        'cek-status' => 'التحقق من الحالة',
+        'pengumuman' => 'الإعلانات',
     ],
 
     'fields' => [
@@ -406,5 +416,6 @@ return [
         'title' => 'العنوان',
         'body' => 'النص',
         'label' => 'النص',
+        'page' => 'الصفحة',
     ],
 ];

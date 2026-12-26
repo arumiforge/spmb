@@ -93,7 +93,7 @@ final class PermissionRegistry
         'chat.balas' => 'Membalas pesan di layanan chat',
 
         'asisten.atur' => 'Mengatur Tanya Asisten (tampil di website, sapaan, pilihan cepat) dan melihat pertanyaan pengunjung',
-        'asisten.ai' => 'Mengatur koneksi AI Tanya Asisten (penyedia, API key, batas pemakaian)',
+        'asisten.ai' => 'Menyalakan atau mematikan jawaban AI di Tanya Asisten',
     ];
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Auth\AuthServiceProvider;
 use App\Central\Admins\AdminsServiceProvider;
+use App\Central\Ai\AiServiceProvider;
 use App\Central\Billing\BillingServiceProvider;
 use App\Central\Domains\DomainsServiceProvider;
 use App\Central\Schools\SchoolsServiceProvider;
@@ -11,6 +12,7 @@ use App\Central\Server\ServerServiceProvider;
 use App\Central\Settings\PlatformSettingsServiceProvider;
 use App\Central\Support\SupportServiceProvider;
 use App\Modules\Analitik\Providers\AnalitikServiceProvider;
+use App\Modules\Asisten\Providers\AsistenServiceProvider;
 use App\Modules\Berkas\Providers\BerkasServiceProvider;
 use App\Modules\Kartu\Providers\KartuServiceProvider;
 use App\Modules\Panduan\Providers\PanduanServiceProvider;
@@ -57,9 +59,11 @@ return [
     MonitoringServiceProvider::class,
     ServerServiceProvider::class,
     PlatformSettingsServiceProvider::class,
+    AiServiceProvider::class,
     // R10 Situs and Analitik (D-235, D-236).
     SitusServiceProvider::class,
     AnalitikServiceProvider::class,
+    AsistenServiceProvider::class,
     // R11 Pendaftaran and Berkas (D-240).
     PendaftaranServiceProvider::class,
     BerkasServiceProvider::class,

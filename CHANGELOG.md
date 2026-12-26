@@ -6,6 +6,21 @@ with the rewrite (D-164…D-179); earlier changes are not carried over.
 ## [Unreleased]
 
 ### Added
+- Rewrite stage R18 (Tanya Asisten, D-278…D-282):
+  - A chat button on public and applicant pages, off by default: quick choices, then the search of Tanya Jawab, then
+    an AI answer with its label, then WhatsApp of the committee. In Indonesian, English and Arabic.
+  - AI answers come only from the school's own public content. Long numbers and email addresses are hidden in the
+    browser and again on the server; a page view sends and stores nothing.
+  - Limits count AI answers only: 10 per visitor and the plan's number per school per day. Quick choices and the
+    search keep working when a limit is reached.
+  - Tanya Asisten at `/admin/asisten`: switch, greeting, picture, AI answers, how long questions are kept, and up to 8
+    quick choices to add, change, sort (keyboard too), delete and restore.
+  - Pertanyaan pengunjung at `/admin/asisten/pertanyaan`: totals per kind of answer, the questions asked most, search
+    and filter, without any visitor data. Old questions are deleted each night.
+  - A staff guide for both pages; the change history names the quick choices in plain words.
+  - Koneksi AI for Platform Admins: add, change, sort, switch, test and delete connections. Keys are write-only and
+    masked in errors; a changed service or address needs a new key; internal addresses are refused. A failing
+    connection rests 5 minutes while the next one answers.
 - Rewrite stage R17 (announcements, selection results and scores for parents, D-273…D-276):
   - Pengumuman at `/admin/pengumuman`: write a draft, look at the preview, approve it with a publish time or publish it
     at once, and return it to a draft with a reason. An approved announcement appears by itself at its time.
