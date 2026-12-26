@@ -76,6 +76,13 @@ final class RouteCoverage
         'GET kondisi-server @central' => 'platform page "Kondisi server" (guard platform), read-only, per school only name and migration state (tests/Isolation/MonitoringIsolationTest.php)',
         'POST errors @central' => 'browser error reports from central pages, scrubbed, no school (tests/Feature/Monitoring/BrowserErrorTest.php)',
         // R7 Pengaturan platform
+        // R18 Koneksi AI
+        'GET koneksi-ai @central' => 'the AI connections (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
+        'POST koneksi-ai @central' => 'add an AI connection (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
+        'PUT koneksi-ai/urutan @central' => 'order of the AI connections (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
+        'PUT koneksi-ai/{connection} @central' => 'change an AI connection (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
+        'DELETE koneksi-ai/{connection} @central' => 'delete an AI connection (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
+        'POST koneksi-ai/{connection}/tes @central' => 'test an AI connection (guard platform), central `ai_connections` only, keys never sent (tests/Isolation/KoneksiAiIsolationTest.php)',
         'GET pengaturan-platform @central' => 'platform settings page (guard platform), central `platform_settings` only, secrets never sent (tests/Isolation/PengaturanPlatformIsolationTest.php)',
         'PUT pengaturan-platform/{group} @central' => 'save one group of platform settings (guard platform), central connection only, audited (tests/Isolation/PengaturanPlatformIsolationTest.php)',
         // R9 Billing (D-230): platform pages, guard platform, central connection only. Each area adds its routes
@@ -406,6 +413,23 @@ final class RouteCoverage
         'GET admin/riwayat/pendaftaran' => 'tests/Isolation/RiwayatIsolationTest.php',
         // R16 b1 end
         // R16 b2 (Analitik admin)
+        // R18 Tanya Asisten
+        'POST asisten/tanya' => 'tests/Isolation/AsistenIsolationTest.php',
+        'POST asisten/pilihan' => 'tests/Isolation/AsistenIsolationTest.php',
+        'POST en/asisten/tanya' => 'tests/Isolation/AsistenIsolationTest.php',
+        'POST en/asisten/pilihan' => 'tests/Isolation/AsistenIsolationTest.php',
+        'POST ar/asisten/tanya' => 'tests/Isolation/AsistenIsolationTest.php',
+        'POST ar/asisten/pilihan' => 'tests/Isolation/AsistenIsolationTest.php',
+        'GET admin/asisten' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'GET admin/asisten/pertanyaan' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'PUT admin/asisten/pengaturan' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'POST admin/asisten/gambar' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'DELETE admin/asisten/gambar' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'POST admin/asisten/pilihan' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'PUT admin/asisten/pilihan/urutan' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'DELETE admin/asisten/pilihan' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'PUT admin/asisten/pilihan/{choice}' => 'tests/Isolation/AsistenStaffIsolationTest.php',
+        'DELETE admin/asisten/pilihan/{choice}' => 'tests/Isolation/AsistenStaffIsolationTest.php',
         'GET admin/pengunjung' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
         'PUT admin/pengunjung/pengaturan' => 'tests/Isolation/AnalitikStaffIsolationTest.php',
         // R16 b2 end

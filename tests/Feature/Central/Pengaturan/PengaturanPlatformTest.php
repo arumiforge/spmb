@@ -80,7 +80,6 @@ it('shows every platform key of the catalogue, grouped, to a Platform Admin', fu
 
 it('never sends a secret value or a server-only value to the browser', function (): void {
     resolve(PlatformSettings::class)->set('platform.mail.password', 'sandi-email-rahasia-9876');
-    resolve(PlatformSettings::class)->set('platform.ai.providers', [['driver' => 'anthropic', 'model' => 'm', 'key' => 'kunci-ai-rahasia-5555']]);
     config(['spmb-settings.env' => [
         'TURNSTILE_SECRET_KEY' => 'turnstile-rahasia-4321',
         'BACKUP_PGBACKREST_STANZA' => 'stanza-rahasia-1111',
@@ -89,7 +88,7 @@ it('never sends a secret value or a server-only value to the browser', function 
 
     $response = $this->actingAs($this->admin, 'platform')->get('http://localhost/pengaturan-platform')->assertOk();
 
-    foreach (['sandi-email-rahasia-9876', '9876', 'kunci-ai-rahasia-5555', 'turnstile-rahasia-4321', 'stanza-rahasia-1111'] as $secret) {
+    foreach (['sandi-email-rahasia-9876', '9876', 'turnstile-rahasia-4321', 'stanza-rahasia-1111'] as $secret) {
         $response->assertDontSee($secret, false);
     }
 
@@ -101,7 +100,6 @@ it('never sends a secret value or a server-only value to the browser', function 
         $host = platformField($groups, 'platform.mail.host');
 
         return $password['value'] === null && $password['filled'] === true && $password['secret'] === true
-            && platformField($groups, 'platform.ai.providers')['value'] === null
             && $turnstile['value'] === null && $turnstile['locked'] === 'env' && $turnstile['filled'] === true
             && $stanza['value'] === null && $stanza['filled'] === true
             && platformField($groups, 'platform.backup.bucket')['filled'] === false

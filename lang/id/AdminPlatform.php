@@ -117,6 +117,7 @@ return [
         'payments' => 'Pembayaran',
         'server' => 'Kondisi server',
         'queues' => 'Antrean (Horizon)',
+        'ai' => 'Koneksi AI',
         'settings' => 'Pengaturan platform',
         'support' => 'Akses dukungan',
         'admins' => 'Admin platform',
