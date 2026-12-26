@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
  * Tanya Asisten for staff (R18, D-110, D-282), loaded behind ['web', 'school', 'module:asisten'] by the module
  * registry: the widget's settings with its quick choices, and the log of visitor questions.
  */
-Route::middleware(['auth:web', 'can:asisten.atur', 'lang:AsistenAdmin,Pengaturan'])
+Route::middleware(['auth:web', 'can:asisten.atur', 'lang:AsistenAdmin,Pengaturan,PengaturanPendaftaran'])
     ->prefix('admin/asisten')
     ->group(static function (): void {
         Route::get('/', [AsistenController::class, 'index'])->name('asisten');

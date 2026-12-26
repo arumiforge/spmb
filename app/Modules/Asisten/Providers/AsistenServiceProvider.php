@@ -6,6 +6,7 @@ namespace App\Modules\Asisten\Providers;
 
 use App\Modules\Asisten\Jobs\PruneQuestions;
 use App\Modules\Asisten\Support\WidgetProps;
+use App\Platform\Modules\Contracts\GuideSection;
 use App\Platform\Modules\Contracts\MenuItem;
 use App\Platform\Modules\ModuleServiceProvider;
 use App\Platform\Permissions\PermissionRegistry;
@@ -78,6 +79,11 @@ final class AsistenServiceProvider extends ModuleServiceProvider
     public function menu(): array
     {
         return [new MenuItem('asisten', 'Tanya Asisten', route: 'asisten', permission: 'asisten.atur', icon: 'message-circle-question-mark', group: 'situs', order: 67)];
+    }
+
+    public function guideSections(): array
+    {
+        return [new GuideSection('tanya-asisten', 'Tanya Asisten', 'asisten/tanya-asisten', order: 67, permission: 'asisten.atur')];
     }
 
     #[Override]
