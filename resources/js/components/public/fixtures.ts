@@ -1,6 +1,6 @@
 import { type InertiaPage, pageObject, sharedProps } from '@/test/inertia';
 
-import type { SiteChrome } from './types';
+import type { AsistenProps, SiteChrome } from './types';
 
 /** Test data for the public shell: a full `site` prop as the website module will send it. */
 export function siteChrome(overrides: Partial<SiteChrome> = {}): SiteChrome {
@@ -78,4 +78,52 @@ export function publicPage(
         },
         url,
     );
+}
+
+/** The `asisten` prop as the Asisten module sends it, with the Indonesian texts. */
+export function asistenProps(overrides: Partial<AsistenProps> = {}): AsistenProps {
+    return {
+        askUrl: '/asisten/tanya',
+        choiceUrl: '/asisten/pilihan',
+        greeting: 'Halo! Ada yang bisa dibantu?',
+        picture: null,
+        choices: [
+            { id: 'jadwal', kind: 'page', label: 'Jadwal', url: '/jadwal' },
+            { id: 'biaya', kind: 'answer', label: 'Biaya', url: null },
+            { id: 'panitia', kind: 'whatsapp', label: 'Hubungi panitia', url: 'https://wa.me/6281200000000' },
+        ],
+        whatsappUrl: 'https://wa.me/6281200000000',
+        maxLength: 60,
+        texts: {
+            title: 'Tanya Asisten',
+            close: 'Tutup Tanya Asisten',
+            openFailed: 'Tanya Asisten belum bisa dibuka. Periksa sambungan internet Anda, lalu coba lagi.',
+            automatic: 'Dijawab otomatis',
+            notice: 'Asisten ini menjawab otomatis dan bisa keliru. Jangan tulis NIK, nomor KK, nomor telepon, atau data pribadi lain.',
+            choicesTitle: 'Pilihan cepat',
+            inputLabel: 'Tulis pertanyaan Anda',
+            placeholder: 'Contoh: apa syaratnya?',
+            send: 'Kirim',
+            sending: 'Sedang mencari jawaban…',
+            charsLeft: 'Sisa {count} huruf.',
+            you: 'Anda',
+            assistant: 'Asisten',
+            source: 'Dari Tanya Jawab:',
+            openSource: 'Buka di halaman Tanya Jawab',
+            related: 'Pertanyaan yang mirip',
+            askAi: 'Bukan jawaban ini? Tanya AI',
+            aiLabel: 'Dijawab oleh AI. Untuk hal penting, pastikan lagi ke panitia.',
+            whatsapp: 'Tanya panitia lewat WhatsApp',
+            newTab: '(terbuka di tab baru)',
+            masked: 'Nomor panjang dan alamat email disembunyikan demi keamanan Anda.',
+            tooFast: 'Pertanyaan terlalu cepat. Tunggu sebentar, lalu coba lagi.',
+            tooShort: 'Tulis pertanyaan Anda dulu, lalu kirim.',
+            tooLong: 'Pertanyaan terlalu panjang. Tulis lebih singkat, paling banyak {max} huruf.',
+            failed: 'Jawaban belum bisa dimuat. Periksa sambungan internet Anda, lalu coba lagi.',
+            off: 'Tanya Asisten sedang tidak bisa dipakai. Silakan tanya panitia.',
+            retry: 'Coba lagi',
+            clear: 'Hapus percakapan',
+        },
+        ...overrides,
+    };
 }

@@ -74,7 +74,29 @@ export interface SiteChrome {
     } | null;
 }
 
+/** A quick choice of Tanya Asisten: opens a page, answers in the chat, or opens the committee's WhatsApp. */
+export interface AsistenChoice {
+    id: string;
+    kind: 'page' | 'answer' | 'whatsapp';
+    label: string;
+    url: string | null;
+}
+
+/** The `asisten` page prop (Asisten module, Support/WidgetProps.php); null while the module or the widget is off. */
+export interface AsistenProps {
+    askUrl: string;
+    choiceUrl: string;
+    greeting: string;
+    picture: string | null;
+    choices: AsistenChoice[];
+    whatsappUrl: string | null;
+    /** Longest question, in characters. */
+    maxLength: number;
+    /** The `widget` group of lang/<locale>/Asisten.php. */
+    texts: Record<string, string>;
+}
+
 /** Props of a page inside PublicLayout; `site` is optional until the website module sends it. */
 export type PublicPageProps<T extends object = Record<string, never>> = PageProps<
-    T & { site?: SiteChrome | null; seo?: PageSeo | null }
+    T & { site?: SiteChrome | null; seo?: PageSeo | null; asisten?: AsistenProps | null }
 >;
