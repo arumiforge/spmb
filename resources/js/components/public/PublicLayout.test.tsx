@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicLayout from '@/layouts/PublicLayout';
 
 import { LANGUAGE_KEY } from './language-memory';
-import { publicPage, siteChrome } from './fixtures';
+import { asistenProps, publicPage, siteChrome } from './fixtures';
 import { shouldShowPopup } from './popup-memory';
 import type { SiteChrome } from './types';
 
@@ -17,8 +17,9 @@ function Page() {
     );
 }
 
-async function mount(site: SiteChrome | null, url = '/baru') {
+async function mount(site: SiteChrome | null, url = '/baru', props: Record<string, unknown> = {}) {
     const page = publicPage('Situs/Beranda', site, 'id', url);
+    Object.assign(page.props, props);
     let app: React.ReactElement | null = null;
 
     await createInertiaApp({
@@ -166,6 +167,15 @@ describe('PublicLayout', () => {
 
         await mount(siteChrome({ visitors: null }));
         expect(screen.queryByText('Bulan ini')).not.toBeInTheDocument();
+    });
+
+    it('shows Tanya Asisten only when the page has it', async () => {
+        const view = await mount(siteChrome());
+        expect(screen.queryByRole('button', { name: 'Tanya Asisten' })).toBeNull();
+        view.unmount();
+
+        await mount(siteChrome(), '/baru', { asisten: asistenProps() });
+        expect(screen.getByRole('button', { name: 'Tanya Asisten' })).toBeInTheDocument();
     });
 
     it('builds a default chrome from the shared props when no site prop is sent', async () => {
