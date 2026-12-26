@@ -78,12 +78,22 @@ export function ChoiceList({
                 action={
                     <>
                         {!builtIn && (
-                            <Button type="button" variant="outline" onClick={() => void reset()}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="h-11 md:h-9"
+                                onClick={() => void reset()}
+                            >
                                 <Icon name="refresh" aria-hidden />
                                 {t('AsistenAdmin.choices.reset')}
                             </Button>
                         )}
-                        <Button type="button" disabled={full} onClick={() => setEditing({ row: null })}>
+                        <Button
+                            type="button"
+                            className="h-11 md:h-9"
+                            disabled={full}
+                            onClick={() => setEditing({ row: null })}
+                        >
                             <Icon name="add-01" aria-hidden />
                             {t('AsistenAdmin.choices.add')}
                         </Button>

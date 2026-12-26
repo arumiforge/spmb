@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
+import { formatNumber, useDocumentLanguage } from '@/lib/locale';
 import { tambah } from '@/routes/situs-admin/tanya-jawab';
 import { ListCard } from '@modules/Pengaturan/Pages/Pendaftaran/ListCard';
 
@@ -21,6 +22,7 @@ export function MostAsked({
     mayAdd: boolean;
 }) {
     const t = useT();
+    const { locale } = useDocumentLanguage();
     const [copied, setCopied] = useState<string | null>(null);
 
     const copy = async (row: AskedQuestion) => {
@@ -62,7 +64,7 @@ export function MostAsked({
                                         {row.question}
                                     </span>
                                     <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                                        {t('AsistenAdmin.log.top.times', [row.count])}
+                                        {t('AsistenAdmin.log.top.times', [formatNumber(row.count, locale)])}
                                         <Badge variant="outline">{t(`AsistenAdmin.log.kinds.${row.kind}`)}</Badge>
                                     </span>
                                 </div>

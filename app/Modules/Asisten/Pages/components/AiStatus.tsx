@@ -1,5 +1,6 @@
 import { Icon } from '@/icons/Icon';
 import { useT } from '@/lib/i18n';
+import { formatNumber, useDocumentLanguage } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 
 import type { AiState } from './admin-types';
@@ -7,8 +8,9 @@ import type { AiState } from './admin-types';
 /** In plain words: whether AI answers work now, what the plan allows per day and how much is used today. */
 export function AiStatus({ ai, enabled }: { ai: AiState; enabled: boolean }) {
     const t = useT();
+    const { locale } = useDocumentLanguage();
     const usedUp = ai.limit !== null && ai.used >= ai.limit;
-    const works = ai.limit !== 0 && ai.ready;
+    const works = ai.limit !== 0 && ai.ready && !usedUp;
 
     const lines =
         ai.limit === 0
@@ -17,13 +19,16 @@ export function AiStatus({ ai, enabled }: { ai: AiState; enabled: boolean }) {
                   t(
                       !ai.ready
                           ? 'AsistenAdmin.ai.notReady'
-                          : enabled
-                            ? 'AsistenAdmin.ai.ready'
-                            : 'AsistenAdmin.ai.readyOff',
+                          : usedUp
+                            ? 'AsistenAdmin.ai.usedUp'
+                            : enabled
+                              ? 'AsistenAdmin.ai.ready'
+                              : 'AsistenAdmin.ai.readyOff',
                   ),
-                  ai.limit === null ? t('AsistenAdmin.ai.unlimited') : t('AsistenAdmin.ai.limit', [ai.limit]),
-                  t('AsistenAdmin.ai.used', [ai.used]),
-                  ...(usedUp ? [t('AsistenAdmin.ai.usedUp')] : []),
+                  ai.limit === null
+                      ? t('AsistenAdmin.ai.unlimited')
+                      : t('AsistenAdmin.ai.limit', [formatNumber(ai.limit, locale)]),
+                  t('AsistenAdmin.ai.used', [formatNumber(ai.used, locale)]),
               ];
 
     return (

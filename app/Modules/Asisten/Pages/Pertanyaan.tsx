@@ -7,6 +7,7 @@ import type { IconName } from '@/icons/icons.generated';
 import { Icon } from '@/icons/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useT, type TFunction } from '@/lib/i18n';
+import { formatNumber, useDocumentLanguage } from '@/lib/locale';
 import { asisten } from '@/routes';
 import type { SharedProps } from '@/types';
 
@@ -91,6 +92,7 @@ export default function Pertanyaan() {
 
 function Totals({ totals }: { totals: QuestionLogProps['totals'] }) {
     const t = useT();
+    const { locale } = useDocumentLanguage();
     const open = OPEN.filter((kind) => totals[kind] > 0);
     const tiles: { key: string; icon: IconName; value: number; note?: string }[] = [
         {
@@ -99,7 +101,11 @@ function Totals({ totals }: { totals: QuestionLogProps['totals'] }) {
             value: OPEN.reduce((sum, kind) => sum + totals[kind], 0),
             note:
                 open.length > 0
-                    ? open.map((kind) => `${t(`AsistenAdmin.log.kinds.${kind}`)}: ${totals[kind]}`).join(' · ')
+                    ? open
+                          .map(
+                              (kind) => `${t(`AsistenAdmin.log.kinds.${kind}`)}: ${formatNumber(totals[kind], locale)}`,
+                          )
+                          .join(' · ')
                     : t('AsistenAdmin.log.tiles.openNone'),
         },
         { key: 'qna', icon: 'message-multiple-01', value: totals.qna },
@@ -124,7 +130,9 @@ function Totals({ totals }: { totals: QuestionLogProps['totals'] }) {
                             <span className="text-sm text-muted-foreground">
                                 {t(`AsistenAdmin.log.tiles.${tile.key}`)}
                             </span>
-                            <span className="text-2xl font-semibold tabular-nums">{tile.value}</span>
+                            <span className="text-2xl font-semibold tabular-nums">
+                                {formatNumber(tile.value, locale)}
+                            </span>
                             {tile.note && <span className="text-xs text-muted-foreground">{tile.note}</span>}
                         </div>
                     </li>
